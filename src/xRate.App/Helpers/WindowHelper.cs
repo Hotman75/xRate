@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 
 namespace xRate.App.Helpers;
@@ -29,7 +30,7 @@ public static class WindowHelper
     private const uint WM_GETMINMAXINFO = 0x0024;
 
     private delegate IntPtr WndProcDelegate(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-    private static WndProcDelegate _newWndProc;
+    private static WndProcDelegate? _newWndProc;
     private static IntPtr _oldWndProc = IntPtr.Zero;
 
     private static int _scaledMinWidth;
@@ -45,6 +46,9 @@ public static class WindowHelper
         _scaledMinHeight = (int)(minHeight * scale);
 
         window.AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(width * scale), (int)(height * scale)));
+
+        // Caption buttons follow the Windows light/dark app mode, like the content.
+        window.AppWindow.TitleBar.PreferredTheme = TitleBarTheme.UseDefaultAppMode;
 
         _newWndProc = new WndProcDelegate(WindowProc);
         _oldWndProc = SetWindowLongPtr(hwnd, GWL_WNDPROC, Marshal.GetFunctionPointerForDelegate(_newWndProc));

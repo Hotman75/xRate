@@ -21,7 +21,7 @@ public static class InputParser
 
         if (hasMath)
         {
-            if (!MathEvaluator.TryEvaluate(mathPart, out amount)) return ParseResult.InvalidAmount;
+            if (!MathEvaluator.TryEvaluate(mathPart, out amount) || !double.IsFinite(amount)) return ParseResult.InvalidAmount;
             if (Math.Abs(amount) > 1_000_000_000_000) return ParseResult.InvalidAmount;
         }
         else
