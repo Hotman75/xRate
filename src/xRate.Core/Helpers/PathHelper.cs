@@ -24,6 +24,9 @@ public static class PathHelper
         }
 
         Directory.CreateDirectory(_appDataFolder!);
+
+        // Fichiers temporaires orphelins laissés par une écriture interrompue (voir AtomicFile).
+        AtomicFile.CleanupStaleTempFiles(_appDataFolder!);
     }
 
     public static string GetAppDataFolder() =>

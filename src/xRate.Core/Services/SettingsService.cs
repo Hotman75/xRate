@@ -14,9 +14,14 @@ public class SettingsService
     private readonly string _settingsFilePath;
     private UserSettings? _currentSettings;
 
-    public SettingsService()
+    public SettingsService() : this(PathHelper.GetSettingsPath())
     {
-        _settingsFilePath = PathHelper.GetSettingsPath();
+    }
+
+    /// <summary>Chemin explicite du fichier de réglages (tests unitaires).</summary>
+    internal SettingsService(string settingsFilePath)
+    {
+        _settingsFilePath = settingsFilePath;
     }
 
     public UserSettings GetSettings(bool forceReload = false)
@@ -24,12 +29,11 @@ public class SettingsService
         if (_currentSettings != null && !forceReload)
             return _currentSettings;
 
-        if (File.Exists(_settingsFilePath))
+        if (AtomicFile.TryReadAllText(_settingsFilePath, out var json))
         {
             try
             {
-                var json = File.ReadAllText(_settingsFilePath);
-                _currentSettings = JsonSerializer.Deserialize<UserSettings>(json) ?? new UserSettings();
+                _currentSettings = Validate(JsonSerializer.Deserialize(json, SettingsJsonContext.Default.UserSettings));
             }
             catch
             {
@@ -44,13 +48,35 @@ public class SettingsService
         return _currentSettings;
     }
 
+    /// <summary>
+    /// Un settings.json modifié à la main ne doit produire que des codes connus :
+    /// tout code inconnu est remplacé par la valeur par défaut correspondante.
+    /// </summary>
+    private static UserSettings Validate(UserSettings? loaded)
+    {
+        var defaults = new UserSettings();
+        if (loaded == null) return defaults;
+
+        return new UserSettings
+        {
+            DefaultFrom = NormalizeCode(loaded.DefaultFrom, defaults.DefaultFrom),
+            DefaultTo = NormalizeCode(loaded.DefaultTo, defaults.DefaultTo)
+        };
+    }
+
+    private static string NormalizeCode(string? code, string fallback)
+    {
+        var normalized = code?.Trim().ToUpperInvariant();
+        return CurrencyService.IsValidCurrencyCode(normalized) ? normalized! : fallback;
+    }
+
     public async Task SaveSettingsAsync(UserSettings settings)
     {
         try
         {
             _currentSettings = settings;
-            var json = JsonSerializer.Serialize(_currentSettings, new JsonSerializerOptions { WriteIndented = true });
-            await File.WriteAllTextAsync(_settingsFilePath, json);
+            var json = JsonSerializer.Serialize(_currentSettings, SettingsJsonContext.Default.UserSettings);
+            await AtomicFile.WriteAllTextAsync(_settingsFilePath, json).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
