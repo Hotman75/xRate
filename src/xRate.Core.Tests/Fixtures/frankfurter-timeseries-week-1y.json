@@ -1,0 +1,320 @@
+[
+  {
+    "date": "2025-11-24",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1564
+  },
+  {
+    "date": "2025-12-01",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.164
+  },
+  {
+    "date": "2025-12-08",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1674
+  },
+  {
+    "date": "2025-12-15",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1734
+  },
+  {
+    "date": "2025-12-22",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1764
+  },
+  {
+    "date": "2025-12-29",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1754
+  },
+  {
+    "date": "2026-01-05",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1685
+  },
+  {
+    "date": "2026-01-12",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1647
+  },
+  {
+    "date": "2026-01-19",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1696
+  },
+  {
+    "date": "2026-01-26",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1913
+  },
+  {
+    "date": "2026-02-02",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1817
+  },
+  {
+    "date": "2026-02-09",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1876
+  },
+  {
+    "date": "2026-02-16",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1815
+  },
+  {
+    "date": "2026-02-23",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1795
+  },
+  {
+    "date": "2026-03-02",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1648
+  },
+  {
+    "date": "2026-03-09",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1572
+  },
+  {
+    "date": "2026-03-16",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1506
+  },
+  {
+    "date": "2026-03-23",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1564
+  },
+  {
+    "date": "2026-03-30",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1528
+  },
+  {
+    "date": "2026-04-06",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1635
+  },
+  {
+    "date": "2026-04-13",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1764
+  },
+  {
+    "date": "2026-04-20",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1739
+  },
+  {
+    "date": "2026-04-27",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.171
+  },
+  {
+    "date": "2026-05-04",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1735
+  },
+  {
+    "date": "2026-05-11",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.172
+  },
+  {
+    "date": "2026-05-18",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1619
+  },
+  {
+    "date": "2026-05-25",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1634
+  },
+  {
+    "date": "2026-06-01",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.163
+  },
+  {
+    "date": "2026-06-08",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1554
+  },
+  {
+    "date": "2026-06-15",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1558
+  },
+  {
+    "date": "2026-06-22",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1405
+  },
+  {
+    "date": "2026-06-29",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1416
+  },
+  {
+    "date": "2026-07-06",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.143
+  },
+  {
+    "date": "2026-07-13",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1435
+  },
+  {
+    "date": "2026-07-20",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1416
+  },
+  {
+    "date": "2026-07-27",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1427
+  },
+  {
+    "date": "2026-08-03",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1532
+  },
+  {
+    "date": "2026-08-10",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1547
+  },
+  {
+    "date": "2026-08-17",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1625
+  },
+  {
+    "date": "2026-08-24",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1658
+  },
+  {
+    "date": "2026-08-31",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1604
+  },
+  {
+    "date": "2026-09-07",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1623
+  },
+  {
+    "date": "2026-09-14",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1529
+  },
+  {
+    "date": "2026-09-21",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1435
+  },
+  {
+    "date": "2026-09-28",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1337
+  },
+  {
+    "date": "2026-10-05",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1221
+  },
+  {
+    "date": "2026-10-12",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1209
+  },
+  {
+    "date": "2026-10-19",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1227
+  },
+  {
+    "date": "2026-10-26",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1171
+  },
+  {
+    "date": "2026-11-02",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1212
+  },
+  {
+    "date": "2026-11-09",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1143
+  },
+  {
+    "date": "2026-11-16",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0999
+  },
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0959
+  }
+]

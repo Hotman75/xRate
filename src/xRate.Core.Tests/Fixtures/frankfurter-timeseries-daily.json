@@ -1,0 +1,182 @@
+[
+  {
+    "date": "2026-11-20",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83683
+  },
+  {
+    "date": "2026-11-20",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 175.11
+  },
+  {
+    "date": "2026-11-20",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0987
+  },
+  {
+    "date": "2026-11-21",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83703
+  },
+  {
+    "date": "2026-11-21",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.98
+  },
+  {
+    "date": "2026-11-21",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0986
+  },
+  {
+    "date": "2026-11-22",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83729
+  },
+  {
+    "date": "2026-11-22",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.87
+  },
+  {
+    "date": "2026-11-22",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0985
+  },
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83819
+  },
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.63
+  },
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0978
+  },
+  {
+    "date": "2026-11-24",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83661
+  },
+  {
+    "date": "2026-11-24",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.32
+  },
+  {
+    "date": "2026-11-24",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0949
+  },
+  {
+    "date": "2026-11-25",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83658
+  },
+  {
+    "date": "2026-11-25",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.49
+  },
+  {
+    "date": "2026-11-25",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0951
+  },
+  {
+    "date": "2026-11-26",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83682
+  },
+  {
+    "date": "2026-11-26",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.69
+  },
+  {
+    "date": "2026-11-26",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0967
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83572
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.85
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0969
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83551
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.87
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0969
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83546
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.89
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0969
+  }
+]

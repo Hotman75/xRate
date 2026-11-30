@@ -1,0 +1,1 @@
+Couldn't find the requested file /v1/currencies/zzz.min.json in @fawazahmed0/currency-api.

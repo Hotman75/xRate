@@ -1,0 +1,26 @@
+{
+  "iso_code": "XAU",
+  "iso_numeric": "959",
+  "name": "Gold (Troy Ounce)",
+  "symbol": "oz t",
+  "type": "metal",
+  "start_date": "1999-01-05",
+  "end_date": "2026-11-29",
+  "providers": [
+    "BCBO",
+    "BCP",
+    "BNA",
+    "BNR",
+    "BOM",
+    "CBA",
+    "CBAR",
+    "CBI",
+    "CBO",
+    "CBR",
+    "CBSL",
+    "NBM",
+    "NBP",
+    "NBU",
+    "PMA"
+  ]
+}

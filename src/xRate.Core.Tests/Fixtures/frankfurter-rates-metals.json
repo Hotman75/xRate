@@ -1,0 +1,26 @@
+[
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "XAG",
+    "rate": 0.026143
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00030537
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "XPD",
+    "rate": 0.0012529
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "XPT",
+    "rate": 0.00084332
+  }
+]

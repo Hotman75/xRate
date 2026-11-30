@@ -1,0 +1,122 @@
+[
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "AAVE",
+    "rate": 0.011932
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "ANG",
+    "rate": 1.9633
+  },
+  {
+    "date": "2026-11-30",
+    "base": "EUR",
+    "quote": "AUD",
+    "rate": 1.6499
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "BRL",
+    "rate": 6.213
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000018234
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "CAD",
+    "rate": 1.5616
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "CHF",
+    "rate": 0.91558
+  },
+  {
+    "date": "2026-11-30",
+    "base": "EUR",
+    "quote": "CNY",
+    "rate": 7.2982
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "ETH",
+    "rate": 0.00065383
+  },
+  {
+    "date": "2026-11-30",
+    "base": "EUR",
+    "quote": "EUR",
+    "rate": 1
+  },
+  {
+    "date": "2026-11-30",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.83541
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "INR",
+    "rate": 101.6
+  },
+  {
+    "date": "2026-11-30",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 174.88
+  },
+  {
+    "date": "2026-11-30",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0968
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "USDC",
+    "rate": 1.0971
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.0978
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "XAG",
+    "rate": 0.026143
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00030537
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "XPD",
+    "rate": 0.0012529
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "XPT",
+    "rate": 0.00084332
+  }
+]

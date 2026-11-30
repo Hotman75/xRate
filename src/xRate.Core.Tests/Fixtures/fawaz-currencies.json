@@ -1,0 +1,22 @@
+{
+  "eur": "Euro",
+  "usd": "US Dollar",
+  "gbp": "British Pound",
+  "jpy": "Japanese Yen",
+  "chf": "Swiss Franc",
+  "cad": "Canadian Dollar",
+  "aud": "Australian Dollar",
+  "cny": "Chinese Yuan Renminbi",
+  "inr": "Indian Rupee",
+  "brl": "Brazilian Real",
+  "xau": "Gold Ounce",
+  "xag": "Silver Ounce",
+  "xpt": "Platinum Ounce",
+  "xpd": "Palladium Ounce",
+  "btc": "Bitcoin",
+  "eth": "Ethereum",
+  "usdt": "Tether",
+  "usdc": "USDC",
+  "1inch": "1inch",
+  "eurc": ""
+}
