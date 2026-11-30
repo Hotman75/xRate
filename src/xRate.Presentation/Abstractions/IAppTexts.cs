@@ -31,6 +31,9 @@ public interface IAppTexts
     /// <summary>"Invalid expression" (source input error, unreadable expression).</summary>
     string InvalidExpression { get; }
 
+    /// <summary>"Amount too high" (source input error, amount out of limits or not finite).</summary>
+    string AmountTooHigh { get; }
+
     /// <summary>"Edit amount" (row context menu, shortcut F2).</summary>
     string EditAmount { get; }
 
@@ -98,6 +101,9 @@ public interface IAppTexts
 
     /// <summary>"Back to default pair, {from} to {to}" (announced after Reset).</summary>
     string DefaultPairRestored(string fromCode, string toCode);
+
+    /// <summary>"Can't restore the default pair: favorites are full" (Reset refused, default currency can't be added).</summary>
+    string DefaultPairFavoritesFull { get; }
 
     /// <summary>"Move up" (row context menu).</summary>
     string MoveUp { get; }

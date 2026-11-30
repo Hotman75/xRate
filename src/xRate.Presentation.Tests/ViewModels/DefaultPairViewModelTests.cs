@@ -1,4 +1,5 @@
 using xRate.Core.Currencies;
+using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
 using xRate.Presentation.Tests.Board;
@@ -130,18 +131,50 @@ public sealed class DefaultPairViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Reset_DefaultTargetNotAFavorite_FavoritesUntouched_NoAnnouncement()
+    public void Reset_DefaultTargetNotAFavorite_AddedAndSelected_Announces()
     {
-        _store.Stored = new DefaultPair(Eur, CurrencyCode.Parse("CAD"));
+        var cad = CurrencyCode.Parse("CAD");
+        _store.Stored = new DefaultPair(Eur, cad);
         using var vm = Create();
         Assert.False(vm.IsCurrentPairDefault);
 
         vm.ResetDefaultCommand.Execute(null);
 
-        Assert.Equal([Usd, Gbp, Jpy, Chf], Codes(_board.State));
-        Assert.Equal(Usd, _board.State.Selected);
+        Assert.Equal([Usd, Gbp, Jpy, Chf, cad], Codes(_board.State));
+        Assert.Equal(cad, _board.State.Selected);
+        Assert.True(vm.IsCurrentPairDefault);
+        Assert.Empty(_store.Saved);
+        Assert.Equal("Back to default pair, EUR to CAD", _announcer.Last);
+    }
+
+    [Fact]
+    public void Reset_DefaultTargetNotAFavorite_FavoritesFull_AnnouncesMessage()
+    {
+        var board = new FakeBoardController(BoardStates.Default()) { AddFavoriteResult = AddFavoriteResult.LimitReached };
+        _store.Stored = new DefaultPair(Eur, CurrencyCode.Parse("CAD"));
+        using var vm = new DefaultPairViewModel(board, _store, _announcer, EnglishAppTexts.Instance);
+
+        vm.ResetDefaultCommand.Execute(null);
+
+        Assert.Contains("AddFavorite:CAD", board.Calls);
+        Assert.DoesNotContain("Select:CAD", board.Calls);
         Assert.False(vm.IsCurrentPairDefault);
+        Assert.Equal(["Can't restore the default pair: favorites are full"], _announcer.Messages);
+    }
+
+    [Fact]
+    public async Task SetDefault_UnexpectedFailure_Caught_NoAnnouncement_Reloaded()
+    {
+        using var vm = Create();
+        _board.Select(Gbp);
+        _store.SaveFailure = new InvalidOperationException("boom");
+        int loads = _store.LoadCount;
+
+        await vm.SetDefaultCommand.ExecuteAsync(null);
+
         Assert.Empty(_announcer.Messages);
+        Assert.True(_store.LoadCount > loads);
+        Assert.Equal(new DefaultPair(Eur, Usd), vm.Default);
     }
 
     [Fact]

@@ -15,7 +15,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly IBoardController _board;
     private readonly SourceResultAnnouncer _resultAnnouncer;
+    private readonly TimeProvider _time;
+    private DateTimeOffset? _lastRefreshAttempt;
     private bool _disposed;
+
+    /// <summary>Délai minimal entre deux rafraîchissements réseau lancés par l'activation (hors ligne : Alt+Tab répétés).</summary>
+    internal static readonly TimeSpan ActivationRefreshInterval = TimeSpan.FromMinutes(1);
 
     /// <summary>
     /// Base screen (source card, favorites, sync, copy): <see cref="Chart"/>, <see cref="Picker"/>,
@@ -47,6 +52,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         _board = board ?? throw new ArgumentNullException(nameof(board));
         ArgumentNullException.ThrowIfNull(rates);
+        _time = time ?? throw new ArgumentNullException(nameof(time));
 
         CopyFeedback = new CopyFeedbackViewModel(clipboard, texts, announcer, dispatcher, time);
         Sync = new SyncStatusViewModel(
@@ -105,15 +111,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Window activated (UI thread): refreshes the rates if stale, updates "synced N min ago" and re-reads
     /// the default pair (the v1 extension may have rewritten settings.json).
+    /// At most one network refresh per <see cref="ActivationRefreshInterval"/> (offline, every Alt+Tab would retry).
+    /// Never throws: the app calls it fire-and-forget.
     /// </summary>
     public async Task OnActivatedAsync(CancellationToken ct = default)
     {
         if (_disposed) return;
-        Sync.Update();
-        DefaultPair?.Reload();
-        await _board.RefreshIfStaleAsync(ct);
-        if (_disposed) return;
-        Sync.Update();
+        try
+        {
+            Sync.Update();
+            DefaultPair?.Reload();
+
+            var now = _time.GetUtcNow();
+            if (_lastRefreshAttempt is { } last && now - last < ActivationRefreshInterval) return;
+            // Noté avant l'appel : une activation pendant l'essai, ou un essai qui lève, compte aussi.
+            // Rien de lancé (taux à jour, synchro déjà en cours) : l'essai n'est pas décompté.
+            var previous = _lastRefreshAttempt;
+            _lastRefreshAttempt = now;
+            if (!await _board.RefreshIfStaleAsync(ct)) _lastRefreshAttempt = previous;
+
+            if (_disposed) return;
+            Sync.Update();
+        }
+        catch (Exception ex)
+        {
+            // Rafraîchissement échoué ou annulé : la ligne de synchro l'affiche déjà ; rien ne doit remonter.
+            System.Diagnostics.Debug.WriteLine($"MainViewModel: activation refresh failed: {ex.Message}");
+        }
     }
 
     public void Dispose()

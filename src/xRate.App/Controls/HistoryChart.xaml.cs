@@ -1,15 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
-using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.Foundation;
-using Windows.System;
 using xRate.App.Charting;
 using xRate.Core.Charting;
 using xRate.Presentation.Formatting;
@@ -24,36 +20,33 @@ namespace xRate.App.Controls;
 /// ChartViewModel.Resize, <see cref="HoverRequested"/> to HoverAt, <see cref="HoverStep"/> to MoveHover and
 /// <see cref="HoverCleared"/> to ClearHover. Keyboard: ← → move the reading, Home / End jump to the ends,
 /// Esc clears it. Mouse, pen and touch (press and drag). Animations follow <see cref="AnimationPreference"/>.
+/// Split in partials: this file (inputs, geometry, reading, glide), HistoryChart.Input.cs (pointer, keyboard,
+/// focus), HistoryChart.Axis.cs (date axis).
 /// </summary>
+/// <remarks>
+/// <see cref="Layout"/>, <see cref="Hover"/> and <see cref="AxisLabels"/> carry .NET objects that are not WinRT
+/// types: they are plain CLR properties with a change hook, not dependency properties, so nothing is boxed into
+/// WinRT (no runtime-generated adapters, safe with PublishTrimmed / AOT). Compiled x:Bind accepts them as targets,
+/// OneWay included: the generated XamlBindingSetters assign the property directly (<c>obj.Layout = value</c>),
+/// the source's INotifyPropertyChanged drives the updates. Not usable with {Binding}, styles or animations.
+/// <see cref="HoverText"/> (string) stays a dependency property.
+/// </remarks>
 public sealed partial class HistoryChart : UserControl
 {
-    /// <summary>Identifies the <see cref="Layout"/> dependency property.</summary>
-    public static readonly DependencyProperty LayoutProperty = DependencyProperty.Register(
-        nameof(Layout), typeof(ChartLayout), typeof(HistoryChart), new PropertyMetadata(null, OnLayoutChanged));
-
-    /// <summary>Identifies the <see cref="Hover"/> dependency property (boxed <see cref="ChartHit"/> or null).</summary>
-    public static readonly DependencyProperty HoverProperty = DependencyProperty.Register(
-        nameof(Hover), typeof(object), typeof(HistoryChart), new PropertyMetadata(null, OnHoverChanged));
-
     /// <summary>Identifies the <see cref="HoverText"/> dependency property.</summary>
     public static readonly DependencyProperty HoverTextProperty = DependencyProperty.Register(
         nameof(HoverText), typeof(string), typeof(HistoryChart), new PropertyMetadata(string.Empty, OnHoverTextChanged));
-
-    /// <summary>Identifies the <see cref="AxisLabels"/> dependency property.</summary>
-    public static readonly DependencyProperty AxisLabelsProperty = DependencyProperty.Register(
-        nameof(AxisLabels), typeof(object), typeof(HistoryChart), new PropertyMetadata(null, OnAxisLabelsChanged));
 
     // Constants of the prototype (mockup: padTop 34 / padBottom 6 come with ChartPadding.HistoryChart).
     private const double HoverTop = 30, BadgeBaseline = 26, HaloSize = 18, DotSize = 11;
     private static readonly TimeSpan GlideDuration = TimeSpan.FromMilliseconds(110);
 
     private readonly ChartRevealAnimation _reveal;
-    private readonly List<TextBlock> _axisBlocks = [];
+    private ChartLayout? _layout;
+    private ChartHit? _hover;
     private bool _revealPending;
     private bool _glideEnabled;
     private bool _glideRestorePending;
-    private uint? _capturedPointerId;
-    private bool _pointerOver;
 
     public HistoryChart()
     {
@@ -76,20 +69,37 @@ public sealed partial class HistoryChart : UserControl
     public event TypedEventHandler<HistoryChart, object?>? HoverCleared;
 
     /// <summary>Geometry to draw (ChartViewModel.Layout); null or empty draws nothing. New data plays the reveal.</summary>
-    public ChartLayout? Layout { get => (ChartLayout?)GetValue(LayoutProperty); set => SetValue(LayoutProperty, value); }
+    /// <remarks>CLR property (not a dependency property), see the class remarks.</remarks>
+    public ChartLayout? Layout
+    {
+        get => _layout;
+        set
+        {
+            if (ReferenceEquals(_layout, value)) return;
+            var old = _layout;
+            _layout = value;
+            ApplyLayout(old, value);
+        }
+    }
 
     /// <summary>Point read (ChartViewModel.Hover); null hides the reading.</summary>
-    public ChartHit? Hover { get => (ChartHit?)GetValue(HoverProperty); set => SetValue(HoverProperty, value); }
+    /// <remarks>CLR property (not a dependency property), see the class remarks.</remarks>
+    public ChartHit? Hover
+    {
+        get => _hover;
+        set
+        {
+            if (Nullable.Equals(_hover, value)) return;
+            bool appearing = _hover is null;
+            _hover = value;
+            // Appearing reading: jump to its point instead of gliding from the last one.
+            if (appearing) SuspendGlide();
+            UpdateHoverVisuals();
+        }
+    }
 
     /// <summary>Bubble text "12 nov. · 1,0942" (ChartViewModel.HoverText); also the accessible help text.</summary>
     public string HoverText { get => (string)GetValue(HoverTextProperty); set => SetValue(HoverTextProperty, value); }
-
-    /// <summary>Date axis labels with their X (ChartViewModel.AxisLabels).</summary>
-    public IReadOnlyList<ChartAxisLabel>? AxisLabels
-    {
-        get => (IReadOnlyList<ChartAxisLabel>?)GetValue(AxisLabelsProperty);
-        set => SetValue(AxisLabelsProperty, value);
-    }
 
     // ---------- Lifetime ----------
 
@@ -106,9 +116,6 @@ public sealed partial class HistoryChart : UserControl
     }
 
     // ---------- Geometry ----------
-
-    private static void OnLayoutChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((HistoryChart)d).ApplyLayout(e.OldValue as ChartLayout, e.NewValue as ChartLayout);
 
     private void ApplyLayout(ChartLayout? oldLayout, ChartLayout? layout)
     {
@@ -179,14 +186,6 @@ public sealed partial class HistoryChart : UserControl
 
     // ---------- Reading ----------
 
-    private static void OnHoverChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        var chart = (HistoryChart)d;
-        // Appearing reading: jump to its point instead of gliding from the last one.
-        if (e.OldValue is null) chart.SuspendGlide();
-        chart.UpdateHoverVisuals();
-    }
-
     private static void OnHoverTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((HistoryChart)d).ApplyHoverText();
 
@@ -224,8 +223,10 @@ public sealed partial class HistoryChart : UserControl
         }
 
         AutomationProperties.SetHelpText(this, text);
-        if (text.Length > 0 && FocusState != FocusState.Unfocused)
+        // Announce keyboard steps only: mouse hover would flood the screen reader.
+        if (_announceReading && text.Length > 0 && FocusState != FocusState.Unfocused)
         {
+            _announceReading = false;
             FrameworkElementAutomationPeer.FromElement(this)?.RaiseNotificationEvent(
                 AutomationNotificationKind.ActionCompleted,
                 AutomationNotificationProcessing.MostRecent,
@@ -265,145 +266,5 @@ public sealed partial class HistoryChart : UserControl
             _glideRestorePending = false;
             SetGlide(AnimationPreference.IsEnabled);
         });
-    }
-
-    // ---------- Pointer (mouse, pen, touch) ----------
-
-    private void Plot_PointerPressed(object sender, PointerRoutedEventArgs e)
-    {
-        if (e.Pointer.PointerDeviceType != PointerDeviceType.Mouse && Plot.CapturePointer(e.Pointer))
-            _capturedPointerId = e.Pointer.PointerId;
-        RequestHoverAt(e);
-    }
-
-    private void Plot_PointerMoved(object sender, PointerRoutedEventArgs e)
-    {
-        // Touch / pen read only while pressed (dragging); the mouse reads on hover.
-        if (e.Pointer.PointerDeviceType != PointerDeviceType.Mouse && _capturedPointerId != e.Pointer.PointerId) return;
-        RequestHoverAt(e);
-    }
-
-    private void Plot_PointerReleased(object sender, PointerRoutedEventArgs e)
-    {
-        if (_capturedPointerId == e.Pointer.PointerId) Plot.ReleasePointerCapture(e.Pointer);
-    }
-
-    private void Plot_PointerExited(object sender, PointerRoutedEventArgs e)
-    {
-        if (_capturedPointerId == e.Pointer.PointerId) return; // dragging outside keeps the reading
-        ClearReading();
-    }
-
-    private void Plot_PointerEnded(object sender, PointerRoutedEventArgs e)
-    {
-        if (_capturedPointerId != e.Pointer.PointerId) return;
-        _capturedPointerId = null;
-        ClearReading();
-    }
-
-    private void RequestHoverAt(PointerRoutedEventArgs e)
-    {
-        if (Layout is not { IsEmpty: false }) return;
-        double x = Math.Clamp(e.GetCurrentPoint(Plot).Position.X, 0, Plot.ActualWidth);
-        HoverRequested?.Invoke(this, x);
-        e.Handled = true;
-    }
-
-    private void ClearReading()
-    {
-        if (Hover is not null) HoverCleared?.Invoke(this, null);
-    }
-
-    // ---------- Keyboard ----------
-
-    protected override void OnKeyDown(KeyRoutedEventArgs e)
-    {
-        if (Layout is { IsEmpty: false } layout)
-        {
-            switch (e.Key)
-            {
-                case VirtualKey.Left:
-                    HoverStep?.Invoke(this, -1);
-                    e.Handled = true;
-                    break;
-                case VirtualKey.Right:
-                    HoverStep?.Invoke(this, 1);
-                    e.Handled = true;
-                    break;
-                case VirtualKey.Home:
-                    HoverRequested?.Invoke(this, layout.Samples[0].Position.X);
-                    e.Handled = true;
-                    break;
-                case VirtualKey.End:
-                    HoverRequested?.Invoke(this, layout.Samples[^1].Position.X);
-                    e.Handled = true;
-                    break;
-                case VirtualKey.Escape when Hover is not null:
-                    HoverCleared?.Invoke(this, null);
-                    e.Handled = true;
-                    break;
-            }
-        }
-        if (!e.Handled) base.OnKeyDown(e);
-    }
-
-    protected override void OnLostFocus(RoutedEventArgs e)
-    {
-        base.OnLostFocus(e);
-        // A mouse still over the chart keeps its reading; keyboard / touch readings end with the focus.
-        if (_capturedPointerId is null && !_pointerOver) ClearReading();
-    }
-
-    protected override void OnPointerEntered(PointerRoutedEventArgs e)
-    {
-        base.OnPointerEntered(e);
-        _pointerOver = true;
-    }
-
-    protected override void OnPointerExited(PointerRoutedEventArgs e)
-    {
-        base.OnPointerExited(e);
-        _pointerOver = false;
-    }
-
-    // ---------- Axis ----------
-
-    private static void OnAxisLabelsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((HistoryChart)d).BuildAxis();
-
-    private void BuildAxis()
-    {
-        var labels = AxisLabels ?? [];
-        var style = (Style)Resources["AxisLabelStyle"];
-        while (_axisBlocks.Count < labels.Count)
-        {
-            var block = new TextBlock { Style = style, HorizontalAlignment = HorizontalAlignment.Left };
-            block.SizeChanged += (_, _) => PlaceAxisLabels();
-            _axisBlocks.Add(block);
-            Axis.Children.Add(block);
-        }
-        for (int i = 0; i < _axisBlocks.Count; i++)
-        {
-            bool used = i < labels.Count;
-            _axisBlocks[i].Text = used ? labels[i].Text : string.Empty;
-            _axisBlocks[i].Visibility = used ? Visibility.Visible : Visibility.Collapsed;
-        }
-        PlaceAxisLabels();
-    }
-
-    private void Axis_SizeChanged(object sender, SizeChangedEventArgs e) => PlaceAxisLabels();
-
-    /// <summary>Each label centered on its X, kept inside the axis (first and last stick to the edges).</summary>
-    private void PlaceAxisLabels()
-    {
-        var labels = AxisLabels ?? [];
-        double width = Axis.ActualWidth;
-        for (int i = 0; i < labels.Count && i < _axisBlocks.Count; i++)
-        {
-            var block = _axisBlocks[i];
-            double bw = block.ActualWidth;
-            double x = Math.Clamp(labels[i].X - bw / 2, 0, Math.Max(0, width - bw));
-            block.Translation = new Vector3((float)Math.Round(x), 0, 0);
-        }
     }
 }

@@ -31,11 +31,21 @@ internal sealed class FakePreferencesService : IPreferencesService
             SaveStarted.TrySetResult();
             await gate.ConfigureAwait(false);
         }
+        if (SaveFailure is { } failure) throw failure;
         SaveCount++;
         Saved.Add(p);
         Current = p;
-        Changed?.Invoke(this, EventArgs.Empty);
+        if (RaiseChangedOnSave) Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Exception levée par SaveAsync (fichier verrouillé…) ; null = succès.</summary>
+    public Exception? SaveFailure { get; set; }
+
+    /// <summary>False : SaveAsync ne lève pas Changed (service qui ignore ses propres écritures).</summary>
+    public bool RaiseChangedOnSave { get; set; } = true;
+
+    /// <summary>Simule une modification externe pas encore signalée (Changed non levé).</summary>
+    public void ReplaceSilently(AppPreferences p) => Current = p;
 
     /// <summary>Simule une modification externe (autre process) : remplace Current et lève Changed.</summary>
     public void ReplaceExternally(AppPreferences p)

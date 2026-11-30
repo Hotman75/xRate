@@ -44,6 +44,8 @@ public sealed partial class RoundFlag : Grid
     private double _lastScale;
     private Uri? _shownUri;
 
+    private bool _attached;
+
     public RoundFlag()
     {
         IsHitTestVisible = false;
@@ -69,22 +71,49 @@ public sealed partial class RoundFlag : Grid
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        Detach();
-        _observedRoot = XamlRoot;
-        if (_observedRoot is not null) _observedRoot.Changed += OnXamlRootChanged;
-        FlagImageCache.SourceFailed += OnSourceFailed;
+        Attach();
         UpdateRing();
         Refresh();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e) => Detach();
+    // In a virtualized list a recycled element can get its next Loaded before the previous Unloaded: still loaded
+    // then, so the subscriptions stay (Attach is idempotent, a duplicate Loaded adds nothing).
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) Detach();
+    }
+
+    /// <summary>Idempotent: static events subscribed once; the observed XamlRoot follows the current one.</summary>
+    private void Attach()
+    {
+        if (!ReferenceEquals(_observedRoot, XamlRoot))
+        {
+            if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
+            _observedRoot = XamlRoot;
+            if (_observedRoot is not null) _observedRoot.Changed += OnXamlRootChanged;
+        }
+        if (_attached) return;
+        _attached = true;
+        FlagImageCache.SourceFailed += OnSourceFailed;
+        HighContrastWatcher.Changed += OnHighContrastChanged;
+    }
 
     private void Detach()
     {
         if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
         _observedRoot = null;
+        if (!_attached) return;
+        _attached = false;
         FlagImageCache.SourceFailed -= OnSourceFailed;
+        HighContrastWatcher.Changed -= OnHighContrastChanged;
     }
+
+    // Contrast theme on / off (may not raise ActualThemeChanged; raised off the UI thread).
+    private void OnHighContrastChanged(object? sender, EventArgs e) =>
+        DispatcherQueue?.TryEnqueue(() =>
+        {
+            if (_attached) UpdateRing();
+        });
 
     // Display or scale change: rasterize again at the new physical size.
     private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)

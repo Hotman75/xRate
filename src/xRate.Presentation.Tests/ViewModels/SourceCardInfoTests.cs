@@ -187,6 +187,19 @@ public class SourceCardInfoTests
     }
 
     [Fact]
+    public void AmountTooHigh_LocalizedMessage()
+    {
+        using var c = new Context();
+
+        c.Board.Publish(c.Board.State with
+        {
+            SourceText = "1e99", Amount = null, Error = "x", ErrorKind = BoardInputError.AmountTooHigh,
+        });
+
+        Assert.Equal("Amount too high", c.Vm.ErrorText); // IAppTexts.AmountTooHigh, pas le texte du contrôleur
+    }
+
+    [Fact]
     public void InvalidExpression_LocalizedMessage()
     {
         using var c = new Context();

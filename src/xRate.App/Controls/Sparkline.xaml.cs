@@ -14,16 +14,14 @@ namespace xRate.App.Controls;
 /// </summary>
 public sealed partial class Sparkline : UserControl
 {
-    /// <summary>Identifies the <see cref="Series"/> dependency property.</summary>
-    public static readonly DependencyProperty SeriesProperty = DependencyProperty.Register(
-        nameof(Series), typeof(RateSeries), typeof(Sparkline), new PropertyMetadata(null, OnChanged));
-
     /// <summary>Identifies the <see cref="Trend"/> dependency property.</summary>
     public static readonly DependencyProperty TrendProperty = DependencyProperty.Register(
         nameof(Trend), typeof(TrendDirection), typeof(Sparkline), new PropertyMetadata(TrendDirection.Flat, OnChanged));
 
     /// <summary>Margins of the curve inside the control (room for the 1.5 px round caps), as in the prototype.</summary>
     private static readonly ChartPadding s_padding = new(1, 2, 1, 2);
+
+    private RateSeries? _series;
 
     public Sparkline()
     {
@@ -32,7 +30,21 @@ public sealed partial class Sparkline : UserControl
     }
 
     /// <summary>Rate series to draw (FavoriteRowViewModel.Sparkline); null draws nothing.</summary>
-    public RateSeries? Series { get => (RateSeries?)GetValue(SeriesProperty); set => SetValue(SeriesProperty, value); }
+    /// <remarks>
+    /// Plain CLR property, not a dependency property: RateSeries is a .NET object, not a WinRT type, and would be
+    /// boxed through a runtime-generated adapter (fragile with PublishTrimmed / AOT). Compiled x:Bind accepts it as a
+    /// target, OneWay included (the generated setter assigns <c>obj.Series = value</c>); not usable with {Binding}.
+    /// </remarks>
+    public RateSeries? Series
+    {
+        get => _series;
+        set
+        {
+            if (ReferenceEquals(_series, value)) return;
+            _series = value;
+            Redraw();
+        }
+    }
 
     /// <summary>Direction of the change (FavoriteRowViewModel.Trend): selects the stroke color.</summary>
     public TrendDirection Trend { get => (TrendDirection)GetValue(TrendProperty); set => SetValue(TrendProperty, value); }

@@ -23,6 +23,7 @@ public class EnglishAppTextsTests
         Assert.Equal("Invalid amount", _texts.InvalidAmount);
         Assert.Equal("Can't divide by zero", _texts.DivisionByZero);
         Assert.Equal("Invalid expression", _texts.InvalidExpression);
+        Assert.Equal("Amount too high", _texts.AmountTooHigh);
     }
 
     [Fact]
@@ -83,5 +84,6 @@ public class EnglishAppTextsTests
         Assert.Equal("Reset to default pair", _texts.ResetDefaultPair);
         Assert.Equal("EUR to USD saved as default pair", _texts.DefaultPairSaved("EUR", "USD"));
         Assert.Equal("Back to default pair, EUR to USD", _texts.DefaultPairRestored("EUR", "USD"));
+        Assert.Equal("Can't restore the default pair: favorites are full", _texts.DefaultPairFavoritesFull);
     }
 }

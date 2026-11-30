@@ -7,7 +7,7 @@ namespace xRate.App.Controls;
 /// Resolves a theme resource of the application (Themes/Tokens.xaml ThemeDictionaries) for the theme of an
 /// element, for controls built in code where <c>{ThemeResource}</c> is not available. Searches merged
 /// dictionaries recursively; the "HighContrast" dictionary wins when Windows contrast themes are on.
-/// Callers re-resolve on <see cref="FrameworkElement.ActualThemeChanged"/>.
+/// Callers re-resolve on <see cref="FrameworkElement.ActualThemeChanged"/> and <see cref="HighContrastWatcher.Changed"/>.
 /// </summary>
 internal static class ThemeResourceLookup
 {

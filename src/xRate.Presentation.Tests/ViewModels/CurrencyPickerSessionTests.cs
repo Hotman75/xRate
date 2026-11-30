@@ -164,6 +164,52 @@ public sealed class CurrencyPickerSessionTests : IDisposable
     }
 
     [Fact]
+    public void TypingWhileAdding_ResultsNotRecreated()
+    {
+        var board = _ctx.Create();
+        using var session = Create(board);
+        session.OpenForAdd();
+        var results = _picker.Results;
+
+        board.SetSourceText("42");
+        board.SetSourceText("420");
+
+        Assert.Same(results, _picker.Results);
+    }
+
+    [Fact]
+    public void OpenForSource_ComputesResultsOnce()
+    {
+        var board = _ctx.Create();
+        using var session = Create(board);
+        _picker.SearchText = "dollar";
+        _picker.KindFilter = CurrencyKind.Fiat;
+        int computed = 0;
+        _picker.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CurrencyPickerViewModel.Results)) computed++;
+        };
+
+        session.OpenForSource();
+
+        Assert.Equal(1, computed);
+        Assert.Equal(7, _picker.Results.Count);
+    }
+
+    [Fact]
+    public void ChangeSource_CurrentSource_ClosesWithoutChange()
+    {
+        var board = new FakeBoardController(BoardStates.Default());
+        using var session = Create(board);
+        session.OpenForSource();
+
+        _picker.ChooseCommand.Execute(Pick(_picker, board.State.Source.Value));
+
+        Assert.DoesNotContain(board.Calls, c => c.StartsWith("SetSource", StringComparison.Ordinal));
+        Assert.False(session.IsOpen);
+    }
+
+    [Fact]
     public void Dispose_StopsListening()
     {
         var board = new FakeBoardController(BoardStates.Default());

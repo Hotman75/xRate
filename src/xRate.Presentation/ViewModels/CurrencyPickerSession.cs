@@ -72,8 +72,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     public void OpenForSource()
     {
         if (_disposed) return;
-        Open(CurrencyPickerMode.ChangeSource);
-        Picker.SetExcluded(null);
+        Open(CurrencyPickerMode.ChangeSource, excluded: null);
     }
 
     /// <summary>
@@ -83,8 +82,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     public bool OpenForAdd()
     {
         if (_disposed) return false;
-        Open(CurrencyPickerMode.AddFavorite);
-        ApplyExclusions();
+        Open(CurrencyPickerMode.AddFavorite, CurrentExclusions());
         if (!IsFavoritesLimitReached) return true;
 
         ShowLimitMessage();
@@ -97,7 +95,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
         if (!IsOpen) return;
         IsOpen = false;
         Message = null;
-        Picker.SetExcluded(null);
+        if (Picker.Excluded.Count > 0) Picker.SetExcluded(null);
         Closed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -109,11 +107,12 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
         _board.StateChanged -= OnBoardStateChanged;
     }
 
-    private void Open(CurrencyPickerMode mode)
+    /// <summary>Recherche et filtre effacés, exclusions appliquées : un seul calcul des résultats.</summary>
+    private void Open(CurrencyPickerMode mode, IReadOnlyCollection<CurrencyCode>? excluded)
     {
         Mode = mode;
         Message = null;
-        Picker.ResetCommand.Execute(null);
+        Picker.ResetAndExclude(excluded);
         IsOpen = true;
     }
 
@@ -123,7 +122,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
 
         if (Mode == CurrencyPickerMode.ChangeSource)
         {
-            _board.SetSource(currency.Code);
+            SourceChange.Apply(_board, currency.Code);
             Close();
             return;
         }
@@ -141,15 +140,27 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     private void OnBoardStateChanged(object? sender, EventArgs e)
     {
         OnPropertyChanged(nameof(IsFavoritesLimitReached));
-        if (IsOpen && IsAddMode) ApplyExclusions();
+        if (IsOpen && IsAddMode) ApplyExclusionsIfChanged();
     }
 
-    private void ApplyExclusions()
+    /// <summary>
+    /// Suit la source et les favorites pendant l'ajout. Le tableau publie à chaque frappe : les résultats
+    /// ne sont recréés (défilement et sélection perdus) que si l'ensemble des exclusions a changé.
+    /// </summary>
+    private void ApplyExclusionsIfChanged()
+    {
+        var excluded = CurrentExclusions();
+        if (excluded.SetEquals(Picker.Excluded)) return;
+        Picker.SetExcluded(excluded);
+    }
+
+    /// <summary>Source et favorites présentes (masquées en mode ajout).</summary>
+    private HashSet<CurrencyCode> CurrentExclusions()
     {
         var state = _board.State;
-        var excluded = new List<CurrencyCode>(state.Quotes.Count + 1) { state.Source };
+        var excluded = new HashSet<CurrencyCode>(state.Quotes.Count + 1) { state.Source };
         foreach (var quote in state.Quotes) excluded.Add(quote.Currency.Code);
-        Picker.SetExcluded(excluded);
+        return excluded;
     }
 
     private void ShowLimitMessage()

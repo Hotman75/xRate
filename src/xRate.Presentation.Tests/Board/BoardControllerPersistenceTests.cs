@@ -131,6 +131,54 @@ public class BoardControllerPersistenceTests
         Assert.Equal("42", ctx.Preferences.Current.LastAmountText);
     }
 
+    [Fact]
+    public async Task AddRefusedByFile_NoChanged_DisplayResyncedWhenWriteEnds()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        ctx.Preferences.RaiseChangedOnSave = false;
+        Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad));
+
+        // Fichier rempli entre-temps (autre process, Changed pas encore reçu) : l'ajout y est refusé.
+        List<string> full = ["USD", "GBP", "JPY", "AUD", "SEK", "PLN", "BRL", "INR", "SGD", "THB", "KRW", "CHF"];
+        ctx.Preferences.ReplaceSilently(External(full));
+        await ctx.Updater.FlushAsync();
+
+        Assert.Equal(full, ctx.Preferences.Current.Favorites);
+        Assert.Equal(full, Codes(board.State).Select(c => c.Value));
+    }
+
+    [Fact]
+    public async Task MoveRefusedByFile_NoChanged_DisplayResyncedWhenWriteEnds()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        ctx.Preferences.RaiseChangedOnSave = false;
+        Assert.True(board.MoveFavorite(0, 3)); // GBP, JPY, CHF, USD
+
+        // USD retirée du fichier entre-temps : le déplacement y est refusé.
+        ctx.Preferences.ReplaceSilently(External(["GBP", "JPY", "CHF"]));
+        await ctx.Updater.FlushAsync();
+
+        Assert.Equal([Gbp, Jpy, Chf], Codes(board.State));
+    }
+
+    [Fact]
+    public async Task FavoritesWriteFails_DisplayResyncedOnFile()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        ctx.Preferences.SaveFailure = new IOException("locked");
+
+        Assert.True(board.RemoveFavorite(Usd));
+        Assert.Equal([Gbp, Jpy, Chf], Codes(board.State));
+        await ctx.Updater.FlushAsync();
+
+        // Rien n'a été écrit : USD revient, comme dans le fichier.
+        Assert.Equal(["USD", "GBP", "JPY", "CHF"], ctx.Preferences.Current.Favorites);
+        Assert.Equal([Usd, Gbp, Jpy, Chf], Codes(board.State));
+    }
+
     private static AppPreferences External(List<string> favorites) => new()
     {
         SourceCurrency = "EUR",

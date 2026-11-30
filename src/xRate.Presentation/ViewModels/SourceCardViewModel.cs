@@ -81,13 +81,12 @@ public sealed partial class SourceCardViewModel : ObservableObject
         _board.SetSourceText(text);
     }
 
-    /// <summary>Changes the source currency (picker). Choosing the current source does nothing.</summary>
+    /// <summary>
+    /// Changes the source currency. Choosing the current source does nothing.
+    /// Same code as the currency picker (<see cref="CurrencyPickerSession"/>, through <see cref="SourceChange"/>).
+    /// </summary>
     [RelayCommand]
-    public void ChangeSource(CurrencyCode code)
-    {
-        if (code == Code) return;
-        _board.SetSource(code);
-    }
+    public void ChangeSource(CurrencyCode code) => SourceChange.Apply(_board, code);
 
     /// <summary>Swaps the source and the selected currency.</summary>
     [RelayCommand]

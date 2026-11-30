@@ -57,6 +57,11 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private int _writesInFlight;
     private bool _preferencesChangeDeferred;
 
+    // 1 quand le fichier a refusé une de nos mutations de favorites (ajout, déplacement) : l'écriture peut alors
+    // ne lever aucun Changed, et l'affichage serait décalé. Positionné par la mutation (thread de l'updater),
+    // consommé par EndWrite qui recale l'affichage sur le fichier.
+    private int _favoritesPersistRejected;
+
     // 1 pendant un RefreshAsync (RefreshIfStaleAsync ne relance pas).
     private int _refreshing;
 
@@ -406,7 +411,12 @@ public sealed partial class BoardController : IBoardController, IDisposable
                 {
                     System.Diagnostics.Debug.WriteLine($"BoardController: preferences update failed: {t.Exception?.GetBaseException().Message}");
                 }
-                if (state is BoardController controller) controller.EndWrite();
+                if (state is BoardController controller)
+                {
+                    // Favorites non écrites (fichier verrouillé, accès refusé…) : l'affichage est recalé sur le fichier.
+                    if (t.IsFaulted) controller.MarkFavoritesPersistRejected();
+                    controller.EndWrite();
+                }
             },
             changesFavorites ? this : null,
             CancellationToken.None,
@@ -424,11 +434,19 @@ public sealed partial class BoardController : IBoardController, IDisposable
         if (Interlocked.Decrement(ref _writesInFlight) > 0) return;
         RunOnUi(() =>
         {
-            if (_disposed || Volatile.Read(ref _writesInFlight) > 0 || !_preferencesChangeDeferred) return;
+            if (_disposed || Volatile.Read(ref _writesInFlight) > 0) return;
+            bool rejected = Interlocked.Exchange(ref _favoritesPersistRejected, 0) != 0;
+            if (!_preferencesChangeDeferred && !rejected) return;
             _preferencesChangeDeferred = false;
             SyncFavoritesFromPreferences();
         });
     }
+
+    /// <summary>
+    /// Mutation de favorites refusée par le fichier (modifié entre-temps) : la fin de l'écriture recalera
+    /// l'affichage sur les préférences, même si aucun Changed n'est levé. Appelé depuis la mutation.
+    /// </summary>
+    private void MarkFavoritesPersistRejected() => Volatile.Write(ref _favoritesPersistRejected, 1);
 
     // ---- Courbes 7 jours ----
 

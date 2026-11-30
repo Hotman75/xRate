@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Currencies;
+using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
 
@@ -11,8 +12,10 @@ namespace xRate.Presentation.ViewModels;
 /// (MainWindow : SetDefaultButton / ResetDefaultButton / CheckDefaultStatus) :
 /// <list type="bullet">
 /// <item>Set : écrit la paire courante (source → favorite sélectionnée, sinon la 1re) comme paire par défaut ;</item>
-/// <item>Reset : revient à la paire par défaut enregistrée (source, puis sélection), sans écrire le fichier
-/// ni ajouter / retirer de favorite ; la source redevient pilote du montant ;</item>
+/// <item>Reset : revient à la paire par défaut enregistrée (source, puis sélection) sans écrire settings.json.
+/// Le changement de source peut échanger l'ancienne source avec une favorite (comme Swap) ; une devise par défaut
+/// absente des favorites y est ajoutée si la limite le permet, sinon un message l'explique ;
+/// la source redevient pilote du montant ;</item>
 /// <item>les deux commandes ne sont actives que si la paire courante n'est pas déjà la paire par défaut.</item>
 /// </list>
 /// La paire enregistrée est relue à chaque activation (<see cref="Reload"/>) : l'extension v1 peut l'avoir changée.
@@ -75,9 +78,11 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         {
             await _store.SaveAsync(pair);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
-            // Non enregistrée : on garde ce qui est réellement sur le disque, sans annonce trompeuse.
+            // Non enregistrée (quelle qu'en soit la cause : commande asynchrone, rien ne doit remonter) :
+            // on garde ce qui est réellement sur le disque, sans annonce trompeuse.
+            System.Diagnostics.Debug.WriteLine($"DefaultPairViewModel: default pair not saved: {ex.Message}");
             Reload();
             return;
         }
@@ -91,8 +96,11 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
     private bool CanSetDefault() => !IsCurrentPairDefault && CurrentPair is not null;
 
     /// <summary>
-    /// « Reset to default pair » : remet la source par défaut, sélectionne la devise par défaut si elle est
-    /// parmi les favorites, et rend la main à la source (v1.1 : <c>_isFromActive = true</c>).
+    /// « Reset to default pair » : remet la source par défaut (settings.json n'est pas écrit ; comme Swap,
+    /// <see cref="IBoardController.SetSource"/> peut échanger l'ancienne source avec une favorite), puis sélectionne
+    /// la devise par défaut. Absente des favorites, elle y est ajoutée (<see cref="IBoardController.AddFavorite"/>)
+    /// si la limite le permet ; sinon <see cref="IAppTexts.DefaultPairFavoritesFull"/> est annoncé.
+    /// Rend enfin la main à la source (v1.1 : <c>_isFromActive = true</c>).
     /// Annonce le retour seulement si la paire affichée est bien la paire par défaut.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanResetDefault))]
@@ -101,6 +109,12 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         var target = Default;
 
         if (_board.State.Source != target.From) _board.SetSource(target.From);
+
+        bool favoritesFull = false;
+        if (!ContainsFavorite(_board.State, target.To) && target.To != _board.State.Source)
+        {
+            favoritesFull = _board.AddFavorite(target.To) == AddFavoriteResult.LimitReached;
+        }
         if (ContainsFavorite(_board.State, target.To)) _board.Select(target.To);
 
         // Source inchangée mais une ligne épinglée pilotait : la source redevient pilote.
@@ -109,6 +123,8 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         UpdateStatus();
         if (IsCurrentPairDefault)
             _announcer.Announce(_texts.DefaultPairRestored(target.From.Value, target.To.Value));
+        else if (favoritesFull)
+            _announcer.Announce(_texts.DefaultPairFavoritesFull);
     }
 
     private bool CanResetDefault() => !IsCurrentPairDefault;

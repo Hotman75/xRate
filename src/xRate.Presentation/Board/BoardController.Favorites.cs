@@ -30,8 +30,9 @@ public sealed partial class BoardController
             var added = manager.Add(value);
             if (added != AddFavoriteResult.Added)
             {
-                // Fichier modifié entre-temps (limite atteinte, doublon…) : l'affichage sera recalé au prochain Changed.
+                // Fichier modifié entre-temps (limite atteinte, doublon…) : l'affichage est recalé à la fin de l'écriture.
                 System.Diagnostics.Debug.WriteLine($"BoardController: favorite {value} not persisted ({added}).");
+                MarkFavoritesPersistRejected();
             }
             if (selectNew) manager.Select(value);
         });
@@ -64,8 +65,8 @@ public sealed partial class BoardController
             manager.Remove(removed);
             if (selected is not null) manager.Select(selected);
         });
+        // Les courbes déjà chargées couvrent les favorites restantes : rien à recharger.
         Publish();
-        StartSparklines();
         return true;
     }
 
@@ -82,7 +83,10 @@ public sealed partial class BoardController
         // Persisté par code (l'index affiché peut différer de celui du fichier si ce dernier contient des entrées écartées).
         string moved = item.Code.Value;
         string? anchor = toIndex > 0 ? _favorites[toIndex - 1].Code.Value : null;
-        PersistFavorites(p => MoveAfter(new FavoritesManager(p), moved, anchor));
+        PersistFavorites(p =>
+        {
+            if (!MoveAfter(new FavoritesManager(p), moved, anchor)) MarkFavoritesPersistRejected();
+        });
         Publish();
         return true;
     }
@@ -112,29 +116,34 @@ public sealed partial class BoardController
         SelectedFavorite = _selected?.Value,
     };
 
-    /// <summary>Place <paramref name="moved"/> juste après <paramref name="anchor"/> (en tête si null).</summary>
-    private static void MoveAfter(FavoritesManager manager, string moved, string? anchor)
+    /// <summary>
+    /// Place <paramref name="moved"/> juste après <paramref name="anchor"/> (en tête si null).
+    /// False si le fichier ne permet pas le déplacement (devise ou ancre absente, index refusé).
+    /// </summary>
+    private static bool MoveAfter(FavoritesManager manager, string moved, string? anchor)
     {
         var list = manager.Favorites;
         int from = IndexOfCode(list, moved);
         if (from < 0)
         {
             System.Diagnostics.Debug.WriteLine($"BoardController: move of {moved} not persisted (absent from preferences).");
-            return;
+            return false;
         }
 
         int anchorIndex = anchor is null ? -1 : IndexOfCode(list, anchor);
         if (anchor is not null && anchorIndex < 0)
         {
             System.Diagnostics.Debug.WriteLine($"BoardController: move of {moved} not persisted (anchor {anchor} absent).");
-            return;
+            return false;
         }
 
         int to = anchorIndex < from ? anchorIndex + 1 : anchorIndex;
         if (!manager.Move(from, to))
         {
             System.Diagnostics.Debug.WriteLine($"BoardController: move of {moved} to {to} refused.");
+            return false;
         }
+        return true;
     }
 
     private static int IndexOfCode(IReadOnlyList<string> list, string code)

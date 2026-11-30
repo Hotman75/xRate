@@ -118,6 +118,91 @@ public sealed class ChartViewModelTextTests : IDisposable
     }
 
     [Fact]
+    public async Task BoardRepublished_SamePair_OnlyRateTextsUpdated()
+    {
+        _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1, 1.2);
+        using var vm = Create();
+        await vm.LoadAsync();
+        var labels = vm.AxisLabels;
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        _board.Publish(_board.State with { SourceText = "42", Amount = 42 }); // frappe : même taux
+        Assert.Empty(changed);
+
+        _board.Publish(State(Eur, null, ("USD", 1.2), ("GBP", 0.85))); // nouveau taux
+        Assert.Same(labels, vm.AxisLabels);
+        Assert.Subset(
+            new HashSet<string?> { nameof(ChartViewModel.CurrentRate), nameof(ChartViewModel.RateText), nameof(ChartViewModel.AccessibleSummary) },
+            changed.ToHashSet());
+        Assert.Equal("1.2000", vm.RateText);
+    }
+
+    [Fact]
+    public async Task RangeChanged_AxisKeepsDisplayedLayoutPatternUntilReloaded()
+    {
+        _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1, 1.2);
+        _history.Add("EUR", "USD", HistoryRange.Year, 1.0, 1.1);
+        using var vm = Create();
+        await vm.LoadAsync();
+        var monthLabels = vm.AxisLabels;
+        Assert.Equal("Nov 1", monthLabels[0].Text);
+
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _history.Gate = gate;
+        vm.HoverIndex(1);
+        string summary = vm.AccessibleSummary;
+        string hover = vm.HoverText;
+        var select = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Year);
+
+        // Série du mois encore affichée : graduations, bulle et résumé la décrivent toujours.
+        Assert.Same(monthLabels, vm.AxisLabels);
+        Assert.Equal(summary, vm.AccessibleSummary);
+        Assert.Contains("1 month", vm.AccessibleSummary, StringComparison.Ordinal);
+        Assert.Equal(hover, vm.HoverText);
+
+        gate.SetResult();
+        await select;
+        // Le Changed des préférences a relancé le chargement : on attend sa fin (continuations asynchrones).
+        await WaitLoadedAsync(vm, () => !ReferenceEquals(vm.AxisLabels, monthLabels));
+        Assert.NotEmpty(vm.AxisLabels);
+        Assert.All(vm.AxisLabels, l => Assert.Equal("Nov", l.Text));
+        Assert.Contains("1 year", vm.AccessibleSummary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RangeBackAndForth_BeforeLoadEnds_PendingSeriesDiscarded()
+    {
+        _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1, 1.2);
+        _history.Add("EUR", "USD", HistoryRange.Year, 1.0, 1.1);
+        using var vm = Create();
+        await vm.LoadAsync();
+        var monthSeries = vm.Series;
+
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _history.Gate = gate;
+        var toYear = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Year); // A → B, chargement en attente
+        var toMonth = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Month); // B → A avant la fin
+        Assert.False(vm.IsLoading);
+
+        gate.SetResult();
+        await toYear;
+        await toMonth;
+        await Task.Delay(50, TestContext.Current.CancellationToken); // continuations asynchrones du chargement abandonné
+
+        Assert.Equal(HistoryRange.Month, vm.Range);
+        Assert.Same(monthSeries, vm.Series);
+        Assert.Equal("Nov 1", vm.AxisLabels[0].Text);
+        Assert.Contains("1 month", vm.AccessibleSummary, StringComparison.Ordinal);
+    }
+
+    private static async Task WaitLoadedAsync(ChartViewModel vm, Func<bool> done)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        for (int i = 0; i < 200 && (vm.IsLoading || !done()); i++) await Task.Delay(10, ct);
+    }
+
+    [Fact]
     public void SelectionChanged_PairTextFollows()
     {
         using var vm = Create();

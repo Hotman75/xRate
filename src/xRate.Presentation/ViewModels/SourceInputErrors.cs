@@ -8,12 +8,10 @@ namespace xRate.Presentation.ViewModels;
 /// </summary>
 internal static class SourceInputErrors
 {
-    /// <summary>"Can't divide by zero" (référence anglaise de <see cref="IAppTexts.DivisionByZero"/>).</summary>
-    public const string DivisionByZeroText = "Can't divide by zero";
-
     /// <summary>
-    /// Texte localisé pour une division par zéro ou une expression illisible ; sinon <see cref="BoardState.Error"/>
-    /// (« Amount too high », fourni par le contrôleur). Null sans erreur ou quand une ligne pilote.
+    /// Texte localisé selon la cause (montant trop élevé, division par zéro, expression illisible) ;
+    /// sans cause qualifiée, <see cref="BoardState.Error"/> tel que fourni par le contrôleur.
+    /// Null sans erreur ou quand une ligne pilote.
     /// </summary>
     public static string? MessageOf(BoardState state, IAppTexts texts)
     {
@@ -23,6 +21,7 @@ internal static class SourceInputErrors
 
         return state.ErrorKind switch
         {
+            BoardInputError.AmountTooHigh => texts.AmountTooHigh,
             BoardInputError.DivisionByZero => texts.DivisionByZero,
             BoardInputError.InvalidExpression => texts.InvalidExpression,
             _ => state.Error,

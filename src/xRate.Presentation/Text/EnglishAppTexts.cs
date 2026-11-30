@@ -26,6 +26,8 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string InvalidExpression => "Invalid expression";
 
+    public string AmountTooHigh => "Amount too high";
+
     public string EditAmount => "Edit amount";
 
     public string CopyAmount => "Copy amount";
@@ -91,6 +93,8 @@ public sealed class EnglishAppTexts : IAppTexts
     public string DefaultPairSaved(string fromCode, string toCode) => $"{fromCode} to {toCode} saved as default pair";
 
     public string DefaultPairRestored(string fromCode, string toCode) => $"Back to default pair, {fromCode} to {toCode}";
+
+    public string DefaultPairFavoritesFull => "Can't restore the default pair: favorites are full";
 
     public string MoveUp => "Move up";
 

@@ -356,6 +356,20 @@ public class BoardControllerCommandTests
     }
 
     [Fact]
+    public void Sparklines_RemoveFavorite_KeepsLoadedCurves()
+    {
+        using var ctx = new BoardTestContext();
+        ctx.History.Sparklines["USD"] = Series(Eur, Usd, 1.0, 1.02, 1.05, 1.1);
+        var board = ctx.Create();
+        Assert.Equal(1, ctx.History.SparklineRequests);
+
+        Assert.True(board.RemoveFavorite(Gbp));
+
+        Assert.Equal(1, ctx.History.SparklineRequests); // les courbes déjà chargées suffisent
+        Assert.NotNull(board.State.Quotes.Single(q => q.Currency.Code == Usd).Sparkline);
+    }
+
+    [Fact]
     public void Sparklines_NotLoadedUntilFirstSubscriber()
     {
         using var ctx = new BoardTestContext();

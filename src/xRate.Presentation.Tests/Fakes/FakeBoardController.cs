@@ -81,9 +81,13 @@ internal sealed class FakeBoardController : IBoardController
         return MoveFavoriteResult;
     }
 
+    /// <summary>Exception levée par <see cref="RefreshIfStaleAsync"/> ; null = pas d'échec.</summary>
+    public Exception? RefreshIfStaleFailure { get; set; }
+
     public Task<bool> RefreshIfStaleAsync(CancellationToken ct = default)
     {
         Calls.Add("RefreshIfStaleAsync");
+        if (RefreshIfStaleFailure is { } failure) return Task.FromException<bool>(failure);
         return Task.FromResult(RefreshIfStaleResult);
     }
 }

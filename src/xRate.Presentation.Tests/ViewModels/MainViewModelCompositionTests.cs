@@ -163,6 +163,52 @@ public sealed class MainViewModelCompositionTests
         Assert.DoesNotContain("RefreshIfStaleAsync", f.Board.Calls);
     }
 
+    [Fact]
+    public async Task Activation_refreshes_at_most_once_per_minute()
+    {
+        using var f = new MainViewModelFixture(composed: true);
+        f.Board.RefreshIfStaleResult = true; // périmé, essai lancé (hors ligne : toujours périmé)
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Vm.OnActivatedAsync(ct);
+        await f.Vm.OnActivatedAsync(ct); // Alt+Tab
+        Assert.Equal(1, f.Board.Calls.Count(c => c == "RefreshIfStaleAsync"));
+
+        f.Clock.Advance(TimeSpan.FromSeconds(59));
+        await f.Vm.OnActivatedAsync(ct);
+        Assert.Equal(1, f.Board.Calls.Count(c => c == "RefreshIfStaleAsync"));
+
+        f.Clock.Advance(TimeSpan.FromSeconds(1));
+        await f.Vm.OnActivatedAsync(ct);
+        Assert.Equal(2, f.Board.Calls.Count(c => c == "RefreshIfStaleAsync"));
+    }
+
+    [Fact]
+    public async Task Activation_not_stale_does_not_count_as_an_attempt()
+    {
+        using var f = new MainViewModelFixture(composed: true);
+        f.Board.RefreshIfStaleResult = false;
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Vm.OnActivatedAsync(ct);
+        await f.Vm.OnActivatedAsync(ct);
+
+        Assert.Equal(2, f.Board.Calls.Count(c => c == "RefreshIfStaleAsync"));
+    }
+
+    [Fact]
+    public async Task Activation_refresh_failure_is_caught_and_throttled()
+    {
+        using var f = new MainViewModelFixture(composed: true);
+        f.Board.RefreshIfStaleFailure = new HttpRequestException("offline");
+        var ct = TestContext.Current.CancellationToken;
+
+        await f.Vm.OnActivatedAsync(ct); // ne lève pas
+        await f.Vm.OnActivatedAsync(ct);
+
+        Assert.Equal(1, f.Board.Calls.Count(c => c == "RefreshIfStaleAsync"));
+    }
+
     // ---------- Annonce du résultat (P10) ----------
 
     [Fact]

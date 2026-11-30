@@ -16,6 +16,7 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
 {
     private readonly ICurrencyCatalog _catalog;
     private HashSet<CurrencyCode> _excluded = [];
+    private bool _suspendRefresh;
 
     public CurrencyPickerViewModel(ICurrencyCatalog catalog)
     {
@@ -59,9 +60,30 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         RefreshResults();
     }
 
+    /// <summary>
+    /// Efface la recherche et le filtre et masque <paramref name="codes"/> (null : aucune exclusion),
+    /// avec un seul recalcul des résultats (ouverture du sélecteur).
+    /// </summary>
+    public void ResetAndExclude(IEnumerable<CurrencyCode>? codes)
+    {
+        _suspendRefresh = true;
+        try
+        {
+            _excluded = codes is null ? [] : [.. codes];
+            SearchText = string.Empty;
+            KindFilter = null;
+        }
+        finally
+        {
+            _suspendRefresh = false;
+        }
+        RefreshResults();
+    }
+
     /// <summary>Recalcule les résultats (après un rafraîchissement du catalogue, par exemple).</summary>
     public void RefreshResults()
     {
+        if (_suspendRefresh) return;
         var results = Search(_catalog.All, SearchText, KindFilter);
         if (_excluded.Count > 0)
         {
