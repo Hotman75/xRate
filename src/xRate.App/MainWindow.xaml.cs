@@ -8,15 +8,21 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using xRate.App.Helpers;
+using xRate.App.Hosting;
+using xRate.App.Windowing;
 using xRate.Core.Helpers;
 using xRate.Core.Models;
 using xRate.Core.Services;
+using xRate.Presentation.Windowing;
 
 namespace xRate.App;
 
 public sealed partial class MainWindow : Window
 {
-    private readonly CurrencyService _currencyService;
+    private readonly AppHost _host;
+    private readonly IRatesService _currencyService;
+    private WindowSizer? _windowSizer;
+    private WindowPlacementTracker? _placementTracker;
     private readonly SettingsService _settingsService;
     private UserSettings _settings;
 
@@ -45,6 +51,8 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
+        _host = AppHost.Current ?? throw new InvalidOperationException("AppHost.Create must run before MainWindow.");
+
         this.InitializeComponent();
         SetupWindow();
 
@@ -56,7 +64,8 @@ public sealed partial class MainWindow : Window
         UIHelper.SetHandCursor(ResetDefaultButton);
         UIHelper.SetHandCursor(RefreshButton);
 
-        _currencyService = new CurrencyService();
+        // Single CurrencyService of the process (shared with the board controller).
+        _currencyService = _host.Rates;
         _settingsService = new SettingsService();
         _settings = _settingsService.GetSettings(true);
 
@@ -88,7 +97,19 @@ public sealed partial class MainWindow : Window
 
     private void SetupWindow()
     {
-        WindowHelper.SetupWindow(this, 420, 540, 380, 500);
+        var prefs = _host.Core.Preferences.Current;
+
+        // Minimum size + saved placement (or default size centered), then placement saved through the shared updater.
+        _windowSizer = new WindowSizer(this, WindowSizeSpec.Main);
+        _windowSizer.ApplyInitialPlacement(prefs.MainPlacement);
+
+        var updater = _host.PreferencesUpdater;
+        _placementTracker = new WindowPlacementTracker(this, placement => updater.UpdateAsync(p => p.MainPlacement = placement));
+        _placementTracker.SetKnownPlacement(prefs.MainPlacement);
+
+        // Theme + accent (caption buttons included), shared by every window.
+        _host.Appearance.Register(this);
+        _host.Appearance.Apply(prefs.Theme, prefs.UseWindowsAccent);
 
         this.ExtendsContentIntoTitleBar = true;
         this.SetTitleBar(AppTitleBar);
@@ -119,11 +140,18 @@ public sealed partial class MainWindow : Window
         SelectCurrencyInCombo(ToComboBox, _settings.DefaultTo);
     }
 
-    private void SelectCurrencyInCombo(ComboBox comboBox, string isoCode)
+    private static bool IsInCurrencyList(string? isoCode) =>
+        !string.IsNullOrEmpty(isoCode) && CurrencyMapper.SupportedCurrencies.Any(c => c.IsoCode == isoCode);
+
+    /// <param name="fallbackToFirst">
+    /// True for saved defaults (historical behavior: first item when unknown); false for a code typed
+    /// by the user, so that an unlisted code never replaces the current selection.
+    /// </param>
+    private void SelectCurrencyInCombo(ComboBox comboBox, string isoCode, bool fallbackToFirst = true)
     {
         var item = CurrencyMapper.SupportedCurrencies.FirstOrDefault(c => c.IsoCode == isoCode);
         if (item != null) comboBox.SelectedItem = item;
-        else comboBox.SelectedIndex = 0;
+        else if (fallbackToFirst) comboBox.SelectedIndex = 0;
     }
 
     private void UpdateVisualOverlays()
@@ -231,6 +259,19 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        // The parser also accepts catalog codes (KnownCodesProvider) that this window's lists do not
+        // contain: those are ignored, as v1.1 did for any unknown code (selection left unchanged).
+        string foundCurrency = IsInCurrencyList(fromRaw) ? fromRaw
+            : IsInCurrencyList(toRaw) ? toRaw
+            : string.Empty;
+        bool hadOnlyUnlistedCodes = string.IsNullOrEmpty(foundCurrency)
+            && (!string.IsNullOrEmpty(fromRaw) || !string.IsNullOrEmpty(toRaw));
+        if (hadOnlyUnlistedCodes && !input.Any(char.IsDigit))
+        {
+            // v1.1: neither an amount nor a recognized code => incomplete input.
+            parseStatus = ParseResult.Incomplete;
+        }
+
         if (string.IsNullOrWhiteSpace(input) || parseStatus == ParseResult.Incomplete)
         {
             ShowEmptyState();
@@ -251,14 +292,13 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        string foundCurrency = !string.IsNullOrEmpty(fromRaw) ? fromRaw : toRaw;
         if (!string.IsNullOrEmpty(foundCurrency))
         {
             string currentComboCur = CurrencyMapper.Normalize(activeCombo.SelectedItem?.ToString() ?? string.Empty);
             if (currentComboCur != foundCurrency)
             {
                 _isUpdatingCombos = true;
-                SelectCurrencyInCombo(activeCombo, foundCurrency);
+                SelectCurrencyInCombo(activeCombo, foundCurrency, fallbackToFirst: false);
                 _isUpdatingCombos = false;
                 CheckDefaultStatus();
             }

@@ -42,6 +42,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\xRate.Core\xRate.Core.csproj" />
+    <ProjectReference Include="..\xRate.Presentation\xRate.Presentation.csproj" />
   </ItemGroup>
 
   <!--

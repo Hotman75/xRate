@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Même TFM que xRate.Core. Aucune référence WinUI / Windows App SDK : ViewModels testables. -->
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="xRate.Presentation.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Générateurs de source (propriétés partielles [ObservableProperty]) : aucune réflexion. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\xRate.Core\xRate.Core.csproj" />
+  </ItemGroup>
+
+</Project>

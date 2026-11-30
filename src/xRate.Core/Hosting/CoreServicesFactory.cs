@@ -1,0 +1,87 @@
+using xRate.Core.Alerts;
+using xRate.Core.Currencies;
+using xRate.Core.History;
+using xRate.Core.Rates;
+using xRate.Core.Services;
+using xRate.Core.Settings;
+
+namespace xRate.Core.Hosting;
+
+/// <summary>
+/// Manual composition of the Core services (no container, no reflection: AOT / trimming friendly).
+/// Order matters: catalog, then <see cref="CurrencyService.KnownCodesProvider"/>, and only then the first read
+/// of <see cref="IPreferencesService.Current"/> (migration and sanitizing validate codes through the catalog).
+/// Sets the static <see cref="CurrencyService.KnownCodesProvider"/>: call once per process.
+/// </summary>
+public static class CoreServicesFactory
+{
+    /// <summary>
+    /// Builds the services on the <see cref="Helpers.PathHelper"/> files
+    /// (call <see cref="Helpers.PathHelper.Initialize"/> first).
+    /// </summary>
+    public static CoreServices Create(CoreServicesOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return Create(options, CoreServicesPaths.FromPathHelper(options.DemoMode));
+    }
+
+    /// <summary>
+    /// Explicit paths and injectable dependencies (unit tests).
+    /// <paramref name="rateProvider"/> null: <see cref="DemoRateProvider"/> in demo mode, otherwise Frankfurter
+    /// with the fawazahmed0 fallback. <paramref name="catalogHttpClient"/> null: shared Frankfurter client.
+    /// <paramref name="isInternetAvailable"/> null: Windows network status (always online in demo mode).
+    /// </summary>
+    internal static CoreServices Create(
+        CoreServicesOptions options,
+        CoreServicesPaths paths,
+        IRateProvider? rateProvider = null,
+        HttpClient? catalogHttpClient = null,
+        Func<bool>? isInternetAvailable = null)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(paths);
+
+        bool demo = options.DemoMode;
+        TimeProvider time = options.TimeProvider ?? (demo ? DemoRateProvider.Clock : TimeProvider.System);
+        Func<bool>? online = demo ? (isInternetAvailable ?? AlwaysOnline) : isInternetAvailable;
+
+        // 1. Catalog, then the code validation it backs.
+        var catalog = new CurrencyCatalog(paths.Currencies, catalogHttpClient, time);
+        CurrencyService.KnownCodesProvider = code => catalog.TryGet(code, out _);
+
+        // 2. One rate source shared by rates, history and alerts.
+        IRateProvider provider = rateProvider ?? (demo ? new DemoRateProvider() : CreateDefaultProvider(online, time));
+        var rates = new CurrencyService(paths.RatesCache, provider, online, time);
+        var history = new HistoryService(provider, new HistoryStore(paths.HistoryDirectory), time);
+        var alerts = new AlertStore(paths.Alerts);
+        var alertChecker = new AlertChecker(alerts, (b, q, ct) => FetchRatesAsync(provider, b, q, ct), time);
+
+        // 3. Preferences last: first read (migration from settings.json v1) with the catalog wired.
+        var preferences = new PreferencesService(paths.Preferences, paths.LegacySettings, time);
+        _ = preferences.Current;
+
+        return new CoreServices(rates, catalog, preferences, history, alerts, alertChecker, time, demo);
+    }
+
+    private static bool AlwaysOnline() => true;
+
+    private static FailoverRateProvider CreateDefaultProvider(Func<bool>? isInternetAvailable, TimeProvider time) =>
+        new(new FrankfurterProvider(null, time), new FawazProvider(null, time), isInternetAvailable, time);
+
+    /// <summary>Rates of 1 <paramref name="base"/> for the alert check; null when unavailable or codes invalid.</summary>
+    internal static async Task<IReadOnlyDictionary<string, double>?> FetchRatesAsync(
+        IRateProvider provider, string @base, IReadOnlyCollection<string> quotes, CancellationToken ct)
+    {
+        if (!CurrencyCode.TryParse(@base, out var baseCode)) return null;
+
+        var quoteCodes = new List<CurrencyCode>(quotes.Count);
+        foreach (var quote in quotes)
+        {
+            if (CurrencyCode.TryParse(quote, out var code)) quoteCodes.Add(code);
+        }
+        if (quoteCodes.Count == 0) return null;
+
+        var snapshot = await provider.GetLatestAsync(baseCode, quoteCodes, ct).ConfigureAwait(false);
+        return snapshot?.Rates;
+    }
+}

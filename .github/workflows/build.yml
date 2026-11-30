@@ -47,3 +47,8 @@ jobs:
         run: >-
           dotnet test --project src/xRate.Core.Tests/xRate.Core.Tests.csproj
           --no-build -c Release -p:Platform=x64
+
+      - name: Test (Presentation)
+        run: >-
+          dotnet test --project src/xRate.Presentation.Tests/xRate.Presentation.Tests.csproj
+          --no-build -c Release -p:Platform=x64

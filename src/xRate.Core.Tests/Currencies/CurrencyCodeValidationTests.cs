@@ -1,7 +1,10 @@
 using xRate.Core.Services;
+using xRate.Core.Tests.Hosting;
 
 namespace xRate.Core.Tests.Currencies;
 
+// Sets the static KnownCodesProvider: must not run in parallel with other tests that read or set it.
+[Collection(KnownCodesProviderCollection.Name)]
 public class CurrencyCodeValidationTests
 {
     [Theory]

@@ -33,7 +33,7 @@ public class GlobalCache
     public string? Source { get; set; }
 }
 
-public class CurrencyService
+public class CurrencyService : IRatesService
 {
     private static readonly HashSet<string> _knownCodes = new(
         CurrencyMapper.SupportedCurrencies.Select(c => c.IsoCode),
