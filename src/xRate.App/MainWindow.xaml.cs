@@ -1,3 +1,4 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -29,10 +30,18 @@ public sealed partial class MainWindow : Window
     private bool _isUpdating = false;
     private bool _isFromActive = true;
 
-    public Visibility ShowIfEmoji(bool isEmoji) => isEmoji ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility ShowIfSvg(bool isEmoji) => isEmoji ? Visibility.Collapsed : Visibility.Visible;
-
     private CancellationTokenSource? _debounceTimer;
+
+    // "Last sync" row state
+    private static readonly TimeSpan SyncTextRefreshInterval = TimeSpan.FromSeconds(30);
+    private readonly DispatcherQueue _dispatcherQueue;
+    private readonly DispatcherQueueTimer _syncTextTimer;
+    private ConversionResult? _currentResult;
+    private bool _hasNoRates;
+    private bool _isManualRefreshing;
+    private DateTime? _lastKnownSyncUtc;
+    private bool _isClosed;
+    private string _lastAnnouncedSyncState = string.Empty;
 
     public MainWindow()
     {
@@ -45,16 +54,36 @@ public sealed partial class MainWindow : Window
         UIHelper.SetHandCursor(CopyRateButton);
         UIHelper.SetHandCursor(SetDefaultButton);
         UIHelper.SetHandCursor(ResetDefaultButton);
+        UIHelper.SetHandCursor(RefreshButton);
 
         _currencyService = new CurrencyService();
         _settingsService = new SettingsService();
         _settings = _settingsService.GetSettings(true);
+
+        _dispatcherQueue = DispatcherQueue;
+        _syncTextTimer = _dispatcherQueue.CreateTimer();
+        _syncTextTimer.Interval = SyncTextRefreshInterval;
+        _syncTextTimer.Tick += SyncTextTimer_Tick;
+        _lastKnownSyncUtc = _currencyService.LastSyncUtc;
 
         LoadCurrencies();
         _isInitializing = false;
 
         TriggerConversion();
         this.Activated += MainWindow_Activated;
+        _currencyService.SyncStateChanged += CurrencyService_SyncStateChanged;
+        AppWindow.Changed += AppWindow_Changed;
+        this.Closed += MainWindow_Closed;
+    }
+
+    private void MainWindow_Closed(object sender, WindowEventArgs args)
+    {
+        _isClosed = true;
+        _syncTextTimer.Stop();
+        _syncTextTimer.Tick -= SyncTextTimer_Tick;
+        _currencyService.SyncStateChanged -= CurrencyService_SyncStateChanged;
+        AppWindow.Changed -= AppWindow_Changed;
+        _debounceTimer?.Cancel();
     }
 
     private void SetupWindow()
@@ -74,7 +103,7 @@ public sealed partial class MainWindow : Window
         string cTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
 
         var cache = _currencyService.GetCachedConversion(cFrom, cTo);
-        bool isStale = cache == null || (DateTime.Now - cache.OfflineDate).GetValueOrDefault().TotalMinutes >= 60;
+        bool isStale = cache == null || cache.IsStale;
 
         if (isStale)
         {
@@ -209,8 +238,16 @@ public sealed partial class MainWindow : Window
             string cTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
 
             var cacheEmpty = _currencyService.GetCachedConversion(cFrom, cTo);
-            if (cacheEmpty == null) FetchLatestRate(cFrom, cTo);
-            else UpdateRateUI(cFrom, cTo, cacheEmpty.Rates[0].Rate);
+            if (cacheEmpty?.Rates is { Length: > 0 } emptyRates)
+            {
+                SetCurrentResult(cacheEmpty);
+                UpdateRateUI(cFrom, cTo, emptyRates[0].Rate);
+            }
+            else
+            {
+                SetCurrentResult(null);
+                FetchLatestRate(cFrom, cTo);
+            }
             return;
         }
 
@@ -231,25 +268,29 @@ public sealed partial class MainWindow : Window
         string finalTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
 
         var cache = _currencyService.GetCachedConversion(finalFrom, finalTo);
-        bool isCacheFresh = cache != null && (DateTime.Now - cache.OfflineDate).GetValueOrDefault().TotalMinutes < 60;
+        double? cachedRate = cache?.Rates is { Length: > 0 } cachedRates ? cachedRates[0].Rate : null;
+        if (cachedRate == null) cache = null;
+        bool isCacheFresh = cache is { IsStale: false };
 
-        if (cache != null)
+        SetCurrentResult(cache);
+
+        if (cachedRate is { } displayedRate)
         {
-            UpdateRateUI(finalFrom, finalTo, cache.Rates[0].Rate);
+            UpdateRateUI(finalFrom, finalTo, displayedRate);
         }
         else
         {
             RateTextBlock.Text = "...";
         }
 
-        if (isCacheFresh)
+        if (isCacheFresh && cachedRate is { } freshRate)
         {
             _debounceTimer?.Cancel();
-            DisplayFinalConversion(amount, finalFrom, finalTo, cache.Rates[0].Rate);
+            DisplayFinalConversion(amount, finalFrom, finalTo, freshRate);
         }
         else
         {
-            if (cache == null) ResultTextBlock.Text = "...";
+            if (cache == null) SetResultText("...", isError: false);
             FetchLatestRate(finalFrom, finalTo, amount);
         }
     }
@@ -261,12 +302,12 @@ public sealed partial class MainWindow : Window
         displayFormat.NumberGroupSeparator = " ";
 
         double reverseRate = rate > 0 ? 1.0 / rate : 0;
-        _currentRawRate = rate.ToString("0.####", CultureInfo.InvariantCulture);
+        _currentRawRate = RateFormatter.FormatRawTrimmed(rate, 4);
 
-        RateTextBlock.Text = $"1 {from} = {rate.ToString("N4", displayFormat)} {to}";
+        RateTextBlock.Text = $"1 {from} = {RateFormatter.Format(rate, 4, displayFormat)} {to}";
         if (rate > 0)
         {
-            RateSubtitleTextBlock.Text = $"1 {to} = {reverseRate.ToString("N4", displayFormat)} {from}";
+            RateSubtitleTextBlock.Text = $"1 {to} = {RateFormatter.Format(reverseRate, 4, displayFormat)} {from}";
             RateSubtitleTextBlock.Visibility = Visibility.Visible;
         }
         else RateSubtitleTextBlock.Visibility = Visibility.Collapsed;
@@ -292,31 +333,39 @@ public sealed partial class MainWindow : Window
         var displayFormat = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
         displayFormat.NumberGroupSeparator = " ";
 
-        string formattedFrom = fromAmount.ToString("N2", displayFormat);
-        string formattedTo = toAmount.ToString("N2", displayFormat);
+        string formattedFrom = RateFormatter.Format(fromAmount, 2, displayFormat);
+        string formattedTo = RateFormatter.Format(toAmount, 2, displayFormat);
 
-        _currentRawFrom = fromAmount.ToString("F2", CultureInfo.InvariantCulture);
-        _currentRawTo = toAmount.ToString("F2", CultureInfo.InvariantCulture);
+        _currentRawFrom = RateFormatter.FormatRaw(fromAmount, 2);
+        _currentRawTo = RateFormatter.FormatRaw(toAmount, 2);
 
         _isUpdating = true;
 
         if (_isFromActive)
         {
-            ToAmountTextBox.Text = toAmount.ToString("0.####", CultureInfo.InvariantCulture);
+            ToAmountTextBox.Text = RateFormatter.FormatRawTrimmed(toAmount, 4);
         }
         else
         {
-            FromAmountTextBox.Text = fromAmount.ToString("0.####", CultureInfo.InvariantCulture);
+            FromAmountTextBox.Text = RateFormatter.FormatRawTrimmed(fromAmount, 4);
         }
 
         _isUpdating = false;
 
-        ResultTextBlock.Text = $"{formattedFrom} {from} = {formattedTo} {to}";
+        SetResultText($"{formattedFrom} {from} = {formattedTo} {to}", isError: false);
 
-        ResultTextBlock.Visibility = Visibility.Visible;
         EmptyStatePanel.Visibility = Visibility.Collapsed;
-        CopyFromButton.Opacity = 1.0;
-        CopyToButton.Opacity = 1.0;
+        CopyFromButton.IsEnabled = true;
+        CopyToButton.IsEnabled = true;
+    }
+
+    private void SetResultText(string text, bool isError)
+    {
+        ResultTextBlock.Style = (Style)RootGrid.Resources[isError ? "ResultErrorTextStyle" : "ResultTextStyle"];
+        bool hasChanged = ResultTextBlock.Text != text || ResultTextBlock.Visibility != Visibility.Visible;
+        ResultTextBlock.Text = text;
+        ResultTextBlock.Visibility = Visibility.Visible;
+        if (hasChanged) AccessibilityHelper.AnnounceLiveRegion(ResultTextBlock);
     }
 
     private void FetchLatestRate(string from, string to, double? amount = null)
@@ -332,20 +381,49 @@ public sealed partial class MainWindow : Window
                 if (!token.IsCancellationRequested)
                 {
                     var result = await _currencyService.GetConversionAsync(from, to);
-                    DispatcherQueue.TryEnqueue(() =>
+                    _dispatcherQueue.TryEnqueue(() =>
                     {
-                        if (!token.IsCancellationRequested && result?.Rates?.Any() == true)
+                        if (token.IsCancellationRequested || _isClosed) return;
+
+                        if (result?.Rates is { Length: > 0 } rates)
                         {
-                            double rate = result.Rates[0].Rate;
+                            double rate = rates[0].Rate;
+                            SetCurrentResult(result);
                             UpdateRateUI(from, to, rate);
+                            // Never call TriggerConversion here: with a stale/missing cache it would
+                            // fetch again, and again every ~400 ms.
                             if (amount.HasValue) DisplayFinalConversion(amount.Value, from, to, rate);
-                            else TriggerConversion();
+                            else ApplyRateToCurrentInput(from, to, rate);
+                        }
+                        else
+                        {
+                            SetCurrentResult(null, hasNoRates: true);
                         }
                     });
                 }
             }
             catch (OperationCanceledException) { }
         }, token);
+    }
+
+    /// <summary>
+    /// Applies a freshly received rate to the amount currently typed (if any) without fetching again.
+    /// Empty / incomplete input: the rate card is already updated, nothing else to do.
+    /// </summary>
+    private void ApplyRateToCurrentInput(string from, string to, double rate)
+    {
+        string currentFrom = CurrencyMapper.Normalize(FromComboBox.SelectedItem?.ToString() ?? _settings.DefaultFrom);
+        string currentTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
+        if (currentFrom != from || currentTo != to) return;
+
+        string input = (_isFromActive ? FromAmountTextBox : ToAmountTextBox).Text;
+        if (string.IsNullOrWhiteSpace(input)) return;
+
+        var parseStatus = InputParser.TryParse(input, out double amount, out _, out _);
+        if (parseStatus is ParseResult.AmountOnly or ParseResult.Success)
+        {
+            DisplayFinalConversion(amount, from, to, rate);
+        }
     }
 
     private void CheckDefaultStatus()
@@ -384,14 +462,12 @@ public sealed partial class MainWindow : Window
     private void CopyToButton_Click(object sender, RoutedEventArgs e) => ClipboardHelper.Copy(_currentRawTo);
     private void CopyRateButton_Click(object sender, RoutedEventArgs e) => ClipboardHelper.Copy(_currentRawRate);
 
-    private void AmountTextBox_GotFocus(object sender, RoutedEventArgs e) { }
-
     private void ShowEmptyState()
     {
         EmptyStatePanel.Visibility = Visibility.Visible;
         ResultTextBlock.Visibility = Visibility.Collapsed;
-        CopyFromButton.Opacity = 0.3;
-        CopyToButton.Opacity = 0.3;
+        CopyFromButton.IsEnabled = false;
+        CopyToButton.IsEnabled = false;
 
         _isUpdating = true;
         if (_isFromActive) ToAmountTextBox.Text = string.Empty;
@@ -405,9 +481,146 @@ public sealed partial class MainWindow : Window
     private void ShowErrorState(string message)
     {
         EmptyStatePanel.Visibility = Visibility.Collapsed;
-        ResultTextBlock.Visibility = Visibility.Visible;
-        ResultTextBlock.Text = message;
-        CopyFromButton.Opacity = 0.3;
-        CopyToButton.Opacity = 0.3;
+        SetResultText(message, isError: true);
+        CopyFromButton.IsEnabled = false;
+        CopyToButton.IsEnabled = false;
+    }
+
+    // ----- "Last sync" row -----
+
+    private void SetCurrentResult(ConversionResult? result, bool hasNoRates = false)
+    {
+        _currentResult = result;
+        _hasNoRates = result == null && hasNoRates;
+        UpdateSyncStatusUI();
+    }
+
+    private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await RefreshRatesAsync();
+
+    // F5 / Ctrl+R live on RootGrid so they work even when the sync row is hidden.
+    private async void RefreshAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender,
+        Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        await RefreshRatesAsync();
+    }
+
+    private async Task RefreshRatesAsync()
+    {
+        if (_isManualRefreshing || _isClosed) return;
+
+        _isManualRefreshing = true;
+        UpdateSyncStatusUI();
+        try
+        {
+            await _currencyService.ForceRefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Manual refresh failed: {ex.Message}");
+        }
+        finally
+        {
+            _isManualRefreshing = false;
+        }
+
+        if (_isClosed) return;
+        TriggerConversion();
+        UpdateSyncStatusUI();
+    }
+
+    private void CurrencyService_SyncStateChanged(object? sender, EventArgs e)
+    {
+        // Raised from any thread (often the thread pool).
+        _dispatcherQueue.TryEnqueue(OnSyncStateChanged);
+    }
+
+    private void OnSyncStateChanged()
+    {
+        if (_isClosed) return;
+
+        // A new LastSyncUtc means a refresh published newer rates (IsSyncing may already have
+        // changed again by the time this runs, so it is not used to detect the end of a sync).
+        DateTime? lastSyncUtc = _currencyService.LastSyncUtc;
+        bool hasNewSync = lastSyncUtc != null && lastSyncUtc != _lastKnownSyncUtc;
+        _lastKnownSyncUtc = lastSyncUtc;
+
+        // The displayed cached rate is older than the shared cache: recompute from the (now fresh) cache.
+        if (hasNewSync && !_isManualRefreshing && _currentResult?.Source == RateSource.Cache)
+        {
+            TriggerConversion();
+        }
+
+        UpdateSyncStatusUI();
+    }
+
+    private void SyncTextTimer_Tick(DispatcherQueueTimer sender, object args) => UpdateSyncStatusUI();
+
+    private void AppWindow_Changed(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        bool wasRunning = _syncTextTimer.IsRunning;
+        UpdateSyncTimerState();
+        if (!wasRunning && _syncTextTimer.IsRunning) UpdateSyncStatusUI();
+    }
+
+    private void UpdateSyncStatusUI()
+    {
+        if (_isClosed) return;
+
+        bool isVisible = _hasNoRates || _currentResult is { Source: not RateSource.Identity };
+        SyncStatusRow.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+
+        if (isVisible)
+        {
+            bool isSyncing = _isManualRefreshing || _currencyService.IsSyncing;
+
+            // A live result is fresh by definition; cached results follow the latest sync attempt.
+            SyncStatus status = _currentResult is { Source: RateSource.Live } live
+                ? live.Status
+                : _currencyService.LastSyncStatus;
+
+            var view = SyncStatusPresenter.Build(
+                hasRates: _currentResult != null,
+                isSyncing,
+                status,
+                _currentResult?.RatesDate,
+                _currentResult?.FetchedAtUtc,
+                DateTime.UtcNow,
+                CultureInfo.CurrentCulture);
+
+            SyncStatusText.Text = view.Text;
+            SyncStatusText.Style = (Style)RootGrid.Resources[view.IsVeryStale ? "SyncStatusStaleTextStyle" : "SyncStatusTextStyle"];
+
+            OfflineBadgePanel.Visibility = view.Badge == SyncBadgeKind.None ? Visibility.Collapsed : Visibility.Visible;
+            OfflineInfoBadge.Visibility = view.Badge == SyncBadgeKind.Offline ? Visibility.Visible : Visibility.Collapsed;
+            ErrorInfoBadge.Visibility = view.Badge == SyncBadgeKind.UpdateFailed ? Visibility.Visible : Visibility.Collapsed;
+            OfflineBadgeText.Text = view.Badge == SyncBadgeKind.UpdateFailed ? "Update failed" : "Offline";
+
+            RefreshButton.IsEnabled = !isSyncing;
+            SyncProgressRing.Visibility = isSyncing ? Visibility.Visible : Visibility.Collapsed;
+            SyncProgressRing.IsActive = isSyncing;
+
+            // Announce state changes only, not the relative time ticking every 30 s.
+            string announcedState = $"{isSyncing}|{view.Badge}|{_currentResult != null}";
+            if (announcedState != _lastAnnouncedSyncState)
+            {
+                _lastAnnouncedSyncState = announcedState;
+                AccessibilityHelper.AnnounceLiveRegion(SyncStatusText);
+            }
+        }
+
+        UpdateSyncTimerState();
+    }
+
+    private void UpdateSyncTimerState()
+    {
+        bool isMinimized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized };
+        bool shouldRun = !_isClosed
+            && SyncStatusRow.Visibility == Visibility.Visible
+            && AppWindow.IsVisible
+            && !isMinimized;
+
+        if (shouldRun && !_syncTextTimer.IsRunning) _syncTextTimer.Start();
+        else if (!shouldRun && _syncTextTimer.IsRunning) _syncTextTimer.Stop();
     }
 }

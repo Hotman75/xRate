@@ -14,12 +14,40 @@
             <FontFamily x:Key="UbuntuRegular">ms-appx:///Assets/Fonts/Ubuntu-Regular.ttf#Ubuntu</FontFamily>
             <FontFamily x:Key="UbuntuMedium">ms-appx:///Assets/Fonts/Ubuntu-Medium.ttf#Ubuntu</FontFamily>
 
+            <!-- Default font of TextBox / ComboBox / Button templates: embedded Ubuntu -->
+            <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Ubuntu-Regular.ttf#Ubuntu</FontFamily>
+
             <Style TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="{StaticResource UbuntuRegular}" />
             </Style>
 
             <Style TargetType="Control">
                 <Setter Property="FontFamily" Value="{StaticResource UbuntuRegular}" />
+            </Style>
+
+            <!-- Fluent type ramp, kept on Ubuntu (the base styles force XamlAutoFontFamily) -->
+            <Style x:Key="AppSubtitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+                <Setter Property="FontFamily" Value="{StaticResource UbuntuRegular}" />
+            </Style>
+
+            <Style x:Key="AppBodyStrongTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontFamily" Value="{StaticResource UbuntuRegular}" />
+            </Style>
+
+            <Style x:Key="AppCaptionTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="FontFamily" Value="{StaticResource UbuntuRegular}" />
+            </Style>
+
+            <!-- Compact transparent icon button (copy, swap, reset, save, refresh) -->
+            <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

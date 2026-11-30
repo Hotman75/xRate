@@ -34,13 +34,25 @@ public static class MathEvaluator
             var val = dt.Compute(sanitized, "");
             result = Convert.ToDouble(val, CultureInfo.InvariantCulture);
 
-            if (double.IsInfinity(result) || double.IsNaN(result))
-                throw new DivideByZeroException();
+            // Division par zéro (en flottant) ou résultat NaN/infini : entrée invalide,
+            // sans repli sur le premier nombre de la saisie.
+            if (!double.IsFinite(result))
+            {
+                result = 0;
+                return false;
+            }
 
             return true;
         }
+        catch (DivideByZeroException)
+        {
+            // Division entière par zéro levée par DataTable.Compute : entrée invalide.
+            result = 0;
+            return false;
+        }
         catch
         {
+            // Expression incomplète (saisie en cours, ex. "10 +") : repli sur le premier nombre.
             var firstNumMatch = Regex.Match(expression, @"-?\d+([.,]\d+)?");
             if (firstNumMatch.Success)
             {

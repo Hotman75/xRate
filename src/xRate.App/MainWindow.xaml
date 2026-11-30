@@ -7,34 +7,69 @@
         <MicaBackdrop Kind="Base" />
     </Window.SystemBackdrop>
 
-    <Grid RequestedTheme="Dark" Background="#1C1C1C">
+    <Grid x:Name="RootGrid">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="F5" Invoked="RefreshAccelerator_Invoked" />
+            <KeyboardAccelerator Key="R" Modifiers="Control" Invoked="RefreshAccelerator_Invoked" />
+        </Grid.KeyboardAccelerators>
+        <Grid.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Dark">
+                        <LinearGradientBrush x:Key="TitleGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FFFFFF" Offset="0.3" />
+                            <GradientStop Color="#A0A0A0" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Light">
+                        <LinearGradientBrush x:Key="TitleGradientBrush" StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1A1A1A" Offset="0.3" />
+                            <GradientStop Color="#5C5C5C" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="HighContrast">
+                        <SolidColorBrush x:Key="TitleGradientBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+
+                <!-- Swapped from code-behind; setters keep ThemeResource so colors follow theme changes -->
+                <Style x:Key="ResultTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppSubtitleTextBlockStyle}">
+                    <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                </Style>
+                <Style x:Key="ResultErrorTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppSubtitleTextBlockStyle}">
+                    <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                </Style>
+                <Style x:Key="SyncStatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppCaptionTextBlockStyle}">
+                    <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Style>
+                <Style x:Key="SyncStatusStaleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppCaptionTextBlockStyle}">
+                    <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                </Style>
+            </ResourceDictionary>
+        </Grid.Resources>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="45" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent">
-            <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="10">
+            <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="12">
                 <Image Source="Assets/icon.png" Width="18" Height="18" />
-                <TextBlock Text="xRate" FontSize="12" Foreground="Gray" VerticalAlignment="Center" />
+                <TextBlock Text="xRate" Style="{StaticResource AppCaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
             </StackPanel>
         </Grid>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Padding="30,10,30,30">
+            <Grid Padding="28,8,28,24">
                 <StackPanel MaxWidth="420" HorizontalAlignment="Stretch" VerticalAlignment="Top" Spacing="12">
 
                     <TextBlock Text="xRate" FontSize="28" FontFamily="{StaticResource UbuntuMedium}" FontWeight="Medium"
-                        CharacterSpacing="-30" HorizontalAlignment="Center" Margin="0,0,0,10">
-                        <TextBlock.Foreground>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#FFFFFF" Offset="0.3" />
-                                <GradientStop Color="#A0A0A0" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </TextBlock.Foreground>
-                    </TextBlock>
+                        CharacterSpacing="-30" HorizontalAlignment="Center" Margin="0,0,0,8"
+                        Foreground="{ThemeResource TitleGradientBrush}" AutomationProperties.HeadingLevel="Level1" />
 
-                    <Grid Margin="0,5" ColumnSpacing="10">
+                    <Grid Margin="0,4" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -42,20 +77,29 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBox x:Name="FromAmountTextBox" Grid.Column="0" FontSize="16" FontWeight="SemiBold"
-                            Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="#22FFFFFF" Padding="5,8,5,8"
+                            Background="Transparent" BorderThickness="0,0,0,1"
+                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Padding="4,8,4,8"
                             PlaceholderText="From..." TextChanged="FromAmountTextBox_TextChanged"
-                            GotFocus="AmountTextBox_GotFocus" />
+                            AutomationProperties.Name="Source amount"
+                            AutomationProperties.AutomationId="FromAmountTextBox" />
 
-                        <Button x:Name="CopyFromButton" Grid.Column="1" Background="Transparent" BorderThickness="0"
-                            Click="CopyFromButton_Click" VerticalAlignment="Center" ToolTipService.ToolTip="Copy"
-                            Opacity="0.3">
-                            <SymbolIcon Symbol="Copy" Foreground="Gray" />
+                        <Button x:Name="CopyFromButton" Grid.Column="1" Style="{StaticResource IconButtonStyle}"
+                            Click="CopyFromButton_Click" VerticalAlignment="Center" IsEnabled="False"
+                            ToolTipService.ToolTip="Copy source amount"
+                            AutomationProperties.Name="Copy source amount"
+                            AutomationProperties.AutomationId="CopyFromButton">
+                            <Button.Resources>
+                                <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            </Button.Resources>
+                            <SymbolIcon Symbol="Copy" />
                         </Button>
 
                         <Grid Grid.Column="2">
                             <ComboBox x:Name="FromComboBox" HorizontalAlignment="Stretch" FontSize="14"
                                 VerticalAlignment="Center" SelectionChanged="OnCurrencySelectionChanged"
-                                Background="Transparent">
+                                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                                AutomationProperties.Name="Source currency"
+                                AutomationProperties.AutomationId="FromComboBox">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="core:CurrencyItem">
                                         <StackPanel Orientation="Horizontal" Spacing="8" Height="28">
@@ -73,19 +117,19 @@
 
                                             <TextBlock Text="{x:Bind IsoCode}" FontWeight="SemiBold"
                                                 VerticalAlignment="Center" />
-                                            <TextBlock Text="-" Foreground="Gray"
+                                            <TextBlock Text="-" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 VerticalAlignment="Center" />
-                                            <TextBlock Text="{x:Bind Name}" Foreground="Gray"
+                                            <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 VerticalAlignment="Center" />
-                                            <TextBlock Text="{x:Bind Symbol}" Foreground="#0078D4"
+                                            <TextBlock Text="{x:Bind Symbol}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                 FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0" />
 
                                         </StackPanel>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            <Border Background="#1C1C1C" CornerRadius="4,0,0,4" Margin="1,1,34,1"
-                                IsHitTestVisible="False">
+                            <Border Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" CornerRadius="4,0,0,4"
+                                Margin="1,1,34,1" IsHitTestVisible="False">
                                 <StackPanel Orientation="Horizontal" Margin="11,0,0,0" Spacing="8">
                                     <Grid Width="18">
                                         <Image x:Name="FromClosedFlag" Width="18" Height="13" Stretch="UniformToFill"
@@ -99,10 +143,11 @@
                         </Grid>
                     </Grid>
 
-                    <TextBlock Text="=" HorizontalAlignment="Center" FontSize="22" FontWeight="Bold" Foreground="Gray"
-                        Opacity="0.5" Margin="0,-5,0,-5" />
+                    <TextBlock Text="=" HorizontalAlignment="Center" FontSize="22" FontWeight="Bold"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}" Margin="0,-4,0,-4"
+                        AutomationProperties.AccessibilityView="Raw" />
 
-                    <Grid Margin="0,5" ColumnSpacing="10">
+                    <Grid Margin="0,4" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -110,20 +155,29 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBox x:Name="ToAmountTextBox" Grid.Column="0" FontSize="16" FontWeight="SemiBold"
-                            Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="#22FFFFFF" Padding="5,8,5,8"
+                            Background="Transparent" BorderThickness="0,0,0,1"
+                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Padding="4,8,4,8"
                             PlaceholderText="To..." TextChanged="ToAmountTextBox_TextChanged"
-                            GotFocus="AmountTextBox_GotFocus" />
+                            AutomationProperties.Name="Converted amount"
+                            AutomationProperties.AutomationId="ToAmountTextBox" />
 
-                        <Button x:Name="CopyToButton" Grid.Column="1" Background="Transparent" BorderThickness="0"
-                            Click="CopyToButton_Click" VerticalAlignment="Center" ToolTipService.ToolTip="Copy"
-                            Opacity="0.3">
-                            <SymbolIcon Symbol="Copy" Foreground="Gray" />
+                        <Button x:Name="CopyToButton" Grid.Column="1" Style="{StaticResource IconButtonStyle}"
+                            Click="CopyToButton_Click" VerticalAlignment="Center" IsEnabled="False"
+                            ToolTipService.ToolTip="Copy converted amount"
+                            AutomationProperties.Name="Copy converted amount"
+                            AutomationProperties.AutomationId="CopyToButton">
+                            <Button.Resources>
+                                <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            </Button.Resources>
+                            <SymbolIcon Symbol="Copy" />
                         </Button>
 
                         <Grid Grid.Column="2">
                             <ComboBox x:Name="ToComboBox" HorizontalAlignment="Stretch" FontSize="14"
                                 VerticalAlignment="Center" SelectionChanged="OnCurrencySelectionChanged"
-                                Background="Transparent">
+                                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                                AutomationProperties.Name="Target currency"
+                                AutomationProperties.AutomationId="ToComboBox">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="core:CurrencyItem">
                                         <StackPanel Orientation="Horizontal" Spacing="8" Height="28">
@@ -141,19 +195,19 @@
 
                                             <TextBlock Text="{x:Bind IsoCode}" FontWeight="SemiBold"
                                                 VerticalAlignment="Center" />
-                                            <TextBlock Text="-" Foreground="Gray"
+                                            <TextBlock Text="-" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 VerticalAlignment="Center" />
-                                            <TextBlock Text="{x:Bind Name}" Foreground="Gray"
+                                            <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 VerticalAlignment="Center" />
-                                            <TextBlock Text="{x:Bind Symbol}" Foreground="#0078D4"
+                                            <TextBlock Text="{x:Bind Symbol}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                 FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0" />
 
                                         </StackPanel>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            <Border Background="#1C1C1C" CornerRadius="4,0,0,4" Margin="1,1,34,1"
-                                IsHitTestVisible="False">
+                            <Border Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" CornerRadius="4,0,0,4"
+                                Margin="1,1,34,1" IsHitTestVisible="False">
                                 <StackPanel Orientation="Horizontal" Margin="11,0,0,0" Spacing="8">
                                     <Grid Width="18">
                                         <Image x:Name="ToClosedFlag" Width="18" Height="13" Stretch="UniformToFill"
@@ -167,59 +221,112 @@
                         </Grid>
                     </Grid>
 
-                    <Grid Margin="0,10,0,5" HorizontalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="30">
+                    <Grid Margin="0,8,0,4" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="32">
                             <Button x:Name="ResetDefaultButton" Click="ResetDefaultButton_Click"
-                                Background="Transparent" BorderThickness="0" Foreground="Gray" Visibility="Collapsed"
-                                ToolTipService.ToolTip="Reset Currencies">
+                                Style="{StaticResource IconButtonStyle}" Visibility="Collapsed"
+                                ToolTipService.ToolTip="Reset to default currencies"
+                                AutomationProperties.Name="Reset to default currencies"
+                                AutomationProperties.AutomationId="ResetDefaultButton">
                                 <SymbolIcon Symbol="Undo" />
                             </Button>
 
-                            <Button x:Name="SwapButton" Background="Transparent" BorderThickness="0"
-                                Click="SwapButton_Click" ToolTipService.ToolTip="Swap Currencies">
-                                <SymbolIcon Symbol="Sync" Foreground="#0078D4" />
+                            <Button x:Name="SwapButton" Style="{StaticResource IconButtonStyle}"
+                                Click="SwapButton_Click" ToolTipService.ToolTip="Swap currencies"
+                                AutomationProperties.Name="Swap currencies"
+                                AutomationProperties.AutomationId="SwapButton">
+                                <FontIcon Glyph="&#xE8CB;" FontSize="16"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             </Button>
 
-                            <Button x:Name="SetDefaultButton" Click="SetDefaultButton_Click" Background="Transparent"
-                                BorderThickness="0" Foreground="Gray" Visibility="Collapsed"
-                                ToolTipService.ToolTip="Save as default Currencies">
+                            <Button x:Name="SetDefaultButton" Click="SetDefaultButton_Click"
+                                Style="{StaticResource IconButtonStyle}" Visibility="Collapsed"
+                                ToolTipService.ToolTip="Set as default currencies"
+                                AutomationProperties.Name="Set as default currencies"
+                                AutomationProperties.AutomationId="SetDefaultButton">
                                 <SymbolIcon Symbol="Save" />
                             </Button>
                         </StackPanel>
                     </Grid>
 
-                    <Border x:Name="ResultBorder" Visibility="Visible" Background="#15FFFFFF" CornerRadius="10"
-                        Padding="15" Margin="0,5,0,0" MinHeight="60">
+                    <Border x:Name="ResultBorder" Visibility="Visible"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="{ThemeResource OverlayCornerRadius}"
+                        Padding="16" Margin="0,4,0,0" MinHeight="60">
                         <Grid>
                             <StackPanel x:Name="EmptyStatePanel" Orientation="Horizontal" HorizontalAlignment="Center"
-                                VerticalAlignment="Center" Spacing="10" Opacity="0.4">
-                                <SymbolIcon Symbol="Calculator" />
-                                <TextBlock Text="Enter Amount..." FontSize="14" FontStyle="Italic" />
+                                VerticalAlignment="Center" Spacing="8">
+                                <SymbolIcon Symbol="Calculator" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                <TextBlock Text="Enter Amount..." FontSize="14" FontStyle="Italic"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                             </StackPanel>
 
                             <TextBlock x:Name="ResultTextBlock" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                FontSize="18" FontWeight="SemiBold" Foreground="#0078D4" TextWrapping="Wrap"
-                                Visibility="Collapsed" />
+                                Style="{StaticResource ResultTextStyle}" TextWrapping="Wrap" TextAlignment="Center"
+                                Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"
+                                AutomationProperties.AutomationId="ResultTextBlock" />
                         </Grid>
                     </Border>
 
-                    <Border x:Name="RateBorder" Visibility="Visible" Background="#0AFFFFFF" CornerRadius="8"
-                        Padding="15,10" BorderBrush="#15FFFFFF" BorderThickness="1">
+                    <Border x:Name="RateBorder" Visibility="Visible"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16,8">
                         <Grid ColumnDefinitions="*, Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                <TextBlock x:Name="RateTextBlock" FontSize="14" Foreground="#EBEBEB"
-                                    FontWeight="Medium" />
-                                <TextBlock x:Name="RateSubtitleTextBlock" FontSize="12" Foreground="Gray"
-                                    Visibility="Collapsed" />
+                                <TextBlock x:Name="RateTextBlock" Style="{StaticResource AppBodyStrongTextBlockStyle}"
+                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <TextBlock x:Name="RateSubtitleTextBlock" Style="{StaticResource AppCaptionTextBlockStyle}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
                             </StackPanel>
 
-                            <Button x:Name="CopyRateButton" Grid.Column="1" Background="Transparent" BorderThickness="0"
+                            <Button x:Name="CopyRateButton" Grid.Column="1" Style="{StaticResource IconButtonStyle}"
                                 Click="CopyRateButton_Click" VerticalAlignment="Center"
-                                ToolTipService.ToolTip="Copy Rate">
-                                <SymbolIcon Symbol="Copy" Foreground="Gray" />
+                                ToolTipService.ToolTip="Copy rate"
+                                AutomationProperties.Name="Copy rate"
+                                AutomationProperties.AutomationId="CopyRateButton">
+                                <SymbolIcon Symbol="Copy" />
                             </Button>
                         </Grid>
                     </Border>
+
+                    <!-- Last sync row: hidden for same-currency conversions or before any conversion -->
+                    <Grid x:Name="SyncStatusRow" ColumnDefinitions="*, Auto" Margin="4,-4,0,0" Visibility="Collapsed">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto, *" ColumnSpacing="6" VerticalAlignment="Center">
+                            <StackPanel x:Name="OfflineBadgePanel" Grid.Column="0" Orientation="Horizontal" Spacing="4"
+                                VerticalAlignment="Center" Visibility="Collapsed">
+                                <InfoBadge x:Name="OfflineInfoBadge" Style="{ThemeResource CautionIconInfoBadgeStyle}"
+                                    VerticalAlignment="Center" />
+                                <InfoBadge x:Name="ErrorInfoBadge" Style="{ThemeResource CriticalIconInfoBadgeStyle}"
+                                    VerticalAlignment="Center" Visibility="Collapsed" />
+                                <TextBlock x:Name="OfflineBadgeText" Text="Offline"
+                                    Style="{StaticResource AppCaptionTextBlockStyle}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="SyncStatusText" Grid.Column="1" Style="{StaticResource SyncStatusTextStyle}"
+                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center"
+                                AutomationProperties.LiveSetting="Polite"
+                                AutomationProperties.AutomationId="SyncStatusText" />
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ProgressRing x:Name="SyncProgressRing" Width="16" Height="16" IsActive="False"
+                                Visibility="Collapsed" VerticalAlignment="Center"
+                                AutomationProperties.Name="Syncing rates" />
+                            <Button x:Name="RefreshButton" Style="{StaticResource IconButtonStyle}"
+                                Click="RefreshButton_Click"
+                                ToolTipService.ToolTip="Refresh rates (F5)"
+                                AutomationProperties.Name="Refresh rates"
+                                AutomationProperties.AcceleratorKey="F5"
+                                AutomationProperties.AutomationId="RefreshButton">
+                                <Button.Resources>
+                                    <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                                </Button.Resources>
+                                <FontIcon Glyph="&#xE72C;" FontSize="16" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
 
                 </StackPanel>
             </Grid>
