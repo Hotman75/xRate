@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using Windows.Networking.Connectivity;
+using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Core.Models;
 
@@ -125,15 +126,36 @@ public class CurrencyService
     /// <summary>True pendant un rafraîchissement du cache global.</summary>
     public bool IsSyncing => Volatile.Read(ref _isRefreshingFlag) == 1;
 
-    /// <summary>Code ISO à 3 lettres ASCII présent dans <see cref="CurrencyMapper.SupportedCurrencies"/>.</summary>
+    /// <summary>
+    /// Source optionnelle de codes connus en plus de la liste statique (ex. catalogue chargé depuis l'API :
+    /// <c>CurrencyService.KnownCodesProvider = code => catalog.TryGet(code, out _);</c>).
+    /// Reçoit un code déjà normalisé (3 à 5 lettres ASCII majuscules). Null par défaut ; une exception
+    /// levée par le fournisseur est traitée comme « inconnu ».
+    /// </summary>
+    public static Func<string, bool>? KnownCodesProvider { get; set; }
+
+    /// <summary>
+    /// Code de 3 à 5 lettres ASCII (sans espace, voir <see cref="CurrencyCode"/>) présent dans
+    /// <see cref="CurrencyMapper.SupportedCurrencies"/> ou reconnu par <see cref="KnownCodesProvider"/>.
+    /// </summary>
     public static bool IsValidCurrencyCode(string? code)
     {
-        if (string.IsNullOrEmpty(code) || code.Length != 3) return false;
-        foreach (char c in code)
+        if (!CurrencyCode.TryParse(code, out var parsed)) return false;
+        // TryParse tolère les espaces autour : ici on les refuse (le code part tel quel dans l'URL).
+        if (parsed.Value.Length != code.Length) return false;
+        if (_knownCodes.Contains(parsed.Value)) return true;
+
+        var provider = KnownCodesProvider;
+        if (provider is null) return false;
+        try
         {
-            if (!char.IsAsciiLetter(c)) return false;
+            return provider(parsed.Value);
         }
-        return _knownCodes.Contains(code);
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"KnownCodesProvider failed: {ex.Message}");
+            return false;
+        }
     }
 
     private static bool IsValidRate(double rate) => double.IsFinite(rate) && rate > 0;
