@@ -1,0 +1,90 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "selectAction": { "type": "Action.Execute", "verb": "open" },
+  "body": [
+    {
+      "type": "ColumnSet",
+      "spacing": "None",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${baseLabel}", "weight": "Bolder", "size": "Medium" } ]
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${equalsText}", "isSubtle": true } ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "$when": "${!hasRows}",
+      "spacing": "Medium",
+      "items": [ { "type": "TextBlock", "text": "${emptyText}", "wrap": true, "isSubtle": true } ]
+    },
+    {
+      "type": "Container",
+      "$data": "${rows}",
+      "separator": true,
+      "spacing": "Small",
+      "selectAction": { "type": "Action.Execute", "verb": "open", "data": { "pair": "${pair}" } },
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "verticalContentAlignment": "Center",
+              "items": [
+                { "type": "TextBlock", "text": "${code}", "weight": "Bolder" },
+                { "type": "TextBlock", "text": "${name}", "size": "Small", "isSubtle": true, "spacing": "None", "maxLines": 1 }
+              ]
+            },
+            {
+              "type": "Column",
+              "$when": "${spark != ''}",
+              "width": "auto",
+              "verticalContentAlignment": "Center",
+              "items": [ { "type": "Image", "url": "${spark}", "width": "64px", "height": "24px", "altText": "${sparkAlt}" } ]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "verticalContentAlignment": "Center",
+              "items": [
+                { "type": "TextBlock", "text": "${value}", "weight": "Bolder", "size": "Medium", "horizontalAlignment": "Right" },
+                { "type": "TextBlock", "$when": "${changeText != ''}", "text": "${changeText}", "color": "${color}", "size": "Small", "spacing": "None", "horizontalAlignment": "Right" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ColumnSet",
+      "spacing": "Medium",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "verticalContentAlignment": "Center",
+          "items": [ { "type": "TextBlock", "text": "${footer}", "size": "Small", "isSubtle": true, "wrap": true } ]
+        },
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "Center",
+          "selectAction": { "type": "Action.Execute", "verb": "refresh", "tooltip": "Refresh" },
+          "items": [ { "type": "TextBlock", "text": "↻", "size": "Medium", "isSubtle": true } ]
+        }
+      ]
+    }
+  ]
+}

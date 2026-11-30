@@ -1,12 +1,14 @@
 using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using xRate.Core.Text;
 
 namespace xRate.Core.Helpers;
 
 /// <summary>
-/// English texts describing the "last sync" state for the UI
+/// Texts describing the "last sync" state for the UI
 /// ("just now", "5 min ago", "on 27/11 at 14:05", rates date "27/11").
+/// English by default (<see cref="EnglishSyncTexts"/>); overloads take localized <see cref="ISyncTexts"/>.
 /// Day/month order and time format come from the given culture.
 /// </summary>
 public static class SyncStatusFormatter
@@ -19,23 +21,32 @@ public static class SyncStatusFormatter
     public static string FormatRelative(DateTime utc, DateTime nowUtc, CultureInfo culture)
         => FormatRelative(utc, nowUtc, culture, TimeZoneInfo.Local);
 
+    /// <summary>Same as <see cref="FormatRelative(DateTime, DateTime, CultureInfo)"/> with localized texts.</summary>
+    public static string FormatRelative(DateTime utc, DateTime nowUtc, CultureInfo culture, ISyncTexts texts)
+        => FormatRelative(utc, nowUtc, culture, TimeZoneInfo.Local, texts);
+
     /// <summary>Same as <see cref="FormatRelative(DateTime, DateTime, CultureInfo)"/> with an explicit display time zone.</summary>
     internal static string FormatRelative(DateTime utc, DateTime nowUtc, CultureInfo culture, TimeZoneInfo displayZone)
+        => FormatRelative(utc, nowUtc, culture, displayZone, EnglishSyncTexts.Instance);
+
+    /// <summary>Same as <see cref="FormatRelative(DateTime, DateTime, CultureInfo, ISyncTexts)"/> with an explicit display time zone.</summary>
+    internal static string FormatRelative(DateTime utc, DateTime nowUtc, CultureInfo culture, TimeZoneInfo displayZone, ISyncTexts texts)
     {
         ArgumentNullException.ThrowIfNull(culture);
         ArgumentNullException.ThrowIfNull(displayZone);
+        ArgumentNullException.ThrowIfNull(texts);
 
         DateTime when = AsUtc(utc);
         TimeSpan age = AsUtc(nowUtc) - when;
 
-        if (age < TimeSpan.FromMinutes(1)) return "just now";
-        if (age < TimeSpan.FromHours(1)) return $"{(int)age.TotalMinutes} min ago";
-        if (age < TimeSpan.FromDays(1)) return $"{(int)age.TotalHours} h ago";
+        if (age < TimeSpan.FromMinutes(1)) return texts.JustNow;
+        if (age < TimeSpan.FromHours(1)) return texts.MinutesAgo((int)age.TotalMinutes);
+        if (age < TimeSpan.FromDays(1)) return texts.HoursAgo((int)age.TotalHours);
 
         DateTime local = TimeZoneInfo.ConvertTimeFromUtc(when, displayZone);
         string date = local.ToString(DayMonthPattern(culture), culture);
         string time = local.ToString(culture.DateTimeFormat.ShortTimePattern, culture);
-        return $"on {date} at {time}";
+        return texts.OnDateAt(date, time);
     }
 
     /// <summary>
