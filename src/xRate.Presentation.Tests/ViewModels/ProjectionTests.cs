@@ -49,7 +49,7 @@ public class ProjectionTests
         using var f = new MainViewModelFixture(Default() with { Quotes = [Quote("IRR", 2142851.37, 42851.0274)] }, "fr-FR");
         string group = System.Globalization.CultureInfo.GetCultureInfo("fr-FR").NumberFormat.NumberGroupSeparator;
 
-        Assert.Equal($"2{group}142{group}851", f.Row("IRR").AmountText);
+        Assert.Equal($"2{group}142{group}851,37", f.Row("IRR").AmountText);
     }
 
     [Fact]

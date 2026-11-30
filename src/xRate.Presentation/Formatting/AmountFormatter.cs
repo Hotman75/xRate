@@ -5,16 +5,13 @@ namespace xRate.Presentation.Formatting;
 
 /// <summary>
 /// Amounts and rates in the culture's format, without useless decimals:
-/// 2 decimals for ordinary amounts ("1 371,13"), none from <see cref="WholeAmountThreshold"/>
-/// ("2 142 851"), about 4 significant digits below 1 ("0,4821", "0,00002134").
+/// 2 decimals for amounts whatever their size ("1 371,13", "2 142 851,37"),
+/// about 4 significant digits below 1 ("0,4821", "0,00002134").
 /// </summary>
 public static class AmountFormatter
 {
     /// <summary>Shown when a value is unknown (no rate, invalid input).</summary>
     public const string Unknown = "—";
-
-    /// <summary>Absolute amount from which decimals are dropped.</summary>
-    public const double WholeAmountThreshold = 100_000;
 
     /// <summary>Minimum decimals of a rate (v1.1: "1 EUR = 1.0969 USD").</summary>
     public const int RateDecimals = 4;
@@ -22,8 +19,7 @@ public static class AmountFormatter
     private const int AmountDecimals = 2;
 
     /// <summary>Minimum number of decimals for <paramref name="amount"/> (more may be added below 1).</summary>
-    public static int MinDecimalsFor(double amount) =>
-        Math.Abs(amount) >= WholeAmountThreshold ? 0 : AmountDecimals;
+    public static int MinDecimalsFor(double amount) => AmountDecimals;
 
     /// <summary>Display amount with digit grouping ("1 371,13"); <see cref="Unknown"/> when null or not finite.</summary>
     public static string Format(double? amount, CultureInfo culture)

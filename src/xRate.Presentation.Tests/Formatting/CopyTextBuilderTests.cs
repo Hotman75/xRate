@@ -13,7 +13,7 @@ public class CopyTextBuilderTests
     [Fact]
     public void Amount_CultureFormat_NoUselessDecimals()
     {
-        Assert.Equal("2142851", CopyTextBuilder.Amount(2142851.37, Fr));
+        Assert.Equal("2142851,37", CopyTextBuilder.Amount(2142851.37, Fr));
         Assert.Equal("1371,13", CopyTextBuilder.Amount(1371.13, Fr));
         Assert.Equal("1371.13", CopyTextBuilder.Amount(1371.13, En));
     }
@@ -21,7 +21,7 @@ public class CopyTextBuilderTests
     [Fact]
     public void AmountWithCode_AppendsCode()
     {
-        Assert.Equal("2142851 IRR", CopyTextBuilder.AmountWithCode(2142851.37, Irr, Fr));
+        Assert.Equal("2142851,37 IRR", CopyTextBuilder.AmountWithCode(2142851.37, Irr, Fr));
         Assert.Null(CopyTextBuilder.AmountWithCode(null, Irr, Fr));
     }
 

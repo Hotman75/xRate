@@ -33,7 +33,7 @@ public class CopyTests
 
         f.Row("IRR").CopyAmountWithCodeCommand.Execute(null);
 
-        Assert.Equal("2142851 IRR", f.Clipboard.LastText);
+        Assert.Equal("2142851,37 IRR", f.Clipboard.LastText);
     }
 
     [Fact]
