@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Segments de période du graphe (.seg : 1W / 1M / 1Y / 5Y), styles SegmentGroupBorderStyle et RangeSegmentStyle (Themes/Controls.xaml).
+    RadioButton groupés par leur panneau (pas de GroupName : plusieurs instances restent indépendantes).
+    Clavier : un seul arrêt de tabulation, flèches gauche/droite entre les segments.
+-->
+<UserControl
+    x:Class="xRate.App.Controls.RangeSelector"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Border Style="{StaticResource SegmentGroupBorderStyle}">
+        <StackPanel
+            x:Name="SegmentsPanel"
+            x:Uid="RangeSelector_Group"
+            AutomationProperties.AutomationId="RangeSelector"
+            AutomationProperties.Name="Chart range"
+            Orientation="Horizontal"
+            TabFocusNavigation="Once"
+            XYFocusKeyboardNavigation="Enabled">
+            <RadioButton
+                x:Name="WeekSegment"
+                x:Uid="RangeSelector_Week"
+                AutomationProperties.AutomationId="RangeSelector_Week"
+                AutomationProperties.Name="1 week"
+                Checked="OnSegmentChecked"
+                Content="1W"
+                Style="{StaticResource RangeSegmentStyle}" />
+            <RadioButton
+                x:Name="MonthSegment"
+                x:Uid="RangeSelector_Month"
+                AutomationProperties.AutomationId="RangeSelector_Month"
+                AutomationProperties.Name="1 month"
+                Checked="OnSegmentChecked"
+                Content="1M"
+                Style="{StaticResource RangeSegmentStyle}" />
+            <RadioButton
+                x:Name="YearSegment"
+                x:Uid="RangeSelector_Year"
+                AutomationProperties.AutomationId="RangeSelector_Year"
+                AutomationProperties.Name="1 year"
+                Checked="OnSegmentChecked"
+                Content="1Y"
+                Style="{StaticResource RangeSegmentStyle}" />
+            <RadioButton
+                x:Name="FiveYearsSegment"
+                x:Uid="RangeSelector_FiveYears"
+                AutomationProperties.AutomationId="RangeSelector_FiveYears"
+                AutomationProperties.Name="5 years"
+                Checked="OnSegmentChecked"
+                Content="5Y"
+                Style="{StaticResource RangeSegmentStyle}" />
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -52,6 +52,19 @@
             <SolidColorBrush x:Key="SegmentSelectedBrush" Color="#17FFFFFF" />
             <SolidColorBrush x:Key="FlagRingBrush" Color="#26FFFFFF" />
             <SolidColorBrush x:Key="KeyCapBrush" Color="#12FFFFFF" />
+
+            <!-- Écran v2 : variation nulle, segments, édition dans la ligne, retours (phase 3) -->
+            <SolidColorBrush x:Key="FlatBrush" Color="#8AFFFFFF" />
+            <SolidColorBrush x:Key="SegmentTextBrush" Color="#C7FFFFFF" />
+            <SolidColorBrush x:Key="SegmentSelectedTextBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SegmentSelectedStrokeBrush" Color="#13FFFFFF" />
+            <SolidColorBrush x:Key="EditAffordanceUnderlineBrush" Color="#8AFFFFFF" />
+            <SolidColorBrush x:Key="RowEditBackgroundBrush" Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="RowEditBorderBrush" Color="#13FFFFFF" />
+            <SolidColorBrush x:Key="SourceUnderlineInactiveBrush" Color="#13FFFFFF" />
+            <SolidColorBrush x:Key="DriverHintTextBrush" Color="#8AFFFFFF" />
+            <SolidColorBrush x:Key="ToastBackgroundBrush" Color="#2B2D33" />
+            <SolidColorBrush x:Key="ToastBorderBrush" Color="#1AFFFFFF" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -92,6 +105,18 @@
             <SolidColorBrush x:Key="SegmentSelectedBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="FlagRingBrush" Color="#24000000" />
             <SolidColorBrush x:Key="KeyCapBrush" Color="#0F000000" />
+
+            <SolidColorBrush x:Key="FlatBrush" Color="#75000000" />
+            <SolidColorBrush x:Key="SegmentTextBrush" Color="#9E000000" />
+            <SolidColorBrush x:Key="SegmentSelectedTextBrush" Color="#E6000000" />
+            <SolidColorBrush x:Key="SegmentSelectedStrokeBrush" Color="#0F000000" />
+            <SolidColorBrush x:Key="EditAffordanceUnderlineBrush" Color="#75000000" />
+            <SolidColorBrush x:Key="RowEditBackgroundBrush" Color="#B3FFFFFF" />
+            <SolidColorBrush x:Key="RowEditBorderBrush" Color="#0F000000" />
+            <SolidColorBrush x:Key="SourceUnderlineInactiveBrush" Color="#0F000000" />
+            <SolidColorBrush x:Key="DriverHintTextBrush" Color="#75000000" />
+            <SolidColorBrush x:Key="ToastBackgroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToastBorderBrush" Color="#14000000" />
         </ResourceDictionary>
 
         <!-- Contraste élevé : couleurs système uniquement, aucun dégradé ni transparence décorative. -->
@@ -130,6 +155,18 @@
             <SolidColorBrush x:Key="SegmentSelectedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="FlagRingBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="KeyCapBrush" Color="Transparent" />
+
+            <SolidColorBrush x:Key="FlatBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="SegmentTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="SegmentSelectedTextBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="SegmentSelectedStrokeBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="EditAffordanceUnderlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="RowEditBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="RowEditBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="SourceUnderlineInactiveBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="DriverHintTextBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="ToastBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ToastBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -140,4 +177,24 @@
     <x:Double x:Key="AppRowHeight">48</x:Double>
     <x:Double x:Key="AppTitleBarHeight">40</x:Double>
     <x:Double x:Key="AppFooterHeight">48</x:Double>
+
+    <!--
+        Écran v2 (phase 3). Les éléments à la couleur d'accent (soulignement de la carte source et du champ
+        d'édition, indicateur de sélection, trait du segment actif) utilisent AccentFillColorDefaultBrush :
+        BrandAccent.xaml le règle sur les valeurs de la maquette et il suit le choix « accent Windows ».
+    -->
+    <x:Double x:Key="AppSectionHeaderHeight">44</x:Double>
+    <x:Double x:Key="AppSourceAmountHeight">64</x:Double>
+    <x:Double x:Key="AppIconButtonSize">32</x:Double>
+    <x:Double x:Key="AppRowCopyButtonSize">28</x:Double>
+    <x:Double x:Key="AppSegmentWidth">36</x:Double>
+    <x:Double x:Key="AppSegmentHeight">26</x:Double>
+    <x:Double x:Key="AppRowEditHeight">26</x:Double>
+    <x:Double x:Key="AppAccentUnderlineHeight">2</x:Double>
+    <Thickness x:Key="AppSourceCardPadding">16,14,16,0</Thickness>
+    <Thickness x:Key="AppChartCardPadding">16,14,16,10</Thickness>
+    <Thickness x:Key="AppListCardPadding">4</Thickness>
+    <Thickness x:Key="AppRowPadding">12,0,12,0</Thickness>
+    <Thickness x:Key="AppSegmentGroupPadding">2</Thickness>
+    <Thickness x:Key="AppRowEditBorderThickness">1,1,1,2</Thickness>
 </ResourceDictionary>

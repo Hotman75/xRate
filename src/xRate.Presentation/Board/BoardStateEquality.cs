@@ -14,6 +14,7 @@ internal static class BoardStateEquality
             && a.Driver == b.Driver
             && a.Selected == b.Selected
             && string.Equals(a.Error, b.Error, StringComparison.Ordinal)
+            && a.ErrorKind == b.ErrorKind
             && a.Quotes.SequenceEqual(b.Quotes);
     }
 }

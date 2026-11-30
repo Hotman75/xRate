@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Graphe d'historique de la carte graphe (maquette a-main.html, prototype VisualProto/Controls/HistoryChart) :
+    courbe bleu marque 2 px, aire en dégradé (ChartFillBrush), 3 lignes de grille pointillées, lecture au survol
+    (ligne verticale, halo, point, bulle « 12 nov. · 1,0942 » au-dessus), axe des dates.
+    Sans ViewModel : Layout / Hover / HoverText / AxisLabels en entrée, HoverRequested / HoverStep / HoverCleared en sortie.
+-->
+<UserControl
+    x:Class="xRate.App.Controls.HistoryChart"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Uid="HistoryChart_Root"
+    AutomationProperties.AutomationId="HistoryChart"
+    AutomationProperties.Name="Rate history chart"
+    IsTabStop="True"
+    UseSystemFocusVisuals="True">
+    <UserControl.Resources>
+        <Style
+            x:Key="AxisLabelStyle"
+            BasedOn="{StaticResource ChartAxisTextStyle}"
+            TargetType="TextBlock" />
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Zone de tracé : fond transparent pour recevoir le survol ; ses coordonnées sont celles de Layout -->
+        <Grid
+            x:Name="Plot"
+            AutomationProperties.AccessibilityView="Raw"
+            Background="Transparent"
+            PointerCanceled="Plot_PointerEnded"
+            PointerCaptureLost="Plot_PointerEnded"
+            PointerExited="Plot_PointerExited"
+            PointerMoved="Plot_PointerMoved"
+            PointerPressed="Plot_PointerPressed"
+            PointerReleased="Plot_PointerReleased"
+            SizeChanged="Plot_SizeChanged">
+            <Canvas x:Name="GridLayer" IsHitTestVisible="False">
+                <Line x:Name="Grid0" Stroke="{ThemeResource ChartGridBrush}" StrokeDashArray="2 4" StrokeThickness="1" />
+                <Line x:Name="Grid1" Stroke="{ThemeResource ChartGridBrush}" StrokeDashArray="2 4" StrokeThickness="1" />
+                <Line x:Name="Grid2" Stroke="{ThemeResource ChartGridBrush}" StrokeDashArray="2 4" StrokeThickness="1" />
+            </Canvas>
+
+            <!-- Calque révélé par ChartRevealAnimation (InsetClip Composition) -->
+            <Grid x:Name="CurveLayer" IsHitTestVisible="False">
+                <Path x:Name="AreaPath" Fill="{ThemeResource ChartFillBrush}" />
+                <Path
+                    x:Name="LinePath"
+                    Stroke="{ThemeResource BrandAccentBrush}"
+                    StrokeEndLineCap="Round"
+                    StrokeLineJoin="Round"
+                    StrokeStartLineCap="Round"
+                    StrokeThickness="2" />
+            </Grid>
+
+            <!-- Lecture : déplacée par UIElement.Translation + TranslationTransition (thread de composition) -->
+            <Canvas
+                x:Name="HoverLayer"
+                IsHitTestVisible="False"
+                Visibility="Collapsed">
+                <Line
+                    x:Name="HoverLine"
+                    Stroke="{ThemeResource ChartHoverLineBrush}"
+                    StrokeDashArray="3 3"
+                    StrokeThickness="1"
+                    X1="0.5"
+                    X2="0.5" />
+                <Ellipse
+                    x:Name="Halo"
+                    Width="18"
+                    Height="18"
+                    Fill="{ThemeResource ChartHaloBrush}" />
+                <Ellipse
+                    x:Name="Dot"
+                    Width="11"
+                    Height="11"
+                    Fill="{ThemeResource ChartDotFillBrush}"
+                    Stroke="{ThemeResource BrandAccentBrush}"
+                    StrokeThickness="2.5" />
+                <Border
+                    x:Name="Badge"
+                    Padding="8,4"
+                    Background="{ThemeResource BadgeBackgroundBrush}"
+                    BorderBrush="{ThemeResource BadgeBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4">
+                    <TextBlock Style="{StaticResource BadgeTextStyle}">
+                        <Run x:Name="BadgeDate" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Run x:Name="BadgeSeparator" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Run
+                            x:Name="BadgeValue"
+                            FontFamily="{StaticResource NumberFontFamily}"
+                            FontWeight="SemiBold" />
+                    </TextBlock>
+                </Border>
+            </Canvas>
+        </Grid>
+
+        <!-- Axe des dates : libellés posés en code à leur X (AxisLabels), bornés aux bords -->
+        <Grid
+            x:Name="Axis"
+            Grid.Row="1"
+            Padding="0,6,0,0"
+            AutomationProperties.AccessibilityView="Raw"
+            IsHitTestVisible="False"
+            SizeChanged="Axis_SizeChanged" />
+    </Grid>
+</UserControl>

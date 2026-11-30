@@ -156,13 +156,60 @@ public class BoardControllerCommandTests
         board.SetSourceText("2000000000000");
 
         Assert.Equal("Amount too high", board.State.Error);
+        Assert.Equal(BoardInputError.AmountTooHigh, board.State.ErrorKind);
         Assert.Null(board.State.Amount);
         Assert.All(board.State.Quotes, q => Assert.Null(q.Amount));
         Assert.Equal(1.1, Row(board.State, Usd).Rate!.Value, Tolerance);
 
         board.SetSourceText("3");
         Assert.Null(board.State.Error);
+        Assert.Equal(BoardInputError.None, board.State.ErrorKind);
         Assert.Equal(3, board.State.Amount);
+    }
+
+    [Theory]
+    [InlineData("10/0")]
+    [InlineData("0/0")]
+    [InlineData("$10/0")]
+    [InlineData("10/0 usd")]
+    [InlineData("5+10/(2-2)")]
+    public void SetSourceText_DivisionByZero_DistinctErrorAndClearsAmounts(string text)
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+
+        board.SetSourceText(text);
+
+        Assert.Equal(BoardInputError.DivisionByZero, board.State.ErrorKind);
+        Assert.Equal("Can't divide by zero", board.State.Error);
+        Assert.Null(board.State.Amount);
+        Assert.All(board.State.Quotes, q => Assert.Null(q.Amount));
+    }
+
+    [Theory]
+    [InlineData("2000000000000")]
+    [InlineData("2000000000000 +")]
+    [InlineData("1000000*1000000*1000000")]
+    public void SetSourceText_OutOfLimits_IsAmountTooHigh(string text)
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+
+        board.SetSourceText(text);
+
+        Assert.Equal(BoardInputError.AmountTooHigh, board.State.ErrorKind);
+        Assert.Equal("Amount too high", board.State.Error);
+    }
+
+    [Fact]
+    public void SetSourceText_ErrorTexts_FromOptions()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create(new BoardControllerOptions { DivisionByZeroText = "÷0" });
+
+        board.SetSourceText("1/0");
+
+        Assert.Equal("÷0", board.State.Error);
     }
 
     [Fact]

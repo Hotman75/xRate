@@ -15,6 +15,7 @@ namespace xRate.Presentation.ViewModels;
 public sealed partial class CurrencyPickerViewModel : ObservableObject
 {
     private readonly ICurrencyCatalog _catalog;
+    private HashSet<CurrencyCode> _excluded = [];
 
     public CurrencyPickerViewModel(ICurrencyCatalog catalog)
     {
@@ -48,8 +49,27 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
     /// <summary>Levé quand l'utilisateur choisit une devise.</summary>
     public event EventHandler<CurrencyInfo>? CurrencyChosen;
 
+    /// <summary>Devises masquées des résultats (mode « ajouter une favorite » : source et favorites présentes).</summary>
+    public IReadOnlyCollection<CurrencyCode> Excluded => _excluded;
+
+    /// <summary>Masque <paramref name="codes"/> des résultats (vide ou null : aucune exclusion), puis recalcule.</summary>
+    public void SetExcluded(IEnumerable<CurrencyCode>? codes)
+    {
+        _excluded = codes is null ? [] : [.. codes];
+        RefreshResults();
+    }
+
     /// <summary>Recalcule les résultats (après un rafraîchissement du catalogue, par exemple).</summary>
-    public void RefreshResults() => Results = Search(_catalog.All, SearchText, KindFilter);
+    public void RefreshResults()
+    {
+        var results = Search(_catalog.All, SearchText, KindFilter);
+        if (_excluded.Count > 0)
+        {
+            var excluded = _excluded;
+            results = results.Where(c => !excluded.Contains(c.Code)).ToList();
+        }
+        Results = results;
+    }
 
     /// <summary>Change le filtre de nature (null = toutes).</summary>
     [RelayCommand]

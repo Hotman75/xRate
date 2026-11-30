@@ -1,3 +1,6 @@
+using System.Globalization;
+using xRate.Core.Charting;
+using xRate.Core.History;
 using xRate.Core.Text;
 using xRate.Presentation.Abstractions;
 
@@ -19,6 +22,10 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string InvalidAmount => "Invalid amount";
 
+    public string DivisionByZero => "Can't divide by zero";
+
+    public string InvalidExpression => "Invalid expression";
+
     public string EditAmount => "Edit amount";
 
     public string CopyAmount => "Copy amount";
@@ -26,4 +33,68 @@ public sealed class EnglishAppTexts : IAppTexts
     public string CopyAmountWithCode => "Copy amount and code";
 
     public string CopyRate => "Copy rate";
+
+    public string FavoritesHeader => "Favorites";
+
+    public string FavoritesCount(int count) => count.ToString(CultureInfo.InvariantCulture);
+
+    public string FavoritesCountAccessible(int count) =>
+        count == 1 ? "1 favorite" : $"{count.ToString(CultureInfo.InvariantCulture)} favorites";
+
+    public string NoFavoritesTitle => "No favorites yet";
+
+    public string NoFavoritesHelp => "Add a currency to convert into several at once.";
+
+    public string FavoritesLimitReached(int max) =>
+        $"You can have up to {max.ToString(CultureInfo.InvariantCulture)} favorites";
+
+    public string FromCode(string code) => $"from {code}";
+
+    public string FavoriteRowAccessibleName(string code, string name, string amount, string? change) =>
+        string.IsNullOrEmpty(change) ? $"{code}, {name}, {amount}" : $"{code}, {name}, {amount}, {change}";
+
+    public string ChangeAccessible(TrendDirection direction, string percent) => direction switch
+    {
+        TrendDirection.Up => $"up {percent}",
+        TrendDirection.Down => $"down {percent}",
+        _ => "unchanged"
+    };
+
+    public string CopyAmountIn(string code) => $"Copy amount in {code}";
+
+    public string ClickToEditAmount => "Click to edit amount";
+
+    public string HistoryChartName(string fromCode, string toCode) => $"{fromCode} to {toCode} history chart";
+
+    public string RangeShortLabel(HistoryRange range) => range switch
+    {
+        HistoryRange.Week => "1W",
+        HistoryRange.Month => "1M",
+        HistoryRange.Year => "1Y",
+        HistoryRange.FiveYears => "5Y",
+        _ => throw new ArgumentOutOfRangeException(nameof(range))
+    };
+
+    public string RangeAccessibleName(HistoryRange range) => range switch
+    {
+        HistoryRange.Week => "1 week",
+        HistoryRange.Month => "1 month",
+        HistoryRange.Year => "1 year",
+        HistoryRange.FiveYears => "5 years",
+        _ => throw new ArgumentOutOfRangeException(nameof(range))
+    };
+
+    public string SetDefaultPair => "Set as default pair";
+
+    public string ResetDefaultPair => "Reset to default pair";
+
+    public string DefaultPairSaved(string fromCode, string toCode) => $"{fromCode} to {toCode} saved as default pair";
+
+    public string DefaultPairRestored(string fromCode, string toCode) => $"Back to default pair, {fromCode} to {toCode}";
+
+    public string MoveUp => "Move up";
+
+    public string MoveDown => "Move down";
+
+    public string Remove => "Remove";
 }

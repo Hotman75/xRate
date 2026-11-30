@@ -1,3 +1,5 @@
+using xRate.Core.Charting;
+using xRate.Core.History;
 using xRate.Core.Text;
 
 namespace xRate.Presentation.Abstractions;
@@ -23,6 +25,12 @@ public interface IAppTexts
     /// <summary>"Invalid amount" (row edit rejected).</summary>
     string InvalidAmount { get; }
 
+    /// <summary>"Can't divide by zero" (source input error, e.g. "10/0").</summary>
+    string DivisionByZero { get; }
+
+    /// <summary>"Invalid expression" (source input error, unreadable expression).</summary>
+    string InvalidExpression { get; }
+
     /// <summary>"Edit amount" (row context menu, shortcut F2).</summary>
     string EditAmount { get; }
 
@@ -34,4 +42,69 @@ public interface IAppTexts
 
     /// <summary>"Copy rate" (row context menu).</summary>
     string CopyRate { get; }
+
+    // ---------- Écran v2 (phase 3) ----------
+
+    /// <summary>"Favorites" (title of the favorites section).</summary>
+    string FavoritesHeader { get; }
+
+    /// <summary>"5" (counter next to the favorites title).</summary>
+    string FavoritesCount(int count);
+
+    /// <summary>"1 favorite" / "5 favorites" (accessible name of the counter).</summary>
+    string FavoritesCountAccessible(int count);
+
+    /// <summary>"No favorites yet" (empty state title).</summary>
+    string NoFavoritesTitle { get; }
+
+    /// <summary>Empty state help text, under <see cref="NoFavoritesTitle"/>.</summary>
+    string NoFavoritesHelp { get; }
+
+    /// <summary>"You can have up to {max} favorites" (Add currency refused, limit reached).</summary>
+    string FavoritesLimitReached(int max);
+
+    /// <summary>"from {code}" (source card, when its amount is driven by an edited row).</summary>
+    string FromCode(string code);
+
+    /// <summary>"{code}, {name}, {amount}, {change}" (accessible name of a favorite row; change omitted when empty).</summary>
+    string FavoriteRowAccessibleName(string code, string name, string amount, string? change);
+
+    /// <summary>"up {percent}" / "down {percent}" / "unchanged" (spoken change; percent without sign, e.g. "0.4 %").</summary>
+    string ChangeAccessible(TrendDirection direction, string percent);
+
+    /// <summary>"Copy amount in {code}" (accessible name of a row copy button).</summary>
+    string CopyAmountIn(string code);
+
+    /// <summary>"Click to edit amount" (tooltip of the selected row amount).</summary>
+    string ClickToEditAmount { get; }
+
+    /// <summary>"{from} to {to} history chart" (accessible name of the chart).</summary>
+    string HistoryChartName(string fromCode, string toCode);
+
+    /// <summary>"1W" / "1M" / "1Y" / "5Y" (range segment label).</summary>
+    string RangeShortLabel(HistoryRange range);
+
+    /// <summary>"1 week" / "1 month" / "1 year" / "5 years" (accessible name of a range segment).</summary>
+    string RangeAccessibleName(HistoryRange range);
+
+    /// <summary>"Set as default pair" (source card menu).</summary>
+    string SetDefaultPair { get; }
+
+    /// <summary>"Reset to default pair" (source card menu).</summary>
+    string ResetDefaultPair { get; }
+
+    /// <summary>"{from} to {to} saved as default pair" (announced after Set).</summary>
+    string DefaultPairSaved(string fromCode, string toCode);
+
+    /// <summary>"Back to default pair, {from} to {to}" (announced after Reset).</summary>
+    string DefaultPairRestored(string fromCode, string toCode);
+
+    /// <summary>"Move up" (row context menu).</summary>
+    string MoveUp { get; }
+
+    /// <summary>"Move down" (row context menu).</summary>
+    string MoveDown { get; }
+
+    /// <summary>"Remove" (row context menu, shortcut Delete).</summary>
+    string Remove { get; }
 }

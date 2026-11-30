@@ -15,14 +15,26 @@ internal sealed class FakePreferencesService : IPreferencesService
 
     public List<AppPreferences> Saved { get; } = [];
 
-    public Task SaveAsync(AppPreferences p, CancellationToken ct = default)
+    /// <summary>
+    /// Si non null, SaveAsync attend cette tâche avant d'écrire (écriture « en cours », fichier pas encore à jour).
+    /// </summary>
+    public Task? SaveGate { get; set; }
+
+    /// <summary>Terminée quand un SaveAsync attend <see cref="SaveGate"/>.</summary>
+    public TaskCompletionSource SaveStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public async Task SaveAsync(AppPreferences p, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(p);
+        if (SaveGate is { } gate)
+        {
+            SaveStarted.TrySetResult();
+            await gate.ConfigureAwait(false);
+        }
         SaveCount++;
         Saved.Add(p);
         Current = p;
         Changed?.Invoke(this, EventArgs.Empty);
-        return Task.CompletedTask;
     }
 
     /// <summary>Simule une modification externe (autre process) : remplace Current et lève Changed.</summary>

@@ -2,10 +2,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Charting;
 using xRate.Core.Currencies;
+using xRate.Core.Helpers;
 using xRate.Core.History;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
+using xRate.Presentation.Formatting;
+using xRate.Presentation.Text;
 
 namespace xRate.Presentation.ViewModels;
 
@@ -24,6 +27,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     private readonly Func<Action<AppPreferences>, Task> _updatePreferences;
     private readonly IUiDispatcher _dispatcher;
     private readonly ChartPadding _padding;
+    private readonly IAppTexts _texts;
 
     private CancellationTokenSource? _loadCts;
     private int _loadVersion;
@@ -38,13 +42,15 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
     /// <param name="dispatcher">Thread UI (les changements de préférences peuvent arriver d'ailleurs).</param>
     /// <param name="padding">Marges de la zone de tracé ; par défaut celles du prototype validé.</param>
+    /// <param name="texts">Textes localisés (nom accessible, résumé) ; par défaut l'anglais de référence.</param>
     public ChartViewModel(
         IBoardController board,
         IHistoryService history,
         IPreferencesService preferences,
         Func<Action<AppPreferences>, Task> updatePreferences,
         IUiDispatcher dispatcher,
-        ChartPadding? padding = null)
+        ChartPadding? padding = null,
+        IAppTexts? texts = null)
     {
         ArgumentNullException.ThrowIfNull(board);
         ArgumentNullException.ThrowIfNull(history);
@@ -57,10 +63,20 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         _updatePreferences = updatePreferences;
         _dispatcher = dispatcher;
         _padding = padding ?? ChartPadding.HistoryChart;
+        _texts = texts ?? EnglishAppTexts.Instance;
+
+        PairText = string.Empty;
+        RateText = AmountFormatter.Unknown;
+        TrendText = string.Empty;
+        AxisLabels = [];
+        HoverText = string.Empty;
+        AccessibleName = string.Empty;
+        AccessibleSummary = string.Empty;
 
         Layout = ChartLayout.Empty(0, 0);
         ApplyPreferences(_preferences.Current);
         ApplyPair(_board.State);
+        RefreshTexts();
 
         _board.StateChanged += OnBoardStateChanged;
         _preferences.Changed += OnPreferencesChanged;
@@ -115,6 +131,40 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     /// <summary>Chargement de la série en cours.</summary>
     [ObservableProperty]
     public partial bool IsLoading { get; private set; }
+
+    // ---------- Textes (ChartTextFormatter, culture de l'utilisateur) ----------
+
+    /// <summary>Taux courant de la paire : celui du tableau, sinon le dernier point de la série ; null si inconnu.</summary>
+    [ObservableProperty]
+    public partial double? CurrentRate { get; private set; }
+
+    /// <summary>"EUR → USD" ; vide sans favorite.</summary>
+    [ObservableProperty]
+    public partial string PairText { get; private set; }
+
+    /// <summary>Taux courant ("1,0969") ; "—" si inconnu.</summary>
+    [ObservableProperty]
+    public partial string RateText { get; private set; }
+
+    /// <summary>Pastille de variation sur la plage ("+0,40 %") ; vide sans tendance.</summary>
+    [ObservableProperty]
+    public partial string TrendText { get; private set; }
+
+    /// <summary>Libellés de l'axe des dates selon la plage, avec leur position.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ChartAxisLabel> AxisLabels { get; private set; }
+
+    /// <summary>Bulle de lecture ("12 nov. · 1,0942") ; vide hors lecture.</summary>
+    [ObservableProperty]
+    public partial string HoverText { get; private set; }
+
+    /// <summary>Nom accessible du graphe ("EUR to USD history chart") ; vide sans favorite.</summary>
+    [ObservableProperty]
+    public partial string AccessibleName { get; private set; }
+
+    /// <summary>Résumé accessible (nom, plage, taux, variation) ; vide sans favorite.</summary>
+    [ObservableProperty]
+    public partial string AccessibleSummary { get; private set; }
 
     /// <summary>Carte présente dans la mise en page : réglage activé et au moins une favorite.</summary>
     public bool IsVisible => IsChartEnabled && Quote is not null;
@@ -261,11 +311,62 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
             : ChartGeometry.Build(series.Points, _width, _height, _padding);
         Trend = series is null ? null : TrendCalculator.Compute(series.Points);
         Hover = keepHoverIndex && Hover is { } hit ? ChartHitTester.At(Layout, hit.Index) : null;
+        RefreshTexts();
+    }
+
+    /// <summary>Recalcule les textes affichés (paire, taux, pastille, axe, bulle, accessibilité).</summary>
+    private void RefreshTexts()
+    {
+        var culture = UserCulture.Current;
+        CurrentRate = ResolveCurrentRate();
+
+        if (Quote is { } quote)
+        {
+            PairText = ChartTextFormatter.Pair(Base, quote);
+            AccessibleName = _texts.HistoryChartName(Base.Value, quote.Value);
+            AccessibleSummary = ChartTextFormatter.AccessibleSummary(_texts, Base, quote, Range, CurrentRate, Trend, culture);
+        }
+        else
+        {
+            PairText = string.Empty;
+            AccessibleName = string.Empty;
+            AccessibleSummary = string.Empty;
+        }
+
+        RateText = ChartTextFormatter.Rate(CurrentRate, culture);
+        TrendText = ChartTextFormatter.TrendPill(Trend, culture);
+        AxisLabels = ChartTextFormatter.AxisLabels(Layout.DateTicks, Range, culture);
+        HoverText = ChartTextFormatter.Hover(Hover, Range, culture);
+    }
+
+    /// <summary>Taux du tableau pour la favorite affichée, sinon dernier point de la série de la paire.</summary>
+    private double? ResolveCurrentRate()
+    {
+        if (Quote is not { } quote) return null;
+        foreach (var q in _board.State.Quotes)
+        {
+            if (q.Currency.Code == quote && q.Rate is { } rate && double.IsFinite(rate)) return rate;
+        }
+        return Series is { Points.Count: > 0 } series && series.Base == Base && series.Quote == quote
+            ? series.Points[^1].Rate
+            : null;
+    }
+
+    partial void OnHoverChanged(ChartHit? value)
+    {
+        // Pendant la construction, _texts n'est pas encore affecté (Layout initial).
+        if (_texts is not null) HoverText = ChartTextFormatter.Hover(value, Range, UserCulture.Current);
+    }
+
+    partial void OnRangeChanged(HistoryRange value)
+    {
+        if (_texts is not null) RefreshTexts();
     }
 
     private void OnBoardStateChanged(object? sender, EventArgs e)
     {
         if (ApplyPair(_board.State)) _ = EnsureLoadedAsync();
+        else RefreshTexts(); // Même paire : le taux courant a pu changer.
     }
 
     private void OnPreferencesChanged(object? sender, EventArgs e)

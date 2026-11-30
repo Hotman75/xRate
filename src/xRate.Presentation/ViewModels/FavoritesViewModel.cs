@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Currencies;
 using xRate.Core.Helpers;
+using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
 using xRate.Presentation.Formatting;
@@ -16,13 +17,16 @@ namespace xRate.Presentation.ViewModels;
 /// is an explicit controller call (Select, SetRowText, SetSourceText to restore), never a reaction
 /// to PropertyChanged.
 /// </summary>
-public sealed partial class FavoritesViewModel : ObservableObject
+public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
 {
     private readonly IBoardController _board;
     private readonly CopyFeedbackViewModel _copy;
     private readonly IAnnouncer _announcer;
     private readonly IAppTexts _texts;
+    private readonly IPreferencesService? _preferences;
+    private readonly IUiDispatcher? _dispatcher;
     private RowEditState? _edit;
+    private bool _disposed;
 
     public FavoritesViewModel(IBoardController board, CopyFeedbackViewModel copy, IAnnouncer announcer, IAppTexts texts)
     {
@@ -30,6 +34,21 @@ public sealed partial class FavoritesViewModel : ObservableObject
         _copy = copy ?? throw new ArgumentNullException(nameof(copy));
         _announcer = announcer ?? throw new ArgumentNullException(nameof(announcer));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
+    }
+
+    /// <summary>
+    /// Same, with <see cref="ShowSparklines"/> following <see cref="AppPreferences.ShowSparklines"/>
+    /// (<see cref="IPreferencesService.Changed"/>, brought back to the UI thread by <paramref name="dispatcher"/>).
+    /// </summary>
+    public FavoritesViewModel(
+        IBoardController board, CopyFeedbackViewModel copy, IAnnouncer announcer, IAppTexts texts,
+        IPreferencesService preferences, IUiDispatcher dispatcher)
+        : this(board, copy, announcer, texts)
+    {
+        _preferences = preferences ?? throw new ArgumentNullException(nameof(preferences));
+        _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+        ShowSparklines = preferences.Current.ShowSparklines;
+        _preferences.Changed += OnPreferencesChanged;
     }
 
     /// <summary>Raised when an edit ends (validated or cancelled): the view gives focus back to the row.</summary>
@@ -49,7 +68,18 @@ public sealed partial class FavoritesViewModel : ObservableObject
 
     /// <summary>Number of favorites.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAdd))]
     public partial int Count { get; private set; }
+
+    /// <summary>
+    /// 7-day mini curves shown (Settings, <see cref="AppPreferences.ShowSparklines"/>); true without preferences service.
+    /// Copied to each row (<see cref="FavoriteRowViewModel.ShowSparkline"/>) for bindings inside the row template.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ShowSparklines { get; private set; } = true;
+
+    /// <summary>False when the limit (<see cref="AppPreferences.MaxFavorites"/>) is reached ("Add currency" disabled).</summary>
+    public bool CanAdd => Count < AppPreferences.MaxFavorites;
 
     /// <summary>True while a row amount is edited.</summary>
     public bool IsEditing => EditingRow is not null;
@@ -78,6 +108,11 @@ public sealed partial class FavoritesViewModel : ObservableObject
 
         SyncRows(ordered);
         Count = Rows.Count;
+        for (int i = 0; i < Rows.Count; i++)
+        {
+            Rows[i].ShowSparkline = ShowSparklines;
+            Rows[i].SetPosition(i, Rows.Count);
+        }
 
         // The edited row was removed, the source changed under the edit, or the row lost its rate (no longer
         // editable; the controller already dropped its pin): the edit is dropped. No restore from here, to avoid
@@ -111,6 +146,64 @@ public sealed partial class FavoritesViewModel : ObservableObject
             if (current < 0) Rows.Insert(i, ordered[i]);
             else Rows.Move(current, i);
         }
+    }
+
+    // ---------- Preferences ----------
+
+    partial void OnShowSparklinesChanged(bool value)
+    {
+        foreach (var row in Rows) row.ShowSparkline = value;
+    }
+
+    private void OnPreferencesChanged(object? sender, EventArgs e)
+    {
+        if (_dispatcher!.HasThreadAccess) ReloadPreferences();
+        else _dispatcher.Post(ReloadPreferences);
+    }
+
+    private void ReloadPreferences()
+    {
+        if (_disposed || _preferences is null) return;
+        ShowSparklines = _preferences.Current.ShowSparklines;
+    }
+
+    /// <summary>Stops following the preferences.</summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        if (_preferences is not null) _preferences.Changed -= OnPreferencesChanged;
+    }
+
+    // ---------- Management (menu, Delete) ----------
+
+    /// <summary>Removes <paramref name="row"/> from the favorites (an edit in progress loses focus first).</summary>
+    public bool Remove(FavoriteRowViewModel row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (!Rows.Contains(row)) return false;
+        if (EditingRow is { } editing) LoseFocus(editing);
+        return _board.RemoveFavorite(row.Code);
+    }
+
+    /// <summary>Delete key on the selected row. Ignored while editing (Delete belongs to the field).</summary>
+    public bool RemoveSelected() =>
+        !IsEditing && SelectedRow is { } row && Remove(row);
+
+    /// <summary>Moves <paramref name="row"/> one place up. False on the first row.</summary>
+    public bool MoveUp(FavoriteRowViewModel row) => Move(row, -1);
+
+    /// <summary>Moves <paramref name="row"/> one place down. False on the last row.</summary>
+    public bool MoveDown(FavoriteRowViewModel row) => Move(row, +1);
+
+    private bool Move(FavoriteRowViewModel row, int delta)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        int from = Rows.IndexOf(row);
+        int to = from + delta;
+        if (from < 0 || to < 0 || to >= Rows.Count) return false;
+        if (EditingRow is { } editing) LoseFocus(editing);
+        return _board.MoveFavorite(from, to);
     }
 
     // ---------- Selection ----------

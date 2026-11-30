@@ -17,17 +17,37 @@ public sealed partial class SourceCardViewModel : ObservableObject
     private readonly IBoardController _board;
     private readonly CopyFeedbackViewModel _copy;
     private readonly IAppTexts _texts;
+    private readonly ICurrencyCatalog? _catalog;
 
     public SourceCardViewModel(IBoardController board, CopyFeedbackViewModel copy, IAppTexts texts)
+        : this(board, copy, texts, catalog: null)
+    {
+    }
+
+    /// <param name="catalog">Name and symbol of the source currency; null: the code stands for the name.</param>
+    public SourceCardViewModel(IBoardController board, CopyFeedbackViewModel copy, IAppTexts texts, ICurrencyCatalog? catalog)
     {
         _board = board ?? throw new ArgumentNullException(nameof(board));
         _copy = copy ?? throw new ArgumentNullException(nameof(copy));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
+        _catalog = catalog;
     }
 
     /// <summary>Source currency.</summary>
     [ObservableProperty]
     public partial CurrencyCode Code { get; private set; }
+
+    /// <summary>Source currency (code, name, symbol); the code stands for the name when the catalog does not know it.</summary>
+    [ObservableProperty]
+    public partial CurrencyInfo? Currency { get; private set; }
+
+    /// <summary>Edited row driving the amount (pinned row); null when the source drives.</summary>
+    [ObservableProperty]
+    public partial CurrencyCode? DriverCode { get; private set; }
+
+    /// <summary>"from USD" when a row drives the amount; empty otherwise.</summary>
+    [ObservableProperty]
+    public partial string DriverText { get; private set; } = string.Empty;
 
     /// <summary>Accessible name of the input ("Amount in EUR").</summary>
     [ObservableProperty]
@@ -41,7 +61,7 @@ public sealed partial class SourceCardViewModel : ObservableObject
     [ObservableProperty]
     public partial double? Amount { get; private set; }
 
-    /// <summary>Error message ("Amount too high"); null when none.</summary>
+    /// <summary>Error message ("Amount too high", "Can't divide by zero"); null when none.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
     public partial string? ErrorText { get; private set; }
@@ -61,6 +81,14 @@ public sealed partial class SourceCardViewModel : ObservableObject
         _board.SetSourceText(text);
     }
 
+    /// <summary>Changes the source currency (picker). Choosing the current source does nothing.</summary>
+    [RelayCommand]
+    public void ChangeSource(CurrencyCode code)
+    {
+        if (code == Code) return;
+        _board.SetSource(code);
+    }
+
     /// <summary>Swaps the source and the selected currency.</summary>
     [RelayCommand]
     private void Swap() => _board.Swap();
@@ -78,10 +106,13 @@ public sealed partial class SourceCardViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(state);
         Code = state.Source;
+        if (Currency?.Code != state.Source) Currency = ResolveCurrency(state.Source);
         AmountLabel = _texts.AmountIn(state.Source.Value);
         Amount = state.Amount;
-        ErrorText = state.Error;
+        ErrorText = ErrorOf(state);
         IsDrivenByRow = !state.Driver.IsSource;
+        DriverCode = state.Driver.PinnedRow;
+        DriverText = state.Driver.PinnedRow is { } pinned ? _texts.FromCode(pinned.Value) : string.Empty;
 
         string text = state.Driver.IsSource
             ? state.SourceText
@@ -89,4 +120,12 @@ public sealed partial class SourceCardViewModel : ObservableObject
         // Same text: no assignment, so the caret of the input does not move.
         if (!string.Equals(Text, text, StringComparison.Ordinal)) Text = text;
     }
+
+    private CurrencyInfo ResolveCurrency(CurrencyCode code) =>
+        _catalog is not null && _catalog.TryGet(code.Value, out var info) && info is not null
+            ? info
+            : new CurrencyInfo(code, code.Value, CurrencyKind.Fiat, null);
+
+    /// <summary>Message of the error reported by the controller, localized by cause ("Can't divide by zero"…).</summary>
+    private string? ErrorOf(BoardState state) => SourceInputErrors.MessageOf(state, _texts);
 }

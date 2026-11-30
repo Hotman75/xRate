@@ -20,9 +20,10 @@ namespace xRate.Presentation.Board;
 /// <item>Écritures via <see cref="PreferencesUpdater"/> ; l'épingle n'est pas persistée (LastAmountText = texte source).</item>
 /// </list>
 /// Les commandes s'appellent sur le thread UI ; les événements des services y sont ramenés.
-/// Parmi les changements externes de préférences, seuls ceux des favorites sont suivis.
+/// Parmi les changements externes de préférences, seuls ceux des favorites sont suivis ; ceux reçus pendant
+/// une écriture du contrôleur sont appliqués à la fin de celle-ci (le fichier peut être en retard sur l'affichage).
 /// </summary>
-public sealed class BoardController : IBoardController, IDisposable
+public sealed partial class BoardController : IBoardController, IDisposable
 {
     private readonly IRatesService _rates;
     private readonly IPreferencesService _preferences;
@@ -38,6 +39,7 @@ public sealed class BoardController : IBoardController, IDisposable
     private string _sourceText;
     private double? _sourceAmount;
     private string? _error;
+    private BoardInputError _errorKind;
     private PinnedRow? _pin;
     private List<CurrencyInfo> _favorites;
     private CurrencyCode? _selected;
@@ -48,6 +50,15 @@ public sealed class BoardController : IBoardController, IDisposable
     private EventHandler? _stateChanged;
     private bool _sparklinesActive;
     private bool _disposed;
+
+    // Écritures des favorites lancées par le contrôleur et pas encore terminées (incrément sur le thread UI,
+    // décrément au retour de l'écriture). Tant qu'il y en a, les Changed sont différés : le fichier peut ne pas
+    // encore contenir les dernières commandes. Un Changed différé est rattrapé à la fin de la dernière écriture.
+    private int _writesInFlight;
+    private bool _preferencesChangeDeferred;
+
+    // 1 pendant un RefreshAsync (RefreshIfStaleAsync ne relance pas).
+    private int _refreshing;
 
     public BoardController(
         IRatesService rates,
@@ -139,6 +150,7 @@ public sealed class BoardController : IBoardController, IDisposable
 
         _pin = new PinnedRow(row, amount, text);
         _error = null;
+        _errorKind = BoardInputError.None;
         Publish();
         return true;
     }
@@ -177,7 +189,15 @@ public sealed class BoardController : IBoardController, IDisposable
         if (_disposed) return;
         // Commande explicite : les courbes suivront désormais les changements de source / favorites.
         _sparklinesActive = true;
-        await _rates.ForceRefreshAsync(ct).ConfigureAwait(false);
+        Interlocked.Increment(ref _refreshing);
+        try
+        {
+            await _rates.ForceRefreshAsync(ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _refreshing);
+        }
         try
         {
             await InvokeOnUiAsync(() => !_disposed && Publish()).ConfigureAwait(false);
@@ -224,6 +244,7 @@ public sealed class BoardController : IBoardController, IDisposable
                 _sourceAmount = edit.SourceAmount;
                 _sourceText = _formatAmount(edit.SourceAmount);
                 _error = null;
+                _errorKind = BoardInputError.None;
                 return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Row(pin.Code, pin.Amount), edit.Quotes, _selected, null);
             }
 
@@ -232,7 +253,7 @@ public sealed class BoardController : IBoardController, IDisposable
         }
 
         var quotes = BoardBuilder.Build(_source, _sourceAmount, _favorites, rateOf, _sparklines);
-        return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Source, quotes, _selected, _error);
+        return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Source, quotes, _selected, _error, _errorKind);
     }
 
     private Func<string, string, double?> CreateRateLookup()
@@ -253,7 +274,14 @@ public sealed class BoardController : IBoardController, IDisposable
     private void ApplyInput(SourceInput input)
     {
         _sourceAmount = input.Amount;
-        _error = input.IsTooHigh ? _options.AmountTooHighText : null;
+        _errorKind = input.Error;
+        _error = input.Error switch
+        {
+            BoardInputError.AmountTooHigh => _options.AmountTooHighText,
+            BoardInputError.DivisionByZero => _options.DivisionByZeroText,
+            BoardInputError.InvalidExpression => _options.InvalidExpressionText,
+            _ => null,
+        };
     }
 
     /// <summary>La source redevient pilote ; son montant est relu depuis le texte affiché (sans changer de devise).</summary>
@@ -283,7 +311,7 @@ public sealed class BoardController : IBoardController, IDisposable
         _source = newSource;
         _favorites = ResolveFavorites(scratch.Favorites);
         _selected = ResolveSelected(scratch.SelectedFavorite);
-        Persist(p => new FavoritesManager(p).SetSource(code));
+        PersistFavorites(p => new FavoritesManager(p).SetSource(code));
         return true;
     }
 
@@ -344,13 +372,62 @@ public sealed class BoardController : IBoardController, IDisposable
         Persist(p => p.LastAmountText = text);
     }
 
-    private void Persist(Action<AppPreferences> mutate)
+    /// <summary>Écriture sans effet sur la liste des favorites (texte saisi, sélection).</summary>
+    private void Persist(Action<AppPreferences> mutate) => Persist(mutate, changesFavorites: false);
+
+    /// <summary>Écriture qui modifie la liste des favorites (ajout, retrait, déplacement, changement de source).</summary>
+    private void PersistFavorites(Action<AppPreferences> mutate) => Persist(mutate, changesFavorites: true);
+
+    /// <param name="changesFavorites">
+    /// True : tant que l'écriture n'est pas terminée, les Changed sont différés (voir <see cref="_writesInFlight"/>).
+    /// Les autres écritures ne gênent pas <see cref="SyncFavoritesFromPreferences"/>, qui ne lit que les favorites :
+    /// un changement externe reste alors appliqué tout de suite, même pendant la frappe.
+    /// </param>
+    private void Persist(Action<AppPreferences> mutate, bool changesFavorites)
     {
-        _updater.UpdateAsync(mutate).ContinueWith(
-            static t => System.Diagnostics.Debug.WriteLine($"BoardController: preferences update failed: {t.Exception?.GetBaseException().Message}"),
+        Task write;
+        if (changesFavorites) Interlocked.Increment(ref _writesInFlight);
+        try
+        {
+            write = _updater.UpdateAsync(mutate);
+        }
+        catch (Exception ex)
+        {
+            // Updater fermé (fin de l'app) : rien ne sera écrit.
+            System.Diagnostics.Debug.WriteLine($"BoardController: preferences update refused: {ex.Message}");
+            if (changesFavorites) EndWrite();
+            return;
+        }
+
+        write.ContinueWith(
+            static (t, state) =>
+            {
+                if (t.IsFaulted)
+                {
+                    System.Diagnostics.Debug.WriteLine($"BoardController: preferences update failed: {t.Exception?.GetBaseException().Message}");
+                }
+                if (state is BoardController controller) controller.EndWrite();
+            },
+            changesFavorites ? this : null,
             CancellationToken.None,
-            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
+    }
+
+    /// <summary>
+    /// Fin d'une écriture du contrôleur. À la dernière, un changement de préférences ignoré entre-temps est
+    /// rattrapé : le fichier contient alors nos commandes, et toute modification externe intervenue entre-temps
+    /// (l'updater relit les préférences avant d'appliquer nos mutations).
+    /// </summary>
+    private void EndWrite()
+    {
+        if (Interlocked.Decrement(ref _writesInFlight) > 0) return;
+        RunOnUi(() =>
+        {
+            if (_disposed || Volatile.Read(ref _writesInFlight) > 0 || !_preferencesChangeDeferred) return;
+            _preferencesChangeDeferred = false;
+            SyncFavoritesFromPreferences();
+        });
     }
 
     // ---- Courbes 7 jours ----
@@ -404,7 +481,18 @@ public sealed class BoardController : IBoardController, IDisposable
         if (!_disposed) Publish();
     });
 
-    private void OnPreferencesChanged(object? sender, EventArgs e) => RunOnUi(SyncFavoritesFromPreferences);
+    private void OnPreferencesChanged(object? sender, EventArgs e) => RunOnUi(() =>
+    {
+        if (_disposed) return;
+        // Une de nos écritures est en attente ou en cours : le fichier peut être en retard sur l'affichage
+        // (commande arrivée pendant l'écriture). Rattrapé par EndWrite à la fin de la dernière écriture.
+        if (Volatile.Read(ref _writesInFlight) > 0)
+        {
+            _preferencesChangeDeferred = true;
+            return;
+        }
+        SyncFavoritesFromPreferences();
+    });
 
     private void RunOnUi(Action action)
     {

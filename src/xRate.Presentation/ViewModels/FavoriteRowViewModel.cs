@@ -89,6 +89,20 @@ public sealed partial class FavoriteRowViewModel : ObservableObject
     [ObservableProperty]
     public partial bool SelectAllOnEdit { get; internal set; }
 
+    /// <summary>True when the 7-day mini curve is shown (copy of <see cref="FavoritesViewModel.ShowSparklines"/>).</summary>
+    [ObservableProperty]
+    public partial bool ShowSparkline { get; internal set; } = true;
+
+    /// <summary>False on the first row ("Move up" disabled).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(MoveUpCommand))]
+    public partial bool CanMoveUp { get; private set; }
+
+    /// <summary>False on the last row ("Move down" disabled).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(MoveDownCommand))]
+    public partial bool CanMoveDown { get; private set; }
+
     /// <summary>False for a row without rate ("—"): not editable.</summary>
     public bool IsEditable => Rate is not null;
 
@@ -128,6 +142,25 @@ public sealed partial class FavoriteRowViewModel : ObservableObject
     /// <summary>Copies the rate.</summary>
     [RelayCommand]
     private void CopyRate() => _owner.Copy(this, CopyKind.Rate);
+
+    /// <summary>Removes the currency from the favorites (menu, Delete).</summary>
+    [RelayCommand]
+    private void Remove() => _owner.Remove(this);
+
+    /// <summary>Moves the row one place up.</summary>
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp() => _owner.MoveUp(this);
+
+    /// <summary>Moves the row one place down.</summary>
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown() => _owner.MoveDown(this);
+
+    /// <summary>Position of the row in the list (enables Move up / Move down at the bounds).</summary>
+    internal void SetPosition(int index, int count)
+    {
+        CanMoveUp = index > 0;
+        CanMoveDown = index < count - 1;
+    }
 
     /// <summary>Projects <paramref name="quote"/> (the edit text is never overwritten).</summary>
     internal void Apply(FavoriteQuote quote, CultureInfo culture)

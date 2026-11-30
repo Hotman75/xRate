@@ -1,0 +1,62 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Shapes;
+using xRate.App.Charting;
+using xRate.Core.Charting;
+using xRate.Core.History;
+
+namespace xRate.App.Controls;
+
+/// <summary>
+/// Mini-curve of a favorite row (taken from prototypes/VisualProto/Controls/Sparkline.xaml): series projected by
+/// <see cref="ChartGeometry"/> (no value margin, like the prototype), drawn in UpBrush / DownBrush / FlatBrush
+/// according to <see cref="Trend"/>. A null, empty or invalid series draws nothing (no exception).
+/// </summary>
+public sealed partial class Sparkline : UserControl
+{
+    /// <summary>Identifies the <see cref="Series"/> dependency property.</summary>
+    public static readonly DependencyProperty SeriesProperty = DependencyProperty.Register(
+        nameof(Series), typeof(RateSeries), typeof(Sparkline), new PropertyMetadata(null, OnChanged));
+
+    /// <summary>Identifies the <see cref="Trend"/> dependency property.</summary>
+    public static readonly DependencyProperty TrendProperty = DependencyProperty.Register(
+        nameof(Trend), typeof(TrendDirection), typeof(Sparkline), new PropertyMetadata(TrendDirection.Flat, OnChanged));
+
+    /// <summary>Margins of the curve inside the control (room for the 1.5 px round caps), as in the prototype.</summary>
+    private static readonly ChartPadding s_padding = new(1, 2, 1, 2);
+
+    public Sparkline()
+    {
+        InitializeComponent();
+        SizeChanged += (_, _) => Redraw();
+    }
+
+    /// <summary>Rate series to draw (FavoriteRowViewModel.Sparkline); null draws nothing.</summary>
+    public RateSeries? Series { get => (RateSeries?)GetValue(SeriesProperty); set => SetValue(SeriesProperty, value); }
+
+    /// <summary>Direction of the change (FavoriteRowViewModel.Trend): selects the stroke color.</summary>
+    public TrendDirection Trend { get => (TrendDirection)GetValue(TrendProperty); set => SetValue(TrendProperty, value); }
+
+    private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((Sparkline)d).Redraw();
+
+    private void Redraw()
+    {
+        UpPath.Data = null;
+        DownPath.Data = null;
+        FlatPath.Data = null;
+
+        if (Series?.Points is not { Count: > 0 } points) return;
+        double width = ActualWidth > 0 ? ActualWidth : Width;
+        double height = ActualHeight > 0 ? ActualHeight : Height;
+        var layout = ChartGeometry.Build(points, width, height, s_padding, valueMargin: 0);
+        if (layout.IsEmpty) return;
+
+        Path target = Trend switch
+        {
+            TrendDirection.Up => UpPath,
+            TrendDirection.Down => DownPath,
+            _ => FlatPath,
+        };
+        target.Data = PathGeometryBuilder.Line(layout.Path);
+    }
+}

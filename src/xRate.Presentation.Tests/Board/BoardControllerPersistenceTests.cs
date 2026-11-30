@@ -1,0 +1,141 @@
+using xRate.Core.Currencies;
+using xRate.Core.Settings;
+using xRate.Presentation.Board;
+using static xRate.Presentation.Tests.Board.BoardTestContext;
+
+namespace xRate.Presentation.Tests.Board;
+
+/// <summary>
+/// Course entre nos écritures et le Changed qu'elles provoquent : une commande arrivée pendant une écriture
+/// ne doit pas être annulée par la relecture d'un fichier pas encore à jour ; un changement externe reste suivi.
+/// </summary>
+public class BoardControllerPersistenceTests
+{
+    private static readonly CurrencyCode Cad = CurrencyCode.Parse("CAD");
+
+    private static IEnumerable<CurrencyCode> Codes(BoardState state) => state.Quotes.Select(q => q.Currency.Code);
+
+    [Fact]
+    public async Task Remove_WhileWriting_NotRevertedByOwnChanged()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ctx.Preferences.SaveGate = gate.Task;
+
+        Assert.True(board.RemoveFavorite(Usd));
+        var flush = ctx.Updater.FlushAsync();
+        await ctx.Preferences.SaveStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(board.RemoveFavorite(Gbp)); // pendant l'écriture du premier retrait
+        gate.SetResult();
+        await flush;
+
+        // Le fichier ne contient encore que le premier retrait : GBP ne doit pas réapparaître.
+        Assert.Equal(["GBP", "JPY", "CHF"], ctx.Preferences.Current.Favorites);
+        Assert.Equal([Jpy, Chf], Codes(board.State));
+
+        ctx.Preferences.SaveGate = null;
+        await ctx.Updater.FlushAsync();
+        Assert.Equal(["JPY", "CHF"], ctx.Preferences.Current.Favorites);
+        Assert.Equal([Jpy, Chf], Codes(board.State));
+    }
+
+    [Fact]
+    public async Task MoveRepeated_WhileWriting_KeepsFinalOrder()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ctx.Preferences.SaveGate = gate.Task;
+
+        Assert.True(board.MoveFavorite(0, 3)); // GBP, JPY, CHF, USD
+        var flush = ctx.Updater.FlushAsync();
+        await ctx.Preferences.SaveStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(board.MoveFavorite(0, 3)); // JPY, CHF, USD, GBP
+        gate.SetResult();
+        await flush;
+        Assert.Equal([Jpy, Chf, Usd, Gbp], Codes(board.State));
+
+        ctx.Preferences.SaveGate = null;
+        await ctx.Updater.FlushAsync();
+        Assert.Equal(["JPY", "CHF", "USD", "GBP"], ctx.Preferences.Current.Favorites);
+        Assert.Equal([Jpy, Chf, Usd, Gbp], Codes(board.State));
+    }
+
+    [Fact]
+    public async Task ChangeSource_WhileWriting_NotRevertedByOwnChanged()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ctx.Preferences.SaveGate = gate.Task;
+
+        board.SetSource(Usd); // USD devient source, EUR la remplace parmi les favorites
+        var flush = ctx.Updater.FlushAsync();
+        await ctx.Preferences.SaveStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(board.RemoveFavorite(Gbp));
+        var expected = Codes(board.State).ToArray();
+        gate.SetResult();
+        await flush;
+        Assert.Equal(expected, Codes(board.State));
+
+        ctx.Preferences.SaveGate = null;
+        await ctx.Updater.FlushAsync();
+        Assert.Equal(expected.Select(c => c.Value), ctx.Preferences.Current.Favorites);
+        Assert.Equal(expected, Codes(board.State));
+    }
+
+    [Fact]
+    public void ExternalChange_NoPendingWrite_AppliedImmediately()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+
+        ctx.Preferences.ReplaceExternally(External(["USD", "JPY"]));
+
+        Assert.Equal([Usd, Jpy], Codes(board.State));
+    }
+
+    [Fact]
+    public async Task ExternalChange_DuringPendingWrite_AppliedWhenWriteEnds()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad)); // écriture en attente (sauvegarde regroupée)
+
+        ctx.Preferences.ReplaceExternally(External(["USD", "JPY", "GBP"]));
+        Assert.Equal([Usd, Gbp, Jpy, Chf, Cad], Codes(board.State)); // différé : le fichier n'a pas encore CAD
+
+        await ctx.Updater.FlushAsync();
+
+        // L'updater a appliqué l'ajout sur le fichier modifié de l'extérieur : les deux sont conservés.
+        Assert.Equal(["USD", "JPY", "GBP", "CAD"], ctx.Preferences.Current.Favorites);
+        Assert.Equal([Usd, Jpy, Gbp, Cad], Codes(board.State));
+    }
+
+    [Fact]
+    public async Task ExternalChange_WhileOnlyAmountTextPending_AppliedImmediately()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        board.SetSourceText("42"); // écriture de LastAmountText en attente
+
+        ctx.Preferences.ReplaceExternally(External(["USD", "JPY"]));
+
+        Assert.Equal([Usd, Jpy], Codes(board.State));
+        await ctx.Updater.FlushAsync();
+        Assert.Equal([Usd, Jpy], Codes(board.State));
+        Assert.Equal("42", ctx.Preferences.Current.LastAmountText);
+    }
+
+    private static AppPreferences External(List<string> favorites) => new()
+    {
+        SourceCurrency = "EUR",
+        Favorites = favorites,
+        SelectedFavorite = "USD",
+        LastAmountText = "100",
+    };
+}

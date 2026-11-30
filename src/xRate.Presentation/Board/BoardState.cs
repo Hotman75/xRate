@@ -11,6 +11,7 @@ namespace xRate.Presentation.Board;
 /// <param name="Quotes">Lignes des favorites.</param>
 /// <param name="Selected">Devise sélectionnée (détail, courbe) ; null si aucune.</param>
 /// <param name="Error">Message d'erreur à afficher ; null si aucun.</param>
+/// <param name="ErrorKind">Cause de <paramref name="Error"/> ; <see cref="BoardInputError.None"/> sans erreur.</param>
 public sealed record BoardState(
     CurrencyCode Source,
     string SourceText,
@@ -18,4 +19,5 @@ public sealed record BoardState(
     AmountDriver Driver,
     IReadOnlyList<FavoriteQuote> Quotes,
     CurrencyCode? Selected,
-    string? Error);
+    string? Error,
+    BoardInputError ErrorKind = BoardInputError.None);

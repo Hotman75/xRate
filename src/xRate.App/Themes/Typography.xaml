@@ -143,6 +143,47 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
 
+    <!-- Écran v2 (phase 3) -->
+
+    <!-- « from USD » à droite du montant source pendant l'édition d'une ligne (.pin 11, t3) -->
+    <Style x:Key="DriverHintTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{ThemeResource DriverHintTextBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Segment de période sélectionné (.seg span.on 12/600, t1) -->
+    <Style x:Key="SegmentSelectedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SegmentTextStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource SegmentSelectedTextBrush}" />
+    </Style>
+
+    <!-- Info-bulle « Click to edit amount » et toast « Copied » (.tip 12 ; kbd 11 t2) -->
+    <Style x:Key="TipTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style x:Key="KeyCapTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <!-- État vide des favorites (titre 14/600, aide 12 t2 sur plusieurs lignes) -->
+    <Style x:Key="EmptyStateTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="EmptyStateBodyTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextTrimming" Value="None" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
     <!-- Saisie d'un montant (carte source, édition dans la ligne) -->
     <Style x:Key="AmountTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
         <Setter Property="FontFamily" Value="{StaticResource NumberFontFamily}" />

@@ -1,4 +1,5 @@
 using xRate.Core.Currencies;
+using xRate.Core.Settings;
 using xRate.Presentation.Board;
 
 namespace xRate.Presentation.Tests.Fakes;
@@ -22,6 +23,18 @@ internal sealed class FakeBoardController : IBoardController
 
     /// <summary>Valeur renvoyée par <see cref="SetRowText"/>.</summary>
     public bool RowTextResult { get; set; } = true;
+
+    /// <summary>Valeur renvoyée par <see cref="AddFavorite"/>.</summary>
+    public AddFavoriteResult AddFavoriteResult { get; set; } = AddFavoriteResult.Added;
+
+    /// <summary>Valeur renvoyée par <see cref="RemoveFavorite"/>.</summary>
+    public bool RemoveFavoriteResult { get; set; } = true;
+
+    /// <summary>Valeur renvoyée par <see cref="MoveFavorite"/>.</summary>
+    public bool MoveFavoriteResult { get; set; } = true;
+
+    /// <summary>Valeur renvoyée par <see cref="RefreshIfStaleAsync"/> (taux périmés simulés).</summary>
+    public bool RefreshIfStaleResult { get; set; }
 
     /// <summary>Remplace l'état et lève <see cref="StateChanged"/>.</summary>
     public void Publish(BoardState state)
@@ -48,5 +61,29 @@ internal sealed class FakeBoardController : IBoardController
     {
         Calls.Add("RefreshAsync");
         return Task.CompletedTask;
+    }
+
+    public AddFavoriteResult AddFavorite(CurrencyCode code)
+    {
+        Calls.Add($"AddFavorite:{code}");
+        return AddFavoriteResult;
+    }
+
+    public bool RemoveFavorite(CurrencyCode code)
+    {
+        Calls.Add($"RemoveFavorite:{code}");
+        return RemoveFavoriteResult;
+    }
+
+    public bool MoveFavorite(int fromIndex, int toIndex)
+    {
+        Calls.Add($"MoveFavorite:{fromIndex}:{toIndex}");
+        return MoveFavoriteResult;
+    }
+
+    public Task<bool> RefreshIfStaleAsync(CancellationToken ct = default)
+    {
+        Calls.Add("RefreshIfStaleAsync");
+        return Task.FromResult(RefreshIfStaleResult);
     }
 }
