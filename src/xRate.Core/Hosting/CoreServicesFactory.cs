@@ -4,6 +4,7 @@ using xRate.Core.History;
 using xRate.Core.Rates;
 using xRate.Core.Services;
 using xRate.Core.Settings;
+using xRate.Core.Widgets;
 
 namespace xRate.Core.Hosting;
 
@@ -64,7 +65,14 @@ public static class CoreServicesFactory
             : new PreferencesService(paths.Preferences, paths.LegacySettings, time);
         _ = preferences.Current;
 
-        return new CoreServices(rates, catalog, preferences, history, alerts, alertChecker, time, demo);
+        // 4. Phase 6: UI alert edits, cache-only alert check, widget cards.
+        var alertManager = new AlertManager(alerts);
+        var cacheAlertChecker = new AlertChecker(alerts, CachedAlertRates.From(rates), time);
+        var widgetComposer = new WidgetCardComposer(preferences, rates, history, catalog, time);
+
+        return new CoreServices(
+            rates, catalog, preferences, history, alerts, alertChecker,
+            alertManager, cacheAlertChecker, widgetComposer, time, demo);
     }
 
     private static bool AlwaysOnline() => true;

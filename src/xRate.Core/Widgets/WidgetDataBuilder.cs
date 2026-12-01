@@ -68,7 +68,10 @@ public static class WidgetDataBuilder
             input.EmptyText,
             rows,
             WidgetFooter.Full(input, culture, texts, zone),
-            WidgetFooter.Short(input, culture, texts, zone));
+            WidgetFooter.Short(input, culture, texts, zone))
+        {
+            RefreshText = input.RefreshText
+        };
     }
 
     private static WidgetRowData Row(string baseCode, FavoriteQuote quote, WidgetCardInput input, CultureInfo culture)

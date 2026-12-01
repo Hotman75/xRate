@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Menu contextuel d'une ligne de favorite (3.11) : Edit amount (F2), Copy amount / and code / rate,
-    Move up / Move down, Remove (Suppr). Posé par FavoriteRow comme ContextFlyout du ListViewItem
+    Move up / Move down, Create alert… (phase 6), Remove (Suppr). Posé par FavoriteRow comme ContextFlyout du ListViewItem
     (clic droit et Maj+F10 / touche Menu sur la ligne). Commandes de FavoriteRowViewModel, branchées
     dans le code-behind (racine MenuFlyout, pas un FrameworkElement : pas de x:Bind ici).
 -->
@@ -63,6 +63,20 @@
         Text="Move down">
         <MenuFlyoutItem.Icon>
             <FontIcon Glyph="&#xE74B;" />
+        </MenuFlyoutItem.Icon>
+    </MenuFlyoutItem>
+
+    <MenuFlyoutSeparator />
+
+    <!-- Phase 6 : alerte de taux source vers cette favorite (éditeur ancré à la ligne, ouvert par MainView) -->
+    <MenuFlyoutItem
+        x:Name="CreateAlertItem"
+        x:Uid="RowMenuCreateAlert"
+        AutomationProperties.AutomationId="RowMenuCreateAlert"
+        Click="OnCreateAlertClick"
+        Text="Create alert…">
+        <MenuFlyoutItem.Icon>
+            <FontIcon Glyph="&#xEA8F;" />
         </MenuFlyoutItem.Icon>
     </MenuFlyoutItem>
 

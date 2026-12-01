@@ -1,0 +1,125 @@
+using xRate.Core.Currencies;
+
+namespace xRate.Presentation.Launch;
+
+/// <summary>
+/// Reads and writes the pair carried by an activation:
+/// <list type="bullet">
+/// <item>protocol: <c>xrate://pair?base=EUR&amp;quote=USD</c> (widget, links);</item>
+/// <item>notification arguments: <c>action=openPair</c>, <c>base</c>, <c>quote</c> (rate alert click).</item>
+/// </list>
+/// Tolerant: keys and values are case-insensitive, codes are normalized (upper case); anything unexpected
+/// (other scheme, other target, missing or invalid code, same currency twice) gives <see cref="ActivationRequest.None"/>.
+/// </summary>
+public static class ActivationParser
+{
+    /// <summary>URI scheme of xRate.</summary>
+    public const string Scheme = "xrate";
+
+    /// <summary>Protocol target that opens a pair (<c>xrate://pair?…</c>).</summary>
+    public const string PairTarget = "pair";
+
+    /// <summary>Protocol target used by <see cref="ToProtocolUri"/> when there is no pair (just opens xRate).</summary>
+    public const string OpenTarget = "open";
+
+    /// <summary>Notification argument naming the action.</summary>
+    public const string ActionKey = "action";
+
+    /// <summary>Value of <see cref="ActionKey"/> that opens a pair.</summary>
+    public const string OpenPairAction = "openPair";
+
+    /// <summary>Base currency key (query string and notification arguments).</summary>
+    public const string BaseKey = "base";
+
+    /// <summary>Quote currency key (query string and notification arguments).</summary>
+    public const string QuoteKey = "quote";
+
+    /// <summary>Pair of <c>xrate://pair?base=EUR&amp;quote=USD</c>; <see cref="ActivationRequest.None"/> otherwise.</summary>
+    public static ActivationRequest FromProtocol(Uri? uri)
+    {
+        if (uri is null || !uri.IsAbsoluteUri) return ActivationRequest.None;
+        if (!string.Equals(uri.Scheme, Scheme, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
+
+        // "xrate://pair?…" puts the target in the host; "xrate:pair?…" in the path.
+        string target = !string.IsNullOrEmpty(uri.Host) ? uri.Host : uri.AbsolutePath.Trim('/');
+        if (!string.Equals(target, PairTarget, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
+
+        string? @base = null, quote = null;
+        string query = uri.Query.TrimStart('?');
+        foreach (var part in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int equals = part.IndexOf('=');
+            if (equals <= 0) continue;
+            string key = Unescape(part[..equals]);
+            string value = Unescape(part[(equals + 1)..]);
+            if (string.Equals(key, BaseKey, StringComparison.OrdinalIgnoreCase)) @base ??= value;
+            else if (string.Equals(key, QuoteKey, StringComparison.OrdinalIgnoreCase)) quote ??= value;
+        }
+        return Create(@base, quote);
+    }
+
+    /// <summary>Pair of the arguments of a clicked alert notification; <see cref="ActivationRequest.None"/> otherwise.</summary>
+    public static ActivationRequest FromNotification(IReadOnlyDictionary<string, string>? arguments)
+    {
+        if (arguments is null || arguments.Count == 0) return ActivationRequest.None;
+        if (!string.Equals(Find(arguments, ActionKey)?.Trim(), OpenPairAction, StringComparison.OrdinalIgnoreCase))
+            return ActivationRequest.None;
+        return Create(Find(arguments, BaseKey), Find(arguments, QuoteKey));
+    }
+
+    /// <summary><c>xrate://pair?base=EUR&amp;quote=USD</c>, or <c>xrate://open</c> without a valid pair.</summary>
+    public static Uri ToProtocolUri(ActivationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var normalized = Create(request.Base, request.Quote);
+        if (!normalized.HasPair) return new Uri($"{Scheme}://{OpenTarget}");
+        return new Uri($"{Scheme}://{PairTarget}?{BaseKey}={normalized.Base}&{QuoteKey}={normalized.Quote}");
+    }
+
+    /// <summary>
+    /// Arguments to put in an alert notification so that its click opens <paramref name="request"/>
+    /// (read back by <see cref="FromNotification"/>); only the action when there is no valid pair.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> ToNotificationArguments(ActivationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var normalized = Create(request.Base, request.Quote);
+        var arguments = new Dictionary<string, string>(StringComparer.Ordinal) { [ActionKey] = OpenPairAction };
+        if (normalized.HasPair)
+        {
+            arguments[BaseKey] = normalized.Base!;
+            arguments[QuoteKey] = normalized.Quote!;
+        }
+        return arguments;
+    }
+
+    /// <summary>Normalized request; <see cref="ActivationRequest.None"/> when a code is invalid or both are the same.</summary>
+    private static ActivationRequest Create(string? @base, string? quote)
+    {
+        if (!CurrencyCode.TryParse(@base, out var b) || !CurrencyCode.TryParse(quote, out var q) || b == q)
+            return ActivationRequest.None;
+        return new ActivationRequest(b.Value, q.Value);
+    }
+
+    private static string? Find(IReadOnlyDictionary<string, string> arguments, string key)
+    {
+        if (arguments.TryGetValue(key, out var exact)) return exact;
+        foreach (var (k, v) in arguments)
+        {
+            if (string.Equals(k?.Trim(), key, StringComparison.OrdinalIgnoreCase)) return v;
+        }
+        return null;
+    }
+
+    private static string Unescape(string text)
+    {
+        try
+        {
+            return Uri.UnescapeDataString(text.Replace('+', ' ')).Trim();
+        }
+        catch (UriFormatException)
+        {
+            return string.Empty;
+        }
+    }
+}

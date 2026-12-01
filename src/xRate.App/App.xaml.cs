@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using System;
 using xRate.App.Hosting;
+using xRate.App.Notifications;
 using xRate.Core.Helpers;
 using xRate.Core.Hosting;
 using xRate.Core.Settings;
@@ -77,31 +78,41 @@ public partial class App : Application
 
         var currentInstance = AppInstance.GetCurrent();
 
-        HandleActivation(currentInstance.GetActivatedEventArgs().Kind, isInitial: true);
+        HandleActivation(ActivationReader.Read(currentInstance.GetActivatedEventArgs()), isInitial: true);
 
-        // Second instance and xrate:// links (redirected by Program): main window shown and activated.
+        // Second instance, xrate:// links and notification clicks redirected by Program: main window shown and
+        // activated, then the requested pair opened (data read here, on the activation thread).
         currentInstance.Activated += (s, e) =>
         {
-            var kind = e.Kind;
+            var request = ActivationReader.Read(e);
 
             _dispatcherQueue.TryEnqueue(() =>
             {
-                HandleActivation(kind, isInitial: false);
+                HandleActivation(request, isInitial: false);
             });
         };
+
+        // Notification click while xRate runs (NotificationInvoked, background thread): same path on the UI thread.
+        // Registered by Program (never in demo).
+        AppNotificationRegistration.SetHandler(request => _dispatcherQueue.TryEnqueue(() =>
+        {
+            HandleActivation(request, isInitial: false);
+        }));
     }
 
-    private void HandleActivation(ExtendedActivationKind kind, bool isInitial)
+    /// <summary>
+    /// <c>xrate://pair?base=…&amp;quote=…</c> or notification click: main window + pair (PairNavigator);
+    /// <c>xrate://open</c>, launch, second instance: main window only.
+    /// </summary>
+    private void HandleActivation(ActivationRequest request, bool isInitial)
     {
-        if (_windows?.Shell is not { } shell) return;
+        if (_windows?.Shell is null) return;
 
-        // At launch, Start already showed the start window (main, or compact for the demo screen).
-        if (!isInitial) shell.ActivateMain();
+        // At launch, Start already showed the start window (main, or compact for the demo screen):
+        // nothing more unless a pair is requested (never a demo: LaunchOptionsParser ignores protocol arguments).
+        if (isInitial && !request.HasPair) return;
 
-        if (kind == ExtendedActivationKind.Protocol)
-        {
-            // xrate:// : no specific handling yet (never a demo: LaunchOptionsParser ignores protocol arguments).
-        }
+        _windows.OpenPair(request);
     }
 
     /// <summary>Demo <c>--theme</c>: written to the in-memory demo preferences before the windows read them.</summary>

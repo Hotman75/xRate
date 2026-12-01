@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using xRate.App.Services;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Rating;
@@ -15,6 +16,7 @@ namespace xRate.App.Views;
 /// v2 main screen (phase 3): assembles <see cref="SourceCard"/>, <see cref="FavoritesSection"/>, <see cref="ChartCard"/>
 /// and <see cref="SyncFooter"/>, hosts the currency picker and the settings in flyouts, the "Copied" toast and the
 /// live region of the announcer. Call <see cref="Initialize"/> once after creation.
+/// Phase 6: <see cref="AttachAlerts"/> (settings section, "Create alert…" editor anchored to the row).
 /// Code-behind: wiring of the views, flyouts, F5 / Ctrl+R, and the vertical layout (<see cref="MainLayout"/>).
 /// </summary>
 public sealed partial class MainView : UserControl
@@ -28,6 +30,7 @@ public sealed partial class MainView : UserControl
     private FavoritesViewModel? _favorites;
     private LiveRegionAnnouncer? _announcer;
     private RatingPromptViewModel? _ratingPrompt;
+    private AlertsViewModel? _alerts;
     private double _chartCompactHeight = DefaultChartCompactHeight;
     private bool _chartFills = true;
 
@@ -106,8 +109,24 @@ public sealed partial class MainView : UserControl
         UpdateLayoutRows();
     }
 
+    /// <summary>
+    /// Phase 6: rate alerts of the settings section and of "Create alert…" in the favorite menu (editor in a flyout
+    /// anchored to the row). Call once, after <c>Initialize</c>.
+    /// </summary>
+    public void AttachAlerts(AlertsViewModel alerts)
+    {
+        ArgumentNullException.ThrowIfNull(alerts);
+        if (_favorites is null) throw new InvalidOperationException("MainView.Initialize must run before AttachAlerts.");
+        if (_alerts is not null) throw new InvalidOperationException("MainView alerts are already attached.");
+
+        _alerts = alerts;
+        SettingsPanelView.Alerts = alerts;
+        _favorites.CreateAlertRequested += OnCreateAlertRequested;
+    }
+
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        if (_favorites is not null) _favorites.CreateAlertRequested -= OnCreateAlertRequested;
         // The window is closing (the view is never reparented): stop following the ViewModels.
         if (_picker is not null) _picker.Closed -= OnPickerSessionClosed;
         if (_favorites is not null) _favorites.PropertyChanged -= OnFavoritesPropertyChanged;
@@ -161,6 +180,35 @@ public sealed partial class MainView : UserControl
     private void OnPickerSessionClosed(object? sender, EventArgs e)
     {
         if (PickerFlyout.IsOpen) PickerFlyout.Hide();
+    }
+
+    // ---------- Rate alerts (phase 6) ----------
+
+    /// <summary>"Create alert…" of a row: editor for source → row currency, in a flyout anchored to the row.</summary>
+    private void OnCreateAlertRequested(FavoriteRowViewModel row)
+    {
+        // The row menu is still closing: open the editor flyout on the next dispatcher turn.
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_alerts?.BeginCreate(row.Code) is not { } editor) return;
+            AlertEditorPresenter.Show(FindRowContainer(row) ?? FavoritesView, editor);
+        });
+    }
+
+    /// <summary>List item that shows <paramref name="row"/>; null when it is not realized.</summary>
+    private FrameworkElement? FindRowContainer(FavoriteRowViewModel row) =>
+        FindDescendant<ListView>(FavoritesView)?.ContainerFromItem(row) as FrameworkElement;
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) return match;
+            if (FindDescendant<T>(child) is { } nested) return nested;
+        }
+        return null;
     }
 
     // ---------- Keyboard ----------

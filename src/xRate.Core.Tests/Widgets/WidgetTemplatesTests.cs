@@ -58,6 +58,36 @@ public class WidgetTemplatesTests
         Assert.All(used, name => Assert.Contains(name, known));
     }
 
+    [Theory]
+    [InlineData(WidgetSize.Small)]
+    [InlineData(WidgetSize.Medium)]
+    public void Get_RefreshTooltipIsBound_NotHardCoded(WidgetSize size)
+    {
+        using var doc = JsonDocument.Parse(WidgetTemplates.Get(size));
+        var refresh = JsonWalker.Find(doc.RootElement, "selectAction")
+            .Single(a => a.GetProperty("verb").GetString() == WidgetVerbs.Refresh);
+
+        Assert.Equal("${refreshText}", refresh.GetProperty("tooltip").GetString());
+        Assert.DoesNotContain("\"Refresh\"", WidgetTemplates.Get(size));
+    }
+
+    [Theory]
+    [InlineData(WidgetSize.Small)]
+    [InlineData(WidgetSize.Medium)]
+    public void Get_OpenActions_SendBaseAndQuote(WidgetSize size)
+    {
+        using var doc = JsonDocument.Parse(WidgetTemplates.Get(size));
+        var opens = JsonWalker.Find(doc.RootElement, "selectAction")
+            .Where(a => a.GetProperty("verb").GetString() == WidgetVerbs.Open)
+            .ToList();
+
+        // Card: no data (WidgetActionParser falls back to the current source); row: source and favorite.
+        Assert.Contains(opens, a => !a.TryGetProperty("data", out _));
+        Assert.Contains(opens, a => a.TryGetProperty("data", out var d)
+                                    && d.GetProperty("base").GetString() == "${$root.baseCode}"
+                                    && d.GetProperty("quote").GetString() == "${code}");
+    }
+
     [Fact]
     public void Get_SmallUsesShortFooter_ListUsesFullFooter()
     {

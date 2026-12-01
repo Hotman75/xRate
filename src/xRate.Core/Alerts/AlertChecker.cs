@@ -9,7 +9,7 @@ namespace xRate.Core.Alerts;
 /// </para>
 /// Never throws: any failure (I/O, lock timeout, provider error, cancellation) gives an empty list.
 /// </summary>
-public sealed class AlertChecker
+public sealed class AlertChecker : IAlertChecker
 {
     private readonly IAlertStore _store;
     private readonly Func<string, IReadOnlyCollection<string>, CancellationToken, Task<IReadOnlyDictionary<string, double>?>> _fetchRates;
@@ -36,6 +36,13 @@ public sealed class AlertChecker
 
     /// <summary>Runs one check. Returns the triggered alerts, in their updated (saved) state.</summary>
     public async Task<IReadOnlyList<RateAlert>> CheckAsync(CancellationToken ct)
+    {
+        var hits = await CheckWithRatesAsync(ct).ConfigureAwait(false);
+        return hits.Count == 0 ? [] : hits.Select(h => h.Alert).ToList();
+    }
+
+    /// <summary>Runs one check. Returns the triggered alerts (updated, saved state) with the rate that triggered each.</summary>
+    public async Task<IReadOnlyList<AlertHit>> CheckWithRatesAsync(CancellationToken ct)
     {
         try
         {
@@ -86,13 +93,13 @@ public sealed class AlertChecker
         return rates;
     }
 
-    private async Task<IReadOnlyList<RateAlert>> EvaluateAndSaveAsync(Dictionary<string, double> rates, CancellationToken ct)
+    private async Task<IReadOnlyList<AlertHit>> EvaluateAndSaveAsync(Dictionary<string, double> rates, CancellationToken ct)
     {
         var alerts = await _store.LoadAsync(ct).ConfigureAwait(false);
         DateTime nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
 
         var updated = new List<RateAlert>(alerts.Count);
-        var triggered = new List<RateAlert>();
+        var triggered = new List<AlertHit>();
         bool changed = false;
 
         foreach (var alert in alerts)
@@ -106,7 +113,7 @@ public sealed class AlertChecker
             var evaluation = AlertEvaluator.Evaluate(alert, rate, nowUtc);
             updated.Add(evaluation.Alert);
             changed |= !ReferenceEquals(evaluation.Alert, alert);
-            if (evaluation.Triggered) triggered.Add(evaluation.Alert);
+            if (evaluation.Triggered) triggered.Add(new AlertHit(evaluation.Alert, rate));
         }
 
         if (changed) await _store.SaveAsync(updated, ct).ConfigureAwait(false);

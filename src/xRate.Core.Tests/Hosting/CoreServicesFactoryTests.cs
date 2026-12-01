@@ -81,6 +81,29 @@ public sealed class CoreServicesFactoryTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_ExposesPhase6Services_CacheCheckerNeverCallsTheProvider()
+    {
+        var provider = new FakeRateProvider();
+        var services = CreateOffline(provider);
+        var ct = TestContext.Current.CancellationToken;
+
+        Assert.NotNull(services.AlertManager);
+        Assert.NotNull(services.CacheAlertChecker);
+        Assert.NotNull(services.WidgetComposer);
+
+        var added = await services.AlertManager.AddAsync(
+            new Core.Alerts.AlertDraft("EUR", "USD", Core.Alerts.AlertDirection.Above, 1.10, false), 1.0, ct);
+        Assert.Equal(Core.Alerts.AlertValidationError.None, added.Error);
+        Assert.Single(await services.Alerts.LoadAsync(ct));
+
+        Assert.Empty(await services.CacheAlertChecker.CheckWithRatesAsync(ct));
+        Assert.Empty(provider.Calls);
+
+        string json = await services.WidgetComposer.ComposeJsonAsync(Core.Widgets.WidgetSize.Small, false, ct);
+        Assert.Contains("\"refreshText\":\"Refresh\"", json);
+    }
+
+    [Fact]
     public async Task Create_DemoMode_UsesFrozenRatesAndNeverWritesTheRatesCache()
     {
         var paths = CoreServicesPaths.ForDataFolder(_temp.Path, demoMode: true);

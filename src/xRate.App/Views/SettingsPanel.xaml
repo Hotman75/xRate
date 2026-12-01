@@ -2,6 +2,7 @@
 <!--
     Réglages (3.8) : Show sparklines, Show history chart, Theme, Accent. Lié à SettingsViewModel par x:Bind compilé.
     Phase 4 (T14) : Global shortcut (activation, HotkeyRecorder, Reset, état) et Keep xRate in the notification area.
+    Phase 6 (T18) : section Rate alerts (AlertsSection), panneau défilant.
 -->
 <UserControl
     x:Class="xRate.App.Views.SettingsPanel"
@@ -9,6 +10,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
+    <!-- Phase 6 : défilement vertical (la section des alertes peut dépasser la hauteur du Flyout, 640 max) -->
+    <ScrollViewer
+        x:Name="PanelScroller"
+        MaxHeight="640"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        IsTabStop="False"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto">
     <StackPanel Width="300" Padding="16" Spacing="16">
         <ToggleSwitch
             x:Name="ShowSparklinesToggle"
@@ -174,5 +184,9 @@
             IsOn="{x:Bind ViewModel.StayInTray, Mode=TwoWay}"
             OffContent=""
             OnContent="" />
+
+        <!-- Alertes de taux (phase 6) : AlertsViewModel posé par MainView (masquée sans ViewModel) -->
+        <local:AlertsSection x:Name="AlertsSectionView" Visibility="Collapsed" />
     </StackPanel>
+    </ScrollViewer>
 </UserControl>

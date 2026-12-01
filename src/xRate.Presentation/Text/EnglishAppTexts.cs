@@ -1,4 +1,5 @@
 using System.Globalization;
+using xRate.Core.Alerts;
 using xRate.Core.Charting;
 using xRate.Core.History;
 using xRate.Core.Settings;
@@ -159,4 +160,65 @@ public sealed class EnglishAppTexts : IAppTexts
     public string RatingRateNow => "Rate now";
 
     public string RatingLater => "Later";
+
+    public string AlertEditorTitle(string baseCode, string quoteCode) => $"Alert for {baseCode} to {quoteCode}";
+
+    public string AlertSummaryAbove(string pair, string threshold) => $"{pair} above {threshold}";
+
+    public string AlertSummaryBelow(string pair, string threshold) => $"{pair} below {threshold}";
+
+    public string AlertCurrentRate(string baseCode, string rate, string quoteCode) =>
+        $"Current rate: 1 {baseCode} = {rate} {quoteCode}";
+
+    public string AlertHintAlreadyAbove =>
+        "The rate is already above this threshold. You'll be notified the next time it crosses it.";
+
+    public string AlertHintAlreadyBelow =>
+        "The rate is already below this threshold. You'll be notified the next time it crosses it.";
+
+    public string AlertStatusActive => "Active";
+
+    public string AlertStatusOff => "Off";
+
+    public string AlertStatusReached(string reachedOn) => $"Reached on {reachedOn}";
+
+    public string AlertErrorThreshold => "Enter a rate greater than 0";
+
+    public string AlertErrorTooMany =>
+        $"You can have up to {AlertValidator.MaxAlerts.ToString(CultureInfo.InvariantCulture)} alerts";
+
+    public string AlertErrorSameCurrency => "Choose two different currencies";
+
+    public string AlertErrorSaveFailed => "Couldn't save the alert";
+
+    public string AlertSaved => "Alert saved";
+
+    public string AlertDeleted => "Alert deleted";
+
+    public string AlertsBackgroundOff => "Background checks are off. Alerts are checked only while xRate is open.";
+
+    public string AlertsNotificationsOff => "Notifications are off for xRate. Turn them on in Windows Settings.";
+
+    public string AlertItemName(string summary, string status) => $"{summary}, {status}";
+
+    public string AlertEditName(string summary) => $"Edit alert {summary}";
+
+    public string AlertDeleteName(string summary) => $"Delete alert {summary}";
+
+    public string AlertToggleName(string summary) => $"Turn on alert {summary}";
+
+    public string AlertToastTitleAbove(string pair, string threshold) => $"{pair} is above {threshold}";
+
+    public string AlertToastTitleBelow(string pair, string threshold) => $"{pair} is below {threshold}";
+
+    public string AlertToastBody(string baseCode, string rate, string quoteCode) => $"1 {baseCode} = {rate} {quoteCode}";
+
+    public string AlertToastSummary(int count) =>
+        count == 1 ? "1 rate alert reached" : $"{count.ToString(CultureInfo.InvariantCulture)} rate alerts reached";
+
+    public string WidgetEquals => "equals";
+
+    public string WidgetEmpty => "Add favorites in xRate";
+
+    public string WidgetRefresh => "Refresh";
 }

@@ -1,4 +1,6 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using xRate.Presentation.ViewModels;
 
 namespace xRate.App.Views;
@@ -7,6 +9,8 @@ namespace xRate.App.Views;
 /// Context menu of a favorite row (3.11). Each item runs a command of <see cref="ViewModel"/>; Edit amount,
 /// Move up and Move down follow their CanExecute (row without rate, first / last row). The root is a
 /// MenuFlyout (not a FrameworkElement), so the commands are assigned here instead of through x:Bind.
+/// Phase 6: "Create alert…" → <see cref="FavoritesViewModel.RequestCreateAlert"/> of the list that shows the row
+/// (found from the element the menu is shown at); the host (MainView) then opens the editor anchored to the row.
 /// </summary>
 public sealed partial class FavoriteRowMenu : MenuFlyout
 {
@@ -33,5 +37,21 @@ public sealed partial class FavoriteRowMenu : MenuFlyout
             MoveDownItem.Command = value?.MoveDownCommand;
             RemoveItem.Command = value?.RemoveCommand;
         }
+    }
+
+    private void OnCreateAlertClick(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel is { } row && FindSection(Target)?.ViewModel is { } favorites)
+            favorites.RequestCreateAlert(row);
+    }
+
+    /// <summary>Favorites section that contains <paramref name="element"/> (the ListViewItem of the row).</summary>
+    private static FavoritesSection? FindSection(DependencyObject? element)
+    {
+        for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is FavoritesSection section) return section;
+        }
+        return null;
     }
 }

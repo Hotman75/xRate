@@ -62,6 +62,15 @@ public class WidgetDataBuilderTests
     }
 
     [Fact]
+    public void Build_RefreshText_DefaultAndOverride()
+    {
+        Assert.Equal("Refresh", Build(Input(WidgetSize.Small)).RefreshText);
+        Assert.Equal("Actualiser", Build(Input(WidgetSize.Small) with { RefreshText = "Actualiser" }).RefreshText);
+        Assert.Contains("\"refreshText\":\"Actualiser\"",
+            WidgetDataBuilder.ToJson(Build(Input(WidgetSize.Small) with { RefreshText = "Actualiser" })));
+    }
+
+    [Fact]
     public void Build_HeaderTexts()
     {
         var data = Build(Input(WidgetSize.Medium, amount: 12.5) with { EqualsText = "égale" });

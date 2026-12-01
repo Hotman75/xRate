@@ -28,6 +28,9 @@ public sealed record WidgetCardInput(
     /// <summary>Message shown when there is no favorite.</summary>
     public string EmptyText { get; init; } = "Add favorites in xRate";
 
+    /// <summary>Tooltip of the refresh button of the footer.</summary>
+    public string RefreshText { get; init; } = "Refresh";
+
     /// <summary>Stroke color of the sparklines (brand blue of mockup A by default).</summary>
     public string SparklineColor { get; init; } = SparklineSvg.BrandColor;
 }

@@ -193,4 +193,90 @@ public interface IAppTexts
 
     /// <summary>"Later" (rating prompt button).</summary>
     string RatingLater { get; }
+
+    // ---------- Alertes de taux et widget (phase 6) ----------
+
+    /// <summary>"Alert for EUR to USD" (alert editor title).</summary>
+    string AlertEditorTitle(string baseCode, string quoteCode);
+
+    /// <summary>"EUR/USD above 1.1000" (alert summary; <paramref name="threshold"/> already formatted).</summary>
+    string AlertSummaryAbove(string pair, string threshold);
+
+    /// <summary>"EUR/USD below 1.1000" (alert summary; <paramref name="threshold"/> already formatted).</summary>
+    string AlertSummaryBelow(string pair, string threshold);
+
+    /// <summary>"Current rate: 1 EUR = 1.1012 USD" (alert editor, under the threshold).</summary>
+    string AlertCurrentRate(string baseCode, string rate, string quoteCode);
+
+    /// <summary>Alert editor hint: the rate is already above an "Above" threshold (triggers at the next crossing).</summary>
+    string AlertHintAlreadyAbove { get; }
+
+    /// <summary>Alert editor hint: the rate is already below a "Below" threshold (triggers at the next crossing).</summary>
+    string AlertHintAlreadyBelow { get; }
+
+    /// <summary>"Active" (alert status: enabled, waiting for a crossing).</summary>
+    string AlertStatusActive { get; }
+
+    /// <summary>"Off" (alert status: disabled by the user).</summary>
+    string AlertStatusOff { get; }
+
+    /// <summary>"Reached on {reachedOn}" (alert status: one-shot alert triggered; <paramref name="reachedOn"/> already formatted).</summary>
+    string AlertStatusReached(string reachedOn);
+
+    /// <summary>"Enter a rate greater than 0" (alert editor error: invalid threshold).</summary>
+    string AlertErrorThreshold { get; }
+
+    /// <summary>"You can have up to 50 alerts" (alert editor error: list full).</summary>
+    string AlertErrorTooMany { get; }
+
+    /// <summary>"Choose two different currencies" (alert editor error: base = quote).</summary>
+    string AlertErrorSameCurrency { get; }
+
+    /// <summary>"Couldn't save the alert" (alert editor error: write failed or lock timeout).</summary>
+    string AlertErrorSaveFailed { get; }
+
+    /// <summary>"Alert saved" (announced after Save).</summary>
+    string AlertSaved { get; }
+
+    /// <summary>"Alert deleted" (announced after Delete).</summary>
+    string AlertDeleted { get; }
+
+    /// <summary>Alerts section status: background checks refused (alerts checked only while xRate is open).</summary>
+    string AlertsBackgroundOff { get; }
+
+    /// <summary>Alerts section status: notifications turned off for xRate in Windows.</summary>
+    string AlertsNotificationsOff { get; }
+
+    /// <summary>"{summary}, {status}" (accessible name of an alert in the list).</summary>
+    string AlertItemName(string summary, string status);
+
+    /// <summary>"Edit alert {summary}" (accessible name of the Edit button of an alert).</summary>
+    string AlertEditName(string summary);
+
+    /// <summary>"Delete alert {summary}" (accessible name of the Delete button of an alert).</summary>
+    string AlertDeleteName(string summary);
+
+    /// <summary>"Turn on alert {summary}" (accessible name of the switch of an alert).</summary>
+    string AlertToggleName(string summary);
+
+    /// <summary>"EUR/USD is above 1.1000" (notification title; <paramref name="threshold"/> already formatted).</summary>
+    string AlertToastTitleAbove(string pair, string threshold);
+
+    /// <summary>"EUR/USD is below 1.1000" (notification title; <paramref name="threshold"/> already formatted).</summary>
+    string AlertToastTitleBelow(string pair, string threshold);
+
+    /// <summary>"1 EUR = 1.1012 USD" (notification body; <paramref name="rate"/> already formatted).</summary>
+    string AlertToastBody(string baseCode, string rate, string quoteCode);
+
+    /// <summary>"1 rate alert reached" / "4 rate alerts reached" (summary notification beyond the per-check limit).</summary>
+    string AlertToastSummary(int count);
+
+    /// <summary>"equals" (widget, after "1 EUR").</summary>
+    string WidgetEquals { get; }
+
+    /// <summary>"Add favorites in xRate" (widget without favorites).</summary>
+    string WidgetEmpty { get; }
+
+    /// <summary>"Refresh" (widget refresh button).</summary>
+    string WidgetRefresh { get; }
 }

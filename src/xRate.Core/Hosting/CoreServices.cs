@@ -3,6 +3,7 @@ using xRate.Core.Currencies;
 using xRate.Core.History;
 using xRate.Core.Services;
 using xRate.Core.Settings;
+using xRate.Core.Widgets;
 
 namespace xRate.Core.Hosting;
 
@@ -19,6 +20,9 @@ public sealed class CoreServices
         IHistoryService history,
         IAlertStore alerts,
         AlertChecker alertChecker,
+        IAlertManager alertManager,
+        IAlertChecker cacheAlertChecker,
+        IWidgetCardComposer widgetComposer,
         TimeProvider time,
         bool isDemo)
     {
@@ -28,6 +32,9 @@ public sealed class CoreServices
         History = history;
         Alerts = alerts;
         AlertChecker = alertChecker;
+        AlertManager = alertManager;
+        CacheAlertChecker = cacheAlertChecker;
+        WidgetComposer = widgetComposer;
         Time = time;
         IsDemo = isDemo;
     }
@@ -49,6 +56,18 @@ public sealed class CoreServices
 
     /// <summary>One-shot alert check, on the same rate source as <see cref="Rates"/> and <see cref="History"/>.</summary>
     public AlertChecker AlertChecker { get; }
+
+    /// <summary>Alert edits made by the UI (writes under the cross-process alerts lock), on <see cref="Alerts"/>.</summary>
+    public IAlertManager AlertManager { get; }
+
+    /// <summary>
+    /// Alert check on the shared rates cache of <see cref="Rates"/> only (no network call): app after a
+    /// successful sync, background task after its refresh.
+    /// </summary>
+    public IAlertChecker CacheAlertChecker { get; }
+
+    /// <summary>Data JSON of the Windows widget cards (preferences, shared rates cache, 7-day sparklines).</summary>
+    public IWidgetCardComposer WidgetComposer { get; }
 
     /// <summary>Clock shared by the services (frozen in demo mode).</summary>
     public TimeProvider Time { get; }

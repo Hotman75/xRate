@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 using xRate.App.Interop;
 using xRate.App.Services;
 using xRate.App.Views;
+using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Hotkeys;
 using xRate.Presentation.Launch;
@@ -24,8 +25,12 @@ namespace xRate.App.Hosting;
 /// (main and compact windows shown / hidden, never closed before the exit), hidden window, global shortcut and
 /// notification area icon (not in demo), X of the windows intercepted (hide), welcome dialog on the first display,
 /// rating prompt on activation, single exit <see cref="ExitAsync"/>. Preferences flushed on every hide.
+/// Phase 6: rate alerts (<see cref="AppAlertServices"/>, <see cref="AlertsViewModel"/>) and <see cref="OpenPair"/>.
 /// UI thread only.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Design", "CA1001:Types that own disposable fields should be disposable",
+    Justification = "Single instance living as long as the process; ExitCoreAsync (the only exit path) disposes every owned field, alert services included.")]
 public sealed class WindowCoordinator : IShellWindows
 {
     /// <summary>Bound of the preferences flush at exit.</summary>
@@ -47,6 +52,8 @@ public sealed class WindowCoordinator : IShellWindows
     private CompactWindowHost? _compact;
     private CopyFeedbackViewModel? _compactCopy;
     private ShellCoordinator? _shell;
+    private AppAlertServices? _alertServices;
+    private AlertsViewModel? _alerts;
 
     private bool _welcomePending;
     private bool _welcomeOpen;
@@ -115,6 +122,21 @@ public sealed class WindowCoordinator : IShellWindows
         _announcerTargets = new AnnouncerTargetSwitcher(_host.Announcer);
         _announcerTargets.Track(_main, _main.Screen.LiveRegion);
 
+        // 3b. Rate alerts (phase 6): notifications, background task, widget push (null implementations in demo),
+        // ViewModel of the Settings section and of "Create alert…" in the favorite menu.
+        try
+        {
+            _alertServices = AppAlertServices.Create(_host, _isDemo);
+            _alerts = ShellViewModelsFactory.CreateAlerts(_host, _alertServices.Schedule, _alertServices.Notifier);
+            _main.Screen.AttachAlerts(_alerts);
+            _alertServices.AlertsTriggered += OnAlertsTriggered;
+        }
+        catch (Exception ex)
+        {
+            // Without alerts the converter still works.
+            Debug.WriteLine($"WindowCoordinator: rate alerts unavailable: {ex.Message}");
+        }
+
         // 4. Lifecycle, conversions count, welcome.
         // Icon unavailable (taskbar missing, NIM_ADD failed): StayInTray is ignored on close (no ghost process).
         _shell = new ShellCoordinator(
@@ -126,6 +148,10 @@ public sealed class WindowCoordinator : IShellWindows
         // 5. Start window.
         if (_isDemo && _launch.Screen == DemoScreen.Compact) _shell.ShowCompactMode();
         else _shell.ActivateMain();
+
+        // 5b. Alert checks and background task sync, off the UI thread; alerts list loaded.
+        _alertServices?.Start();
+        if (_alerts is not null) _ = _alerts.LoadAsync();
 
         // 6. Notification icon, once a window is visible.
         if (_native is not null)
@@ -140,6 +166,44 @@ public sealed class WindowCoordinator : IShellWindows
             {
                 Debug.WriteLine($"WindowCoordinator: notification icon unavailable: {ex.Message}");
             }
+        }
+    }
+
+    // ---------- Rate alerts (phase 6) ----------
+
+    /// <summary>
+    /// A check while open rewrote alerts.json (one-shot alerts turned off) without IAlertManager.Changed: reload
+    /// the list of the Settings section on the UI thread.
+    /// </summary>
+    private void OnAlertsTriggered(object? sender, EventArgs e) =>
+        _host.Dispatcher.Post(() =>
+        {
+            if (!_exiting && _alerts is { } alerts) _ = alerts.LoadAsync();
+        });
+
+    // ---------- Activation (phase 6) ----------
+
+    /// <summary>
+    /// <c>xrate://pair</c>, widget or notification click: main window shown and activated, then the pair opened
+    /// (<see cref="PairNavigator"/>: source = base, quote added when absent and selected). Favorites full: source only,
+    /// with the limit announced. No pair: main window only.
+    /// </summary>
+    public void OpenPair(ActivationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (_exiting || _shell is null) return;
+
+        _shell.ActivateMain();
+        if (!request.HasPair || _host.Board is not { } board) return;
+
+        try
+        {
+            if (PairNavigator.Open(board, request) == PairNavigationResult.OpenedWithoutFavorite)
+                _host.Announcer.Announce(_host.Texts.FavoritesLimitReached(AppPreferences.MaxFavorites));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"WindowCoordinator: pair not opened: {ex.Message}");
         }
     }
 
@@ -211,6 +275,12 @@ public sealed class WindowCoordinator : IShellWindows
             Try(() => _settings?.Dispose());
             Try(() => _announcerTargets?.Dispose());
             _host.Announcer.Attach(null);
+
+            // Alert checks and widget push stopped; the background task stays registered while alerts are enabled
+            // (its purpose: checks while xRate is closed; AlertScheduleSynchronizer removes it when none is).
+            if (_alertServices is not null) _alertServices.AlertsTriggered -= OnAlertsTriggered;
+            Try(() => _alerts?.Dispose());
+            Try(() => _alertServices?.Dispose());
 
             Try(() => (_host.Board as IDisposable)?.Dispose());
             await FlushPreferencesAsync(ShutdownFlushTimeout);

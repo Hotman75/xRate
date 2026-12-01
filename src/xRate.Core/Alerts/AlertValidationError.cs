@@ -11,5 +11,11 @@ public enum AlertValidationError
     InvalidDirection,
     EmptyId,
     DuplicateId,
-    TooManyAlerts
+    TooManyAlerts,
+
+    /// <summary>The alert to update no longer exists (deleted meanwhile, possibly by another process).</summary>
+    NotFound,
+
+    /// <summary>Not written: alerts lock timed out (held by another process) or the file could not be saved.</summary>
+    SaveFailed
 }

@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
+using xRate.Presentation.Alerts;
 using xRate.Presentation.Board;
 using xRate.Presentation.Hotkeys;
 using xRate.Presentation.Onboarding;
@@ -74,6 +75,27 @@ public static class ShellViewModelsFactory
     {
         ArgumentNullException.ThrowIfNull(host);
         return new RatingPromptViewModel(host.Core.Preferences, Update(host), storeReview, host.Core.Time, isDemo, host.Texts);
+    }
+
+    /// <summary>
+    /// "Rate alerts" ViewModel (Settings section and favorite menu); current rate of a pair not on the board read
+    /// from the shared cache (no network call).
+    /// </summary>
+    public static AlertsViewModel CreateAlerts(AppHost host, AlertScheduleSynchronizer schedule, IAlertNotifier notifier)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(schedule);
+        ArgumentNullException.ThrowIfNull(notifier);
+        var rates = host.Rates;
+        return new AlertsViewModel(
+            host.Core.AlertManager,
+            RequireBoard(host),
+            schedule,
+            notifier,
+            host.Announcer,
+            host.Dispatcher,
+            host.Texts,
+            (@base, quote) => rates.GetCachedRates(@base, [quote]).TryGetValue(quote, out double rate) ? rate : null);
     }
 
     private static IBoardController RequireBoard(AppHost host) =>

@@ -11,6 +11,7 @@ namespace xRate.App.Views;
 /// Changes are written by <see cref="SettingsViewModel"/>; theme and accent are applied by AppearanceBinder.
 /// Phase 4: global shortcut (toggle, <see cref="HotkeyRecorder"/> → <see cref="SettingsViewModel.TrySetHotkey"/>,
 /// Reset, status) and "Keep xRate in the notification area" (<see cref="SettingsViewModel.StayInTray"/>).
+/// Phase 6: "Rate alerts" (<see cref="AlertsSection"/>, <see cref="Alerts"/>); the panel scrolls vertically.
 /// </summary>
 public sealed partial class SettingsPanel : UserControl
 {
@@ -21,7 +22,29 @@ public sealed partial class SettingsPanel : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => SyncSegments();
+        Loaded += OnLoadedRefreshAlerts;
         HotkeyRecorderControl.RecordingChanged += OnHotkeyRecordingChanged;
+    }
+
+    /// <summary>
+    /// Rate alerts of the "Rate alerts" section (phase 6); null hides the section. Reloaded each time the panel
+    /// opens (another process, the background task, may have changed alerts.json).
+    /// </summary>
+    public AlertsViewModel? Alerts
+    {
+        get => AlertsSectionView.ViewModel;
+        set
+        {
+            AlertsSectionView.ViewModel = value;
+            AlertsSectionView.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+        }
+    }
+
+    private void OnLoadedRefreshAlerts(object sender, RoutedEventArgs e)
+    {
+        if (AlertsSectionView.ViewModel is not { } alerts) return;
+        alerts.RefreshStatus(); // notifications may have been turned on or off in Windows
+        _ = alerts.LoadAsync();
     }
 
     /// <summary>ViewModel bound with compiled x:Bind.</summary>

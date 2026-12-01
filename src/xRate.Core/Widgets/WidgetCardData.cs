@@ -19,4 +19,8 @@ public sealed record WidgetCardData(
     string EmptyText,
     IReadOnlyList<WidgetRowData> Rows,
     string Footer,
-    string FooterShort);
+    string FooterShort)
+{
+    /// <summary>Tooltip of the refresh button of the footer ("Refresh").</summary>
+    public string RefreshText { get; init; } = "Refresh";
+}

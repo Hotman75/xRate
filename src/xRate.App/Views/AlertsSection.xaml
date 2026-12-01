@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    « Rate alerts » (T16) : en-tête, état (notifications coupées, tâche refusée), état vide, liste des alertes
+    (résumé, état, interrupteur, Edit, Delete), « New alert » et éditeur EN LIGNE (AlertEditorView, pas de Flyout imbriqué).
+    Lié à AlertsViewModel par x:Bind compilé ; l'éditeur est posé par le code (Editor / EditorRequested).
+-->
+<UserControl
+    x:Class="xRate.App.Views.AlertsSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    xmlns:vm="using:xRate.Presentation.ViewModels"
+    IsTabStop="False">
+    <StackPanel
+        x:Name="SectionRoot"
+        AutomationProperties.AutomationId="AlertsSection"
+        Spacing="8">
+        <TextBlock
+            x:Name="HeaderText"
+            x:Uid="AlertsSection_Header"
+            AutomationProperties.AutomationId="AlertsHeader"
+            AutomationProperties.HeadingLevel="Level2"
+            Style="{StaticResource SectionTitleTextStyle}"
+            Text="Rate alerts" />
+
+        <TextBlock
+            x:Name="StatusLabel"
+            AutomationProperties.AutomationId="AlertsStatusText"
+            AutomationProperties.LiveSetting="Polite"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind ViewModel.HasStatus, Mode=OneWay, FallbackValue=Collapsed}" />
+
+        <TextBlock
+            x:Name="EmptyText"
+            x:Uid="AlertsSection_Empty"
+            AutomationProperties.AutomationId="AlertsEmptyText"
+            Style="{StaticResource StatusTextStyle}"
+            Text="No alerts yet. Create one from a favorite's … menu."
+            TextWrapping="Wrap"
+            Visibility="{x:Bind local:AlertsSection.EmptyVisibility(ViewModel.HasItems), Mode=OneWay}" />
+
+        <ItemsControl
+            x:Name="AlertsList"
+            AutomationProperties.AutomationId="AlertsList"
+            AutomationProperties.Name="Rate alerts"
+            IsTabStop="False"
+            ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"
+            Visibility="{x:Bind local:AlertsSection.ListVisibility(ViewModel.HasItems), Mode=OneWay}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="6" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AlertItemViewModel">
+                    <Border
+                        Padding="12,8,8,8"
+                        AutomationProperties.AutomationId="AlertItem"
+                        AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}"
+                        Style="{StaticResource CardBorderStyle}">
+                        <Grid ColumnSpacing="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Spacing="2">
+                                <TextBlock
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource RowCodeTextStyle}"
+                                    Text="{x:Bind Summary, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource StatusTextStyle}"
+                                    Text="{x:Bind StatusText, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <ToggleSwitch
+                                Grid.Column="1"
+                                MinWidth="0"
+                                Margin="0,0,-4,0"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="AlertToggle"
+                                AutomationProperties.Name="{x:Bind ToggleName, Mode=OneWay}"
+                                IsOn="{x:Bind IsEnabled, Mode=TwoWay}"
+                                OffContent=""
+                                OnContent="" />
+                            <Button
+                                Grid.Column="2"
+                                AutomationProperties.AutomationId="AlertEditButton"
+                                AutomationProperties.Name="{x:Bind EditName, Mode=OneWay}"
+                                Command="{x:Bind EditCommand}"
+                                Style="{StaticResource AppIconButtonStyle}"
+                                ToolTipService.ToolTip="Edit">
+                                <FontIcon FontSize="16" Glyph="&#xE70F;" />
+                            </Button>
+                            <Button
+                                Grid.Column="3"
+                                AutomationProperties.AutomationId="AlertDeleteItemButton"
+                                AutomationProperties.Name="{x:Bind DeleteName, Mode=OneWay}"
+                                Command="{x:Bind DeleteCommand}"
+                                Style="{StaticResource AppIconButtonStyle}"
+                                ToolTipService.ToolTip="Delete">
+                                <FontIcon FontSize="16" Glyph="&#xE74D;" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button
+            x:Name="NewAlertButton"
+            x:Uid="AlertsSection_New"
+            HorizontalAlignment="Left"
+            AutomationProperties.AutomationId="NewAlertButton"
+            AutomationProperties.Name="New alert"
+            Command="{x:Bind ViewModel.NewAlertCommand, Mode=OneWay}"
+            Content="New alert" />
+
+        <!-- Éditeur en ligne : posé par le code (AlertEditorView), remplace le bouton « New alert » tant qu'il est ouvert. -->
+        <ContentPresenter
+            x:Name="EditorHost"
+            HorizontalContentAlignment="Stretch"
+            Visibility="Collapsed" />
+    </StackPanel>
+</UserControl>
