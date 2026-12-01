@@ -117,6 +117,24 @@ public class BoardControllerPersistenceTests
     }
 
     [Fact]
+    public async Task ExternalWriteNotYetSeen_DuringPendingFavoriteWrite_KeptAndShown()
+    {
+        using var ctx = new BoardTestContext();
+        var board = ctx.Create();
+        Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad)); // écriture regroupée en attente
+
+        // Favorite ajoutée par l'extension, pas encore signalée (ni Changed, ni Current à jour).
+        ctx.Preferences.WriteOnDiskUnnoticed(External(["USD", "GBP", "JPY", "CHF", "AUD"]));
+
+        await ctx.Updater.FlushAsync();
+
+        // L'updater relit le fichier (ReadLatest) avant d'écrire : AUD n'est pas écrasée, CAD est ajoutée,
+        // et la liste de l'écran principal suit le fichier fusionné.
+        Assert.Equal(["USD", "GBP", "JPY", "CHF", "AUD", "CAD"], ctx.Preferences.Current.Favorites);
+        Assert.Equal(["USD", "GBP", "JPY", "CHF", "AUD", "CAD"], Codes(board.State).Select(c => c.Value));
+    }
+
+    [Fact]
     public async Task ExternalChange_WhileOnlyAmountTextPending_AppliedImmediately()
     {
         using var ctx = new BoardTestContext();

@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.CommandPalette.Extensions;
+using Microsoft.CommandPalette.Extensions.Toolkit;
+using xRate.Presentation.Palette;
+using xRate.Presentation.Palette.Search;
+using xRateExt.Hosting;
+using xRateExt.Items;
+
+namespace xRateExt.Pages;
+
+/// <summary>
+/// "Favorites" page (§2 of docs/v2/PHASE7.md): source amount, then the shared favorites of preferences.json,
+/// computed from the shared rates cache (no network per keystroke; the cache is refreshed in the background when
+/// stale). Redrawn when preferences.json changes (app or this extension) and when the sync state changes.
+/// preferences.json absent: initial preferences in memory and "Open xRate to manage favorites"; never created here.
+/// </summary>
+internal sealed partial class FavoritesPage : DynamicListPage
+{
+    private readonly PaletteHost _host;
+    private readonly PaletteComposition _composition;
+    private readonly object _drawLock = new();
+    private ListItemFactory? _factory;
+    private volatile IListItem[] _items = [];
+    private volatile string _search = string.Empty;
+    private int _started;
+
+    public FavoritesPage(PaletteHost host, PaletteComposition composition)
+    {
+        _host = host;
+        _composition = composition;
+
+        this.Name = host.Texts.Favorites;
+        this.Title = host.Texts.Favorites;
+        this.Id = ExtensionIdentity.FavoritesCommandId;
+        this.Icon = new IconInfo("\uE734");
+        this.PlaceholderText = host.Texts.FavoritesPlaceholder;
+    }
+
+    public override void UpdateSearchText(string oldSearch, string newSearch)
+    {
+        _search = newSearch ?? string.Empty;
+        if (!EnsureStarted()) return;
+        Redraw();
+        RefreshIfStale();
+    }
+
+    public override IListItem[] GetItems()
+    {
+        EnsureStarted();
+        return _items;
+    }
+
+    /// <summary>First use: item factory, subscriptions, first draw, cache refresh if stale. False on failure.</summary>
+    private bool EnsureStarted()
+    {
+        if (Volatile.Read(ref _started) == 1) return true;
+        try
+        {
+            lock (_drawLock)
+            {
+                if (_started == 1) return true;
+                _factory = _composition.CreateItemFactory(Redraw);
+
+                // Page and services share the process lifetime: these subscriptions cannot outlive the page.
+                _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
+                _host.Rates.SyncStateChanged += OnExternalChange;
+                Volatile.Write(ref _started, 1);
+            }
+
+            Redraw();
+            RefreshIfStale();
+            return true;
+        }
+#pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorites page start failed: {ex.Message}");
+            return false;
+        }
+    }
+
+    private void OnExternalChange(object? sender, EventArgs e) => Redraw();
+
+    /// <summary>Recomputes the rows from the current query, favorites and cache, then notifies the host.</summary>
+    private void Redraw()
+    {
+        IListItem[] items;
+        try
+        {
+            lock (_drawLock)
+            {
+                if (_factory is null) return;
+
+                PaletteContext context = _host.CreateContext();
+                PaletteIntent intent = PaletteInterpreter.Interpret(_search, context);
+                PaletteFavoritesState favorites = _host.ReadFavorites();
+                IReadOnlyList<PaletteRow> rows = FavoritesRowComposer.Build(intent, favorites, context, CachedRate, _host.Catalog);
+                var sync = PaletteCacheSync.From(_host.Rates);
+
+                items = new IListItem[rows.Count];
+                for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i], sync);
+                _items = items;
+            }
+        }
+#pragma warning disable CA1031 // Called from file watcher and sync events on any thread.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorites redraw failed: {ex.Message}");
+            return;
+        }
+
+        RaiseItemsChanged(items.Length);
+        UpdateLoading();
+    }
+
+    /// <summary>Rate from the shared cache only (no network).</summary>
+    private double? CachedRate(string from, string to) =>
+        _host.Rates.GetCachedConversion(from, to)?.Rates is { Length: > 0 } rates ? rates[0].Rate : null;
+
+    /// <summary>Background refresh of the shared cache when older than 1 h; the sync event redraws the page.</summary>
+    private void RefreshIfStale()
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await _host.Rates.RefreshIfStaleAsync().ConfigureAwait(false);
+            }
+#pragma warning disable CA1031 // Background task: logged, never rethrown.
+            catch (Exception ex)
+#pragma warning restore CA1031
+            {
+                System.Diagnostics.Debug.WriteLine($"Rates refresh failed: {ex.Message}");
+            }
+            UpdateLoading();
+        });
+    }
+
+    private void UpdateLoading()
+    {
+        bool loading = _host.Rates.IsSyncing;
+        if (IsLoading != loading) IsLoading = loading;
+    }
+}

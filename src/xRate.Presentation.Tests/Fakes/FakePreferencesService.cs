@@ -47,6 +47,30 @@ internal sealed class FakePreferencesService : IPreferencesService
     /// <summary>Simule une modification externe pas encore signalée (Changed non levé).</summary>
     public void ReplaceSilently(AppPreferences p) => Current = p;
 
+    /// <summary>
+    /// Simule une écriture de l'extension sur disque que <see cref="Current"/> n'a pas encore vue (relecture limitée
+    /// à une fois par seconde) : seul <see cref="ReadLatest"/> la charge, et lève alors Changed.
+    /// </summary>
+    public void WriteOnDiskUnnoticed(AppPreferences p) => _onDisk = p;
+
+    private AppPreferences? _onDisk;
+
+    /// <summary>Nombre d'appels à <see cref="ReadLatest"/>.</summary>
+    public int ReadLatestCount { get; private set; }
+
+    /// <summary>Comme PreferencesService : charge une écriture externe pas encore vue, puis lève Changed.</summary>
+    public AppPreferences ReadLatest()
+    {
+        ReadLatestCount++;
+        if (_onDisk is { } disk)
+        {
+            _onDisk = null;
+            Current = disk;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+        return Current;
+    }
+
     /// <summary>Simule une modification externe (autre process) : remplace Current et lève Changed.</summary>
     public void ReplaceExternally(AppPreferences p)
     {

@@ -70,6 +70,26 @@ public class PreferencesUpdaterTests
     }
 
     [Fact]
+    public async Task Flush_ExternalWriteNotYetSeenByCurrent_IsMergedNotOverwritten()
+    {
+        var initial = new AppPreferences { SourceCurrency = "EUR", Favorites = ["USD"], SelectedFavorite = "USD" };
+        var (prefs, updater) = Create(TimeSpan.FromHours(1), initial);
+        _ = updater.UpdateAsync(p => p.LastAmountText = "42", Ct); // écriture regroupée en attente
+
+        // L'extension ajoute une favorite ; Current (relecture limitée à 1/s) ne l'a pas encore vue.
+        prefs.WriteOnDiskUnnoticed(new AppPreferences { SourceCurrency = "EUR", Favorites = ["USD", "JPY"], SelectedFavorite = "USD" });
+        Assert.Equal(["USD"], prefs.Current.Favorites);
+
+        await updater.FlushAsync();
+
+        // Fusion : la mutation en attente est rejouée sur l'état relu (ReadLatest), la favorite externe est conservée.
+        Assert.True(prefs.ReadLatestCount >= 1);
+        Assert.Equal(1, prefs.SaveCount);
+        Assert.Equal(["USD", "JPY"], prefs.Saved[^1].Favorites);
+        Assert.Equal("42", prefs.Saved[^1].LastAmountText);
+    }
+
+    [Fact]
     public async Task Copy_KeepsNestedObjects()
     {
         var initial = new AppPreferences

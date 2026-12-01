@@ -1,0 +1,76 @@
+using xRate.Core.Currencies;
+
+namespace xRate.Presentation.Palette;
+
+/// <summary>
+/// Rows of the currency catalog (header, then fiat / metals / crypto sections). Pure, no I/O.
+/// </summary>
+/// <remarks>
+/// v1 header kept ("Code" / "Name · Symbol"), v1 rows kept (title = code, subtitle "Name · Symbol" or "Name",
+/// "Copy ISO Code"). Phase 7: sections, Favorite / Source tags, Copy name, Add/Remove favorite, Open in xRate
+/// (default source → currency). Input order kept inside each section.
+/// </remarks>
+public static class CatalogRowComposer
+{
+    private static readonly CurrencyKind[] SectionOrder = [CurrencyKind.Fiat, CurrencyKind.Metal, CurrencyKind.Crypto];
+
+    /// <summary>Catalog rows for <paramref name="currencies"/>, with favorite tags and actions.</summary>
+    public static IReadOnlyList<PaletteRow> Build(
+        IReadOnlyList<CurrencyInfo> currencies, PaletteFavoritesState favorites, PaletteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(currencies);
+        ArgumentNullException.ThrowIfNull(favorites);
+        ArgumentNullException.ThrowIfNull(context);
+
+        IPaletteTexts texts = context.Texts;
+        var rows = new List<PaletteRow>(currencies.Count + 1)
+        {
+            new(PaletteRowKind.Header, texts.CurrenciesHeaderTitle, texts.CurrenciesHeaderSubtitle, null, PaletteActions.None, [], []),
+        };
+
+        foreach (CurrencyKind kind in SectionOrder)
+        {
+            string section = SectionTitle(kind, texts);
+            foreach (CurrencyInfo info in currencies)
+            {
+                if (info.Kind == kind) rows.Add(CurrencyRow(info, section, favorites, context));
+            }
+        }
+        return rows;
+    }
+
+    private static PaletteRow CurrencyRow(CurrencyInfo info, string section, PaletteFavoritesState favorites, PaletteContext context)
+    {
+        IPaletteTexts texts = context.Texts;
+        CurrencyCode code = info.Code;
+
+        var more = new List<PaletteAction>(3) { PaletteActions.Copy(texts.CopyName, info.Name) };
+        PaletteActions.AddIf(more, PaletteActions.ToggleFavorite(texts, code, favorites));
+        PaletteActions.AddIf(more, PaletteActions.OpenPair(texts, context.DefaultSource, code));
+
+        var tags = new List<string>(2);
+        if (code == favorites.Source) tags.Add(texts.TagSource);
+        if (favorites.Favorites.Contains(code)) tags.Add(texts.TagFavorite);
+
+        return new PaletteRow(
+            PaletteRowKind.Currency,
+            code.Value,
+            Subtitle(info),
+            code,
+            PaletteActions.Copy(texts.CopyIsoCode, code.Value),
+            more,
+            tags,
+            Section: section);
+    }
+
+    /// <summary>v1 subtitle: "Name · Symbol", or "Name" without symbol.</summary>
+    private static string Subtitle(CurrencyInfo info) =>
+        string.IsNullOrEmpty(info.Symbol) ? info.Name : $"{info.Name} · {info.Symbol}";
+
+    private static string SectionTitle(CurrencyKind kind, IPaletteTexts texts) => kind switch
+    {
+        CurrencyKind.Metal => texts.SectionMetals,
+        CurrencyKind.Crypto => texts.SectionCrypto,
+        _ => texts.SectionFiat,
+    };
+}

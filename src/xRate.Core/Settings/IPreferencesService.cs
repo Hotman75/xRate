@@ -11,4 +11,11 @@ public interface IPreferencesService
 
     /// <summary>Raised after <see cref="Current"/> changed.</summary>
     event EventHandler? Changed;
+
+    /// <summary>
+    /// Same as <see cref="Current"/>, but checks the file right now, without the throttling of <see cref="Current"/>,
+    /// so that a write by the other process (Command Palette extension) is never missed. Use it before a
+    /// read-modify-write of the preferences. Default: <see cref="Current"/> (services without a shared file).
+    /// </summary>
+    AppPreferences ReadLatest() => Current;
 }

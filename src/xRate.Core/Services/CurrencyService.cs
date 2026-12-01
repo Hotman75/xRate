@@ -310,8 +310,11 @@ public class CurrencyService : IRatesService
     /// <summary>
     /// Vérification légère (date de modification du fichier) : relit le cache uniquement
     /// s'il a été modifié par un autre process (app ou extension) depuis le dernier chargement.
+    /// Sans réseau ni écriture ; ne fait rien en mode démo. Déjà appelée par les lectures du cache
+    /// (<see cref="GetCachedConversion"/>, <see cref="GetCachedRates"/>) ; publique pour qu'un lecteur puisse
+    /// la déclencher explicitement, par ex. le résultat hors page de l'extension avant de juger la fraîcheur.
     /// </summary>
-    private void ReloadCacheIfFileChanged()
+    public void ReloadCacheIfFileChanged()
     {
         if (_isDemo) return;
         if (GetCacheFileStampTicks() == Interlocked.Read(ref _cacheFileStampTicks)) return;
@@ -504,6 +507,22 @@ public class CurrencyService : IRatesService
         ReloadCacheIfFileChanged();
         var task = StartOrJoinRefresh(force: false);
         if (task != null) await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Rafraîchit le cache global seulement s'il est périmé (plus d'une heure, ou daté dans le futur) ;
+    /// relit d'abord le fichier (l'autre process l'a peut-être rafraîchi) et rejoint un rafraîchissement
+    /// en cours (un seul à la fois, même logique que <see cref="GetConversionAsync"/>).
+    /// Cache frais : aucun appel réseau, renvoie <see cref="LastSyncStatus"/>.
+    /// Cache périmé hors ligne : <see cref="SyncStatus.Offline"/> sans appel réseau, cache conservé.
+    /// <paramref name="ct"/> n'annule que l'attente de l'appelant, pas le rafraîchissement partagé.
+    /// </summary>
+    public Task<SyncStatus> RefreshIfStaleAsync(CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        ReloadCacheIfFileChanged();
+        var task = StartOrJoinRefresh(force: false) ?? Task.FromResult(_lastSyncStatus);
+        return ct.CanBeCanceled ? task.WaitAsync(ct) : task;
     }
 
     /// <summary>

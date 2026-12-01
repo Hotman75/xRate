@@ -1,0 +1,111 @@
+using xRate.Core.Text;
+using xRate.Presentation.Palette;
+using xRateExt.Helpers;
+
+namespace xRateExt.Text;
+
+/// <summary>
+/// Palette texts read from the extension resources (one key per member), falling back to
+/// <see cref="EnglishPaletteTexts"/> when a key is missing.
+/// </summary>
+internal sealed class ResourcePaletteTexts : IPaletteTexts
+{
+    public static ResourcePaletteTexts Instance { get; } = new();
+
+    private static EnglishPaletteTexts English => EnglishPaletteTexts.Instance;
+
+    public ISyncTexts Sync => ResourceSyncTexts.Instance;
+
+    public string EnterAmount => Loc.Get("EnterAmount", English.EnterAmount);
+
+    public string AmountTooHigh => Loc.Get("AmountTooHigh", English.AmountTooHigh);
+
+    public string AmountError => Loc.Get("AmountError", English.AmountError);
+
+    public string CopyResult => Loc.Get("CopyResult", English.CopyResult);
+
+    public string CopyRate => Loc.Get("CopyRate", English.CopyRate);
+
+    public string CopyIsoCode => Loc.Get("CopyIsoCode", English.CopyIsoCode);
+
+    public string SupportedCurrencies => Loc.Get("SupportedCurrencies", English.SupportedCurrencies);
+
+    public string CurrenciesHeaderTitle => Loc.Get("CurrenciesHeaderTitle", English.CurrenciesHeaderTitle);
+
+    public string CurrenciesHeaderSubtitle => Loc.Get("CurrenciesHeaderSubtitle", English.CurrenciesHeaderSubtitle);
+
+    public string Settings => Loc.Get("Settings", English.Settings);
+
+    public string SettingsDefaultFrom => Loc.Get("SettingsDefaultFrom", English.SettingsDefaultFrom);
+
+    public string SettingsDefaultTo => Loc.Get("SettingsDefaultTo", English.SettingsDefaultTo);
+
+    public string SaveSettings => Loc.Get("SaveSettings", English.SaveSettings);
+
+    public string DesktopApp => Loc.Get("DesktopApp", English.DesktopApp);
+
+    public string RefreshRates => Loc.Get("RefreshRates", English.RefreshRates);
+
+    public string Placeholder => Loc.Get("Placeholder", English.Placeholder);
+
+    public string Favorites => Loc.Get("Favorites", English.Favorites);
+
+    public string FavoritesTopLevelTitle => Loc.Get("FavoritesTopLevelTitle", English.FavoritesTopLevelTitle);
+
+    public string FavoritesPlaceholder => Loc.Get("FavoritesPlaceholder", English.FavoritesPlaceholder);
+
+    public string FavoritesEmpty => Loc.Get("FavoritesEmpty", English.FavoritesEmpty);
+
+    public string FavoritesOpenAppHint => Loc.Get("FavoritesOpenAppHint", English.FavoritesOpenAppHint);
+
+    public string FavoriteSourceSubtitle => Loc.Get("FavoriteSourceSubtitle", English.FavoriteSourceSubtitle);
+
+    public string CopyWithCode => Loc.Get("CopyWithCode", English.CopyWithCode);
+
+    public string CopyRawValue => Loc.Get("CopyRawValue", English.CopyRawValue);
+
+    public string CopyName => Loc.Get("CopyName", English.CopyName);
+
+    public string OpenInXRate => Loc.Get("OpenInXRate", English.OpenInXRate);
+
+    public string AddToFavorites => Loc.Get("AddToFavorites", English.AddToFavorites);
+
+    public string RemoveFromFavorites => Loc.Get("RemoveFromFavorites", English.RemoveFromFavorites);
+
+    public string FavoritesUnavailable => Loc.Get("FavoritesUnavailable", English.FavoritesUnavailable);
+
+    public string DivisionByZero => Loc.Get("DivisionByZero", English.DivisionByZero);
+
+    public string MissingTarget => Loc.Get("MissingTarget", English.MissingTarget);
+
+    public string TotalSubtitle => Loc.Get("TotalSubtitle", English.TotalSubtitle);
+
+    public string SectionFiat => Loc.Get("SectionFiat", English.SectionFiat);
+
+    public string SectionMetals => Loc.Get("SectionMetals", English.SectionMetals);
+
+    public string SectionCrypto => Loc.Get("SectionCrypto", English.SectionCrypto);
+
+    public string TagFavorite => Loc.Get("TagFavorite", English.TagFavorite);
+
+    public string TagSource => Loc.Get("TagSource", English.TagSource);
+
+    public string FallbackSubtitle => Loc.Get("FallbackSubtitle", English.FallbackSubtitle);
+
+    public string FavoriteAdded(string code) => ResourceFormat.Get("FavoriteAdded", () => English.FavoriteAdded(code), code);
+
+    public string FavoriteRemoved(string code) => ResourceFormat.Get("FavoriteRemoved", () => English.FavoriteRemoved(code), code);
+
+    public string UnknownCurrency(string word) => ResourceFormat.Get("UnknownCurrency", () => English.UnknownCurrency(word), word);
+
+    public string AmbiguousCurrency(string word) => ResourceFormat.Get("AmbiguousCurrency", () => English.AmbiguousCurrency(word), word);
+
+    public string MissingRate(string code) => ResourceFormat.Get("MissingRate", () => English.MissingRate(code), code);
+
+    public string PendingConversion(string amount, string source, string target) =>
+        ResourceFormat.Get(
+            "PendingConversion", () => ((IPaletteTexts)English).PendingConversion(amount, source, target), amount, source, target);
+
+    public string FavoritesFull(int max) =>
+        ResourceFormat.Get("FavoritesFull", () => English.FavoritesFull(max), max.ToString(System.Globalization.CultureInfo.CurrentCulture));
+}

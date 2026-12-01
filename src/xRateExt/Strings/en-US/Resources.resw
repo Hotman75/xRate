@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Keys = members of xRate.Presentation.Palette.IPaletteTexts (docs/v2/PHASE7.md §11). Keep in sync with EnglishPaletteTexts. -->
+  <!-- Existing v1 texts -->
+  <data name="EnterAmount" xml:space="preserve"><value>Enter Amount...</value></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>Amount too high</value></data>
+  <data name="AmountError" xml:space="preserve"><value>Amount Error</value></data>
+  <data name="CopyResult" xml:space="preserve"><value>Copy Result</value></data>
+  <data name="CopyRate" xml:space="preserve"><value>Copy Rate</value></data>
+  <data name="CopyIsoCode" xml:space="preserve"><value>Copy ISO Code</value></data>
+  <data name="SupportedCurrencies" xml:space="preserve"><value>Supported Currencies</value></data>
+  <data name="CurrenciesHeaderTitle" xml:space="preserve"><value>Code</value></data>
+  <data name="CurrenciesHeaderSubtitle" xml:space="preserve"><value>Name · Symbol</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsDefaultFrom" xml:space="preserve"><value>Default 'From' Currency</value></data>
+  <data name="SettingsDefaultTo" xml:space="preserve"><value>Default 'To' Currency</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Save Settings</value></data>
+  <data name="DesktopApp" xml:space="preserve"><value>Desktop App</value></data>
+  <data name="RefreshRates" xml:space="preserve"><value>Refresh rates</value></data>
+  <!-- Sync (ISyncTexts) -->
+  <data name="SyncJustNow" xml:space="preserve"><value>just now</value></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>{0} min ago</value><comment>{0} = minutes</comment></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>{0} h ago</value><comment>{0} = hours</comment></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>on {0} at {1}</value><comment>{0} = date, {1} = time</comment></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>Rates from {0}</value><comment>{0} = date</comment></data>
+  <data name="SyncSynced" xml:space="preserve"><value>synced {0}</value><comment>{0} = relative time ("just now", "5 min ago", "on … at …")</comment></data>
+  <data name="SyncOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>Update failed</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value><comment>Leading and trailing spaces are significant</comment></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>Synced {0}</value><comment>{0} = relative time; same as SyncSynced, capitalized (start of a sentence)</comment></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>last sync {0}</value><comment>{0} = relative time</comment></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>Last sync {0}</value><comment>{0} = relative time; capitalized (start of a sentence)</comment></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>Last sync unknown</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>Syncing…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>No rates available offline</value></data>
+  <!-- New in phase 7 -->
+  <data name="Placeholder" xml:space="preserve"><value>Amount and currencies (e.g. 100 usd to eur, 1 btc)</value></data>
+  <data name="Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="FavoritesTopLevelTitle" xml:space="preserve"><value>xRate favorites</value></data>
+  <data name="FavoritesPlaceholder" xml:space="preserve"><value>Amount, optionally a currency (e.g. 250 gbp)</value></data>
+  <data name="FavoritesEmpty" xml:space="preserve"><value>No favorites yet</value></data>
+  <data name="FavoritesOpenAppHint" xml:space="preserve"><value>Open xRate to manage favorites</value></data>
+  <data name="FavoriteSourceSubtitle" xml:space="preserve"><value>Favorites source currency</value></data>
+  <data name="CopyWithCode" xml:space="preserve"><value>Copy with code</value></data>
+  <data name="CopyRawValue" xml:space="preserve"><value>Copy raw value</value></data>
+  <data name="CopyName" xml:space="preserve"><value>Copy name</value></data>
+  <data name="OpenInXRate" xml:space="preserve"><value>Open in xRate</value></data>
+  <data name="AddToFavorites" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="RemoveFromFavorites" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} added to favorites</value><comment>{0} = currency code</comment></data>
+  <data name="FavoriteRemoved" xml:space="preserve"><value>{0} removed from favorites</value><comment>{0} = currency code</comment></data>
+  <data name="FavoritesFull" xml:space="preserve"><value>Favorites are full ({0})</value><comment>{0} = maximum number of favorites</comment></data>
+  <data name="FavoritesUnavailable" xml:space="preserve"><value>Favorites unavailable — open xRate first</value></data>
+  <data name="UnknownCurrency" xml:space="preserve"><value>Unknown currency “{0}”</value><comment>{0} = word typed by the user</comment></data>
+  <data name="AmbiguousCurrency" xml:space="preserve"><value>“{0}” is ambiguous — use a currency code</value><comment>{0} = word typed by the user</comment></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>Can't divide by zero</value></data>
+  <data name="MissingRate" xml:space="preserve"><value>No rate available for {0}</value><comment>{0} = currency code</comment></data>
+  <data name="MissingTarget" xml:space="preserve"><value>Add a target currency (e.g. to eur)</value></data>
+  <data name="TotalSubtitle" xml:space="preserve"><value>Total</value></data>
+  <data name="SectionFiat" xml:space="preserve"><value>Fiat</value></data>
+  <data name="SectionMetals" xml:space="preserve"><value>Metals</value></data>
+  <data name="SectionCrypto" xml:space="preserve"><value>Crypto</value></data>
+  <data name="TagFavorite" xml:space="preserve"><value>Favorite</value></data>
+  <data name="TagSource" xml:space="preserve"><value>Source</value></data>
+  <data name="FallbackSubtitle" xml:space="preserve"><value>xRate conversion</value></data>
+  <data name="PendingConversion" xml:space="preserve"><value>{0} {1} to {2}</value><comment>Row shown while rates load. {0} = amount, {1} = source currency code, {2} = target currency code</comment></data>
+</root>

@@ -64,15 +64,23 @@ public static class CoreServicesFactory
             ? new InMemoryPreferencesService(DemoPreferencesSeed.Create(onboardingCompleted: !options.DemoShowsWelcome))
             : new PreferencesService(paths.Preferences, paths.LegacySettings, time);
         _ = preferences.Current;
+        // Phase 7: writes by the other process (app <-> Command Palette extension) are reloaded at once and raise
+        // Changed. Never creates the file nor its folder (no watching when the folder is missing).
+        if (preferences is PreferencesService watched) watched.StartWatching();
 
         // 4. Phase 6: UI alert edits, cache-only alert check, widget cards.
         var alertManager = new AlertManager(alerts);
         var cacheAlertChecker = new AlertChecker(alerts, CachedAlertRates.From(rates), time);
         var widgetComposer = new WidgetCardComposer(preferences, rates, history, catalog, time);
 
+        // 5. Phase 7: targeted favorites edit of preferences.json (never creates it). Demo: nothing is written.
+        ISharedFavoritesEditor sharedFavorites = demo
+            ? UnavailableSharedFavoritesEditor.Instance
+            : new SharedFavoritesEditor(paths.Preferences);
+
         return new CoreServices(
             rates, catalog, preferences, history, alerts, alertChecker,
-            alertManager, cacheAlertChecker, widgetComposer, time, demo);
+            alertManager, cacheAlertChecker, widgetComposer, sharedFavorites, time, demo);
     }
 
     private static bool AlwaysOnline() => true;

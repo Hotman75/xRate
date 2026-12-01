@@ -23,6 +23,7 @@ public sealed class CoreServices
         IAlertManager alertManager,
         IAlertChecker cacheAlertChecker,
         IWidgetCardComposer widgetComposer,
+        ISharedFavoritesEditor sharedFavorites,
         TimeProvider time,
         bool isDemo)
     {
@@ -35,6 +36,7 @@ public sealed class CoreServices
         AlertManager = alertManager;
         CacheAlertChecker = cacheAlertChecker;
         WidgetComposer = widgetComposer;
+        SharedFavorites = sharedFavorites;
         Time = time;
         IsDemo = isDemo;
     }
@@ -68,6 +70,12 @@ public sealed class CoreServices
 
     /// <summary>Data JSON of the Windows widget cards (preferences, shared rates cache, 7-day sparklines).</summary>
     public IWidgetCardComposer WidgetComposer { get; }
+
+    /// <summary>
+    /// Targeted edit of the favorites in preferences.json (Command Palette extension): never creates the file,
+    /// keeps unknown fields. Demo mode: always <see cref="SharedFavoriteEditResult.Unavailable"/>, nothing written.
+    /// </summary>
+    public ISharedFavoritesEditor SharedFavorites { get; }
 
     /// <summary>Clock shared by the services (frozen in demo mode).</summary>
     public TimeProvider Time { get; }

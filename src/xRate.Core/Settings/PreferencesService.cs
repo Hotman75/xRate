@@ -11,12 +11,20 @@ namespace xRate.Core.Settings;
 /// - Fichier corrompu : copie en « preferences.json.bak » puis mêmes préférences initiales.
 /// - Écriture atomique (<see cref="AtomicFile"/>) ; relecture quand la date de modification change
 ///   (écriture par l'autre process), vérifiée au plus une fois par <see cref="ReloadCheckInterval"/>.
+/// - Phase 7 : <see cref="StartWatching()"/> surveille le fichier (<see cref="PreferencesFileWatcher"/>, anti-rebond
+///   <see cref="ExternalChangeDebounce"/>) : une écriture par l'autre process est rechargée tout de suite et lève
+///   <see cref="Changed"/>. Nos propres écritures sont ignorées : leur date (relevée par <see cref="AtomicFile"/>)
+///   est mémorisée et la date du fichier n'a donc pas changé. <see cref="ReadLatest"/> relit sans attendre
+///   l'intervalle (lecture juste avant une écriture regroupée, pour ne pas écraser l'autre process).
 /// - Thread-safe ; <see cref="Changed"/> est levé hors verrou, sur le thread qui a constaté le changement.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001",
-    Justification = "SemaphoreSlim sans AvailableWaitHandle : aucune ressource native ; service de durée de vie = process.")]
-public sealed class PreferencesService : IPreferencesService
+    Justification = "Dispose libère la surveillance du fichier (watcher + minuterie). _saveLock (SemaphoreSlim sans AvailableWaitHandle, aucune ressource native) n'est volontairement pas libéré : une sauvegarde en cours peut encore le relâcher après Dispose ; service de durée de vie = process.")]
+public sealed class PreferencesService : IPreferencesService, IDisposable
 {
+    /// <summary>Anti-rebond de la surveillance du fichier (rafale d'événements d'une écriture atomique).</summary>
+    internal static readonly TimeSpan ExternalChangeDebounce = TimeSpan.FromMilliseconds(250);
+
     /// <summary>Minimum delay between two checks of the file modification date.</summary>
     internal static readonly TimeSpan ReloadCheckInterval = TimeSpan.FromSeconds(1);
 
@@ -33,6 +41,8 @@ public sealed class PreferencesService : IPreferencesService
     private AppPreferences? _current;
     private long _fileStampTicks;
     private DateTimeOffset _nextCheckUtc;
+    private PreferencesFileWatcher? _watcher;
+    private bool _disposed;
 
     public PreferencesService()
         : this(PathHelper.GetPreferencesPath(), PathHelper.GetSettingsPath(), TimeProvider.System)
@@ -56,22 +66,69 @@ public sealed class PreferencesService : IPreferencesService
 
     internal string BackupPath => _preferencesPath + BackupSuffix;
 
-    public AppPreferences Current
-    {
-        get
-        {
-            AppPreferences result;
-            bool reloaded;
-            lock (_gate)
-            {
-                reloaded = RefreshIfNeeded();
-                result = _current!;
-            }
+    public AppPreferences Current => Read(force: false);
 
-            if (reloaded) Changed?.Invoke(this, EventArgs.Empty);
-            return result;
+    /// <summary>
+    /// <see cref="Current"/> after checking the file date right now (no <see cref="ReloadCheckInterval"/> throttling);
+    /// raises <see cref="Changed"/> when the other process wrote the file.
+    /// </summary>
+    public AppPreferences ReadLatest() => Read(force: true);
+
+    /// <summary>True while the file is watched (<see cref="StartWatching()"/>).</summary>
+    public bool IsWatching
+    {
+        get { lock (_gate) return _watcher is not null; }
+    }
+
+    /// <summary>
+    /// Watches preferences.json: a write by another process (Command Palette extension) is reloaded
+    /// <see cref="ExternalChangeDebounce"/> after its last file event and raises <see cref="Changed"/>; our own
+    /// writes raise nothing more. Never creates the file nor its folder: false when the folder does not exist
+    /// or watching is refused (on-demand reload only, as before). Idempotent.
+    /// </summary>
+    public bool StartWatching() => StartWatching(ExternalChangeDebounce);
+
+    /// <summary><see cref="StartWatching()"/> with an explicit debounce (unit tests).</summary>
+    internal bool StartWatching(TimeSpan debounce)
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _watcher ??= PreferencesFileWatcher.TryCreate(_preferencesPath, debounce, OnFileChangedOnDisk);
+            return _watcher is not null;
         }
     }
+
+    /// <summary>Stops watching the file. The service still reads and writes on demand.</summary>
+    public void Dispose()
+    {
+        PreferencesFileWatcher? watcher;
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            watcher = _watcher;
+            _watcher = null;
+        }
+        watcher?.Dispose();
+    }
+
+    private AppPreferences Read(bool force)
+    {
+        AppPreferences result;
+        bool reloaded;
+        lock (_gate)
+        {
+            reloaded = RefreshIfNeeded(force);
+            result = _current!;
+        }
+
+        if (reloaded) Changed?.Invoke(this, EventArgs.Empty);
+        return result;
+    }
+
+    /// <summary>Debounced file event: reloads only when the date differs from our last read or write.</summary>
+    private void OnFileChangedOnDisk() => _ = ReadLatest();
 
     public async Task SaveAsync(AppPreferences p, CancellationToken ct = default)
     {
@@ -109,8 +166,11 @@ public sealed class PreferencesService : IPreferencesService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Loads on first access, then reloads when the file date changed. Returns true on reload. Caller holds <see cref="_gate"/>.</summary>
-    private bool RefreshIfNeeded()
+    /// <summary>
+    /// Loads on first access, then reloads when the file date changed (checked at most once per
+    /// <see cref="ReloadCheckInterval"/>, unless <paramref name="force"/>). Returns true on reload. Caller holds <see cref="_gate"/>.
+    /// </summary>
+    private bool RefreshIfNeeded(bool force)
     {
         if (_current == null)
         {
@@ -119,7 +179,7 @@ public sealed class PreferencesService : IPreferencesService
         }
 
         var now = _timeProvider.GetUtcNow();
-        if (now < _nextCheckUtc) return false;
+        if (!force && now < _nextCheckUtc) return false;
         _nextCheckUtc = now + ReloadCheckInterval;
 
         if (ReadFileStampTicks() is not { } stamp || stamp == _fileStampTicks) return false;

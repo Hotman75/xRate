@@ -6,8 +6,11 @@ namespace xRate.Presentation.Preferences;
 /// <summary>
 /// Seul point d'écriture de preferences.json côté app. Les modifications sont mises en file puis
 /// écrites ensemble après <see cref="SaveDelay"/> (sauvegarde regroupée) : au moment d'écrire, les
-/// préférences sont relues (<see cref="IPreferencesService.Current"/>, qui tient compte d'une écriture
-/// par l'extension), copiées, mutées dans l'ordre d'appel, puis sauvegardées en une fois.
+/// préférences sont relues (<see cref="IPreferencesService.ReadLatest"/>, qui revérifie le fichier sans délai et
+/// tient compte d'une écriture par l'extension), copiées, mutées dans l'ordre d'appel, puis sauvegardées en une fois.
+/// Écriture externe pendant une écriture regroupée en attente : <b>fusion</b>. Les modifications en file sont des
+/// mutations (deltas), jamais un instantané ; rejouées sur l'état relu au moment d'écrire, elles s'ajoutent à la
+/// modification externe au lieu de l'écraser (ex. favorite ajoutée par l'extension + texte saisi dans l'app).
 /// Thread-safe.
 /// </summary>
 public sealed class PreferencesUpdater : IAsyncDisposable
@@ -144,7 +147,9 @@ public sealed class PreferencesUpdater : IAsyncDisposable
         await _writeLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            var fresh = PreferencesCopier.Copy(_preferences.Current);
+            // ReadLatest et non Current : Current ne revérifie le fichier qu'une fois par seconde et pourrait rendre
+            // un état antérieur à une écriture de l'extension, que cette sauvegarde écraserait.
+            var fresh = PreferencesCopier.Copy(_preferences.ReadLatest());
             foreach (var mutate in batch)
             {
                 try

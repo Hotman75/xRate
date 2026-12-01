@@ -1,0 +1,29 @@
+namespace xRateExt;
+
+/// <summary>
+/// Identity constants of the extension, in one place (phase 7, §9.1 and §10 of docs/v2/PHASE7.md).
+/// Unchanged from v1 for the in-place upgrade: CLSID, ProviderId and the main command Id.
+/// Variant B (new Store product) would only change the values below and the manifest.
+/// Note: <c>[Guid]</c> on <c>xRateExt</c> and the manifest must keep matching <see cref="Clsid"/> (attributes need
+/// literals; the Integration step points them here when it touches those files).
+/// </summary>
+internal static class ExtensionIdentity
+{
+    /// <summary>COM class id of the out-of-process server (manifest <c>com:Class Id</c>, <c>[Guid]</c> of <c>xRateExt</c>).</summary>
+    public const string Clsid = "12b369dd-0fb9-43e0-a62a-41a414ffc0e7";
+
+    /// <summary>Command provider id (v1 value, <c>xRateExtCommandsProvider.ProviderId</c>).</summary>
+    public const string ProviderId = "com.hotman.xrate";
+
+    /// <summary>
+    /// Id of the main "xRate" command. v1 never set it, so it is the Toolkit default (empty string); keep it empty
+    /// so pinned / ranked state of the existing command survives the upgrade.
+    /// </summary>
+    public const string MainCommandId = "";
+
+    /// <summary>Id of the "xRate favorites" top-level command (new in phase 7).</summary>
+    public const string FavoritesCommandId = "com.hotman.xrate.favorites";
+
+    /// <summary>Id of the conversion shown outside the page (<c>FallbackCommandItem</c>, new in phase 7).</summary>
+    public const string FallbackCommandId = "com.hotman.xrate.fallback";
+}

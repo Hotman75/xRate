@@ -2,7 +2,8 @@ using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using System.Linq;
 using System.Text.Json;
-using System.Text.Json.Nodes;
+using xRateExt.Helpers;
+using xRateExt.Json;
 using xRate.Core.Helpers;
 using xRate.Core.Services;
 
@@ -38,13 +39,13 @@ internal sealed partial class SettingsFormContent : FormContent
             "body": [
                 {
                     "type": "TextBlock",
-                    "text": "Settings",
+                    "text": "{{T("Settings", "Settings")}}",
                     "size": "Large",
                     "weight": "Bolder"
                 },
                 {
                     "type": "TextBlock",
-                    "text": "Default 'From' Currency",
+                    "text": "{{T("SettingsDefaultFrom", "Default 'From' Currency")}}",
                     "wrap": true
                 },
                 {
@@ -55,7 +56,7 @@ internal sealed partial class SettingsFormContent : FormContent
                 },
                 {
                     "type": "TextBlock",
-                    "text": "Default 'To' Currency",
+                    "text": "{{T("SettingsDefaultTo", "Default 'To' Currency")}}",
                     "wrap": true
                 },
                 {
@@ -68,7 +69,7 @@ internal sealed partial class SettingsFormContent : FormContent
             "actions": [
                 {
                     "type": "Action.Submit",
-                    "title": "Save Settings",
+                    "title": "{{T("SaveSettings", "Save Settings")}}",
                     "style": "positive"
                 }
             ]
@@ -76,13 +77,16 @@ internal sealed partial class SettingsFormContent : FormContent
         """;
     }
 
+    /// <summary>Localized text (v1 English text when the key is missing), JSON-escaped for the card template.</summary>
+    private static string T(string key, string v1Text) => JsonEncodedText.Encode(Loc.Get(key, v1Text)).ToString();
+
     public override ICommandResult SubmitForm(string inputs, string data)
     {
-        var formInput = JsonNode.Parse(inputs)?.AsObject();
+        var formInput = JsonSerializer.Deserialize(inputs, ExtensionJsonContext.Default.SettingsFormInputs);
         if (formInput != null)
         {
-            var from = formInput["DefaultFrom"]?.GetValue<string>();
-            var to = formInput["DefaultTo"]?.GetValue<string>();
+            var from = formInput.DefaultFrom;
+            var to = formInput.DefaultTo;
 
             if (!string.IsNullOrEmpty(from) && !string.IsNullOrEmpty(to))
             {
@@ -104,7 +108,7 @@ internal sealed partial class SettingsPage : ContentPage
 
     public SettingsPage()
     {
-        this.Name = "Settings";
+        this.Name = Loc.Get("Settings", "Settings");
         this.Icon = new IconInfo("\uE713");
     }
 

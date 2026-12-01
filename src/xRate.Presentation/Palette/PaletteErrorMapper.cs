@@ -1,0 +1,32 @@
+using xRate.Core.Parsing;
+
+namespace xRate.Presentation.Palette;
+
+/// <summary>Maps the failures of <see cref="QueryParser"/> and <see cref="PaletteCalculator"/> to <see cref="PaletteErrorKind"/>.</summary>
+internal static class PaletteErrorMapper
+{
+    /// <summary>Error of a failed parse (<see cref="QueryParseStatus.Success"/> and <see cref="QueryParseStatus.Empty"/> excluded).</summary>
+    public static PaletteErrorKind FromParse(QueryParseStatus status) => status switch
+    {
+        QueryParseStatus.AmountTooLarge or QueryParseStatus.NotFinite => PaletteErrorKind.AmountTooHigh,
+        QueryParseStatus.DivisionByZero => PaletteErrorKind.DivisionByZero,
+        QueryParseStatus.UnknownCurrency => PaletteErrorKind.UnknownCurrency,
+        QueryParseStatus.AmbiguousCurrency => PaletteErrorKind.AmbiguousCurrency,
+        QueryParseStatus.MissingTarget => PaletteErrorKind.MissingTarget,
+        _ => PaletteErrorKind.AmountError, // SyntaxError, InvalidNumber
+    };
+
+    /// <summary>True when <paramref name="error"/> carries a word or code shown in its text.</summary>
+    public static bool KeepsDetail(PaletteErrorKind error) =>
+        error is PaletteErrorKind.UnknownCurrency or PaletteErrorKind.AmbiguousCurrency or PaletteErrorKind.MissingRate;
+
+    /// <summary>Error of a failed computation (<see cref="QueryEvaluationStatus.Success"/> excluded).</summary>
+    public static PaletteErrorKind FromEvaluation(QueryEvaluationStatus status) => status switch
+    {
+        QueryEvaluationStatus.MissingRate => PaletteErrorKind.MissingRate,
+        QueryEvaluationStatus.MissingCurrency => PaletteErrorKind.MissingTarget,
+        QueryEvaluationStatus.UnknownCurrency => PaletteErrorKind.UnknownCurrency,
+        QueryEvaluationStatus.NotFinite => PaletteErrorKind.AmountTooHigh,
+        _ => PaletteErrorKind.AmountError, // NoTerms
+    };
+}

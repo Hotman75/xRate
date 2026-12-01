@@ -20,7 +20,7 @@ internal sealed partial class RefreshRatesCommand : InvokableCommand
         _currencyService = currencyService;
         _onRefreshed = onRefreshed;
 
-        this.Name = "Refresh rates";
+        this.Name = Loc.Get("RefreshRates", "Refresh rates");
         this.Icon = new IconInfo("\uE72C");
     }
 
