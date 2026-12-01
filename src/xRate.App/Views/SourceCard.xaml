@@ -45,7 +45,7 @@
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="32" />
-                <RowDefinition Height="{StaticResource AppSourceAmountHeight}" />
+                <RowDefinition Height="{StaticResource AppSourceAmountRowHeight}" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -121,6 +121,18 @@
                                 AutomationProperties.AutomationId="SourceCopyAmountWithCodeItem"
                                 Command="{x:Bind ViewModel.CopyAmountWithCodeCommand, Mode=OneWay}"
                                 Text="Copy amount and code" />
+                            <!-- Favorite sélectionnée : montant converti et taux (absents sans sélection). -->
+                            <MenuFlyoutItem
+                                AutomationProperties.AutomationId="SourceCopyConvertedItem"
+                                Command="{x:Bind ViewModel.CopyConvertedCommand, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.CopyConvertedText, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.HasSelectedQuote, Mode=OneWay}" />
+                            <MenuFlyoutItem
+                                x:Uid="SourceCard_CopyRateItem"
+                                AutomationProperties.AutomationId="SourceCopyRateItem"
+                                Command="{x:Bind ViewModel.CopyRateCommand, Mode=OneWay}"
+                                Text="Copy rate"
+                                Visibility="{x:Bind ViewModel.HasSelectedQuote, Mode=OneWay}" />
                             <MenuFlyoutSeparator Visibility="{x:Bind local:SourceCard.VisibleIfNotNull(DefaultPair), Mode=OneWay}" />
                             <MenuFlyoutItem
                                 x:Uid="SourceCard_SetDefaultItem"

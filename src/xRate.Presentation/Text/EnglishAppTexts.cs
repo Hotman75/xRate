@@ -101,4 +101,10 @@ public sealed class EnglishAppTexts : IAppTexts
     public string MoveDown => "Move down";
 
     public string Remove => "Remove";
+
+    public string ShowChart => "Show chart";
+
+    public string HideChart => "Hide chart";
+
+    public string HistoryUnavailable => "History unavailable";
 }

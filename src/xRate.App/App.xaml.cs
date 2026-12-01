@@ -7,6 +7,7 @@ using xRate.App.Hosting;
 using xRate.Core.Helpers;
 using xRate.Presentation.Board;
 using xRate.Presentation.Formatting;
+using xRate.Presentation.Text;
 
 namespace xRate.App;
 
@@ -34,8 +35,11 @@ public partial class App : Application
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
         PathHelper.Initialize();
+        // English until the resw-backed texts arrive (phase 8): same instance for the host and the board errors.
+        var texts = EnglishAppTexts.Instance;
         _host = AppHost.Create(new AppHostOptions
         {
+            Texts = texts,
             BoardFactory = (core, ui, updater) => new BoardController(
                 core.Rates,
                 core.Preferences,
@@ -47,6 +51,9 @@ public partial class App : Application
                 {
                     // Texte remis dans la carte source puis réévalué : sans séparateur de milliers.
                     FormatAmount = amount => AmountFormatter.FormatEditable(amount, UserCulture.Current),
+                    AmountTooHighText = texts.AmountTooHigh,
+                    DivisionByZeroText = texts.DivisionByZero,
+                    InvalidExpressionText = texts.InvalidExpression,
                 }),
         });
 

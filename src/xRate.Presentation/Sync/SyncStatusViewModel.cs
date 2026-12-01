@@ -76,6 +76,17 @@ public sealed partial class SyncStatusViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     public partial bool IsSyncing { get; private set; }
 
+    /// <summary>Name of the rates provider ("Frankfurter", or "fawazahmed0" after a fallback).</summary>
+    [ObservableProperty]
+    public partial string SourceName { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Footer text: "Frankfurter · Rates from 29/11 · synced 2 min ago" when rates are known and no sync runs;
+    /// otherwise <see cref="Text"/> alone. Not announced (announcements keep <see cref="Text"/>, as in v1.1).
+    /// </summary>
+    [ObservableProperty]
+    public partial string DisplayText { get; private set; } = string.Empty;
+
     /// <summary>True when a badge is shown.</summary>
     public bool HasBadge => Badge != SyncBadgeKind.None;
 
@@ -100,6 +111,10 @@ public sealed partial class SyncStatusViewModel : ObservableObject, IDisposable
             _texts.Sync);
 
         Text = view.Text;
+        SourceName = _rates.RatesSource ?? string.Empty;
+        DisplayText = hasRates && !isSyncing && SourceName.Length > 0
+            ? SourceName + _texts.Sync.Separator + view.Text
+            : view.Text;
         Badge = view.Badge;
         BadgeText = view.BadgeText;
         IsVeryStale = view.IsVeryStale;

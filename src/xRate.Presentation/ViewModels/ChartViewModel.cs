@@ -328,8 +328,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     /// <summary>Met à jour la paire depuis le tableau ; true si elle a changé (l'ancienne courbe est alors effacée).</summary>
     private bool ApplyPair(BoardState state)
     {
-        CurrencyCode? quote = state.Selected ?? (state.Quotes.Count > 0 ? state.Quotes[0].Currency.Code : null);
-        if (quote == state.Source) quote = null;
+        CurrencyCode? quote = BoardTarget.CodeOf(state);
         if (state.Source == Base && quote == Quote) return false;
 
         Base = state.Source;

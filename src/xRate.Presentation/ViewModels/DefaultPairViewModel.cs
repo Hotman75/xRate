@@ -148,8 +148,7 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
     /// <summary>Même règle que le graphe : favorite sélectionnée, sinon la 1re ; null sans favorite.</summary>
     internal static DefaultPair? PairOf(BoardState state)
     {
-        CurrencyCode? quote = state.Selected ?? (state.Quotes.Count > 0 ? state.Quotes[0].Currency.Code : null);
-        return quote is { } q && q != state.Source ? new DefaultPair(state.Source, q) : null;
+        return BoardTarget.CodeOf(state) is { } q ? new DefaultPair(state.Source, q) : null;
     }
 
     private static bool ContainsFavorite(BoardState state, CurrencyCode code)

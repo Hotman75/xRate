@@ -50,6 +50,14 @@ public class EnglishAppTextsTests
     }
 
     [Fact]
+    public void ChartCardTexts_MatchSpecification()
+    {
+        Assert.Equal("Show chart", _texts.ShowChart);
+        Assert.Equal("Hide chart", _texts.HideChart);
+        Assert.Equal("History unavailable", _texts.HistoryUnavailable);
+    }
+
+    [Fact]
     public void FavoriteRowAccessibleName_IncludesChangeWhenPresent()
     {
         var change = _texts.ChangeAccessible(TrendDirection.Up, "0.4 %");

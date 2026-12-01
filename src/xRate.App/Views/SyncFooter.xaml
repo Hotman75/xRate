@@ -34,15 +34,22 @@
                 Glyph="&#xE713;" />
         </Button>
 
-        <StackPanel
+        <!-- Grid (et non StackPanel horizontal) : le texte reçoit une largeur finie, donc l'ellipse s'applique à 360 px.
+             Espacement par marges : une colonne Auto vide (badge masqué) ne doit pas ajouter d'espace. -->
+        <Grid
             Grid.Column="1"
             Padding="4,0,0,0"
-            VerticalAlignment="Center"
-            Orientation="Horizontal"
-            Spacing="8">
+            VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <Grid
+                Grid.Column="0"
                 Width="6"
                 Height="6"
+                Margin="0,0,8,0"
                 VerticalAlignment="Center"
                 AutomationProperties.AccessibilityView="Raw">
                 <Ellipse Fill="{ThemeResource UpBrush}" Visibility="{x:Bind local:SyncFooter.ToVisibilityInverse(ViewModel.IsVeryStale), Mode=OneWay}" />
@@ -50,6 +57,8 @@
             </Grid>
             <Border
                 x:Name="SyncBadge"
+                Grid.Column="1"
+                Margin="0,0,8,0"
                 Padding="6,1,6,2"
                 VerticalAlignment="Center"
                 Background="{ThemeResource BadgeBackgroundBrush}"
@@ -66,13 +75,15 @@
             </Border>
             <TextBlock
                 x:Name="SyncStatusText"
+                Grid.Column="2"
                 VerticalAlignment="Center"
                 AutomationProperties.AutomationId="SyncStatusText"
-                AutomationProperties.Name="{x:Bind ViewModel.Text, Mode=OneWay}"
+                AutomationProperties.Name="{x:Bind ViewModel.DisplayText, Mode=OneWay}"
                 Style="{StaticResource StatusTextStyle}"
-                Text="{x:Bind ViewModel.Text, Mode=OneWay}"
-                TextTrimming="CharacterEllipsis" />
-        </StackPanel>
+                Text="{x:Bind ViewModel.DisplayText, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis"
+                ToolTipService.ToolTip="{x:Bind ViewModel.DisplayText, Mode=OneWay}" />
+        </Grid>
 
         <Grid Grid.Column="2">
             <Button

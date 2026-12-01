@@ -21,7 +21,7 @@
             <RadioButton
                 x:Name="WeekSegment"
                 x:Uid="RangeSelector_Week"
-                AutomationProperties.AutomationId="RangeSelector_Week"
+                AutomationProperties.AutomationId="RangeButton_1W"
                 AutomationProperties.Name="1 week"
                 Checked="OnSegmentChecked"
                 Content="1W"
@@ -29,7 +29,7 @@
             <RadioButton
                 x:Name="MonthSegment"
                 x:Uid="RangeSelector_Month"
-                AutomationProperties.AutomationId="RangeSelector_Month"
+                AutomationProperties.AutomationId="RangeButton_1M"
                 AutomationProperties.Name="1 month"
                 Checked="OnSegmentChecked"
                 Content="1M"
@@ -37,7 +37,7 @@
             <RadioButton
                 x:Name="YearSegment"
                 x:Uid="RangeSelector_Year"
-                AutomationProperties.AutomationId="RangeSelector_Year"
+                AutomationProperties.AutomationId="RangeButton_1Y"
                 AutomationProperties.Name="1 year"
                 Checked="OnSegmentChecked"
                 Content="1Y"
@@ -45,7 +45,7 @@
             <RadioButton
                 x:Name="FiveYearsSegment"
                 x:Uid="RangeSelector_FiveYears"
-                AutomationProperties.AutomationId="RangeSelector_FiveYears"
+                AutomationProperties.AutomationId="RangeButton_5Y"
                 AutomationProperties.Name="5 years"
                 Checked="OnSegmentChecked"
                 Content="5Y"

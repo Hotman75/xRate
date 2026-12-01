@@ -25,4 +25,7 @@ public sealed record AppHostOptions
     /// Null = <see cref="AppHost.Board"/> reste null.
     /// </summary>
     public Func<CoreServices, IUiDispatcher, PreferencesUpdater, IBoardController>? BoardFactory { get; init; }
+
+    /// <summary>Textes d'interface ; null = <see cref="xRate.Presentation.Text.EnglishAppTexts.Instance"/>.</summary>
+    public IAppTexts? Texts { get; init; }
 }

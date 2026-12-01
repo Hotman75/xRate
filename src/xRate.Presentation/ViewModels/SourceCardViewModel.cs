@@ -73,6 +73,31 @@ public sealed partial class SourceCardViewModel : ObservableObject
     /// <summary>True when an error is shown.</summary>
     public bool HasError => !string.IsNullOrEmpty(ErrorText);
 
+    /// <summary>
+    /// Target favorite of "Copy converted" and "Copy rate" (same rule as the chart and the default pair, <see cref="BoardTarget"/>):
+    /// the selected favorite, otherwise the first; null without favorite.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedQuote))]
+    public partial CurrencyCode? SelectedCode { get; private set; }
+
+    /// <summary>Converted amount of the target favorite; null when unknown.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CopyConvertedCommand))]
+    public partial double? ConvertedAmount { get; private set; }
+
+    /// <summary>Rate source → target favorite; null when unknown.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CopyRateCommand))]
+    public partial double? SelectedRate { get; private set; }
+
+    /// <summary>Label of "Copy converted": "Copy amount in USD"; empty without a target.</summary>
+    [ObservableProperty]
+    public partial string CopyConvertedText { get; private set; } = string.Empty;
+
+    /// <summary>True when there is a target favorite ("Copy converted" and "Copy rate" are shown).</summary>
+    public bool HasSelectedQuote => SelectedCode is not null;
+
     /// <summary>Text typed in the input (TextChanged): the source becomes the driver.</summary>
     public void UpdateText(string text)
     {
@@ -100,6 +125,18 @@ public sealed partial class SourceCardViewModel : ObservableObject
     [RelayCommand]
     private void CopyAmountWithCode() => _copy.Copy(CopyTextBuilder.AmountWithCode(Amount, Code, UserCulture.Current));
 
+    /// <summary>Copies the converted amount of the target favorite, then "Copied"; disabled when unknown.</summary>
+    [RelayCommand(CanExecute = nameof(CanCopyConverted))]
+    private void CopyConverted() => _copy.Copy(CopyTextBuilder.Amount(ConvertedAmount, UserCulture.Current));
+
+    /// <summary>Copies the rate source → target favorite, then "Copied"; disabled when unknown.</summary>
+    [RelayCommand(CanExecute = nameof(CanCopyRate))]
+    private void CopyRate() => _copy.Copy(CopyTextBuilder.Rate(SelectedRate, UserCulture.Current));
+
+    private bool CanCopyConverted() => ConvertedAmount is not null;
+
+    private bool CanCopyRate() => SelectedRate is not null;
+
     /// <summary>Projects <paramref name="state"/>.</summary>
     internal void Apply(BoardState state)
     {
@@ -112,12 +149,23 @@ public sealed partial class SourceCardViewModel : ObservableObject
         IsDrivenByRow = !state.Driver.IsSource;
         DriverCode = state.Driver.PinnedRow;
         DriverText = state.Driver.PinnedRow is { } pinned ? _texts.FromCode(pinned.Value) : string.Empty;
+        ApplySelection(state);
 
         string text = state.Driver.IsSource
             ? state.SourceText
             : AmountFormatter.Format(state.Amount, UserCulture.Current);
         // Same text: no assignment, so the caret of the input does not move.
         if (!string.Equals(Text, text, StringComparison.Ordinal)) Text = text;
+    }
+
+    /// <summary>Target favorite and its quote (amount, rate) for the copy items of the "…" menu.</summary>
+    private void ApplySelection(BoardState state)
+    {
+        var quote = BoardTarget.QuoteOf(state);
+        SelectedCode = quote?.Currency.Code;
+        ConvertedAmount = quote?.Amount;
+        SelectedRate = quote?.Rate;
+        CopyConvertedText = quote is null ? string.Empty : _texts.CopyAmountIn(quote.Currency.Code.Value);
     }
 
     private CurrencyInfo ResolveCurrency(CurrencyCode code) =>

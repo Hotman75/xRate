@@ -137,17 +137,18 @@
                     VerticalAlignment="Top"
                     SelectedRange="{x:Bind ViewModel.Range, Mode=OneWay}" />
 
+                <!-- Textes dynamiques (Show chart / Hide chart) : IAppTexts, pas de x:Uid. Masqué en mode en-tête seul. -->
                 <ToggleButton
                     x:Name="ExpandToggle"
-                    x:Uid="ChartCard_ExpandToggle"
                     Grid.Column="2"
                     VerticalAlignment="Top"
                     AutomationProperties.AutomationId="ChartExpandToggle"
-                    AutomationProperties.Name="Show chart"
+                    AutomationProperties.Name="{x:Bind local:ChartCard.ToggleText(Texts, ViewModel.IsExpanded), Mode=OneWay}"
                     Command="{x:Bind ViewModel.ToggleExpandedCommand, Mode=OneWay}"
                     IsChecked="{x:Bind local:ChartCard.Checked(ViewModel.IsExpanded), Mode=OneWay}"
                     Style="{StaticResource ChartExpandToggleStyle}"
-                    ToolTipService.ToolTip="Show or hide the chart">
+                    ToolTipService.ToolTip="{x:Bind local:ChartCard.ToggleText(Texts, ViewModel.IsExpanded), Mode=OneWay}"
+                    Visibility="{x:Bind local:ChartCard.CollapsedIf(IsHeaderOnly), Mode=OneWay}">
                     <FontIcon
                         AutomationProperties.AccessibilityView="Raw"
                         FontSize="12"
@@ -159,7 +160,7 @@
             <Grid
                 Grid.Row="1"
                 Margin="0,8,0,0"
-                Visibility="{x:Bind ViewModel.IsExpanded, Mode=OneWay}">
+                Visibility="{x:Bind local:ChartCard.PlotVisibility(ViewModel.IsExpanded, IsHeaderOnly), Mode=OneWay}">
                 <controls:HistoryChart
                     x:Name="HistoryPlot"
                     AutomationProperties.AutomationId="ChartCard"
@@ -183,12 +184,11 @@
 
                 <TextBlock
                     x:Name="EmptyText"
-                    x:Uid="ChartCard_EmptyText"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     IsHitTestVisible="False"
                     Style="{StaticResource StatusTextStyle}"
-                    Text="History unavailable"
+                    Text="{x:Bind Texts.HistoryUnavailable, Mode=OneWay}"
                     Visibility="{x:Bind local:ChartCard.EmptyVisibility(ViewModel.IsLoading, ViewModel.Series), Mode=OneWay}" />
             </Grid>
         </Grid>

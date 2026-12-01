@@ -81,6 +81,9 @@ public sealed partial class FavoritesSection : UserControl
         }
     }
 
+    /// <summary>"Add currency" button (anchor for the currency picker flyout shown by the host).</summary>
+    public FrameworkElement AddAnchor => AddCurrencyButton;
+
     /// <summary>Focuses the selected row (scrolled into view). False when there is no selected row or it can't take the focus.</summary>
     public bool FocusSelectedRow(FocusState state = FocusState.Programmatic)
     {

@@ -113,4 +113,13 @@ public interface IAppTexts
 
     /// <summary>"Remove" (row context menu, shortcut Delete).</summary>
     string Remove { get; }
+
+    /// <summary>"Show chart" (chart card collapse toggle, while the chart is collapsed).</summary>
+    string ShowChart { get; }
+
+    /// <summary>"Hide chart" (chart card collapse toggle, while the chart is expanded).</summary>
+    string HideChart { get; }
+
+    /// <summary>"History unavailable" (chart card empty state: no series for the pair).</summary>
+    string HistoryUnavailable { get; }
 }

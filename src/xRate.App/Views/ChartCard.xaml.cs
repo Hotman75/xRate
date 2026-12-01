@@ -1,12 +1,13 @@
+using System;
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using xRate.App.Controls;
 using xRate.Core.Charting;
 using xRate.Core.History;
+using xRate.Presentation.Abstractions;
+using xRate.Presentation.Text;
 using xRate.Presentation.ViewModels;
 
 namespace xRate.App.Views;
@@ -24,6 +25,7 @@ public sealed partial class ChartCard : UserControl
     private ChartViewModel? _viewModel;
     private ChartViewModel? _observed;
     private bool _restPending;
+    private IAppTexts _texts = EnglishAppTexts.Instance;
 
     public ChartCard()
     {
@@ -31,7 +33,6 @@ public sealed partial class ChartCard : UserControl
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
 
-        Ranges.Loaded += OnRangesLoaded;
         Ranges.SelectedRangeChanged += OnSelectedRangeChanged;
         HistoryPlot.PlotSizeChanged += OnPlotSizeChanged;
         HistoryPlot.HoverRequested += OnHoverRequested;
@@ -51,6 +52,32 @@ public sealed partial class ChartCard : UserControl
             if (IsLoaded) Attach(value);
         }
     }
+
+    /// <summary>Interface texts (toggle name, empty state); English by default and when set to null (same as FavoritesSection).</summary>
+    public IAppTexts Texts
+    {
+        get => _texts;
+        set
+        {
+            var texts = value ?? EnglishAppTexts.Instance;
+            if (ReferenceEquals(_texts, texts)) return;
+            _texts = texts;
+            Bindings?.Update();
+        }
+    }
+
+    /// <summary>
+    /// Header only (short window): pair, rate, trend and ranges stay, the plot and the collapse toggle are hidden.
+    /// Set by the host; does not change the remembered <see cref="ChartViewModel.IsExpanded"/>.
+    /// </summary>
+    public bool IsHeaderOnly
+    {
+        get => (bool)GetValue(IsHeaderOnlyProperty);
+        set => SetValue(IsHeaderOnlyProperty, value);
+    }
+
+    public static readonly DependencyProperty IsHeaderOnlyProperty = DependencyProperty.Register(
+        nameof(IsHeaderOnly), typeof(bool), typeof(ChartCard), new PropertyMetadata(false));
 
     // ---------- Lifetime ----------
 
@@ -110,35 +137,6 @@ public sealed partial class ChartCard : UserControl
         if (_viewModel.SelectRangeCommand is { } command && command.CanExecute(range)) command.Execute(range);
     }
 
-    /// <summary>
-    /// AutomationIds of the plan (RangeButton_1W…5Y) on the segments of <see cref="RangeSelector"/>, whose own ids
-    /// are RangeSelector_Week…: mapped here without touching the control (shared file).
-    /// </summary>
-    private void OnRangesLoaded(object sender, RoutedEventArgs e) => MapRangeAutomationIds(Ranges);
-
-    private static void MapRangeAutomationIds(DependencyObject parent)
-    {
-        int count = VisualTreeHelper.GetChildrenCount(parent);
-        for (int i = 0; i < count; i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is RadioButton segment)
-            {
-                string? id = AutomationProperties.GetAutomationId(segment) switch
-                {
-                    "RangeSelector_Week" => "RangeButton_1W",
-                    "RangeSelector_Month" => "RangeButton_1M",
-                    "RangeSelector_Year" => "RangeButton_1Y",
-                    "RangeSelector_FiveYears" => "RangeButton_5Y",
-                    _ => null,
-                };
-                if (id is not null) AutomationProperties.SetAutomationId(segment, id);
-                continue;
-            }
-            MapRangeAutomationIds(child);
-        }
-    }
-
     // ---------- x:Bind functions ----------
 
     internal static TrendDirection DirectionOf(Trend? trend) => trend?.Direction ?? TrendDirection.Flat;
@@ -147,6 +145,16 @@ public sealed partial class ChartCard : UserControl
         string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
     internal static bool? Checked(bool value) => value;
+
+    /// <summary>"Hide chart" when expanded, "Show chart" when collapsed (toggle name and tooltip).</summary>
+    internal static string ToggleText(IAppTexts? texts, bool expanded) =>
+        texts is null ? string.Empty : expanded ? texts.HideChart : texts.ShowChart;
+
+    internal static Visibility CollapsedIf(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Plot shown when expanded, unless the card is reduced to its header.</summary>
+    internal static Visibility PlotVisibility(bool expanded, bool headerOnly) =>
+        expanded && !headerOnly ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Chevron up when expanded (collapse), down when collapsed (expand).</summary>
     internal static string ExpandGlyph(bool expanded) => expanded ? "" : "";

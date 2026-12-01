@@ -103,8 +103,7 @@ internal sealed class SourceResultAnnouncer : IDisposable
     {
         if (!state.Driver.IsSource || state.Error is not null || state.Amount is not { } amount) return null;
 
-        CurrencyCode? targetCode = state.Selected ?? (state.Quotes.Count > 0 ? state.Quotes[0].Currency.Code : null);
-        if (targetCode is not { } code || code == state.Source) return null;
+        if (BoardTarget.CodeOf(state) is not { } code) return null;
 
         double? converted = null;
         foreach (var quote in state.Quotes)

@@ -185,6 +185,8 @@
     -->
     <x:Double x:Key="AppSectionHeaderHeight">44</x:Double>
     <x:Double x:Key="AppSourceAmountHeight">64</x:Double>
+    <!-- Même valeur en GridLength pour les RowDefinition (un x:Double ne peut pas servir de GridLength) -->
+    <GridLength x:Key="AppSourceAmountRowHeight">64</GridLength>
     <x:Double x:Key="AppIconButtonSize">32</x:Double>
     <x:Double x:Key="AppRowCopyButtonSize">28</x:Double>
     <x:Double x:Key="AppSegmentWidth">36</x:Double>

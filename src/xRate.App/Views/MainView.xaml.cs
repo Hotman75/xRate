@@ -1,0 +1,193 @@
+using System;
+using System.ComponentModel;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using xRate.App.Services;
+using xRate.Presentation.Abstractions;
+using xRate.Presentation.ViewModels;
+
+namespace xRate.App.Views;
+
+/// <summary>
+/// v2 main screen (phase 3): assembles <see cref="SourceCard"/>, <see cref="FavoritesSection"/>, <see cref="ChartCard"/>
+/// and <see cref="SyncFooter"/>, hosts the currency picker and the settings in flyouts, the "Copied" toast and the
+/// live region of the announcer. Call <see cref="Initialize"/> once after creation.
+/// Code-behind: wiring of the views, flyouts, F5 / Ctrl+R, and the vertical layout (<see cref="MainLayout"/>).
+/// </summary>
+public sealed partial class MainView : UserControl
+{
+    // Header-only chart card height (gap above included) until it is measured.
+    private const double DefaultChartCompactHeight = 96;
+
+    private MainViewModel? _viewModel;
+    private CurrencyPickerSession? _picker;
+    private ChartViewModel? _chart;
+    private FavoritesViewModel? _favorites;
+    private LiveRegionAnnouncer? _announcer;
+    private double _chartCompactHeight = DefaultChartCompactHeight;
+    private bool _chartFills = true;
+
+    public MainView()
+    {
+        InitializeComponent();
+        FooterView.SettingsFlyout = SettingsFlyout;
+        Unloaded += OnUnloaded;
+    }
+
+    /// <summary>Main screen ViewModel (compiled x:Bind of the toast, chart visibility and picker message).</summary>
+    public MainViewModel? ViewModel => _viewModel;
+
+    /// <summary>
+    /// Binds the screen: ViewModels of the views, real interface texts, live region of <paramref name="announcer"/>.
+    /// </summary>
+    public void Initialize(MainViewModel viewModel, IAppTexts texts, LiveRegionAnnouncer announcer)
+    {
+        ArgumentNullException.ThrowIfNull(viewModel);
+        ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(announcer);
+        if (_viewModel is not null) throw new InvalidOperationException("MainView is already initialized.");
+
+        _viewModel = viewModel;
+        _announcer = announcer;
+        announcer.Attach(LiveRegionText);
+
+        SourceCardView.ViewModel = viewModel.Source;
+        SourceCardView.DefaultPair = viewModel.DefaultPair;
+
+        FavoritesView.Texts = texts;
+        FavoritesView.ViewModel = viewModel.Favorites;
+
+        ChartView.Texts = texts;
+        ChartView.ViewModel = viewModel.Chart;
+
+        FooterView.ViewModel = viewModel.Sync;
+        SettingsPanelView.ViewModel = viewModel.Settings;
+
+        _picker = viewModel.Picker;
+        if (_picker is not null)
+        {
+            PickerView.ViewModel = _picker.Picker;
+            _picker.Closed += OnPickerSessionClosed;
+        }
+
+        _favorites = viewModel.Favorites;
+        _favorites.PropertyChanged += OnFavoritesPropertyChanged;
+        _chart = viewModel.Chart;
+        if (_chart is not null) _chart.PropertyChanged += OnChartPropertyChanged;
+
+        Bindings.Update();
+        UpdateLayoutRows();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        // The window is closing (the view is never reparented): stop following the ViewModels.
+        if (_picker is not null) _picker.Closed -= OnPickerSessionClosed;
+        if (_favorites is not null) _favorites.PropertyChanged -= OnFavoritesPropertyChanged;
+        if (_chart is not null) _chart.PropertyChanged -= OnChartPropertyChanged;
+        _announcer?.Attach(null);
+    }
+
+    // ---------- Currency picker ----------
+
+    private void OnSourceCurrencyPickRequested(SourceCard sender, FrameworkElement anchor)
+    {
+        if (_picker is null) return;
+        _picker.OpenForSource();
+        ShowPicker(anchor, FlyoutPlacementMode.BottomEdgeAlignedLeft);
+    }
+
+    private void OnAddRequested(object? sender, EventArgs e)
+    {
+        if (_picker is null) return;
+        // Full list: the picker still opens, with the limit message (announced by the session).
+        _picker.OpenForAdd();
+        ShowPicker(FavoritesView.AddAnchor, FlyoutPlacementMode.BottomEdgeAlignedRight);
+    }
+
+    private void ShowPicker(FrameworkElement anchor, FlyoutPlacementMode placement) =>
+        PickerFlyout.ShowAt(anchor, new FlyoutShowOptions { Placement = placement });
+
+    private void OnPickerFlyoutOpened(object? sender, object e) =>
+        // Flyout content is laid out after Opened: focus on the next dispatcher turn.
+        DispatcherQueue.TryEnqueue(() => PickerView.FocusSearch());
+
+    /// <summary>Light dismiss or Hide: the session closes too (no-op when the choice already closed it).</summary>
+    private void OnPickerFlyoutClosed(object? sender, object e) => _picker?.Close();
+
+    /// <summary>Escape in the picker.</summary>
+    private void OnPickerCloseRequested(object? sender, EventArgs e) => _picker?.Close();
+
+    /// <summary>Currency chosen or <see cref="CurrencyPickerSession.Close"/>: the flyout closes.</summary>
+    private void OnPickerSessionClosed(object? sender, EventArgs e)
+    {
+        if (PickerFlyout.IsOpen) PickerFlyout.Hide();
+    }
+
+    // ---------- Keyboard ----------
+
+    private void OnRefreshAcceleratorInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        var command = _viewModel?.Sync.RefreshCommand;
+        if (command is not null && command.CanExecute(null)) command.Execute(null);
+    }
+
+    // ---------- Layout ----------
+
+    private void OnLayoutInputChanged(object sender, SizeChangedEventArgs e) => UpdateLayoutRows();
+
+    private void OnChartSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Only a chart sized by its content (collapsed or header only) gives its compact height.
+        if (!_chartFills && ChartView.Visibility == Visibility.Visible && e.NewSize.Height > 0)
+            _chartCompactHeight = e.NewSize.Height + ChartView.Margin.Top;
+        UpdateLayoutRows();
+    }
+
+    private void OnFavoritesPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(FavoritesViewModel.Count) or null or "") UpdateLayoutRows();
+    }
+
+    private void OnChartPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ChartViewModel.IsVisible) or nameof(ChartViewModel.IsExpanded) or null or "")
+            UpdateLayoutRows();
+    }
+
+    /// <summary>Applies <see cref="MainLayout.Compute"/> to the body rows; assignments only on change (no layout loop).</summary>
+    private void UpdateLayoutRows()
+    {
+        if (_viewModel is null || BodyGrid.ActualHeight <= 0) return;
+
+        double available = BodyGrid.ActualHeight - BodyGrid.Padding.Top - BodyGrid.Padding.Bottom
+            - SourceCardView.ActualHeight - SourceCardView.Margin.Top - SourceCardView.Margin.Bottom;
+
+        var layout = MainLayout.Compute(
+            viewHeight: ActualHeight,
+            availableHeight: available,
+            favoriteCount: _viewModel.Favorites.Count,
+            chartVisible: _chart?.IsVisible == true,
+            chartExpanded: _chart?.IsExpanded == true,
+            chartCompactHeight: _chartCompactHeight);
+
+        _chartFills = layout.ChartFills;
+        if (ChartView.IsHeaderOnly != layout.ChartHeaderOnly) ChartView.IsHeaderOnly = layout.ChartHeaderOnly;
+
+        SetRowHeight(FavoritesRow, new GridLength(Math.Round(layout.FavoritesHeight)));
+        SetRowHeight(ChartRow, layout.ChartFills ? new GridLength(1, GridUnitType.Star) : GridLength.Auto);
+        SetRowHeight(FillerRow, layout.ChartFills ? new GridLength(0) : new GridLength(1, GridUnitType.Star));
+    }
+
+    private static void SetRowHeight(RowDefinition row, GridLength height)
+    {
+        if (row.Height != height) row.Height = height;
+    }
+
+    // ---------- x:Bind functions ----------
+
+    internal static Visibility VisibleIf(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+}

@@ -6,6 +6,7 @@ using xRate.Core.Services;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
 using xRate.Presentation.Preferences;
+using xRate.Presentation.Text;
 
 namespace xRate.App.Hosting;
 
@@ -23,7 +24,8 @@ public sealed class AppHost
         LiveRegionAnnouncer announcer,
         AppearanceService appearance,
         PreferencesUpdater preferencesUpdater,
-        IBoardController? board)
+        IBoardController? board,
+        IAppTexts texts)
     {
         Core = core;
         Dispatcher = dispatcher;
@@ -32,6 +34,7 @@ public sealed class AppHost
         Appearance = appearance;
         PreferencesUpdater = preferencesUpdater;
         Board = board;
+        Texts = texts;
     }
 
     /// <summary>Hôte du processus ; null avant <see cref="Create(AppHostOptions?)"/>.</summary>
@@ -64,6 +67,9 @@ public sealed class AppHost
     /// <summary>Contrôleur du tableau ; null tant qu'aucune <see cref="AppHostOptions.BoardFactory"/> n'est fournie.</summary>
     public IBoardController? Board { get; }
 
+    /// <summary>Textes d'interface (anglais tant que les resw ne sont pas branchés, phase 8).</summary>
+    public IAppTexts Texts { get; }
+
     /// <summary>
     /// Compose les services, une seule fois par processus, sur le thread UI.
     /// </summary>
@@ -92,7 +98,8 @@ public sealed class AppHost
             new LiveRegionAnnouncer(),
             new AppearanceService(),
             updater,
-            board);
+            board,
+            options.Texts ?? EnglishAppTexts.Instance);
         return Current;
     }
 }
