@@ -1,0 +1,335 @@
+using System;
+using System.ComponentModel;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.System;
+using xRate.Core.Charting;
+using xRate.Presentation.Abstractions;
+using xRate.Presentation.Text;
+using xRate.Presentation.ViewModels;
+
+namespace xRate.App.Views;
+
+/// <summary>
+/// One favorite row (content of a ListViewItem of <see cref="FavoritesSection"/>). Gestures handled here
+/// (docs/v2/PHASE3.md §2): click on the amount of the already selected row = TapAmount, double-click = edit;
+/// in the edit field TextChanged → UpdateEditText, Enter → Commit, Escape → Cancel, LostFocus → LoseFocus.
+/// Selection, ↑↓, F2 / Enter, digits, Delete and Ctrl+C are handled by the section (list keyboard).
+/// The section calls <see cref="AttachContainer"/> so the row can name its ListViewItem
+/// (AutomationId <c>FavoriteRow_{CODE}</c>) and carry the context menu.
+/// </summary>
+public sealed partial class FavoriteRow : UserControl
+{
+    private readonly FavoriteRowMenu _menu = new();
+    private FavoriteRowViewModel? _viewModel;
+    private IAppTexts _texts = EnglishAppTexts.Instance;
+    private ListViewItem? _container;
+    private bool _isPointerOver;
+    private bool _isPointerOverAmount;
+    private bool _amountPressWasSelected;
+    private bool _syncingText;
+    private bool _editBoxHadFocus;
+
+    public FavoriteRow()
+    {
+        InitializeComponent();
+        EditTipText.Text = _texts.ClickToEditAmount;
+        if (EditBox.ContextFlyout is { } flyout) flyout.Closed += OnEditFlyoutClosed;
+        if (EditBox.SelectionFlyout is { } selection) selection.Closed += OnEditFlyoutClosed;
+    }
+
+    /// <summary>Row bound with compiled x:Bind (set by the list item template).</summary>
+    public FavoriteRowViewModel? ViewModel
+    {
+        get => _viewModel;
+        set
+        {
+            if (ReferenceEquals(_viewModel, value)) return;
+            if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            _viewModel = value;
+            if (_viewModel is not null) _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            _menu.ViewModel = value;
+            _editBoxHadFocus = false;
+            Bindings?.Update();
+            SyncAll();
+        }
+    }
+
+    /// <summary>Dynamic texts (accessible names, edit tooltip); English until the section passes its own.</summary>
+    public IAppTexts Texts
+    {
+        get => _texts;
+        set
+        {
+            _texts = value ?? EnglishAppTexts.Instance;
+            EditTipText.Text = _texts.ClickToEditAmount;
+            UpdateAutomation();
+            UpdateEditError();
+        }
+    }
+
+    /// <summary>Context menu of the row (also the ContextFlyout of its ListViewItem).</summary>
+    public FavoriteRowMenu Menu => _menu;
+
+    /// <summary>Links the row to its list container: AutomationId, accessible name and context menu.</summary>
+    internal void AttachContainer(ListViewItem container)
+    {
+        _container = container;
+        container.ContextFlyout = _menu;
+        UpdateAutomation();
+    }
+
+    /// <summary>
+    /// After an edit ended (FavoritesViewModel.EditEnded): gives the focus back to the row when the edit field
+    /// had it (Enter, Escape), never when the user had already moved elsewhere (focus lost).
+    /// </summary>
+    internal bool RestoreFocusAfterEdit(bool focus)
+    {
+        bool hadFocus = _editBoxHadFocus;
+        _editBoxHadFocus = false;
+        return focus && hadFocus && _container is not null && _container.Focus(FocusState.Keyboard);
+    }
+
+    // ---------- ViewModel → view ----------
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(FavoriteRowViewModel.IsEditing):
+                UpdateEditState();
+                break;
+            case nameof(FavoriteRowViewModel.IsSelected):
+                UpdateCopyButton();
+                UpdateAffordance();
+                break;
+            case nameof(FavoriteRowViewModel.Rate):
+                UpdateAffordance();
+                break;
+            case nameof(FavoriteRowViewModel.Trend):
+                UpdateTrendState();
+                UpdateAutomation();
+                break;
+            case nameof(FavoriteRowViewModel.AmountText):
+            case nameof(FavoriteRowViewModel.ChangeText):
+            case nameof(FavoriteRowViewModel.Currency):
+                UpdateAutomation();
+                break;
+            case nameof(FavoriteRowViewModel.HasEditError):
+                UpdateEditError();
+                break;
+            case nameof(FavoriteRowViewModel.EditText):
+                if (_viewModel is { IsEditing: true } row && EditBox.Text != row.EditText) SetEditText(row.EditText);
+                break;
+        }
+    }
+
+    private void SyncAll()
+    {
+        UpdateEditState();
+        UpdateCopyButton();
+        UpdateTrendState();
+        UpdateAutomation();
+        UpdateEditError();
+    }
+
+    private void UpdateEditState()
+    {
+        if (_viewModel is { IsEditing: true } row)
+        {
+            SetEditText(row.EditText);
+            AmountArea.Visibility = Visibility.Collapsed;
+            EditBox.Visibility = Visibility.Visible;
+            FocusEditBox();
+        }
+        else
+        {
+            // Read before collapsing: the focus is lost as soon as the field disappears.
+            if (EditBox.Visibility == Visibility.Visible)
+                _editBoxHadFocus = EditBox.FocusState != FocusState.Unfocused;
+            EditBox.Visibility = Visibility.Collapsed;
+            AmountArea.Visibility = Visibility.Visible;
+        }
+        UpdateEditError();
+        UpdateAffordance();
+    }
+
+    private void SetEditText(string text)
+    {
+        _syncingText = true;
+        try
+        {
+            EditBox.Text = text ?? string.Empty;
+        }
+        finally
+        {
+            _syncingText = false;
+        }
+    }
+
+    private void FocusEditBox()
+    {
+        if (EditBox.Focus(FocusState.Programmatic))
+        {
+            ApplyEditSelection();
+            return;
+        }
+        // Field just made visible (template not applied yet): try again after layout.
+        DispatcherQueue?.TryEnqueue(() =>
+        {
+            if (_viewModel is not { IsEditing: true }) return;
+            EditBox.Focus(FocusState.Programmatic);
+            ApplyEditSelection();
+        });
+    }
+
+    private void ApplyEditSelection()
+    {
+        if (_viewModel?.SelectAllOnEdit == true) EditBox.SelectAll();
+        else EditBox.Select(EditBox.Text.Length, 0);
+    }
+
+    private void UpdateCopyButton() =>
+        CopyButton.Visibility = _viewModel is not null && (_viewModel.IsSelected || _isPointerOver)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+    /// <summary>Edit affordance of the selected row: dotted underline, I-beam cursor, "Click to edit amount" tooltip.</summary>
+    private void UpdateAffordance()
+    {
+        bool editable = _viewModel is { IsSelected: true, IsEditing: false, IsEditable: true };
+        EditAffordance.Visibility = editable && _isPointerOver ? Visibility.Visible : Visibility.Collapsed;
+        ProtectedCursor = editable && _isPointerOverAmount ? InputSystemCursor.Create(InputSystemCursorShape.IBeam) : null;
+        ToolTipService.SetToolTip(AmountArea, editable ? EditTip : null);
+    }
+
+    private void UpdateTrendState() =>
+        VisualStateManager.GoToState(this, _viewModel?.Trend switch
+        {
+            TrendDirection.Up => nameof(TrendUp),
+            TrendDirection.Down => nameof(TrendDown),
+            _ => nameof(TrendFlat),
+        }, useTransitions: false);
+
+    private void UpdateEditError()
+    {
+        bool error = _viewModel is { IsEditing: true, HasEditError: true };
+        EditErrorBorder.Visibility = error ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetHelpText(EditBox, error ? _texts.InvalidAmount : string.Empty);
+    }
+
+    private void UpdateAutomation()
+    {
+        if (_viewModel is not { } row) return;
+        string code = row.Code.Value;
+        AutomationProperties.SetAutomationId(CopyButton, "RowCopyButton_" + code);
+        AutomationProperties.SetName(CopyButton, _texts.CopyAmountIn(code));
+        if (_container is null) return;
+        string? change = string.IsNullOrEmpty(row.ChangeText) ? null : _texts.ChangeAccessible(row.Trend, row.ChangeText);
+        AutomationProperties.SetAutomationId(_container, "FavoriteRow_" + code);
+        AutomationProperties.SetName(_container, _texts.FavoriteRowAccessibleName(code, row.Currency.Name, row.AmountText, change));
+    }
+
+    // ---------- Pointer gestures ----------
+
+    private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _isPointerOver = true;
+        UpdateCopyButton();
+        UpdateAffordance();
+    }
+
+    private void OnPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _isPointerOver = false;
+        _isPointerOverAmount = false;
+        UpdateCopyButton();
+        UpdateAffordance();
+    }
+
+    private void OnAmountPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _isPointerOverAmount = true;
+        UpdateAffordance();
+    }
+
+    private void OnAmountPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _isPointerOverAmount = false;
+        UpdateAffordance();
+    }
+
+    // The ListViewItem selects on press / release, before Tapped: the state before the press decides.
+    private void OnAmountPointerPressed(object sender, PointerRoutedEventArgs e) =>
+        _amountPressWasSelected = _viewModel?.IsSelected == true;
+
+    private void OnAmountTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (_viewModel is not { IsEditing: false } row || !_amountPressWasSelected) return;
+        _amountPressWasSelected = false;
+        row.TapAmount();
+        e.Handled = true;
+    }
+
+    private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (_viewModel is not { IsEditing: false } row) return; // double-click inside the field selects a word
+        if (IsWithin(e.OriginalSource as DependencyObject, CopyButton)) return;
+        if (row.BeginEditCommand.CanExecute(null)) row.BeginEditCommand.Execute(null);
+        e.Handled = true;
+    }
+
+    private void OnAmountTextSizeChanged(object sender, SizeChangedEventArgs e) =>
+        EditAffordance.X2 = e.NewSize.Width;
+
+    // ---------- Edit field ----------
+
+    private void OnEditTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_syncingText || _viewModel is not { IsEditing: true } row) return;
+        row.UpdateEditText(EditBox.Text);
+    }
+
+    private void OnEditKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (_viewModel is not { IsEditing: true } row) return;
+        switch (e.Key)
+        {
+            case VirtualKey.Enter:
+                row.CommitEditCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case VirtualKey.Escape:
+                row.CancelEditCommand.Execute(null);
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void OnEditLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel is not { IsEditing: true } row) return;
+        // The field's own context / selection menu takes the focus: the edit goes on.
+        if (EditBox.ContextFlyout?.IsOpen == true || EditBox.SelectionFlyout?.IsOpen == true) return;
+        row.LoseFocus();
+    }
+
+    private void OnEditFlyoutClosed(object? sender, object e) =>
+        DispatcherQueue?.TryEnqueue(() =>
+        {
+            if (_viewModel is { IsEditing: true } row && EditBox.FocusState == FocusState.Unfocused) row.LoseFocus();
+        });
+
+    private static bool IsWithin(DependencyObject? element, DependencyObject ancestor)
+    {
+        for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (ReferenceEquals(current, ancestor)) return true;
+        }
+        return false;
+    }
+}
