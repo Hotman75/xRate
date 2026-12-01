@@ -1,0 +1,88 @@
+using System;
+using System.Threading.Tasks;
+using xRate.Core.Settings;
+using xRate.Presentation.Abstractions;
+using xRate.Presentation.Board;
+using xRate.Presentation.Hotkeys;
+using xRate.Presentation.Onboarding;
+using xRate.Presentation.Rating;
+using xRate.Presentation.Shell;
+using xRate.Presentation.Tray;
+using xRate.Presentation.ViewModels;
+
+namespace xRate.App.Hosting;
+
+/// <summary>
+/// Builds the shell ViewModels of phases 4-5 (compact window, shortcut, notification area, welcome, rating)
+/// from the process <see cref="AppHost"/>. Manual composition, no reflection.
+/// </summary>
+public static class ShellViewModelsFactory
+{
+    /// <summary>Global shortcut controller (not started: call <see cref="HotkeyController.Start"/>).</summary>
+    public static HotkeyController CreateHotkeys(AppHost host, IGlobalHotkey hotkey)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(hotkey);
+        return new HotkeyController(hotkey, host.Core.Preferences, host.Dispatcher);
+    }
+
+    /// <summary>Settings panel ViewModel, shortcut tried through <paramref name="hotkeys"/> (null: demo, written without trial).</summary>
+    public static SettingsViewModel CreateSettings(AppHost host, HotkeyController? hotkeys)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new SettingsViewModel(host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys);
+    }
+
+    /// <summary>"Copied" feedback of the compact window (its own toast, same clipboard and announcer).</summary>
+    public static CopyFeedbackViewModel CreateCopyFeedback(AppHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new CopyFeedbackViewModel(host.Clipboard, host.Texts, host.Announcer, host.Dispatcher, host.Core.Time);
+    }
+
+    /// <summary>Compact window ViewModel, sharing the board of the main window; Expand and X go through <paramref name="shell"/>.</summary>
+    public static CompactViewModel CreateCompact(AppHost host, CopyFeedbackViewModel copy, ShellCoordinator shell)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new CompactViewModel(
+            RequireBoard(host), copy, host.Texts, host.Core.Preferences, Update(host), host.Dispatcher, shell);
+    }
+
+    /// <summary>Notification area icon ViewModel.</summary>
+    public static TrayViewModel CreateTray(AppHost host, ITrayIcon icon, ITrayMenuPresenter menu, ShellCoordinator shell)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new TrayViewModel(icon, menu, shell, host.Texts);
+    }
+
+    /// <summary>Welcome dialog ViewModel.</summary>
+    public static OnboardingViewModel CreateOnboarding(AppHost host)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new OnboardingViewModel(host.Core.Preferences, Update(host), RequireBoard(host), host.Core.Catalog, host.Texts);
+    }
+
+    /// <summary>Counts the stable conversions for the rating prompt (nothing in demo).</summary>
+    public static ConversionTracker CreateConversionTracker(AppHost host, bool isDemo)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new ConversionTracker(RequireBoard(host), host.Core.Preferences, Update(host), host.Core.Time, isDemo);
+    }
+
+    /// <summary>Rating prompt (InfoBar) ViewModel (never shown in demo).</summary>
+    public static RatingPromptViewModel CreateRatingPrompt(AppHost host, IStoreReview storeReview, bool isDemo)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new RatingPromptViewModel(host.Core.Preferences, Update(host), storeReview, host.Core.Time, isDemo, host.Texts);
+    }
+
+    private static IBoardController RequireBoard(AppHost host) =>
+        host.Board ?? throw new InvalidOperationException("AppHostOptions.BoardFactory is required for the shell.");
+
+    // Lambda, not a method group: UpdateAsync has an optional CancellationToken.
+    private static Func<Action<AppPreferences>, Task> Update(AppHost host)
+    {
+        var updater = host.PreferencesUpdater;
+        return mutate => updater.UpdateAsync(mutate);
+    }
+}

@@ -18,12 +18,35 @@
         </Grid.RowDefinitions>
 
         <!-- Barre de titre (.titlebar : 40 px, icône 16 px, texte 12 px) -->
+        <!-- Zone de déplacement = toute la barre (SetTitleBar), sauf le bouton « Compact mode » (région Passthrough
+             recalculée dans le code-behind) ; la dernière colonne réserve la place des boutons de légende. -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent">
-            <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="CaptionButtonsColumn" Width="0" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="12">
                 <Image Source="ms-appx:///Assets/Square44x44Logo.targetsize-32.png" Width="16" Height="16"
                     AutomationProperties.AccessibilityView="Raw" />
                 <TextBlock Text="xRate" Style="{StaticResource TitleBarTextStyle}" VerticalAlignment="Center" />
             </StackPanel>
+            <Button
+                x:Name="CompactModeButton"
+                x:Uid="MainWindow_CompactModeButton"
+                Grid.Column="1"
+                Margin="0,0,4,0"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CompactModeButton"
+                AutomationProperties.Name="Compact mode"
+                Click="OnCompactModeClick"
+                Style="{StaticResource AppIconButtonStyle}"
+                ToolTipService.ToolTip="Compact mode">
+                <FontIcon
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="14"
+                    Glyph="&#xE73F;" />
+            </Button>
         </Grid>
 
         <views:MainView x:Name="MainScreen" Grid.Row="1" />

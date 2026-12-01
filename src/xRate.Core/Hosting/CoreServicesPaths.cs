@@ -29,8 +29,8 @@ internal sealed record CoreServicesPaths(
 
     /// <summary>
     /// Same layout as <see cref="PathHelper"/>, rooted at <paramref name="dataFolder"/>. In demo mode, history,
-    /// alerts and preferences move to the "demo" sub-folder; the rates cache keeps its real path (read only in
-    /// demo mode), the catalog and settings.json too (real data; settings.json is never written).
+    /// alerts and preferences move to the "demo" sub-folder; the rates cache keeps its real path (neither read
+    /// nor written in demo mode), the catalog and settings.json too (real data; settings.json is never written).
     /// </summary>
     public static CoreServicesPaths ForDataFolder(string dataFolder, bool demoMode)
     {

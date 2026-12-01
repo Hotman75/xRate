@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using xRate.App.Services;
 using xRate.Presentation.Abstractions;
+using xRate.Presentation.Rating;
 using xRate.Presentation.ViewModels;
 
 namespace xRate.App.Views;
@@ -26,6 +27,7 @@ public sealed partial class MainView : UserControl
     private ChartViewModel? _chart;
     private FavoritesViewModel? _favorites;
     private LiveRegionAnnouncer? _announcer;
+    private RatingPromptViewModel? _ratingPrompt;
     private double _chartCompactHeight = DefaultChartCompactHeight;
     private bool _chartFills = true;
 
@@ -39,10 +41,25 @@ public sealed partial class MainView : UserControl
     /// <summary>Main screen ViewModel (compiled x:Bind of the toast, chart visibility and picker message).</summary>
     public MainViewModel? ViewModel => _viewModel;
 
+    /// <summary>Invisible live region of the screen (announcer target while the main window is the active one).</summary>
+    public TextBlock LiveRegion => LiveRegionText;
+
     /// <summary>
     /// Binds the screen: ViewModels of the views, real interface texts, live region of <paramref name="announcer"/>.
     /// </summary>
-    public void Initialize(MainViewModel viewModel, IAppTexts texts, LiveRegionAnnouncer announcer)
+    public void Initialize(MainViewModel viewModel, IAppTexts texts, LiveRegionAnnouncer announcer) =>
+        Initialize(viewModel, texts, announcer, viewModel?.Settings, ratingPrompt: null);
+
+    /// <summary>
+    /// Same, with the settings panel bound to <paramref name="settings"/> (null: no panel content) and the rating
+    /// prompt <paramref name="ratingPrompt"/> at the top of the screen (null: none).
+    /// </summary>
+    public void Initialize(
+        MainViewModel viewModel,
+        IAppTexts texts,
+        LiveRegionAnnouncer announcer,
+        SettingsViewModel? settings,
+        RatingPromptViewModel? ratingPrompt)
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         ArgumentNullException.ThrowIfNull(texts);
@@ -63,7 +80,15 @@ public sealed partial class MainView : UserControl
         ChartView.ViewModel = viewModel.Chart;
 
         FooterView.ViewModel = viewModel.Sync;
-        SettingsPanelView.ViewModel = viewModel.Settings;
+        SettingsPanelView.ViewModel = settings;
+
+        _ratingPrompt = ratingPrompt;
+        if (_ratingPrompt is not null)
+        {
+            RatingPromptView.ViewModel = _ratingPrompt;
+            _ratingPrompt.PropertyChanged += OnRatingPromptPropertyChanged;
+            UpdateRatingPromptVisibility();
+        }
 
         _picker = viewModel.Picker;
         if (_picker is not null)
@@ -87,8 +112,20 @@ public sealed partial class MainView : UserControl
         if (_picker is not null) _picker.Closed -= OnPickerSessionClosed;
         if (_favorites is not null) _favorites.PropertyChanged -= OnFavoritesPropertyChanged;
         if (_chart is not null) _chart.PropertyChanged -= OnChartPropertyChanged;
+        if (_ratingPrompt is not null) _ratingPrompt.PropertyChanged -= OnRatingPromptPropertyChanged;
         _announcer?.Attach(null);
     }
+
+    // ---------- Rating prompt ----------
+
+    private void OnRatingPromptPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(RatingPromptViewModel.IsOpen) or null or "") UpdateRatingPromptVisibility();
+    }
+
+    /// <summary>Collapsed with its margin while closed: the screen keeps the layout of the mockup.</summary>
+    private void UpdateRatingPromptVisibility() =>
+        RatingPromptView.Visibility = _ratingPrompt?.IsOpen == true ? Visibility.Visible : Visibility.Collapsed;
 
     // ---------- Currency picker ----------
 

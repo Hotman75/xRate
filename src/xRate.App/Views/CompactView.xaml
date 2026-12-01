@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Vue compacte (T13 ; maquette a-compact.html .mini, A-mode-compact.png) : 300×140, barre 32 px (zone de déplacement
+    à gauche, épingle / agrandir / fermer à droite), ligne principale 52 px (drapeau, montant source éditable, code,
+    flèche, montant cible en grand : clic = copie), ligne secondaire (autres favorites en petit + rappel du raccourci),
+    sinon l'erreur de saisie ou l'état vide. Lié à CompactViewModel (ViewModel) par x:Bind compilé.
+    Fond transparent : l'acrylique (ou le fond de repli) est posé par CompactWindow.
+-->
+<UserControl
+    x:Class="xRate.App.Views.CompactView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:xRate.App.Controls"
+    xmlns:local="using:xRate.App.Views"
+    xmlns:vm="using:xRate.Presentation.ViewModels"
+    IsTabStop="False">
+    <UserControl.Resources>
+        <!-- Boutons de la barre (.bar .btns span : 32×32, carrés, glyphe 11). -->
+        <Style
+            x:Key="CompactBarButtonStyle"
+            BasedOn="{StaticResource AppIconButtonStyle}"
+            TargetType="Button">
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="IsTabStop" Value="False" />
+        </Style>
+
+        <!-- Valeur cliquable (montant cible, autres favorites) : survol discret, largeur libre. -->
+        <Style
+            x:Key="CompactValueButtonStyle"
+            BasedOn="{StaticResource AppIconButtonStyle}"
+            TargetType="Button">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="Padding" Value="4,2,4,2" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="FontFamily" Value="{StaticResource AppTextFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- Touche du rappel de raccourci (.kbd span : 20 px, rayon 4). -->
+        <Style x:Key="CompactKeyCapBorderStyle" TargetType="Border">
+            <Setter Property="Height" Value="20" />
+            <Setter Property="MinWidth" Value="20" />
+            <Setter Property="Padding" Value="5,0,5,0" />
+            <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
+            <Setter Property="Background" Value="{ThemeResource KeyCapBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource AppCardStrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid
+        x:Name="ViewRoot"
+        Background="Transparent"
+        KeyDown="OnRootKeyDown">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="32" />
+            <RowDefinition Height="52" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Barre : zone de déplacement (DragArea, région Caption) puis boutons -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel
+                x:Name="DragArea"
+                Grid.Column="0"
+                Padding="12,0,0,0"
+                Background="Transparent"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Image
+                    Width="14"
+                    Height="14"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    Source="ms-appx:///Assets/Square44x44Logo.targetsize-32.png" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Style="{StaticResource AppTextBaseStyle}"
+                    Text="xRate" />
+            </StackPanel>
+
+            <StackPanel
+                x:Name="BarButtons"
+                Grid.Column="1"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="PinButton"
+                    AutomationProperties.AutomationId="CompactPinButton"
+                    AutomationProperties.Name="{x:Bind ViewModel.PinText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.TogglePinCommand, Mode=OneWay}"
+                    Style="{StaticResource CompactBarButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.PinText, Mode=OneWay}">
+                    <Grid>
+                        <!-- Épinglée : glyphe plein, accent ; sinon contour secondaire. -->
+                        <FontIcon
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="12"
+                            Foreground="{ThemeResource BrandAccentBrush}"
+                            Glyph="&#xE840;"
+                            Visibility="{x:Bind ViewModel.IsPinned, Mode=OneWay, FallbackValue=Collapsed}" />
+                        <FontIcon
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="12"
+                            Glyph="&#xE718;"
+                            Visibility="{x:Bind local:CompactView.CollapsedIf(ViewModel.IsPinned), Mode=OneWay}" />
+                    </Grid>
+                </Button>
+                <Button
+                    x:Name="ExpandButton"
+                    AutomationProperties.AutomationId="CompactExpandButton"
+                    AutomationProperties.Name="{x:Bind ViewModel.ExpandText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.ExpandCommand, Mode=OneWay}"
+                    Style="{StaticResource CompactBarButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.ExpandText, Mode=OneWay}">
+                    <FontIcon AutomationProperties.AccessibilityView="Raw" Glyph="&#xE740;" />
+                </Button>
+                <Button
+                    x:Name="CloseButton"
+                    AutomationProperties.AutomationId="CompactCloseButton"
+                    AutomationProperties.Name="{x:Bind ViewModel.CloseText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.CloseCommand, Mode=OneWay}"
+                    Style="{StaticResource CompactBarButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.CloseText, Mode=OneWay}">
+                    <FontIcon AutomationProperties.AccessibilityView="Raw" Glyph="&#xE8BB;" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Ligne principale (.conv : 52 px, marges 16) -->
+        <Grid
+            Grid.Row="1"
+            Padding="16,2,12,0"
+            ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <controls:RoundFlag
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Code="{x:Bind local:CompactView.CodeText(ViewModel.SourceCode), Mode=OneWay}"
+                Diameter="20" />
+
+            <TextBox
+                x:Name="AmountBox"
+                Grid.Column="1"
+                MinWidth="24"
+                MaxWidth="80"
+                MinHeight="0"
+                Padding="0"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CompactAmountBox"
+                AutomationProperties.HelpText="{x:Bind ViewModel.ErrorText, Mode=OneWay}"
+                AutomationProperties.Name="{x:Bind ViewModel.AmountLabel, Mode=OneWay}"
+                BorderThickness="0"
+                FontSize="16"
+                FontWeight="SemiBold"
+                IsSpellCheckEnabled="False"
+                IsTextPredictionEnabled="False"
+                Style="{StaticResource AmountTextBoxStyle}"
+                Text="{x:Bind ViewModel.Text, Mode=OneWay}"
+                TextChanged="OnAmountTextChanged">
+                <!-- Champ sans cadre : soulignement d'accent seulement au focus. -->
+                <TextBox.Resources>
+                    <StaticResource x:Key="TextControlBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="TextControlBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                    <Thickness x:Key="TextControlBorderThemeThicknessFocused">0,0,0,2</Thickness>
+                </TextBox.Resources>
+            </TextBox>
+
+            <TextBlock
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                FontSize="14"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource AppTextBaseStyle}"
+                Text="{x:Bind local:CompactView.CodeText(ViewModel.SourceCode), Mode=OneWay}" />
+
+            <FontIcon
+                Grid.Column="3"
+                Margin="4,0,0,0"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                FontSize="12"
+                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                Glyph="&#xE72A;" />
+
+            <!-- Montant cible (.to : drapeau 20, valeur 28/600, code 13/600 t2) : clic = copie -->
+            <Button
+                x:Name="CopyButton"
+                x:Uid="CompactView_CopyButton"
+                Grid.Column="4"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CompactCopyButton"
+                AutomationProperties.HelpText="Copy converted amount"
+                AutomationProperties.Name="{x:Bind local:CompactView.TargetName(ViewModel.Target.AmountText, ViewModel.Target), Mode=OneWay}"
+                Command="{x:Bind ViewModel.CopyConvertedCommand, Mode=OneWay}"
+                Style="{StaticResource CompactValueButtonStyle}"
+                ToolTipService.ToolTip="Copy converted amount"
+                Visibility="{x:Bind ViewModel.HasFavorites, Mode=OneWay, FallbackValue=Collapsed}">
+                <!-- Le code cible (colonne Auto) reste toujours visible ; le montant rétrécit (Viewbox DownOnly)
+                     quand la place manque (« 218 100,00 JPY »), sans jamais grossir au-delà de 28. -->
+                <Grid HorizontalAlignment="Right" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:RoundFlag
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Code="{x:Bind local:CompactView.TargetFlagCode(ViewModel.Target), Mode=OneWay}"
+                        Diameter="20" />
+                    <Viewbox
+                        x:Name="TargetAmountViewbox"
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Stretch="Uniform"
+                        StretchDirection="DownOnly">
+                        <TextBlock
+                            x:Name="TargetAmountText"
+                            CharacterSpacing="-15"
+                            FontSize="28"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource AppNumberBaseStyle}"
+                            Text="{x:Bind ViewModel.Target.AmountText, Mode=OneWay, FallbackValue=''}" />
+                    </Viewbox>
+                    <TextBlock
+                        Grid.Column="2"
+                        Margin="0,0,0,5"
+                        VerticalAlignment="Bottom"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource AppTextBaseStyle}"
+                        Text="{x:Bind local:CompactView.RowCode(ViewModel.Target), Mode=OneWay}" />
+                </Grid>
+            </Button>
+        </Grid>
+
+        <!-- Ligne secondaire (.more : filet en haut, marges 16/12) -->
+        <Grid
+            Grid.Row="2"
+            Margin="0,6,0,0"
+            Padding="12,0,12,0"
+            BorderBrush="{ThemeResource AppDividerBrush}"
+            BorderThickness="0,1,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Autres favorites, en petit, sur une ligne (le surplus est coupé par la colonne). -->
+            <ItemsRepeater
+                x:Name="OtherRowsRepeater"
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CompactOtherRows"
+                ItemsSource="{x:Bind ViewModel.OtherRows, Mode=OneWay}"
+                Visibility="{x:Bind local:CompactView.RowsVisibility(ViewModel.IsEmpty, ViewModel.HasError), Mode=OneWay}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Orientation="Horizontal" Spacing="4" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CompactRowViewModel">
+                        <Button
+                            x:Uid="CompactView_RowCopyButton"
+                            AutomationProperties.AutomationId="CompactRowCopyButton"
+                            AutomationProperties.HelpText="Copy amount"
+                            AutomationProperties.Name="{x:Bind local:CompactView.RowName(AmountText, Code), Mode=OneWay}"
+                            Command="{x:Bind CopyAmountCommand}"
+                            Style="{StaticResource CompactValueButtonStyle}"
+                            ToolTipService.ToolTip="Copy amount">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:RoundFlag
+                                    VerticalAlignment="Center"
+                                    Code="{x:Bind local:CompactView.CodeText(Code)}"
+                                    Diameter="16" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource AppNumberBaseStyle}"
+                                    Text="{x:Bind AmountText, Mode=OneWay}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource AppTextBaseStyle}"
+                                    Text="{x:Bind local:CompactView.CodeText(Code)}" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
+            <!-- Erreur de saisie (« Amount too high »…) : remplace les autres favorites. -->
+            <TextBlock
+                x:Name="ErrorTextBlock"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Margin="4,0,0,0"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CompactErrorText"
+                AutomationProperties.LiveSetting="Polite"
+                FontSize="12"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Style="{StaticResource AppTextBaseStyle}"
+                Text="{x:Bind ViewModel.ErrorText, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, FallbackValue=Collapsed}" />
+
+            <!-- État vide (aucune favorite) -->
+            <StackPanel
+                x:Name="EmptyState"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Margin="4,0,0,0"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CompactEmptyState"
+                Spacing="2"
+                Visibility="{x:Bind local:CompactView.EmptyVisibility(ViewModel.IsEmpty, ViewModel.HasError), Mode=OneWay}">
+                <TextBlock
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Style="{StaticResource AppTextBaseStyle}"
+                    Text="{x:Bind ViewModel.EmptyTitle, Mode=OneWay}" />
+                <TextBlock
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource AppTextBaseStyle}"
+                    Text="{x:Bind ViewModel.EmptyHelp, Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.EmptyHelp, Mode=OneWay}" />
+            </StackPanel>
+
+            <!-- Rappel du raccourci (.kbd) : touches construites dans le code-behind depuis HotkeyText. -->
+            <StackPanel
+                x:Name="KeyCaps"
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                Orientation="Horizontal"
+                Spacing="3"
+                Visibility="{x:Bind local:CompactView.KeyCapsVisibility(ViewModel.IsEmpty, ViewModel.HasError), Mode=OneWay}" />
+        </Grid>
+
+        <!-- Toast « Copied » : en bas, centré -->
+        <controls:CopiedToast
+            x:Name="Toast"
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            Margin="0,0,0,8"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            IsOpen="{x:Bind ViewModel.CopyFeedback.IsVisible, Mode=OneWay}"
+            Message="{x:Bind ViewModel.CopyFeedback.Message, Mode=OneWay}" />
+    </Grid>
+</UserControl>

@@ -1,6 +1,7 @@
 using System.Globalization;
 using xRate.Core.Charting;
 using xRate.Core.History;
+using xRate.Core.Settings;
 using xRate.Core.Text;
 using xRate.Presentation.Abstractions;
 
@@ -107,4 +108,55 @@ public sealed class EnglishAppTexts : IAppTexts
     public string HideChart => "Hide chart";
 
     public string HistoryUnavailable => "History unavailable";
+
+    public string CompactMode => "Compact mode";
+
+    public string CompactPinOnTop => "Pin on top";
+
+    public string CompactUnpin => "Unpin";
+
+    public string CompactExpand => "Expand";
+
+    public string CompactClose => "Close";
+
+    public string TrayOpen => "Open xRate";
+
+    public string TrayQuit => "Quit xRate";
+
+    public string TrayToolTip => "xRate";
+
+    public string HotkeyStatusRegistered => "Shortcut active";
+
+    public string HotkeyStatusConflict => "Shortcut in use by another app";
+
+    public string HotkeyStatusFailed => "Couldn't register shortcut";
+
+    public string HotkeyStatusOff => "Off";
+
+    public string ModifierKeyName(HotkeyModifiers modifier) => modifier switch
+    {
+        HotkeyModifiers.Control => "Ctrl",
+        HotkeyModifiers.Alt => "Alt",
+        HotkeyModifiers.Shift => "Shift",
+        HotkeyModifiers.Win => "Win",
+        _ => string.Empty
+    };
+
+    public string WelcomeTitle => "Welcome to xRate";
+
+    public string WelcomeMessage => "Pick your currency and a few favorites to convert into several at once.";
+
+    public string WelcomeStayInTray => "Keep xRate in the notification area";
+
+    public string WelcomeGetStarted => "Get started";
+
+    public string WelcomeSkip => "Skip";
+
+    public string RatingTitle => "Enjoying xRate?";
+
+    public string RatingMessage => "A rating in the Microsoft Store helps others find it.";
+
+    public string RatingRateNow => "Rate now";
+
+    public string RatingLater => "Later";
 }

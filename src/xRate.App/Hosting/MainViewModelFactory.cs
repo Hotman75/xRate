@@ -8,7 +8,8 @@ namespace xRate.App.Hosting;
 public static class MainViewModelFactory
 {
     /// <exception cref="InvalidOperationException">The host has no board controller (<see cref="AppHostOptions.BoardFactory"/>).</exception>
-    public static MainViewModel Create(AppHost host, IDefaultPairStore defaultPairs)
+    /// <param name="settings">Settings panel already built (with the shortcut controller); null: built by the ViewModel.</param>
+    public static MainViewModel Create(AppHost host, IDefaultPairStore defaultPairs, SettingsViewModel? settings = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(defaultPairs);
@@ -33,6 +34,7 @@ public static class MainViewModelFactory
             host.Dispatcher,
             host.Texts,
             core.Time,
-            services);
+            services,
+            settings);
     }
 }

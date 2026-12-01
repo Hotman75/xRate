@@ -64,14 +64,23 @@
                 Modifiers="Control" />
         </Grid.KeyboardAccelerators>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- Demande de note (phase 5) : InfoBar non bloquante ; repliée (marge comprise) tant qu'elle est fermée,
+             visibilité suivie dans le code-behind (RatingPromptViewModel.IsOpen) -->
+        <local:RatingPrompt
+            x:Name="RatingPromptView"
+            Grid.Row="0"
+            Margin="16,4,16,0"
+            Visibility="Collapsed" />
+
         <!-- Corps (.body : 4/16/0) -->
         <Grid
             x:Name="BodyGrid"
-            Grid.Row="0"
+            Grid.Row="1"
             Padding="16,4,16,0"
             SizeChanged="OnLayoutInputChanged">
             <Grid.RowDefinitions>
@@ -101,12 +110,12 @@
         </Grid>
 
         <!-- Pied (.foot : 48 px) -->
-        <local:SyncFooter x:Name="FooterView" Grid.Row="1" />
+        <local:SyncFooter x:Name="FooterView" Grid.Row="2" />
 
         <!-- Toast « Copied » : en bas, centré, au-dessus du pied -->
         <controls:CopiedToast
             x:Name="Toast"
-            Grid.Row="0"
+            Grid.Row="1"
             Margin="0,0,0,12"
             HorizontalAlignment="Center"
             VerticalAlignment="Bottom"
@@ -116,7 +125,7 @@
         <!-- Région live (annonces Narrateur de LiveRegionAnnouncer) : invisible, hors tabulation -->
         <TextBlock
             x:Name="LiveRegionText"
-            Grid.Row="0"
+            Grid.Row="1"
             Width="1"
             Height="1"
             HorizontalAlignment="Left"

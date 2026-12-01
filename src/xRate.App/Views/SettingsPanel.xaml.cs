@@ -9,7 +9,8 @@ namespace xRate.App.Views;
 /// <summary>
 /// Settings: Show sparklines, Show history chart, Theme (System / Light / Dark), Accent (brand blue / Windows).
 /// Changes are written by <see cref="SettingsViewModel"/>; theme and accent are applied by AppearanceBinder.
-/// "Stay in tray" and the global hotkey are hidden until phase 4.
+/// Phase 4: global shortcut (toggle, <see cref="HotkeyRecorder"/> → <see cref="SettingsViewModel.TrySetHotkey"/>,
+/// Reset, status) and "Keep xRate in the notification area" (<see cref="SettingsViewModel.StayInTray"/>).
 /// </summary>
 public sealed partial class SettingsPanel : UserControl
 {
@@ -20,6 +21,7 @@ public sealed partial class SettingsPanel : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => SyncSegments();
+        HotkeyRecorderControl.RecordingChanged += OnHotkeyRecordingChanged;
     }
 
     /// <summary>ViewModel bound with compiled x:Bind.</summary>
@@ -29,6 +31,7 @@ public sealed partial class SettingsPanel : UserControl
         set
         {
             if (ReferenceEquals(_viewModel, value)) return;
+            HotkeyRecorderControl.CancelRecording(); // resumes the shortcut of the previous ViewModel
             if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _viewModel = value;
             if (_viewModel is not null) _viewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -50,6 +53,29 @@ public sealed partial class SettingsPanel : UserControl
         if (_syncing || _viewModel is null) return;
         _viewModel.UseWindowsAccent = ReferenceEquals(sender, AccentWindowsButton);
     }
+
+    /// <summary>Shortcut captured by the recorder: accepted when the ViewModel takes it (valid, not refused by Windows).</summary>
+    private void OnHotkeyRecorded(HotkeyRecorder sender, HotkeyRecordedEventArgs args)
+    {
+        if (_viewModel is null) return;
+        args.Accepted = _viewModel.TrySetHotkey(args.Modifiers, args.Key);
+    }
+
+    /// <summary>Global shortcut suspended while the recorder listens (the current one must reach it), then restored.</summary>
+    private void OnHotkeyRecordingChanged(HotkeyRecorder sender, bool recording) => _viewModel?.SetHotkeyRecording(recording);
+
+    private void OnHotkeyResetClick(object sender, RoutedEventArgs e)
+    {
+        HotkeyRecorderControl.CancelRecording();
+        if (_viewModel?.ResetHotkeyCommand.CanExecute(null) == true) _viewModel.ResetHotkeyCommand.Execute(null);
+    }
+
+    // ---------- x:Bind functions ----------
+
+    /// <summary>Reset: only when the shortcut is on and not already Ctrl+Alt+X.</summary>
+    internal static bool ResetEnabled(bool hotkeyEnabled, bool isDefaultHotkey) => hotkeyEnabled && !isDefaultHotkey;
+
+    internal static Visibility CollapsedIf(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

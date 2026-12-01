@@ -5,10 +5,17 @@ public sealed record CoreServicesOptions
 {
     /// <summary>
     /// Demo mode (reproducible Store screenshots): frozen rates and clock (<see cref="Rates.DemoRateProvider"/>),
-    /// no network for rates or history, the shared rates cache is never written. History, alerts and
-    /// preferences go to a separate "demo" folder so the user's real files are never modified.
+    /// no network for rates, history or the catalog (frozen built-in list), the shared rates cache is never written.
+    /// Preferences are seeded by <see cref="DemoPreferencesSeed"/> and kept in memory only; history and alerts go
+    /// to a separate "demo" folder, so the user's real files are never modified.
     /// </summary>
     public bool DemoMode { get; init; }
+
+    /// <summary>
+    /// Demo mode only: the seeded preferences (<see cref="DemoPreferencesSeed"/>) leave the welcome dialog pending
+    /// (welcome screenshot). Ignored outside the demo mode.
+    /// </summary>
+    public bool DemoShowsWelcome { get; init; }
 
     /// <summary>
     /// Clock shared by the services; null = <see cref="TimeProvider.System"/>

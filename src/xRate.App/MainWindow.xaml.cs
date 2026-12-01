@@ -1,9 +1,15 @@
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using System;
+using System.Threading.Tasks;
+using Windows.Foundation;
+using Windows.Graphics;
 using xRate.App.Hosting;
 using xRate.App.Services;
 using xRate.App.Windowing;
+using xRate.Presentation.Abstractions;
+using xRate.Presentation.Rating;
 using xRate.Presentation.ViewModels;
 using xRate.Presentation.Windowing;
 
@@ -12,8 +18,9 @@ namespace xRate.App;
 /// <summary>
 /// Main window shell (phase 3): sizing and saved placement, custom title bar, Mica, theme (<see cref="AppearanceBinder"/>),
 /// hosting of the v2 screen (<see cref="Views.MainView"/>), activation refresh and "synced N min ago" timer.
+/// Phases 4-5: "Compact mode" button in the title bar (outside the drag area: Passthrough region), rating prompt.
+/// The window lifecycle (hide on X, exit, preferences flush) belongs to <see cref="WindowCoordinator"/>.
 /// The v1.1 interface is kept unchanged in <see cref="Views.Legacy.V1MainView"/> (compiled, not displayed).
-/// The preferences flush on close stays in App.Window_Closed (subscribed after this constructor).
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -23,22 +30,36 @@ public sealed partial class MainWindow : Window
     private readonly AppearanceBinder? _appearanceBinder;
     private WindowSizer? _windowSizer;
     private WindowPlacementTracker? _placementTracker;
+    private XamlRoot? _titleBarXamlRoot;
     private bool _isClosed;
 
+    /// <summary>Main window with the user's default pair store, the settings and no rating prompt of the main ViewModel.</summary>
     public MainWindow()
+        : this(new DefaultPairStore(), settings: null, ratingPrompt: null)
     {
+    }
+
+    /// <param name="defaultPairs">Default pair store (<see cref="DemoDefaultPairStore"/> in demo).</param>
+    /// <param name="settings">Settings panel ViewModel (with the shortcut controller), handed to the main ViewModel (single
+    /// instance, disposed with it); null: built by the main ViewModel.</param>
+    /// <param name="ratingPrompt">Rating prompt shown at the top of the screen; null: none.</param>
+    public MainWindow(IDefaultPairStore defaultPairs, SettingsViewModel? settings, RatingPromptViewModel? ratingPrompt)
+    {
+        ArgumentNullException.ThrowIfNull(defaultPairs);
         _host = AppHost.Current ?? throw new InvalidOperationException("AppHost.Create must run before MainWindow.");
 
         this.InitializeComponent();
         SetupWindow();
 
-        _viewModel = MainViewModelFactory.Create(_host, new DefaultPairStore());
-        MainScreen.Initialize(_viewModel, _host.Texts, _host.Announcer);
+        _viewModel = MainViewModelFactory.Create(_host, defaultPairs, settings);
+        Settings = _viewModel.Settings;
+        MainScreen.Initialize(_viewModel, _host.Texts, _host.Announcer, Settings, ratingPrompt);
+        SetupCompactModeButton(_host.Texts);
 
         // Theme + accent (caption buttons included) from the settings, followed on every change.
-        if (_viewModel.Settings is { } settings)
+        if (Settings is { } effectiveSettings)
         {
-            _appearanceBinder = new AppearanceBinder(_host.Appearance, settings, this);
+            _appearanceBinder = new AppearanceBinder(_host.Appearance, effectiveSettings, this);
         }
         else
         {
@@ -54,6 +75,39 @@ public sealed partial class MainWindow : Window
         this.Activated += MainWindow_Activated;
         AppWindow.Changed += AppWindow_Changed;
         this.Closed += MainWindow_Closed;
+    }
+
+    /// <summary>"Compact mode" button of the title bar.</summary>
+    public event EventHandler? CompactModeRequested;
+
+    /// <summary>Main screen ViewModel.</summary>
+    public MainViewModel ViewModel => _viewModel;
+
+    /// <summary>Settings shown in the panel (the one given to the constructor, otherwise the main ViewModel's).</summary>
+    public SettingsViewModel? Settings { get; }
+
+    /// <summary>The v2 screen (live region, XamlRoot for dialogs).</summary>
+    public Views.MainView Screen => MainScreen;
+
+    /// <summary>A favorite row is being edited (the rating prompt waits).</summary>
+    public bool IsEditing => !_isClosed && _viewModel.Favorites.IsEditing;
+
+    /// <summary>Saves the pending placement now (before hiding / the preferences flush).</summary>
+    public Task FlushPlacementAsync() => _placementTracker?.FlushAsync() ?? Task.CompletedTask;
+
+    /// <summary>
+    /// Resizes to <paramref name="width"/> × <paramref name="height"/> logical pixels, centered on the primary screen
+    /// (demo <c>--size</c>; the minimum size of <see cref="WindowSizeSpec.Main"/> still applies).
+    /// </summary>
+    public void ResizeTo(int width, int height)
+    {
+        if (_isClosed || width <= 0 || height <= 0) return;
+        double scale = _windowSizer?.Scale ?? 1.0;
+        var workArea = DisplayArea.Primary is { } primary
+            ? new ScreenRect(primary.WorkArea.X, primary.WorkArea.Y, primary.WorkArea.Width, primary.WorkArea.Height)
+            : default;
+        var rect = PlacementCalculator.CenteredDefault(workArea, scale, new WindowSizeSpec(width, height, width, height));
+        AppWindow.MoveAndResize(new RectInt32(rect.X, rect.Y, rect.Width, rect.Height));
     }
 
     private void SetupWindow()
@@ -72,6 +126,53 @@ public sealed partial class MainWindow : Window
         this.SetTitleBar(AppTitleBar);
     }
 
+    private void SetupCompactModeButton(IAppTexts texts)
+    {
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CompactModeButton, texts.CompactMode);
+        Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(CompactModeButton, texts.CompactMode);
+
+        AppTitleBar.Loaded += OnTitleBarLayoutChanged;
+        AppTitleBar.SizeChanged += OnTitleBarLayoutChanged;
+        CompactModeButton.SizeChanged += OnTitleBarLayoutChanged;
+    }
+
+    private void OnCompactModeClick(object sender, RoutedEventArgs e) => CompactModeRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnTitleBarLayoutChanged(object sender, RoutedEventArgs e) => UpdateTitleBarRegions();
+
+    private void OnTitleBarXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => UpdateTitleBarRegions();
+
+    /// <summary>
+    /// Reserves the caption buttons width and makes the "Compact mode" button clickable (Passthrough region in
+    /// physical pixels, recomputed on size and DPI changes).
+    /// </summary>
+    private void UpdateTitleBarRegions()
+    {
+        if (_isClosed || AppTitleBar.XamlRoot is not { } xamlRoot) return;
+        if (!ReferenceEquals(_titleBarXamlRoot, xamlRoot))
+        {
+            if (_titleBarXamlRoot is not null) _titleBarXamlRoot.Changed -= OnTitleBarXamlRootChanged;
+            _titleBarXamlRoot = xamlRoot;
+            _titleBarXamlRoot.Changed += OnTitleBarXamlRootChanged;
+        }
+
+        double scale = xamlRoot.RasterizationScale;
+        if (scale <= 0) scale = 1.0;
+
+        var inset = new GridLength(Math.Max(0, AppWindow.TitleBar.RightInset / scale));
+        if (CaptionButtonsColumn.Width != inset) CaptionButtonsColumn.Width = inset;
+
+        if (CompactModeButton.ActualWidth <= 0 || CompactModeButton.ActualHeight <= 0) return;
+        var bounds = CompactModeButton.TransformToVisual(null)
+            .TransformBounds(new Rect(0, 0, CompactModeButton.ActualWidth, CompactModeButton.ActualHeight));
+        var rect = new RectInt32(
+            (int)Math.Round(bounds.X * scale),
+            (int)Math.Round(bounds.Y * scale),
+            (int)Math.Round(bounds.Width * scale),
+            (int)Math.Round(bounds.Height * scale));
+        InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, [rect]);
+    }
+
     private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
     {
         if (_isClosed || args.WindowActivationState == WindowActivationState.Deactivated) return;
@@ -79,7 +180,11 @@ public sealed partial class MainWindow : Window
         _ = _viewModel.OnActivatedAsync();
     }
 
-    private void AppWindow_Changed(AppWindow sender, AppWindowChangedEventArgs args) => UpdateSyncTimer();
+    private void AppWindow_Changed(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        UpdateSyncTimer();
+        if (args.DidSizeChange || args.DidPresenterChange) UpdateTitleBarRegions();
+    }
 
     /// <summary>"synced N min ago" ticks only while the window is shown and not minimized.</summary>
     private void UpdateSyncTimer()
@@ -94,6 +199,10 @@ public sealed partial class MainWindow : Window
         _isClosed = true;
         this.Activated -= MainWindow_Activated;
         AppWindow.Changed -= AppWindow_Changed;
+        AppTitleBar.Loaded -= OnTitleBarLayoutChanged;
+        AppTitleBar.SizeChanged -= OnTitleBarLayoutChanged;
+        CompactModeButton.SizeChanged -= OnTitleBarLayoutChanged;
+        if (_titleBarXamlRoot is not null) _titleBarXamlRoot.Changed -= OnTitleBarXamlRootChanged;
         _syncTimer.Dispose();
         _appearanceBinder?.Dispose();
         _viewModel.Dispose();

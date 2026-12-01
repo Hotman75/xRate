@@ -43,6 +43,19 @@ public sealed class MainViewModelCompositionTests
     }
 
     [Fact]
+    public void Full_constructor_uses_the_settings_it_is_given()
+    {
+        using var f = new MainViewModelFixture();
+        var settings = new SettingsViewModel(f.Preferences, f.Preferences.UpdateAsync, f.Dispatcher);
+
+        using var vm = new MainViewModel(
+            f.Board, f.Rates, f.Clipboard, f.Announcer, f.Dispatcher, EnglishAppTexts.Instance, f.Clock, f.Services,
+            settings);
+
+        Assert.Same(settings, vm.Settings);
+    }
+
+    [Fact]
     public void Base_constructor_keeps_the_base_screen_only()
     {
         var board = new FakeBoardController(Default());

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Réglages (3.8) : Show sparklines, Show history chart, Theme, Accent. Lié à SettingsViewModel par x:Bind compilé.
-    « Stay in tray » et le raccourci global sont masqués jusqu'à la phase 4.
+    Phase 4 (T14) : Global shortcut (activation, HotkeyRecorder, Reset, état) et Keep xRate in the notification area.
 -->
 <UserControl
     x:Class="xRate.App.Views.SettingsPanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
     <StackPanel Width="300" Padding="16" Spacing="16">
         <ToggleSwitch
@@ -105,5 +106,73 @@
                 </StackPanel>
             </Border>
         </StackPanel>
+
+        <!-- Raccourci global (phase 4) : activation, enregistreur, Reset, état (conflit, échec) -->
+        <StackPanel Spacing="6">
+            <TextBlock
+                x:Uid="SettingsPanel_HotkeyHeader"
+                Style="{StaticResource StatusTextStyle}"
+                Text="Global shortcut" />
+            <ToggleSwitch
+                x:Name="HotkeyToggle"
+                x:Uid="SettingsPanel_HotkeyToggle"
+                AutomationProperties.AutomationId="HotkeyToggle"
+                AutomationProperties.Name="Enable global shortcut"
+                IsOn="{x:Bind ViewModel.HotkeyEnabled, Mode=TwoWay}"
+                OffContent=""
+                OnContent="" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <local:HotkeyRecorder
+                    x:Name="HotkeyRecorderControl"
+                    Grid.Column="0"
+                    HasError="{x:Bind ViewModel.HasHotkeyProblem, Mode=OneWay, FallbackValue=False}"
+                    HotkeyRecorded="OnHotkeyRecorded"
+                    IsEnabled="{x:Bind ViewModel.HotkeyEnabled, Mode=OneWay, FallbackValue=False}"
+                    Text="{x:Bind ViewModel.HotkeyText, Mode=OneWay}" />
+                <Button
+                    x:Name="HotkeyResetButton"
+                    x:Uid="SettingsPanel_HotkeyResetButton"
+                    Grid.Column="1"
+                    Height="32"
+                    AutomationProperties.AutomationId="HotkeyResetButton"
+                    AutomationProperties.Name="Reset shortcut to Ctrl + Alt + X"
+                    Click="OnHotkeyResetClick"
+                    Content="Reset"
+                    IsEnabled="{x:Bind local:SettingsPanel.ResetEnabled(ViewModel.HotkeyEnabled, ViewModel.IsDefaultHotkey), Mode=OneWay}"
+                    ToolTipService.ToolTip="Reset shortcut to Ctrl + Alt + X" />
+            </Grid>
+            <TextBlock
+                x:Name="HotkeyStatusText"
+                AutomationProperties.AutomationId="HotkeyStatusText"
+                AutomationProperties.LiveSetting="Polite"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.HotkeyStatusText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind local:SettingsPanel.CollapsedIf(ViewModel.HasHotkeyProblem), Mode=OneWay}" />
+            <TextBlock
+                x:Name="HotkeyErrorText"
+                AutomationProperties.AutomationId="HotkeyErrorText"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.HotkeyStatusText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.HasHotkeyProblem, Mode=OneWay, FallbackValue=Collapsed}" />
+        </StackPanel>
+
+        <!-- Zone de notification (phase 4) -->
+        <ToggleSwitch
+            x:Name="StayInTrayToggle"
+            x:Uid="SettingsPanel_StayInTray"
+            AutomationProperties.AutomationId="StayInTrayToggle"
+            AutomationProperties.Name="Keep xRate in the notification area"
+            Header="Keep xRate in the notification area"
+            IsOn="{x:Bind ViewModel.StayInTray, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
     </StackPanel>
 </UserControl>

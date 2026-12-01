@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
+using xRate.Presentation.Hotkeys;
+using xRate.Presentation.Text;
 
 namespace xRate.Presentation.ViewModels;
 
@@ -31,6 +33,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly IPreferencesService _preferences;
     private readonly Func<Action<AppPreferences>, Task> _updatePreferences;
     private readonly IUiDispatcher _dispatcher;
+    private readonly IAppTexts _texts;
+    private readonly HotkeyController? _hotkeys;
     private bool _syncing;
     private bool _disposed;
 
@@ -41,16 +45,39 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         IPreferencesService preferences,
         Func<Action<AppPreferences>, Task> updatePreferences,
         IUiDispatcher dispatcher)
+        : this(preferences, updatePreferences, dispatcher, EnglishAppTexts.Instance, hotkeys: null)
+    {
+    }
+
+    /// <param name="preferences">Lecture des préférences et notification des changements.</param>
+    /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
+    /// <param name="dispatcher">Thread UI (les changements de préférences peuvent arriver d'ailleurs).</param>
+    /// <param name="texts">Textes (raccourci « Ctrl + Alt + X », état de l'enregistrement).</param>
+    /// <param name="hotkeys">
+    /// Enregistrement du raccourci (non possédé) : un nouveau raccourci y est essayé avant d'être écrit ;
+    /// null (démo, tests) : écrit sans essai.
+    /// </param>
+    public SettingsViewModel(
+        IPreferencesService preferences,
+        Func<Action<AppPreferences>, Task> updatePreferences,
+        IUiDispatcher dispatcher,
+        IAppTexts texts,
+        HotkeyController? hotkeys)
     {
         ArgumentNullException.ThrowIfNull(preferences);
         ArgumentNullException.ThrowIfNull(updatePreferences);
         ArgumentNullException.ThrowIfNull(dispatcher);
+        ArgumentNullException.ThrowIfNull(texts);
         _preferences = preferences;
         _updatePreferences = updatePreferences;
         _dispatcher = dispatcher;
+        _texts = texts;
+        _hotkeys = hotkeys;
 
         LoadFrom(_preferences.Current);
+        UpdateHotkeyTexts();
         _preferences.Changed += OnPreferencesChanged;
+        if (_hotkeys is not null) _hotkeys.PropertyChanged += OnHotkeysPropertyChanged;
     }
 
     /// <summary>Thèmes proposés, dans l'ordre d'affichage.</summary>
@@ -93,6 +120,25 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>Raccourci égal à Ctrl+Alt+X (bouton « Reset » désactivé).</summary>
     public bool IsDefaultHotkey => HotkeyModifiers == DefaultHotkeyModifiers && HotkeyKey == DefaultHotkeyKey;
 
+    /// <summary>Raccourci affiché : « Ctrl + Alt + X ».</summary>
+    [ObservableProperty]
+    public partial string HotkeyText { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// État du raccourci : « Off » quand il est désactivé, sinon selon l'enregistrement (« Shortcut active »,
+    /// « Shortcut in use by another app », « Couldn't register shortcut ») ; vide sans contrôleur ou avant son démarrage.
+    /// </summary>
+    [ObservableProperty]
+    public partial string HotkeyStatusText { get; private set; } = string.Empty;
+
+    /// <summary>Dernier résultat d'enregistrement (<see cref="HotkeyController.Status"/>) ; null : off ou sans contrôleur.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHotkeyProblem))]
+    public partial HotkeyRegistration? HotkeyStatus { get; private set; }
+
+    /// <summary>True quand le dernier enregistrement a échoué (conflit ou autre) : état d'erreur de l'enregistreur.</summary>
+    public bool HasHotkeyProblem => HotkeyStatus is HotkeyRegistration.Conflict or HotkeyRegistration.Failed;
+
     /// <summary>
     /// Raccourci valide : au moins un modificateur connu, une touche entre 0x08 et 0xFE qui n'est pas
     /// elle-même un modificateur (Shift, Ctrl, Alt, Windows).
@@ -103,11 +149,19 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         && key is >= MinHotkeyKey and <= MaxHotkeyKey
         && !IsModifierKey(key);
 
-    /// <summary>Enregistre un nouveau raccourci ; false (rien n'est changé) s'il est invalide.</summary>
+    /// <summary>
+    /// Enregistre un nouveau raccourci ; false (rien n'est changé) s'il est invalide ou, avec un contrôleur,
+    /// si le système le refuse (conflit : l'ancien est restauré, <see cref="HotkeyStatusText"/> l'indique).
+    /// </summary>
     public bool TrySetHotkey(HotkeyModifiers modifiers, int key)
     {
         if (!IsValidHotkey(modifiers, key)) return false;
-        if (modifiers == HotkeyModifiers && key == HotkeyKey) return true;
+        bool same = modifiers == HotkeyModifiers && key == HotkeyKey;
+        // Same shortcut: nothing to do, unless the controller should hold it but does not (conflict at startup):
+        // entering it again retries the registration.
+        if (same && (_hotkeys is null || _hotkeys.IsActive || !_hotkeys.IsEnabled)) return true;
+        if (_hotkeys is not null && !_hotkeys.TrySetHotkey(modifiers, key)) return false;
+        if (same) return true; // registered again, preferences unchanged
 
         _syncing = true;
         try
@@ -135,6 +189,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         if (_disposed) return;
         _disposed = true;
         _preferences.Changed -= OnPreferencesChanged;
+        if (_hotkeys is not null) _hotkeys.PropertyChanged -= OnHotkeysPropertyChanged;
+    }
+
+    /// <summary>
+    /// Enregistreur de raccourci à l'écoute (true) ou non : le raccourci global est suspendu pendant l'écoute puis
+    /// rétabli (<see cref="HotkeyController.Suspend"/>), sans écrire les préférences.
+    /// </summary>
+    public void SetHotkeyRecording(bool recording)
+    {
+        if (recording) _hotkeys?.Suspend();
+        else _hotkeys?.Resume();
     }
 
     /// <summary>Rétablit le raccourci par défaut Ctrl+Alt+X.</summary>
@@ -151,7 +216,40 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     partial void OnStayInTrayChanged(bool value) => WriteIfUser(p => p.StayInTray = value);
 
-    partial void OnHotkeyEnabledChanged(bool value) => WriteIfUser(p => p.Compact.HotkeyEnabled = value);
+    partial void OnHotkeyEnabledChanged(bool value)
+    {
+        // Le contrôleur suit aussi les préférences ; appliqué tout de suite pour ne pas attendre l'écriture regroupée.
+        if (!_syncing) _hotkeys?.SetEnabled(value);
+        UpdateHotkeyTexts();
+        WriteIfUser(p => p.Compact.HotkeyEnabled = value);
+    }
+
+    partial void OnHotkeyModifiersChanged(HotkeyModifiers value) => UpdateHotkeyTexts();
+
+    partial void OnHotkeyKeyChanged(int value) => UpdateHotkeyTexts();
+
+    private void OnHotkeysPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(HotkeyController.Status) or nameof(HotkeyController.IsEnabled)) UpdateHotkeyTexts();
+    }
+
+    /// <summary>Recalcule <see cref="HotkeyText"/>, <see cref="HotkeyStatus"/> et <see cref="HotkeyStatusText"/>.</summary>
+    private void UpdateHotkeyTexts()
+    {
+        // Appelé depuis les partial On…Changed, éventuellement avant la fin du constructeur.
+        if (_texts is null) return;
+        HotkeyText = HotkeyTextFormatter.Format(HotkeyModifiers, HotkeyKey, _texts);
+        HotkeyStatus = HotkeyEnabled ? _hotkeys?.Status : null;
+        HotkeyStatusText = !HotkeyEnabled
+            ? _texts.HotkeyStatusOff
+            : HotkeyStatus switch
+            {
+                HotkeyRegistration.Registered => _texts.HotkeyStatusRegistered,
+                HotkeyRegistration.Conflict => _texts.HotkeyStatusConflict,
+                HotkeyRegistration.Failed => _texts.HotkeyStatusFailed,
+                _ => string.Empty,
+            };
+    }
 
     private static bool IsModifierKey(int key) => key is
         0x10 or 0x11 or 0x12      // VK_SHIFT, VK_CONTROL, VK_MENU
@@ -177,8 +275,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Écriture impossible : on réaffiche les valeurs réellement enregistrées.
+            // Écriture impossible : on réaffiche les valeurs réellement enregistrées, et le raccourci global
+            // revient à celui des préférences (le nouveau a pu être enregistré avant l'échec).
             Reload();
+            _hotkeys?.Resync();
         }
     }
 
@@ -221,5 +321,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         {
             _syncing = false;
         }
+        // Valeurs réellement enregistrées (écriture échouée comprise) : le contrôleur s'y aligne.
+        _hotkeys?.SetEnabled(HotkeyEnabled);
     }
 }

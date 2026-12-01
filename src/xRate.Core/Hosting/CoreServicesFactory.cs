@@ -46,7 +46,8 @@ public static class CoreServicesFactory
         Func<bool>? online = demo ? (isInternetAvailable ?? AlwaysOnline) : isInternetAvailable;
 
         // 1. Catalog, then the code validation it backs.
-        var catalog = new CurrencyCatalog(paths.Currencies, catalogHttpClient, time);
+        // Demo: frozen built-in list (deterministic, no network, currencies.json untouched).
+        var catalog = demo ? CurrencyCatalog.CreateFrozen() : new CurrencyCatalog(paths.Currencies, catalogHttpClient, time);
         CurrencyService.KnownCodesProvider = code => catalog.TryGet(code, out _);
 
         // 2. One rate source shared by rates, history and alerts.
@@ -57,7 +58,10 @@ public static class CoreServicesFactory
         var alertChecker = new AlertChecker(alerts, (b, q, ct) => FetchRatesAsync(provider, b, q, ct), time);
 
         // 3. Preferences last: first read (migration from settings.json v1) with the catalog wired.
-        var preferences = new PreferencesService(paths.Preferences, paths.LegacySettings, time);
+        //    Demo: deterministic seed kept in memory (no preferences.json read or written).
+        IPreferencesService preferences = demo
+            ? new InMemoryPreferencesService(DemoPreferencesSeed.Create(onboardingCompleted: !options.DemoShowsWelcome))
+            : new PreferencesService(paths.Preferences, paths.LegacySettings, time);
         _ = preferences.Current;
 
         return new CoreServices(rates, catalog, preferences, history, alerts, alertChecker, time, demo);

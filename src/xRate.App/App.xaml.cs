@@ -1,34 +1,36 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
-using WinRT.Interop;
 using System;
-using System.Runtime.InteropServices;
 using xRate.App.Hosting;
 using xRate.Core.Helpers;
+using xRate.Core.Hosting;
+using xRate.Core.Settings;
 using xRate.Presentation.Board;
 using xRate.Presentation.Formatting;
+using xRate.Presentation.Launch;
+using xRate.Presentation.Preferences;
 using xRate.Presentation.Text;
 
 namespace xRate.App;
 
 public partial class App : Application
 {
-    // Écritures de préférences en attente à la fermeture : on n'attend pas plus longtemps que ça.
-    private static readonly TimeSpan ShutdownFlushTimeout = TimeSpan.FromSeconds(3);
-
-    private Window? _window;
+    private readonly LaunchOptions _launch;
     private AppHost? _host;
+    private WindowCoordinator? _windows;
+    private DispatcherQueue? _dispatcherQueue;
 
-    [DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
-
-    [DllImport("user32.dll")]
-    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-
-    private const int SW_RESTORE = 9;
-
+    /// <summary>Normal launch (no option).</summary>
     public App()
+        : this(LaunchOptions.Default)
     {
+    }
+
+    /// <param name="launch">Options read by Program before the instance check (demo, language, theme, size, screen).</param>
+    public App(LaunchOptions launch)
+    {
+        _launch = launch ?? LaunchOptions.Default;
         this.InitializeComponent();
     }
 
@@ -39,6 +41,11 @@ public partial class App : Application
         var texts = EnglishAppTexts.Instance;
         _host = AppHost.Create(new AppHostOptions
         {
+            Core = new CoreServicesOptions
+            {
+                DemoMode = _launch.Demo,
+                DemoShowsWelcome = _launch.Demo && _launch.Screen == DemoScreen.Welcome,
+            },
             Texts = texts,
             BoardFactory = (core, ui, updater) => new BoardController(
                 core.Rates,
@@ -57,61 +64,53 @@ public partial class App : Application
                 }),
         });
 
-        _window = new MainWindow();
-        // Abonné après MainWindow : son WindowPlacementTracker a déjà mis le placement final en file.
-        _window.Closed += Window_Closed;
+        // Language: applied once by Program before Application.Start (StartupLanguage.ApplyBeforeStart).
+        if (_launch.Demo) ApplyDemoTheme(_host, _launch.Theme);
+
+        // Hidden windows (compact, notification area) keep the process alive: the exit is always explicit
+        // (WindowCoordinator.ExitAsync flushes the preferences, then Application.Exit).
+        DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
+
+        _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+        _windows = new WindowCoordinator(_host, _launch);
+        _windows.Start();
 
         var currentInstance = AppInstance.GetCurrent();
 
-        HandleActivation(currentInstance.GetActivatedEventArgs().Kind);
+        HandleActivation(currentInstance.GetActivatedEventArgs().Kind, isInitial: true);
 
+        // Second instance and xrate:// links (redirected by Program): main window shown and activated.
         currentInstance.Activated += (s, e) =>
         {
             var kind = e.Kind;
 
-            _window.DispatcherQueue.TryEnqueue(() =>
+            _dispatcherQueue.TryEnqueue(() =>
             {
-                HandleActivation(kind);
+                HandleActivation(kind, isInitial: false);
             });
         };
-
-        _window.Activate();
     }
 
-    private void Window_Closed(object sender, WindowEventArgs args)
+    private void HandleActivation(ExtendedActivationKind kind, bool isInitial)
     {
-        if (_host is null) return;
+        if (_windows?.Shell is not { } shell) return;
 
-        (_host.Board as IDisposable)?.Dispose();
-
-        // La boucle de messages s'arrête avec la dernière fenêtre : attente synchrone, bornée.
-        // Sans risque d'interblocage : l'updater et l'écriture n'utilisent jamais le thread UI (ConfigureAwait(false)).
-        try
-        {
-            if (!_host.PreferencesUpdater.FlushAsync().Wait(ShutdownFlushTimeout))
-            {
-                System.Diagnostics.Debug.WriteLine(
-                    $"Preferences flush did not complete within {ShutdownFlushTimeout.TotalSeconds:0} s: pending changes may be lost.");
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Preferences flush failed: {ex.Message}");
-        }
-    }
-
-    private void HandleActivation(ExtendedActivationKind kind)
-    {
-        if (_window == null) return;
-
-        IntPtr hwnd = WindowNative.GetWindowHandle(_window);
-        ShowWindow(hwnd, SW_RESTORE);
-        SetForegroundWindow(hwnd);
-
-        _window.Activate();
+        // At launch, Start already showed the start window (main, or compact for the demo screen).
+        if (!isInitial) shell.ActivateMain();
 
         if (kind == ExtendedActivationKind.Protocol)
         {
+            // xrate:// : no specific handling yet (never a demo: LaunchOptionsParser ignores protocol arguments).
         }
+    }
+
+    /// <summary>Demo <c>--theme</c>: written to the in-memory demo preferences before the windows read them.</summary>
+    private static void ApplyDemoTheme(AppHost host, AppTheme? theme)
+    {
+        if (theme is not { } forced) return;
+        // In demo the preferences live in memory (no file written); the updater runs on the thread pool
+        // (ConfigureAwait(false)), so waiting here before the windows exist cannot deadlock the UI thread.
+        _ = host.PreferencesUpdater.UpdateAsync(p => p.Theme = forced);
+        host.PreferencesUpdater.FlushAsync().GetAwaiter().GetResult();
     }
 }

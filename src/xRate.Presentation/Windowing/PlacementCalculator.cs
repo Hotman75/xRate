@@ -34,6 +34,72 @@ public static class PlacementCalculator
         return CenteredDefault(primaryWorkArea, scale, spec);
     }
 
+    /// <summary>Marge par défaut (pixels logiques) de l'ancre haut-droite.</summary>
+    public const int DefaultMarginLogical = 16;
+
+    /// <summary>
+    /// Comme <see cref="Compute(WindowPlacement?, IReadOnlyList{ScreenRect}, ScreenRect, double, WindowSizeSpec)"/>,
+    /// mais la position par défaut suit <paramref name="anchor"/> (ex. haut-droite pour la fenêtre compacte).
+    /// </summary>
+    /// <param name="anchor">Position par défaut quand le placement enregistré est absent ou hors écran.</param>
+    /// <param name="marginLogical">Marge en pixels logiques par rapport aux bords (ancre <see cref="PlacementAnchor.TopRight"/>).</param>
+    public static ScreenRect Compute(
+        WindowPlacement? saved,
+        IReadOnlyList<ScreenRect> workAreas,
+        ScreenRect primaryWorkArea,
+        double scale,
+        WindowSizeSpec spec,
+        PlacementAnchor anchor,
+        int marginLogical = DefaultMarginLogical)
+    {
+        ArgumentNullException.ThrowIfNull(workAreas);
+        ArgumentNullException.ThrowIfNull(spec);
+        scale = NormalizeScale(scale);
+
+        if (saved is not null && TryRestore(ScreenRect.FromPlacement(saved), workAreas, scale, spec, out var restored))
+            return restored;
+
+        return AnchoredDefault(primaryWorkArea, scale, spec, anchor, marginLogical);
+    }
+
+    /// <summary>
+    /// Taille par défaut (bornée à la zone de travail) placée selon <paramref name="anchor"/> dans <paramref name="workArea"/>.
+    /// La marge est réduite si la fenêtre ne tient pas avec elle.
+    /// </summary>
+    public static ScreenRect AnchoredDefault(
+        ScreenRect workArea,
+        double scale,
+        WindowSizeSpec spec,
+        PlacementAnchor anchor,
+        int marginLogical = DefaultMarginLogical)
+    {
+        var centered = CenteredDefault(workArea, scale, spec);
+        if (anchor == PlacementAnchor.Center || workArea.IsEmpty) return centered;
+
+        int margin = Scale(Math.Max(0, marginLogical), NormalizeScale(scale));
+        int marginX = Math.Min(margin, (workArea.Width - centered.Width) / 2);
+        int marginY = Math.Min(margin, (workArea.Height - centered.Height) / 2);
+        return new ScreenRect(
+            workArea.Right - marginX - centered.Width,
+            workArea.Y + marginY,
+            centered.Width,
+            centered.Height);
+    }
+
+    /// <summary>
+    /// Recadre un placement enregistré : ramené entièrement sur l'écran qu'il touche le plus (taille bornée),
+    /// ou null s'il ne touche plus aucun écran.
+    /// </summary>
+    public static ScreenRect? Restore(WindowPlacement saved, IReadOnlyList<ScreenRect> workAreas, double scale, WindowSizeSpec spec)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        ArgumentNullException.ThrowIfNull(workAreas);
+        ArgumentNullException.ThrowIfNull(spec);
+        return TryRestore(ScreenRect.FromPlacement(saved), workAreas, NormalizeScale(scale), spec, out var result)
+            ? result
+            : null;
+    }
+
     /// <summary>Taille par défaut (bornée à la zone de travail), centrée dans <paramref name="workArea"/>.</summary>
     public static ScreenRect CenteredDefault(ScreenRect workArea, double scale, WindowSizeSpec spec)
     {

@@ -41,6 +41,9 @@ public sealed class CurrencyCatalog : ICurrencyCatalog
     private readonly TimeProvider _timeProvider;
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
 
+    // Frozen catalog (demo mode): built-in list, never reads the cache nor touches the network.
+    private readonly bool _frozen;
+
     // Immutable snapshot, replaced by reference assignment.
     private volatile Snapshot _snapshot;
     private DateTimeOffset? _lastFailedAttemptUtc;
@@ -60,6 +63,24 @@ public sealed class CurrencyCatalog : ICurrencyCatalog
         _timeProvider = timeProvider ?? TimeProvider.System;
         _snapshot = TryLoadCache() ?? Snapshot.BuiltIn();
     }
+
+    private CurrencyCatalog(Snapshot snapshot)
+    {
+        _cacheFilePath = string.Empty;
+        _httpClient = _defaultHttpClient;
+        _timeProvider = TimeProvider.System;
+        _snapshot = snapshot;
+        _frozen = true;
+    }
+
+    /// <summary>
+    /// Frozen catalog for the demo mode: the built-in list only (deterministic), currencies.json is never read
+    /// nor written and <see cref="RefreshAsync"/> does nothing (no network).
+    /// </summary>
+    internal static CurrencyCatalog CreateFrozen() => new(Snapshot.BuiltIn());
+
+    /// <summary>True for <see cref="CreateFrozen"/> (demo mode).</summary>
+    internal bool IsFrozen => _frozen;
 
     /// <inheritdoc />
     public IReadOnlyList<CurrencyInfo> All => _snapshot.Currencies;
@@ -89,6 +110,8 @@ public sealed class CurrencyCatalog : ICurrencyCatalog
     /// </summary>
     public async Task RefreshAsync(CancellationToken ct)
     {
+        if (_frozen) return;
+
         try
         {
             await _refreshLock.WaitAsync(ct).ConfigureAwait(false);

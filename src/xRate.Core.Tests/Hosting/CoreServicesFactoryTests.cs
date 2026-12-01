@@ -96,6 +96,24 @@ public sealed class CoreServicesFactoryTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_DemoMode_IgnoresANewerRealRatesCache()
+    {
+        // Real cache synced after the frozen demo date: it must not hide the demo rates nor their dates
+        // (footer "Rates from 29/11 · synced 2 min ago" on reproducible screenshots).
+        var paths = CoreServicesPaths.ForDataFolder(_temp.Path, demoMode: true);
+        const string realCache = """{ "LastUpdate": "2026-12-01T09:00:00Z", "RatesDate": "2026-12-01", "Rates": { "EUR": 1, "USD": 1.2 }, "Source": "Frankfurter" }""";
+        File.WriteAllText(paths.RatesCache, realCache);
+
+        var services = CoreServicesFactory.Create(new CoreServicesOptions { DemoMode = true }, paths);
+        await services.Rates.ForceRefreshAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(DemoRateProvider.RatesDate, services.Rates.RatesDate);
+        Assert.Equal(DemoRateProvider.FetchedAtUtc, services.Rates.LastSyncUtc);
+        Assert.Equal(1.0969, services.Rates.GetCachedRates("EUR", ["USD"])["USD"], 4);
+        Assert.Equal(realCache, File.ReadAllText(paths.RatesCache));
+    }
+
+    [Fact]
     public async Task Create_RatesServiceUsesInjectedProvider()
     {
         var provider = new FakeRateProvider

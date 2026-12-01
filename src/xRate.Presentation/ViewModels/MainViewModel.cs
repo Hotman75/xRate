@@ -40,6 +40,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Full main screen (phase 3).</summary>
     /// <param name="services">Chart, picker, settings and default pair services; null: base screen.</param>
+    /// <param name="settings">Settings panel already built (e.g. with the shortcut controller), owned and disposed by
+    /// this ViewModel; null: built from <paramref name="services"/>. Ignored on the base screen.</param>
     public MainViewModel(
         IBoardController board,
         IRatesService rates,
@@ -48,7 +50,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IUiDispatcher dispatcher,
         IAppTexts texts,
         TimeProvider time,
-        MainViewModelServices? services)
+        MainViewModelServices? services,
+        SettingsViewModel? settings = null)
     {
         _board = board ?? throw new ArgumentNullException(nameof(board));
         ArgumentNullException.ThrowIfNull(rates);
@@ -71,7 +74,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Chart = new ChartViewModel(
                 board, services.History, services.Preferences, services.UpdatePreferences, dispatcher, texts: texts);
             Picker = new CurrencyPickerSession(new CurrencyPickerViewModel(services.Catalog), board, announcer, texts);
-            Settings = new SettingsViewModel(services.Preferences, services.UpdatePreferences, dispatcher);
+            Settings = settings ?? new SettingsViewModel(services.Preferences, services.UpdatePreferences, dispatcher);
             DefaultPair = new DefaultPairViewModel(board, services.DefaultPairs, announcer, texts);
         }
 

@@ -82,7 +82,8 @@ public class CurrencyService : IRatesService
     /// <summary>Budget effectif (modifiable par les tests).</summary>
     internal TimeSpan NetworkBudget { get; set; } = DefaultNetworkBudget;
 
-    // Mode démo (DemoRateProvider) : taux gardés en mémoire, le fichier de cache n'est jamais écrit.
+    // Mode démo (DemoRateProvider) : taux gardés en mémoire ; le fichier de cache n'est ni lu ni écrit
+    // (un vrai cache plus récent masquerait les taux figés et leur date, et la démo ne doit pas l'écraser).
     private readonly bool _isDemo;
 
     public CurrencyService() : this(PathHelper.GetCachePath())
@@ -106,7 +107,7 @@ public class CurrencyService : IRatesService
 
     /// <summary>
     /// Fournisseur de taux injecté (tests unitaires, mode démo). Avec <see cref="DemoRateProvider"/>,
-    /// le fichier de cache est lu mais jamais écrit : la démo ne peut pas écraser le vrai rates_all.json.
+    /// le fichier de cache n'est ni lu ni écrit : taux et dates viennent de la démo, le vrai rates_all.json est intact.
     /// </summary>
     internal CurrencyService(
         string cacheFilePath,
@@ -267,6 +268,7 @@ public class CurrencyService : IRatesService
 
     private void LoadGlobalCache()
     {
+        if (_isDemo) return; // démo : taux figés en mémoire uniquement (voir _isDemo)
         lock (_reloadLock)
         {
             long stamp = GetCacheFileStampTicks();
@@ -311,6 +313,7 @@ public class CurrencyService : IRatesService
     /// </summary>
     private void ReloadCacheIfFileChanged()
     {
+        if (_isDemo) return;
         if (GetCacheFileStampTicks() == Interlocked.Read(ref _cacheFileStampTicks)) return;
         LoadGlobalCache();
     }
@@ -470,7 +473,8 @@ public class CurrencyService : IRatesService
         // Nouveau dictionnaire construit à part, puis publié atomiquement.
         var newCache = new GlobalCache
         {
-            LastUpdate = UtcNow,
+            // Démo : heure de récupération figée du fournisseur (« synced 2 min ago » reproductible).
+            LastUpdate = _isDemo ? NormalizeToUtc(snapshot.FetchedAtUtc) : UtcNow,
             RatesDate = snapshot.RatesDate,
             Source = SanitizeSource(snapshot.Source)
         };

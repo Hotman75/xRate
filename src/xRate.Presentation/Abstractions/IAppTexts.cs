@@ -1,5 +1,6 @@
 using xRate.Core.Charting;
 using xRate.Core.History;
+using xRate.Core.Settings;
 using xRate.Core.Text;
 
 namespace xRate.Presentation.Abstractions;
@@ -122,4 +123,74 @@ public interface IAppTexts
 
     /// <summary>"History unavailable" (chart card empty state: no series for the pair).</summary>
     string HistoryUnavailable { get; }
+
+    // ---------- Compact, raccourci, zone de notification (phase 4) ----------
+
+    /// <summary>"Compact mode" (main title bar button, tray menu item).</summary>
+    string CompactMode { get; }
+
+    /// <summary>"Pin on top" (compact window pin button, while not pinned).</summary>
+    string CompactPinOnTop { get; }
+
+    /// <summary>"Unpin" (compact window pin button, while pinned).</summary>
+    string CompactUnpin { get; }
+
+    /// <summary>"Expand" (compact window button, back to the main window).</summary>
+    string CompactExpand { get; }
+
+    /// <summary>"Close" (compact window close button).</summary>
+    string CompactClose { get; }
+
+    /// <summary>"Open xRate" (tray menu).</summary>
+    string TrayOpen { get; }
+
+    /// <summary>"Quit xRate" (tray menu).</summary>
+    string TrayQuit { get; }
+
+    /// <summary>"xRate" (tray icon tooltip).</summary>
+    string TrayToolTip { get; }
+
+    /// <summary>"Shortcut active" (hotkey status: registered).</summary>
+    string HotkeyStatusRegistered { get; }
+
+    /// <summary>"Shortcut in use by another app" (hotkey status: conflict).</summary>
+    string HotkeyStatusConflict { get; }
+
+    /// <summary>"Couldn't register shortcut" (hotkey status: failure).</summary>
+    string HotkeyStatusFailed { get; }
+
+    /// <summary>"Off" (hotkey status: disabled).</summary>
+    string HotkeyStatusOff { get; }
+
+    /// <summary>"Ctrl" / "Alt" / "Shift" / "Win" (name of a single modifier key; empty for None or a combination).</summary>
+    string ModifierKeyName(HotkeyModifiers modifier);
+
+    // ---------- Accueil et demande de note (phase 5) ----------
+
+    /// <summary>"Welcome to xRate" (welcome dialog title).</summary>
+    string WelcomeTitle { get; }
+
+    /// <summary>Welcome dialog text, under <see cref="WelcomeTitle"/>.</summary>
+    string WelcomeMessage { get; }
+
+    /// <summary>"Keep xRate in the notification area" (welcome dialog option, StayInTray).</summary>
+    string WelcomeStayInTray { get; }
+
+    /// <summary>"Get started" (welcome dialog primary button, Complete).</summary>
+    string WelcomeGetStarted { get; }
+
+    /// <summary>"Skip" (welcome dialog secondary button).</summary>
+    string WelcomeSkip { get; }
+
+    /// <summary>"Enjoying xRate?" (rating prompt title).</summary>
+    string RatingTitle { get; }
+
+    /// <summary>Rating prompt text, under <see cref="RatingTitle"/>.</summary>
+    string RatingMessage { get; }
+
+    /// <summary>"Rate now" (rating prompt button).</summary>
+    string RatingRateNow { get; }
+
+    /// <summary>"Later" (rating prompt button).</summary>
+    string RatingLater { get; }
 }
