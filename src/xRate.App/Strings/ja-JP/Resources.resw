@@ -255,7 +255,8 @@
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨を追加</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>通貨を追加</value></data>
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入り</value></data>
-  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>グローバル ショートカット</value></data>
+  <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>グローバル ショートカット</value></data>
+  <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>クリップボードを変換するショートカット</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>クリックしてから新しいショートカットを押してください</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>ショートカットを押してください…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>スパークラインを表示</value></data>
@@ -275,7 +276,7 @@
   <data name="SettingsPanel_AccentBrand.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ブランドの青のアクセント</value></data>
   <data name="SettingsPanel_AccentBrand.Content" xml:space="preserve"><value>ブランドの青</value></data>
   <data name="SettingsPanel_AccentWindows.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Windows のアクセント</value></data>
-  <data name="SettingsPanel_AccentWindows.Content" xml:space="preserve"><value>Windows のアクセント</value></data>
+  <data name="SettingsPanel_AccentWindows.Content" xml:space="preserve"><value>Windows</value></data>
   <data name="SettingsPanel_HotkeyHeader.Text" xml:space="preserve"><value>グローバル ショートカット</value></data>
   <data name="SettingsPanel_HotkeyToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>グローバル ショートカットを有効にする</value></data>
   <data name="SettingsPanel_HotkeyResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ショートカットを Ctrl + Alt + X にリセット</value></data>

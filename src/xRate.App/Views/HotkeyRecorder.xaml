@@ -40,7 +40,7 @@
             HorizontalContentAlignment="Left"
             AutomationProperties.AutomationId="HotkeyRecorder"
             AutomationProperties.HelpText="{x:Bind Text, Mode=OneWay}"
-            AutomationProperties.Name="Global shortcut"
+            AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}"
             Click="OnRecordClick"
             LostFocus="OnRecordLostFocus"
             PreviewKeyDown="OnRecordPreviewKeyDown"

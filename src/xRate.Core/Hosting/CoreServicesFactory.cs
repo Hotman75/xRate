@@ -45,6 +45,9 @@ public static class CoreServicesFactory
         ArgumentNullException.ThrowIfNull(paths);
 
         bool demo = options.DemoMode;
+        // Phase 9: demo options (null = fixed seed); never read outside the demo mode.
+        DemoProfile? profile = demo ? options.DemoProfile : null;
+        bool samples = profile is { IncludeSamples: true };
         TimeProvider time = options.TimeProvider ?? (demo ? DemoRateProvider.Clock : TimeProvider.System);
         Func<bool>? online = demo ? (isInternetAvailable ?? AlwaysOnline) : isInternetAvailable;
 
@@ -57,13 +60,14 @@ public static class CoreServicesFactory
         IRateProvider provider = rateProvider ?? (demo ? new DemoRateProvider() : CreateDefaultProvider(online, time));
         var rates = new CurrencyService(paths.RatesCache, provider, online, time);
         var history = new HistoryService(provider, new HistoryStore(paths.HistoryDirectory), time);
-        var alerts = new AlertStore(paths.Alerts);
+        //    Phase 9, demo --samples: sample alerts in memory (no alerts.json read or written).
+        IAlertStore alerts = samples ? new DemoAlertStore(DemoSampleData.CreateAlerts(profile!)) : new AlertStore(paths.Alerts);
         var alertChecker = new AlertChecker(alerts, (b, q, ct) => FetchRatesAsync(provider, b, q, ct), time);
 
         // 3. Preferences last: first read (migration from settings.json v1) with the catalog wired.
         //    Demo: deterministic seed kept in memory (no preferences.json read or written).
         IPreferencesService preferences = demo
-            ? new InMemoryPreferencesService(DemoPreferencesSeed.Create(onboardingCompleted: !options.DemoShowsWelcome))
+            ? new InMemoryPreferencesService(DemoPreferencesSeed.Create(onboardingCompleted: !options.DemoShowsWelcome, profile))
             : new PreferencesService(paths.Preferences, paths.LegacySettings, time);
         _ = preferences.Current;
         // Phase 7: writes by the other process (app <-> Command Palette extension) are reloaded at once and raise
@@ -91,7 +95,7 @@ public static class CoreServicesFactory
         IHistoricalRates historicalRates = new HistoricalRateService(provider, time);
         IHistoryRangeService historyRange = new HistoryRangeService(provider, time);
         IConversionHistory conversionHistory = demo
-            ? new InMemoryConversionHistory()
+            ? (samples ? DemoSampleData.CreateConversionHistory(profile!) : new InMemoryConversionHistory())
             : new ConversionHistoryStore(ConversionsPath(paths), () => preferences.Current.KeepConversionHistory);
         ISettingsBackup backup = new SettingsBackup();
 

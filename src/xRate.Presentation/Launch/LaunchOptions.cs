@@ -1,3 +1,4 @@
+using xRate.Core.Hosting;
 using xRate.Core.Settings;
 
 namespace xRate.Presentation.Launch;
@@ -13,4 +14,11 @@ public sealed record LaunchOptions(bool Demo, string? Language, AppTheme? Theme,
 {
     /// <summary>Lancement normal.</summary>
     public static LaunchOptions Default { get; } = new(false, null, null, null, null, DemoScreen.Main);
+
+    /// <summary>
+    /// Phase 9: demo profile of <c>--source</c>, <c>--amount</c>, <c>--favorites</c>, <c>--selected</c>, <c>--range</c>
+    /// and <c>--samples</c> (values already validated, PHASE9.md §12.1). Null outside the demo and when none of these
+    /// options is given (the demo then keeps its fixed seed).
+    /// </summary>
+    public DemoProfile? Profile { get; init; }
 }

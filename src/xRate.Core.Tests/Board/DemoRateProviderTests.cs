@@ -36,6 +36,27 @@ public class DemoRateProviderTests
         Assert.Equal(0.8350 / 1.0969, snapshot.Rates["GBP"], Tolerance);
     }
 
+    /// <summary>PHASE9 T0.4 : profils de démo ja/pt-BR/zh (source JPY, BRL, CNY) servis par taux croisés via l'euro.</summary>
+    [Theory]
+    [InlineData("JPY", 164.2496)]
+    [InlineData("BRL", 6.1450)]
+    [InlineData("CNY", 7.8810)]
+    public async Task GetLatest_NonEuroBase_CrossRatesForAllDemoCurrencies(string code, double eurRate)
+    {
+        var @base = CurrencyCode.Parse(code);
+        var snapshot = (await Demo.GetLatestAsync(@base, null, Ct))!;
+
+        Assert.Equal(@base, snapshot.Base);
+        Assert.Equal(27, snapshot.Rates.Count);
+        Assert.Equal(1 / eurRate, snapshot.Rates["EUR"], Tolerance);
+        Assert.Equal(1.0969 / eurRate, snapshot.Rates["USD"], Tolerance);
+        Assert.All(snapshot.Rates.Values, r => Assert.True(r > 0 && double.IsFinite(r)));
+
+        var to = DemoRateProvider.RatesDate;
+        var series = (await Demo.GetSeriesAsync(@base, Usd, to.AddYears(-1), to, SeriesGrouping.Week, Ct))!;
+        Assert.Equal(1.0969 / eurRate, series.Points[^1].Rate, Tolerance);
+    }
+
     [Fact]
     public async Task GetLatest_UnknownBase_Null()
     {

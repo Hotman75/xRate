@@ -116,10 +116,10 @@
                         x:Name="PairTextBlock"
                         Style="{StaticResource ChartPairTextStyle}"
                         Text="{x:Bind ViewModel.PairText, Mode=OneWay}" />
-                    <StackPanel
+                    <!-- La pastille passe sous le taux plutôt que d'être coupée quand la place manque (« ▼ -4.06% » en ja). -->
+                    <controls:WrapRowPanel
                         Margin="0,2,0,0"
-                        Orientation="Horizontal"
-                        Spacing="8">
+                        Spacing="6">
                         <TextBlock
                             x:Name="RateTextBlock"
                             VerticalAlignment="Center"
@@ -130,7 +130,7 @@
                             Direction="{x:Bind local:ChartCard.DirectionOf(ViewModel.Trend), Mode=OneWay}"
                             Text="{x:Bind ViewModel.TrendText, Mode=OneWay}"
                             Visibility="{x:Bind local:ChartCard.VisibleIfText(ViewModel.TrendText), Mode=OneWay}" />
-                    </StackPanel>
+                    </controls:WrapRowPanel>
                 </StackPanel>
 
                 <!-- Phase 7b : segment « Custom » (plage libre) si le ViewModel la propose ; éditeur ouvert par le code-behind. -->
@@ -200,7 +200,7 @@
 
             <!--
                 Phase 7b (§2.6) : légende 12 px Low / High / Avg (série complète, calculée par le ViewModel) et « Export CSV » (E896,
-                masqué en démo), « Saved » après un export. Affichée avec la courbe ; une colonne par valeur (retour à la ligne à 360 px).
+                masqué en démo), « Saved » après un export. Affichée avec la courbe ; une colonne par valeur, Low / High sur deux lignes (valeur, date).
             -->
             <Grid
                 x:Name="LegendRow"
@@ -214,30 +214,42 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <!--
+                    Low / High sur deux lignes (valeur, puis date entière en dessous) : une date ne se coupe jamais,
+                    quelles que soient la langue et la plage. Chaque ligne est tronquée par « … » au pire.
+                    Le nom accessible garde le texte sur une ligne (« Low 1.0712 · Mar 3 »).
+                -->
                 <TextBlock
                     x:Name="LowLabel"
                     Grid.Column="0"
-                    VerticalAlignment="Center"
+                    VerticalAlignment="Top"
                     AutomationProperties.AutomationId="ChartLow"
+                    AutomationProperties.Name="{x:Bind ViewModel.LowText, Mode=OneWay}"
                     Style="{StaticResource StatusTextStyle}"
-                    Text="{x:Bind ViewModel.LowText, Mode=OneWay}"
-                    TextWrapping="Wrap" />
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="NoWrap">
+                    <Run Text="{x:Bind ViewModel.LowValueText, Mode=OneWay}" /><LineBreak /><Run Text="{x:Bind ViewModel.LowDateText, Mode=OneWay}" />
+                </TextBlock>
                 <TextBlock
                     x:Name="HighLabel"
                     Grid.Column="1"
-                    VerticalAlignment="Center"
+                    VerticalAlignment="Top"
                     AutomationProperties.AutomationId="ChartHigh"
+                    AutomationProperties.Name="{x:Bind ViewModel.HighText, Mode=OneWay}"
                     Style="{StaticResource StatusTextStyle}"
-                    Text="{x:Bind ViewModel.HighText, Mode=OneWay}"
-                    TextWrapping="Wrap" />
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="NoWrap">
+                    <Run Text="{x:Bind ViewModel.HighValueText, Mode=OneWay}" /><LineBreak /><Run Text="{x:Bind ViewModel.HighDateText, Mode=OneWay}" />
+                </TextBlock>
                 <TextBlock
                     x:Name="AverageLabel"
                     Grid.Column="2"
-                    VerticalAlignment="Center"
+                    VerticalAlignment="Top"
                     AutomationProperties.AutomationId="ChartAverage"
                     Style="{StaticResource StatusTextStyle}"
                     Text="{x:Bind ViewModel.AverageText, Mode=OneWay}"
-                    TextWrapping="Wrap" />
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="NoWrap" />
                 <StackPanel
                     Grid.Column="3"
                     VerticalAlignment="Center"

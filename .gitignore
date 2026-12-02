@@ -416,3 +416,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Captures Store brutes automatiques
+docs/store/screenshots/_raw/

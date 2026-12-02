@@ -14,7 +14,8 @@ namespace xRate.Presentation.ViewModels;
 /// <list type="bullet">
 /// <item>« Low 1.0712 · Mar 3 », « High 1.0931 · Mar 21 », « Avg 1.0820 »: <see cref="SeriesStatistics"/> of the
 /// complete series (<see cref="HistoryDetail.Full"/>, before downsampling); without range service (constructor
-/// before phase 7b), of the series shown.</item>
+/// before phase 7b), of the series shown. The legend shows each value on two lines (<see cref="LowValueText"/> /
+/// <see cref="LowDateText"/>) so that a date never splits; the one-line texts stay for accessible names.</item>
 /// <item>« Export CSV »: complete series, <see cref="SeriesCsvWriter"/>, "xRate_EUR-USD_2024-01-01_2024-03-01.csv";
 /// « Saved » for <see cref="CopyFeedbackViewModel.VisibleFor"/>. Unavailable in demo mode.</item>
 /// </list>
@@ -43,6 +44,22 @@ public sealed partial class ChartViewModel
     /// <summary>"Avg 1.0820"; empty without statistics.</summary>
     [ObservableProperty]
     public partial string AverageText { get; private set; } = string.Empty;
+
+    /// <summary>First line of the « Low » legend: "Low 1.0712"; empty without statistics.</summary>
+    [ObservableProperty]
+    public partial string LowValueText { get; private set; } = string.Empty;
+
+    /// <summary>Second line of the « Low » legend: "Mar 3" (whole date, never split); empty without statistics.</summary>
+    [ObservableProperty]
+    public partial string LowDateText { get; private set; } = string.Empty;
+
+    /// <summary>First line of the « High » legend: "High 1.0931"; empty without statistics.</summary>
+    [ObservableProperty]
+    public partial string HighValueText { get; private set; } = string.Empty;
+
+    /// <summary>Second line of the « High » legend: "Mar 21" (whole date, never split); empty without statistics.</summary>
+    [ObservableProperty]
+    public partial string HighDateText { get; private set; } = string.Empty;
 
     /// <summary>The legend has values.</summary>
     public bool HasStatistics => Statistics is not null;
@@ -170,12 +187,19 @@ public sealed partial class ChartViewModel
         if (stats is null)
         {
             LowText = HighText = AverageText = string.Empty;
+            LowValueText = LowDateText = HighValueText = HighDateText = string.Empty;
             return;
         }
 
         var culture = UserCulture.Current;
-        LowText = $"{_texts.ChartLow} {ChartTextFormatter.Rate(stats.Min.Rate, culture)}{ConversionTexts.Separator}{ChartTextFormatter.HoverDate(stats.Min.Date, _seriesRange, culture)}";
-        HighText = $"{_texts.ChartHigh} {ChartTextFormatter.Rate(stats.Max.Rate, culture)}{ConversionTexts.Separator}{ChartTextFormatter.HoverDate(stats.Max.Date, _seriesRange, culture)}";
+        LowValueText = $"{_texts.ChartLow} {ChartTextFormatter.Rate(stats.Min.Rate, culture)}";
+        LowDateText = ChartTextFormatter.HoverDate(stats.Min.Date, _seriesRange, culture);
+        HighValueText = $"{_texts.ChartHigh} {ChartTextFormatter.Rate(stats.Max.Rate, culture)}";
+        HighDateText = ChartTextFormatter.HoverDate(stats.Max.Date, _seriesRange, culture);
+        // Accessible names only (the legend shows LowValueText / LowDateText in NoWrap runs): plain text, no
+        // invisible joiners that a screen reader could spell out.
+        LowText = $"{LowValueText}{ConversionTexts.Separator}{LowDateText}";
+        HighText = $"{HighValueText}{ConversionTexts.Separator}{HighDateText}";
         AverageText = $"{_texts.ChartAverage} {ChartTextFormatter.Rate(stats.Average, culture)}";
     }
 

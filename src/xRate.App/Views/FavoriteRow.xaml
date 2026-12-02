@@ -54,12 +54,17 @@
             Code="{x:Bind ViewModel.Code.Value}"
             Diameter="32" />
 
-        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <!-- Marge droite : le nom (tronqué par « … ») ne touche jamais la mini-courbe (« Dólar estadounidense »). -->
+        <StackPanel
+            Grid.Column="1"
+            Margin="0,0,8,0"
+            VerticalAlignment="Center">
             <TextBlock Style="{StaticResource RowCodeTextStyle}" Text="{x:Bind ViewModel.Code.Value}" />
             <TextBlock
                 MaxLines="1"
                 Style="{StaticResource RowNameTextStyle}"
-                Text="{x:Bind ViewModel.Currency.Name, Mode=OneWay}" />
+                Text="{x:Bind ViewModel.Currency.Name, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis" />
         </StackPanel>
 
         <controls:Sparkline

@@ -50,6 +50,7 @@ public partial class App : Application
             {
                 DemoMode = _launch.Demo,
                 DemoShowsWelcome = _launch.Demo && _launch.Screen == DemoScreen.Welcome,
+                DemoProfile = DemoProfileInUserCulture(_launch),
                 WidgetTexts = textSet.Widget,
             },
             Texts = texts,
@@ -125,6 +126,17 @@ public partial class App : Application
         if (isInitial && !request.HasPair) return;
 
         _windows.OpenPair(request);
+    }
+
+    /// <summary>
+    /// Phase 9 demo profile (<c>--source</c>, <c>--amount</c>…), null outside the demo or without these options (fixed
+    /// seed). The amount goes back to the source card as the board would write it (user culture, no grouping), so that
+    /// "12.5" is never read with another meaning of '.'.
+    /// </summary>
+    private static DemoProfile? DemoProfileInUserCulture(LaunchOptions launch)
+    {
+        if (!launch.Demo || launch.Profile is not { } profile) return null;
+        return profile.WithAmountText(AmountFormatter.FormatEditable(profile.Amount, UserCulture.Current));
     }
 
     /// <summary>Demo <c>--theme</c>: written to the in-memory demo preferences before the windows read them.</summary>

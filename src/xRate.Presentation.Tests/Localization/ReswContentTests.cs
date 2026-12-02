@@ -94,6 +94,25 @@ public class ReswContentTests
         Assert.True(identical.Count == 0, $"{surface}/{tag} : identiques à l'anglais [{string.Join(", ", identical)}]");
     }
 
+    /// <summary>3c. Les espaces de tête et de fin significatifs d'en-US (séparateur « · ») sont conservés.</summary>
+    [Theory]
+    [MemberData(nameof(Matrix))]
+    public void SignificantEdgeSpaces_MatchEnglish(string surface, string tag)
+    {
+        var english = ReswSurfaces.Load(surface, DeliveredLanguages.English);
+        var actual = ReswSurfaces.Load(surface, tag);
+
+        var problems = actual.Entries
+            .Where(e => english.ByKey.TryGetValue(e.Key, out var reference)
+                && (reference.Value.StartsWith(' ') != e.Value.StartsWith(' ')
+                    || reference.Value.EndsWith(' ') != e.Value.EndsWith(' ')))
+            .Select(e => e.Key)
+            .Order()
+            .ToList();
+
+        Assert.True(problems.Count == 0, $"{surface}/{tag} : espaces de tête ou de fin différents de l'anglais [{string.Join(", ", problems)}]");
+    }
+
     public static TheoryData<string, string> Matrix() => ReswSurfaces.Matrix();
 
     public static TheoryData<string, string> TranslatedMatrix() => ReswSurfaces.TranslatedMatrix();

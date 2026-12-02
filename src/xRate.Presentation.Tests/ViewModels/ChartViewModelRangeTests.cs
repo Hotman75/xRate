@@ -172,6 +172,13 @@ public sealed class ChartViewModelRangeTests : IDisposable
         Assert.StartsWith("Low 1.0712 · ", vm.LowText, StringComparison.Ordinal);
         Assert.StartsWith("High 1.0931 · ", vm.HighText, StringComparison.Ordinal);
         Assert.Equal("Avg 1.082", vm.AverageText[..9]);
+        Assert.Equal("Low 1.0712", vm.LowValueText);
+        Assert.Equal("High 1.0931", vm.HighValueText);
+        Assert.NotEmpty(vm.LowDateText);
+        Assert.EndsWith(vm.HighDateText, vm.HighText, StringComparison.Ordinal);
+        Assert.Equal($"{vm.LowValueText} · {vm.LowDateText}", vm.LowText);
+        Assert.DoesNotContain('⁠', vm.LowText);
+        Assert.DoesNotContain('⁠', vm.HighText);
         Assert.Contains("EUR/USD/2026-10-30/2026-11-30/Full", _ranges.Calls);
     }
 
@@ -197,6 +204,10 @@ public sealed class ChartViewModelRangeTests : IDisposable
 
         Assert.False(vm.HasStatistics);
         Assert.Empty(vm.LowText);
+        Assert.Empty(vm.LowValueText);
+        Assert.Empty(vm.LowDateText);
+        Assert.Empty(vm.HighValueText);
+        Assert.Empty(vm.HighDateText);
     }
 
     [Fact]

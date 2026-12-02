@@ -268,7 +268,8 @@
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add currency</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>Add currency</value></data>
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favorites</value></data>
-  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Global shortcut</value></data>
+  <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Global shortcut</value></data>
+  <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Convert clipboard shortcut</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Click, then press a new shortcut</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Press a shortcut…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Show sparklines</value></data>

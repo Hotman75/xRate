@@ -268,7 +268,8 @@
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Agregar moneda</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>Agregar moneda</value></data>
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favoritos</value></data>
-  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Método abreviado global</value></data>
+  <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Método abreviado global</value></data>
+  <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Método abreviado para convertir el portapapeles</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Haz clic y presiona un método abreviado nuevo</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Presiona un método abreviado…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mostrar minigráficos</value></data>

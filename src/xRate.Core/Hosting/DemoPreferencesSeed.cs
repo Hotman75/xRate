@@ -27,17 +27,24 @@ public static class DemoPreferencesSeed
     /// <paramref name="onboardingCompleted"/> false: the welcome dialog is shown (welcome screenshot).
     /// The rating prompt is never requested (no conversion counted).
     /// </summary>
-    public static AppPreferences Create(bool onboardingCompleted = true) => new()
+    public static AppPreferences Create(bool onboardingCompleted = true) => Create(onboardingCompleted, profile: null);
+
+    /// <summary>
+    /// Phase 9: same seed with the values of a demo <paramref name="profile"/> (source, amount, favorites, selected
+    /// favorite, chart range), already validated by <see cref="DemoProfile.Create"/>. Null = the fixed seed above,
+    /// strictly identical to <see cref="Create(bool)"/>.
+    /// </summary>
+    public static AppPreferences Create(bool onboardingCompleted, DemoProfile? profile) => new()
     {
         SchemaVersion = AppPreferences.CurrentSchemaVersion,
-        SourceCurrency = SourceCurrency,
-        Favorites = [.. Favorites],
-        SelectedFavorite = SelectedFavorite,
-        LastAmountText = AmountText,
+        SourceCurrency = profile?.SourceCurrency ?? SourceCurrency,
+        Favorites = profile is null ? [.. Favorites] : [.. profile.Favorites],
+        SelectedFavorite = profile?.SelectedFavorite ?? SelectedFavorite,
+        LastAmountText = profile?.AmountText ?? AmountText,
         ShowSparklines = true,
         ShowHistoryChart = true,
         IsChartExpanded = true,
-        ChartRange = HistoryRange.Month,
+        ChartRange = profile?.ChartRange ?? HistoryRange.Month,
         Theme = AppTheme.System,
         UseWindowsAccent = false,
         MainPlacement = null,

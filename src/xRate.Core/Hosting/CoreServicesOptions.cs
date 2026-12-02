@@ -18,6 +18,14 @@ public sealed record CoreServicesOptions
     public bool DemoShowsWelcome { get; init; }
 
     /// <summary>
+    /// Phase 9, demo mode only: profile of the demo options (<c>--source</c>, <c>--amount</c>, <c>--favorites</c>,
+    /// <c>--selected</c>, <c>--range</c>, <c>--samples</c>) applied to the seeded preferences; with
+    /// <see cref="DemoProfile.IncludeSamples"/>, sample alerts and conversions in memory (<see cref="DemoSampleData"/>).
+    /// Null = the fixed seed, behavior unchanged. Ignored outside the demo mode.
+    /// </summary>
+    public DemoProfile? DemoProfile { get; init; }
+
+    /// <summary>
     /// Clock shared by the services; null = <see cref="TimeProvider.System"/>
     /// (<see cref="Rates.DemoRateProvider.Clock"/> in demo mode).
     /// </summary>

@@ -27,7 +27,7 @@
   <data name="SyncSynced" xml:space="preserve"><value>sincronizado {0}</value></data>
   <data name="SyncOffline" xml:space="preserve"><value>Offline</value></data>
   <data name="SyncUpdateFailed" xml:space="preserve"><value>Falha na atualização</value></data>
-  <data name="SyncSeparator" xml:space="preserve"><value> ·</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
   <data name="SyncSyncedCapitalized" xml:space="preserve"><value>Sincronizado {0}</value></data>
   <data name="SyncLastSync" xml:space="preserve"><value>última sincronização {0}</value></data>
   <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>Última sincronização {0}</value></data>

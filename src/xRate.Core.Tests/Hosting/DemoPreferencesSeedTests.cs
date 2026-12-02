@@ -1,3 +1,4 @@
+using xRate.Core.History;
 using xRate.Core.Hosting;
 using xRate.Core.Settings;
 
@@ -59,5 +60,60 @@ public sealed class DemoPreferencesSeedTests
     public void Create_DefaultIsOnboardingCompleted()
     {
         Assert.True(DemoPreferencesSeed.Create().Onboarding.Completed);
+    }
+
+    // ---------- Phase 9 : profil de démo ----------
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Create_NullProfile_IsStrictlyTheSeed(bool completed)
+    {
+        AssertSamePreferences(DemoPreferencesSeed.Create(completed), DemoPreferencesSeed.Create(completed, profile: null));
+    }
+
+    [Fact]
+    public void Create_DefaultProfile_IsTheSeed()
+    {
+        AssertSamePreferences(DemoPreferencesSeed.Create(), DemoPreferencesSeed.Create(true, DemoProfile.Default));
+    }
+
+    [Fact]
+    public void Create_Profile_AppliesItsValues()
+    {
+        var profile = DemoProfile.Create("JPY", 100000, ["USD", "EUR", "CNY"], "EUR", HistoryRange.Year);
+
+        var p = DemoPreferencesSeed.Create(false, profile);
+
+        Assert.Equal("JPY", p.SourceCurrency);
+        Assert.Equal("100000", p.LastAmountText);
+        Assert.Equal(["USD", "EUR", "CNY"], p.Favorites);
+        Assert.Equal("EUR", p.SelectedFavorite);
+        Assert.Equal(HistoryRange.Year, p.ChartRange);
+        Assert.False(p.Onboarding.Completed);
+        Assert.NotSame(profile.Favorites, p.Favorites);
+        // Le reste de la graine est inchangé.
+        Assert.Equal(AppTheme.System, p.Theme);
+        Assert.True(p.ShowHistoryChart);
+        Assert.Equal(0, p.Rating.ConversionCount);
+    }
+
+    private static void AssertSamePreferences(AppPreferences expected, AppPreferences actual)
+    {
+        Assert.Equal(expected.SchemaVersion, actual.SchemaVersion);
+        Assert.Equal(expected.SourceCurrency, actual.SourceCurrency);
+        Assert.Equal(expected.Favorites, actual.Favorites);
+        Assert.Equal(expected.SelectedFavorite, actual.SelectedFavorite);
+        Assert.Equal(expected.LastAmountText, actual.LastAmountText);
+        Assert.Equal(expected.ShowSparklines, actual.ShowSparklines);
+        Assert.Equal(expected.ShowHistoryChart, actual.ShowHistoryChart);
+        Assert.Equal(expected.IsChartExpanded, actual.IsChartExpanded);
+        Assert.Equal(expected.ChartRange, actual.ChartRange);
+        Assert.Equal(expected.Theme, actual.Theme);
+        Assert.Equal(expected.UseWindowsAccent, actual.UseWindowsAccent);
+        Assert.Equal(expected.LanguageOverride, actual.LanguageOverride);
+        Assert.Equal(expected.StayInTray, actual.StayInTray);
+        Assert.Equal(expected.Onboarding.Completed, actual.Onboarding.Completed);
+        Assert.Equal(expected.Rating.ConversionCount, actual.Rating.ConversionCount);
     }
 }

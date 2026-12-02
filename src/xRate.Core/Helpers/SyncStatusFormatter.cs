@@ -77,6 +77,13 @@ public static class SyncStatusFormatter
             : Regex.Replace(shortDate, @"[^dM]*y+", "");
 
         pattern = pattern.Trim();
+
+        // German writes day/month with a trailing dot ("29.11."): the dot after the month is the ordinal mark.
+        if (culture.TwoLetterISOLanguageName == "de" && pattern.EndsWith("MM", StringComparison.Ordinal) && shortDate.Contains('.'))
+        {
+            pattern += ".";
+        }
+
         return pattern.Contains('d') && pattern.Contains('M') ? pattern : culture.DateTimeFormat.MonthDayPattern;
     }
 

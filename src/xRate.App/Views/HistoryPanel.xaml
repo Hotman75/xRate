@@ -84,10 +84,13 @@
                                             FontWeight="SemiBold"
                                             Text="{x:Bind Title}"
                                             TextTrimming="CharacterEllipsis" />
+                                        <!-- Détails sur 2 lignes au plus (« taux du 29 mai 2026 », frais) avant « … ». -->
                                         <TextBlock
+                                            MaxLines="2"
                                             Style="{StaticResource StatusTextStyle}"
                                             Text="{x:Bind Details}"
-                                            TextTrimming="CharacterEllipsis" />
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Button>
                                 <Button

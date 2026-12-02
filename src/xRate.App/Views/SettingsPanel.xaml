@@ -150,6 +150,8 @@
                 </Grid.ColumnDefinitions>
                 <local:HotkeyRecorder
                     x:Name="HotkeyRecorderControl"
+                    x:Uid="SettingsPanel_HotkeyRecorder"
+                    AccessibleName="Global shortcut"
                     Grid.Column="0"
                     HasError="{x:Bind ViewModel.HasHotkeyProblem, Mode=OneWay, FallbackValue=False}"
                     HotkeyRecorded="OnHotkeyRecorded"

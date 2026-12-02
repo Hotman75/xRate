@@ -29,6 +29,10 @@ public sealed partial class HotkeyRecorder : UserControl
         nameof(HasError), typeof(bool), typeof(HotkeyRecorder),
         new PropertyMetadata(false, (d, _) => ((HotkeyRecorder)d).UpdateErrorState()));
 
+    /// <summary>Identifies the <see cref="AccessibleName"/> dependency property.</summary>
+    public static readonly DependencyProperty AccessibleNameProperty = DependencyProperty.Register(
+        nameof(AccessibleName), typeof(string), typeof(HotkeyRecorder), new PropertyMetadata(string.Empty));
+
     private bool _isRecording;
 
     public HotkeyRecorder()
@@ -50,6 +54,9 @@ public sealed partial class HotkeyRecorder : UserControl
 
     /// <summary>Shortcut shown when not listening.</summary>
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+
+    /// <summary>Name announced by screen readers (set by the owner, localized through x:Uid).</summary>
+    public string AccessibleName { get => (string)GetValue(AccessibleNameProperty); set => SetValue(AccessibleNameProperty, value); }
 
     /// <summary>Error state (red outline and icon).</summary>
     public bool HasError { get => (bool)GetValue(HasErrorProperty); set => SetValue(HasErrorProperty, value); }

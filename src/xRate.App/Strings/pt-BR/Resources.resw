@@ -185,7 +185,7 @@
   <data name="SyncNoRatesOffline" xml:space="preserve"><value>Nenhuma taxa disponível offline</value></data>
   <data name="SyncOffline" xml:space="preserve"><value>Offline</value></data>
   <data name="SyncUpdateFailed" xml:space="preserve"><value>Falha na atualização</value></data>
-  <data name="SyncSeparator" xml:space="preserve"><value> ·</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
   <data name="Manifest_AppDescription" xml:space="preserve"><value>Conversor de moedas rápido</value></data>
   <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>Taxas do xRate</value></data>
   <data name="Manifest_WidgetDescription" xml:space="preserve"><value>Suas taxas de câmbio favoritas com tendência de 7 dias</value></data>
@@ -255,7 +255,8 @@
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Adicionar moeda</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>Adicionar moeda</value></data>
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favoritos</value></data>
-  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Atalho global</value></data>
+  <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Atalho global</value></data>
+  <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Atalho para converter a Área de Transferência</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Clique e pressione um novo atalho</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Pressione um atalho…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mostrar minigráficos</value></data>

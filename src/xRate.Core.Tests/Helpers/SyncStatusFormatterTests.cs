@@ -76,7 +76,7 @@ public class SyncStatusFormatterTests
     [InlineData("fr-FR", "dd/MM")]
     [InlineData("en-US", "M/d")]
     [InlineData("ja-JP", "MM/dd")]
-    [InlineData("de-DE", "dd.MM")]
+    [InlineData("de-DE", "dd.MM.")]
     public void DayMonthPattern_RemovesYearFromShortDate(string cultureName, string expected)
     {
         Assert.Equal(expected, SyncStatusFormatter.DayMonthPattern(CultureInfo.GetCultureInfo(cultureName)));

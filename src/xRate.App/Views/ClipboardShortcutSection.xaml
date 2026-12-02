@@ -32,6 +32,8 @@
             </Grid.ColumnDefinitions>
             <local:HotkeyRecorder
                 x:Name="ClipboardRecorder"
+                x:Uid="ClipboardShortcutSection_Recorder"
+                AccessibleName="Convert clipboard shortcut"
                 Grid.Column="0"
                 HasError="{x:Bind ViewModel.HasClipboardHotkeyProblem, Mode=OneWay, FallbackValue=False}"
                 HotkeyRecorded="OnHotkeyRecorded"

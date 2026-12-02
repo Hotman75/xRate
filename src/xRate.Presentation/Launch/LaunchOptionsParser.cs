@@ -1,4 +1,6 @@
 using System.Globalization;
+using xRate.Core.History;
+using xRate.Core.Hosting;
 using xRate.Core.Settings;
 
 namespace xRate.Presentation.Launch;
@@ -8,6 +10,9 @@ namespace xRate.Presentation.Launch;
 /// <list type="bullet">
 /// <item><c>--demo</c> : mode démo ; <c>--lang=fr</c> ; <c>--theme=light|dark|system</c> ;
 /// <c>--size=440x744</c> (largeur x hauteur) ; <c>--screen=main|compact|welcome</c>.</item>
+/// <item>Phase 9, profil de démo (PHASE9.md §12.1) : <c>--source=USD</c> ; <c>--amount=1250</c> ; <c>--favorites=EUR,GBP</c> ;
+/// <c>--selected=EUR</c> ; <c>--range=week|month|year|5y</c> ; <c>--samples</c> (drapeau). Ignorées hors démo
+/// (<see cref="LaunchOptions.Profile"/> null) ; valeur invalide : graine de démo pour cette option (<see cref="DemoProfile.Create"/>).</item>
 /// <item>Préfixe <c>--</c> ou <c>-</c>, casse indifférente ; arguments inconnus ou valeurs invalides ignorés.</item>
 /// <item>XRATE_DEMO : « 1 » / « true » active la démo ; tout autre contenu non vide (« --lang=ja --size=440x744 »,
 /// même format) l'active aussi et fournit ses options. « 0 » / « false » / vide : aucun effet.
@@ -112,6 +117,12 @@ public static class LaunchOptionsParser
         private int? _width;
         private int? _height;
         private DemoScreen _screen = DemoScreen.Main;
+        private string? _source;
+        private double? _amount;
+        private IReadOnlyList<string>? _favorites;
+        private string? _selected;
+        private HistoryRange? _range;
+        private bool _samples;
 
         public void Apply(string? raw)
         {
@@ -143,10 +154,38 @@ public static class LaunchOptionsParser
                 case "screen" when value is not null && TryParseScreen(value, out var screen):
                     _screen = screen;
                     break;
+                // Phase 9 demo profile (PHASE9.md §12.1): syntax checked here, dependencies in DemoProfile.Create.
+                case "source" when DemoProfile.TryParseSource(value, out var source):
+                    _source = source;
+                    break;
+                case "amount" when DemoProfile.TryParseAmount(value, out double amount):
+                    _amount = amount;
+                    break;
+                case "favorites" when DemoProfile.TryParseFavorites(value, out var favorites):
+                    _favorites = favorites;
+                    break;
+                case "selected" when DemoProfile.TryParseSelected(value, out var selected):
+                    _selected = selected;
+                    break;
+                case "range" when DemoProfile.TryParseRange(value, out var range):
+                    _range = range;
+                    break;
+                case "samples" when value is null:
+                    _samples = true;
+                    break;
             }
         }
 
-        public LaunchOptions Build() => new(Demo, _language, _theme, _width, _height, _screen);
+        public LaunchOptions Build() => new(Demo, _language, _theme, _width, _height, _screen) { Profile = BuildProfile() };
+
+        /// <summary>Null outside the demo (options ignored) and without any profile option (fixed seed).</summary>
+        private DemoProfile? BuildProfile()
+        {
+            if (!Demo) return null;
+            if (_source is null && _amount is null && _favorites is null && _selected is null && _range is null && !_samples)
+                return null;
+            return DemoProfile.Create(_source, _amount, _favorites, _selected, _range, _samples);
+        }
 
         private static bool TryParseTheme(string value, out AppTheme theme)
         {

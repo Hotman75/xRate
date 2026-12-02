@@ -25,6 +25,36 @@ internal static class RepoPaths
         yield return Path.Combine(ExtProject, "Package.appxmanifest");
     }
 
+    /// <summary>Manifeste MSIX de l'application.</summary>
+    public static string AppManifest => Path.Combine(AppProject, "Package.appxmanifest");
+
+    /// <summary>Manifeste MSIX de l'extension Command Palette.</summary>
+    public static string ExtManifest => Path.Combine(ExtProject, "Package.appxmanifest");
+
+    /// <summary>Projet de l'application.</summary>
+    public static string AppCsproj => Path.Combine(AppProject, "xRate.App.csproj");
+
+    /// <summary>Projet de l'extension.</summary>
+    public static string ExtCsproj => Path.Combine(ExtProject, "xRateExt.csproj");
+
+    /// <summary>Dossier des documents Store (<c>docs/store</c>, phase 9).</summary>
+    public static string StoreDocs => Path.Combine(Root, "docs", "store");
+
+    /// <summary>Promesses et preuves (<c>docs/store/CLAIMS.md</c>).</summary>
+    public static string StoreClaims => Path.Combine(StoreDocs, "CLAIMS.md");
+
+    /// <summary>Dossier des fiches d'un produit (<c>docs/store/listings/app</c> ou <c>ext</c>).</summary>
+    public static string StoreListingsDir(string productFolder) => Path.Combine(StoreDocs, "listings", productFolder);
+
+    /// <summary>Fiche d'un produit dans une langue (<c>docs/store/listings/app/en-US.md</c>).</summary>
+    public static string StoreListing(string productFolder, string tag) => Path.Combine(StoreListingsDir(productFolder), tag + ".md");
+
+    /// <summary>Dossier des planches d'un produit (<c>docs/store/screenshots/app</c> ou <c>ext</c>).</summary>
+    public static string StoreScreenshotsDir(string productFolder) => Path.Combine(StoreDocs, "screenshots", productFolder);
+
+    /// <summary>Planches d'un produit dans une langue (<c>docs/store/screenshots/app/en-US</c>).</summary>
+    public static string StoreScreenshots(string productFolder, string tag) => Path.Combine(StoreScreenshotsDir(productFolder), tag);
+
     /// <summary>Chemin relatif au dépôt, avec des « / » (messages d'échec lisibles).</summary>
     public static string Relative(string path) => Path.GetRelativePath(Root, path).Replace(Path.DirectorySeparatorChar, '/');
 
