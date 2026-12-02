@@ -19,7 +19,8 @@ namespace xRate.Presentation.Formatting;
 /// </summary>
 public static class CultureNumberText
 {
-    /// <summary>Significant digits kept by <see cref="Format"/> (a typed value round-trips exactly).</summary>
+    /// <summary>Significant digits kept by <see cref="Format"/> (a typed value of up to 10 significant digits round-trips exactly; longer values are rounded, which is far below
+    /// the precision of a rate or a fee).</summary>
     public const int SignificantDigits = 10;
 
     /// <summary>

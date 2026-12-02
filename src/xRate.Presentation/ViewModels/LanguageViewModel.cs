@@ -20,6 +20,7 @@ public sealed partial class LanguageViewModel : ObservableObject, IDisposable
     private readonly bool _isDemo;
     private readonly string? _languageInUse;
     private bool _syncing;
+    private int _pendingWrites; // writes in progress (Interlocked: Changed may be raised on another thread)
     private bool _disposed;
 
     /// <summary>Language in use = <c>LanguageOverride</c> of the preferences at construction (read at launch).</summary>
@@ -113,20 +114,32 @@ public sealed partial class LanguageViewModel : ObservableObject, IDisposable
 
     private async Task WriteAsync(Action<AppPreferences> mutate)
     {
+        Interlocked.Increment(ref _pendingWrites);
+        bool failed = false;
         try
         {
             await _updatePreferences(mutate);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+#pragma warning disable CA1031 // A failed write must never reach the UI thread: the saved value is shown again.
+        catch (Exception ex)
+#pragma warning restore CA1031
         {
-            // Not written: show what is really saved.
-            Reload();
+            System.Diagnostics.Debug.WriteLine($"LanguageViewModel: language not saved ({ex.GetType().Name}: {ex.Message}).");
+            failed = true;
         }
+        finally
+        {
+            Interlocked.Decrement(ref _pendingWrites);
+        }
+
+        // Changes seen during the writes were ignored (they would bring back an older choice): resync once at the
+        // end of the last write, or after a failure to show what is really saved.
+        if (failed || Volatile.Read(ref _pendingWrites) == 0) Reload();
     }
 
     private void OnPreferencesChanged(object? sender, EventArgs e)
     {
-        if (_isDemo) return;
+        if (_isDemo || Volatile.Read(ref _pendingWrites) > 0) return;
         if (_dispatcher.HasThreadAccess) Reload();
         else _dispatcher.Post(Reload);
     }

@@ -86,7 +86,7 @@ public class ReswContentTests
         var identical = actual.Entries
             .Where(e => english.ByKey.TryGetValue(e.Key, out var reference)
                 && e.Value == reference.Value
-                && !LocalizationWhitelist.IsAllowedIdenticalToEnglish(e.Value))
+                && !LocalizationWhitelist.IsAllowedIdenticalToEnglish(e.Value, tag))
             .Select(e => e.Key)
             .Order()
             .ToList();

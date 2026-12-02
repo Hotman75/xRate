@@ -20,11 +20,13 @@ public static class AppTextsFactory
 {
     /// <param name="languageOverride"><c>LanguageOverride</c> of the preferences, or demo <c>--lang</c>; null =
     /// application languages.</param>
-    public static AppTextSet Create(string? languageOverride)
+    /// <param name="ignoreAppOverride">Windowless processes: without <paramref name="languageOverride"/>, follow the
+    /// Windows languages and not the package-wide override (a running or crashed demo <c>--lang</c>).</param>
+    public static AppTextSet Create(string? languageOverride, bool ignoreAppOverride = false)
     {
         try
         {
-            return Create(MrtStringSource.Create(languageOverride));
+            return Create(MrtStringSource.Create(languageOverride, ignoreAppOverride));
         }
         catch (Exception ex)
         {

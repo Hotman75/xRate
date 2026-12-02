@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Keys = members of xRate.Presentation.Palette.IPaletteTexts (docs/v2/PHASE7.md §11). Keep in sync with EnglishPaletteTexts. -->
+  <!-- Existing v1 texts -->
+  <data name="EnterAmount" xml:space="preserve"><value>Escribe un importe…</value></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>Importe demasiado alto</value></data>
+  <data name="AmountError" xml:space="preserve"><value>Error de importe</value></data>
+  <data name="CopyResult" xml:space="preserve"><value>Copiar resultado</value></data>
+  <data name="CopyRate" xml:space="preserve"><value>Copiar tasa</value></data>
+  <data name="CopyIsoCode" xml:space="preserve"><value>Copiar código ISO</value></data>
+  <data name="SupportedCurrencies" xml:space="preserve"><value>Monedas admitidas</value></data>
+  <data name="CurrenciesHeaderTitle" xml:space="preserve"><value>Código</value></data>
+  <data name="CurrenciesHeaderSubtitle" xml:space="preserve"><value>Nombre · Símbolo</value></data>
+  <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
+  <data name="SettingsDefaultFrom" xml:space="preserve"><value>Moneda “De” predeterminada</value></data>
+  <data name="SettingsDefaultTo" xml:space="preserve"><value>Moneda “A” predeterminada</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Guardar configuración</value></data>
+  <data name="DesktopApp" xml:space="preserve"><value>Aplicación de escritorio</value></data>
+  <data name="RefreshRates" xml:space="preserve"><value>Actualizar tasas</value></data>
+  <!-- Sync (ISyncTexts) -->
+  <data name="SyncJustNow" xml:space="preserve"><value>ahora mismo</value></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>hace {0} min</value><comment>{0} = minutes</comment></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>hace {0} h</value><comment>{0} = hours</comment></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>el {0} a las {1}</value><comment>{0} = date, {1} = time</comment></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>Tasas del {0}</value><comment>{0} = date</comment></data>
+  <data name="SyncSynced" xml:space="preserve"><value>sincronizado {0}</value><comment>{0} = relative time ("just now", "5 min ago", "on … at …")</comment></data>
+  <data name="SyncOffline" xml:space="preserve"><value>Sin conexión</value></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>Error al actualizar</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value><comment>Leading and trailing spaces are significant</comment></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>Sincronizado {0}</value><comment>{0} = relative time; same as SyncSynced, capitalized (start of a sentence)</comment></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>última sincronización {0}</value><comment>{0} = relative time</comment></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>Última sincronización {0}</value><comment>{0} = relative time; capitalized (start of a sentence)</comment></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>Última sincronización desconocida</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>Sincronizando…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>No hay tasas disponibles sin conexión</value></data>
+  <!-- New in phase 7 -->
+  <data name="Placeholder" xml:space="preserve"><value>Importe y monedas (p. ej., 100 usd to eur, 1 btc)</value></data>
+  <data name="Favorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="FavoritesTopLevelTitle" xml:space="preserve"><value>Favoritos de xRate</value></data>
+  <data name="FavoritesPlaceholder" xml:space="preserve"><value>Importe y, si quieres, una moneda (p. ej., 250 gbp)</value></data>
+  <data name="FavoritesEmpty" xml:space="preserve"><value>Aún no hay favoritos</value></data>
+  <data name="FavoritesOpenAppHint" xml:space="preserve"><value>Abre xRate para administrar los favoritos</value></data>
+  <data name="FavoriteSourceSubtitle" xml:space="preserve"><value>Moneda de origen de los favoritos</value></data>
+  <data name="CopyWithCode" xml:space="preserve"><value>Copiar con código</value></data>
+  <data name="CopyRawValue" xml:space="preserve"><value>Copiar valor sin formato</value></data>
+  <data name="CopyName" xml:space="preserve"><value>Copiar nombre</value></data>
+  <data name="OpenInXRate" xml:space="preserve"><value>Abrir en xRate</value></data>
+  <data name="AddToFavorites" xml:space="preserve"><value>Agregar a favoritos</value></data>
+  <data name="RemoveFromFavorites" xml:space="preserve"><value>Quitar de favoritos</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} agregada a favoritos</value><comment>{0} = currency code</comment></data>
+  <data name="FavoriteRemoved" xml:space="preserve"><value>{0} quitada de favoritos</value><comment>{0} = currency code</comment></data>
+  <data name="FavoritesFull" xml:space="preserve"><value>Los favoritos están completos ({0})</value><comment>{0} = maximum number of favorites</comment></data>
+  <data name="FavoritesUnavailable" xml:space="preserve"><value>Favoritos no disponibles: abre xRate primero</value></data>
+  <data name="UnknownCurrency" xml:space="preserve"><value>Moneda desconocida “{0}”</value><comment>{0} = word typed by the user</comment></data>
+  <data name="AmbiguousCurrency" xml:space="preserve"><value>“{0}” es ambiguo: usa un código de moneda</value><comment>{0} = word typed by the user</comment></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>No se puede dividir entre cero</value></data>
+  <data name="MissingRate" xml:space="preserve"><value>No hay tasa disponible para {0}</value><comment>{0} = currency code</comment></data>
+  <data name="MissingTarget" xml:space="preserve"><value>Agrega una moneda de destino (p. ej., to eur)</value></data>
+  <data name="TotalSubtitle" xml:space="preserve"><value>Total</value></data>
+  <data name="SectionFiat" xml:space="preserve"><value>Fiat</value></data>
+  <data name="SectionMetals" xml:space="preserve"><value>Metales</value></data>
+  <data name="SectionCrypto" xml:space="preserve"><value>Cripto</value></data>
+  <data name="TagFavorite" xml:space="preserve"><value>Favorito</value></data>
+  <data name="TagSource" xml:space="preserve"><value>Origen</value></data>
+  <data name="FallbackSubtitle" xml:space="preserve"><value>Conversión de xRate</value></data>
+  <data name="PendingConversion" xml:space="preserve"><value>{0} {1} a {2}</value><comment>Row shown while rates load. {0} = amount, {1} = source currency code, {2} = target currency code</comment></data>
+  <data name="TagFee" xml:space="preserve"><value>comisión de {0} % incl.</value><comment>Tag of a result that includes the fee set in xRate. {0} = fee percentage, already formatted (e.g. 2.5)</comment></data>
+  <data name="TagCustomRate" xml:space="preserve"><value>tipo personalizado</value><comment>Tag of a result that uses a custom rate set in xRate</comment></data>
+  <data name="TagRateOf" xml:space="preserve"><value>tasa del {0}</value><comment>Tag of a result computed with the rate of a past date. {0} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
+  <data name="RatesOf" xml:space="preserve"><value>Tasas del {0}</value><comment>{0} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
+  <data name="DateInFuture" xml:space="preserve"><value>La fecha es futura</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>No hay tasas anteriores al {0}</value><comment>Date error; {0} = first date with rates (Jan 4, 1999, formatted). Same key and value as the app resw</comment></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>No hay tasa para {0} el {1}</value><comment>{0} = currency code, {1} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
+  <data name="InvalidDate" xml:space="preserve"><value>Fecha no válida</value></data>
+  <data name="PastDatesNotSupported" xml:space="preserve"><value>Aquí no se admiten fechas pasadas</value><comment>Favorites page: a query with a past date (e.g. 100 on 2024-03-01) is refused there</comment></data>
+  <!-- Phase 8: package manifest (Package.appxmanifest, ms-resource:) -->
+  <data name="Manifest_ExtDescription" xml:space="preserve"><value>Convierte monedas, metales y criptomonedas desde la Paleta de comandos de Windows, con tus favoritos de xRate.</value><comment>Package description (VisualElements/Description, at most 2048 characters). "Command Palette" = Windows feature name</comment></data>
+</root>

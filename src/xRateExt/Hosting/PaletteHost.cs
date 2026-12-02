@@ -97,11 +97,27 @@ internal sealed class PaletteHost
     public RateAdjustment ReadAdjustment() => _adjustment.Value.Read();
 
     /// <summary>
-    /// Interface language matching the Windows display language (the language of the resw texts, docs/v2/PHASE8.md
-    /// §2.5); null (English names) when Windows uses another language. <c>LanguageOverride</c> is not applied.
+    /// Language of the resw texts actually served (docs/v2/PHASE8.md §2.5): first application language (Windows
+    /// language list, package override in Debug) offered by xRate, as MRT picks the resw folder; null (English
+    /// names) when none is offered. <c>LanguageOverride</c> is not applied.
     /// </summary>
-    private static string? CurrencyNamesLanguage() =>
-        xRate.Presentation.Localization.LanguageCatalog.Find(CultureInfo.CurrentUICulture.Name)?.Tag;
+    private static string? CurrencyNamesLanguage()
+    {
+        try
+        {
+            foreach (string tag in global::Windows.Globalization.ApplicationLanguages.Languages)
+            {
+                if (xRate.Presentation.Localization.LanguageCatalog.Find(tag) is { } language) return language.Tag;
+            }
+            return null;
+        }
+#pragma warning disable CA1031 // Unpackaged run: fall back on the UI culture.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return xRate.Presentation.Localization.LanguageCatalog.Find(CultureInfo.CurrentUICulture.Name)?.Tag;
+        }
+    }
 
     /// <summary>The fee or the custom rates of preferences.json changed (app write). Raised on a thread-pool thread.</summary>
     public event EventHandler? AdjustmentChanged

@@ -36,7 +36,9 @@ public sealed class MrtStringSource : IStringSource
     /// Source of the resw strings in <paramref name="languageOverride"/> (BCP-47 tag), or in the application languages
     /// when null or blank. Never throws: without resources, every lookup returns null.
     /// </summary>
-    public static MrtStringSource Create(string? languageOverride)
+    /// <param name="ignoreAppOverride">Without an override: use the Windows user languages instead of the
+    /// package-wide <c>PrimaryLanguageOverride</c> (windowless processes, see HeadlessHost).</param>
+    public static MrtStringSource Create(string? languageOverride, bool ignoreAppOverride = false)
     {
         string? forced = string.IsNullOrWhiteSpace(languageOverride) ? null : languageOverride.Trim();
         try
@@ -44,6 +46,7 @@ public sealed class MrtStringSource : IStringSource
             var manager = new ResourceManager();
             var context = manager.CreateResourceContext();
             if (forced is not null) TrySetLanguage(context, forced);
+            else if (ignoreAppOverride && UserLanguages() is { } windows) TrySetLanguage(context, windows);
 
             var map = manager.MainResourceMap.GetSubtree("Resources");
             return new MrtStringSource(map, context, ResolveTag(ReadLanguages(context), forced));
@@ -81,6 +84,20 @@ public sealed class MrtStringSource : IStringSource
         {
             // Invalid tag: the application languages stay in use.
             Debug.WriteLine($"MrtStringSource: language '{language}' not applied: {ex.Message}");
+        }
+    }
+
+    /// <summary>Windows display languages ("fr-FR;en-US"), or null when unreadable.</summary>
+    private static string? UserLanguages()
+    {
+        try
+        {
+            var languages = global::Windows.System.UserProfile.GlobalizationPreferences.Languages;
+            return languages.Count == 0 ? null : string.Join(";", languages);
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 

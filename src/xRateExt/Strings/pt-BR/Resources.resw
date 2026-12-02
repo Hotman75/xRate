@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EnterAmount" xml:space="preserve"><value>Insira o valor…</value></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>Valor muito alto</value></data>
+  <data name="AmountError" xml:space="preserve"><value>Erro no valor</value></data>
+  <data name="CopyResult" xml:space="preserve"><value>Copiar resultado</value></data>
+  <data name="CopyRate" xml:space="preserve"><value>Copiar taxa</value></data>
+  <data name="CopyIsoCode" xml:space="preserve"><value>Copiar código ISO</value></data>
+  <data name="SupportedCurrencies" xml:space="preserve"><value>Moedas compatíveis</value></data>
+  <data name="CurrenciesHeaderTitle" xml:space="preserve"><value>Código</value></data>
+  <data name="CurrenciesHeaderSubtitle" xml:space="preserve"><value>Nome · Símbolo</value></data>
+  <data name="Settings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="SettingsDefaultFrom" xml:space="preserve"><value>Moeda “De” padrão</value></data>
+  <data name="SettingsDefaultTo" xml:space="preserve"><value>Moeda “Para” padrão</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Salvar configurações</value></data>
+  <data name="DesktopApp" xml:space="preserve"><value>Aplicativo da área de trabalho</value></data>
+  <data name="RefreshRates" xml:space="preserve"><value>Atualizar taxas</value></data>
+  <data name="SyncJustNow" xml:space="preserve"><value>agora mesmo</value></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>há {0} min</value></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>há {0} h</value></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>em {0} às {1}</value></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>Taxas de {0}</value></data>
+  <data name="SyncSynced" xml:space="preserve"><value>sincronizado {0}</value></data>
+  <data name="SyncOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>Falha na atualização</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> ·</value></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>Sincronizado {0}</value></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>última sincronização {0}</value></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>Última sincronização {0}</value></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>Última sincronização desconhecida</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>Sincronizando…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>Nenhuma taxa disponível offline</value></data>
+  <data name="Placeholder" xml:space="preserve"><value>Valor e moedas (ex.: 100 usd to eur, 1 btc)</value></data>
+  <data name="Favorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="FavoritesTopLevelTitle" xml:space="preserve"><value>Favoritos do xRate</value></data>
+  <data name="FavoritesPlaceholder" xml:space="preserve"><value>Valor, opcionalmente uma moeda (ex.: 250 gbp)</value></data>
+  <data name="FavoritesEmpty" xml:space="preserve"><value>Nenhum favorito ainda</value></data>
+  <data name="FavoritesOpenAppHint" xml:space="preserve"><value>Abra o xRate para gerenciar os favoritos</value></data>
+  <data name="FavoriteSourceSubtitle" xml:space="preserve"><value>Moeda de origem dos favoritos</value></data>
+  <data name="CopyWithCode" xml:space="preserve"><value>Copiar com código</value></data>
+  <data name="CopyRawValue" xml:space="preserve"><value>Copiar valor bruto</value></data>
+  <data name="CopyName" xml:space="preserve"><value>Copiar nome</value></data>
+  <data name="OpenInXRate" xml:space="preserve"><value>Abrir no xRate</value></data>
+  <data name="AddToFavorites" xml:space="preserve"><value>Adicionar aos favoritos</value></data>
+  <data name="RemoveFromFavorites" xml:space="preserve"><value>Remover dos favoritos</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} adicionado aos favoritos</value></data>
+  <data name="FavoriteRemoved" xml:space="preserve"><value>{0} removido dos favoritos</value></data>
+  <data name="FavoritesFull" xml:space="preserve"><value>Os favoritos estão cheios ({0})</value></data>
+  <data name="FavoritesUnavailable" xml:space="preserve"><value>Favoritos indisponíveis: abra o xRate primeiro</value></data>
+  <data name="UnknownCurrency" xml:space="preserve"><value>Moeda desconhecida “{0}”</value></data>
+  <data name="AmbiguousCurrency" xml:space="preserve"><value>“{0}” é ambíguo: use um código de moeda</value></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>Não é possível dividir por zero</value></data>
+  <data name="MissingRate" xml:space="preserve"><value>Nenhuma taxa disponível para {0}</value></data>
+  <data name="MissingTarget" xml:space="preserve"><value>Adicione uma moeda de destino (ex.: to eur)</value></data>
+  <data name="TotalSubtitle" xml:space="preserve"><value>Total</value></data>
+  <data name="SectionFiat" xml:space="preserve"><value>Fiat</value></data>
+  <data name="SectionMetals" xml:space="preserve"><value>Metais</value></data>
+  <data name="SectionCrypto" xml:space="preserve"><value>Cripto</value></data>
+  <data name="TagFavorite" xml:space="preserve"><value>Favorito</value></data>
+  <data name="TagSource" xml:space="preserve"><value>Origem</value></data>
+  <data name="FallbackSubtitle" xml:space="preserve"><value>Conversão do xRate</value></data>
+  <data name="PendingConversion" xml:space="preserve"><value>{0} {1} para {2}</value></data>
+  <data name="TagFee" xml:space="preserve"><value>tarifa de {0}% incl.</value></data>
+  <data name="TagCustomRate" xml:space="preserve"><value>taxa personalizada</value></data>
+  <data name="TagRateOf" xml:space="preserve"><value>taxa de {0}</value></data>
+  <data name="RatesOf" xml:space="preserve"><value>Taxas de {0}</value></data>
+  <data name="DateInFuture" xml:space="preserve"><value>A data está no futuro</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>Sem taxas antes de {0}</value></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>Sem taxa para {0} em {1}</value></data>
+  <data name="InvalidDate" xml:space="preserve"><value>Data inválida</value></data>
+  <data name="PastDatesNotSupported" xml:space="preserve"><value>Datas passadas não são compatíveis aqui</value></data>
+  <data name="Manifest_ExtDescription" xml:space="preserve"><value>Converta moedas, metais e criptomoedas na Paleta de Comandos do Windows, com seus favoritos do xRate.</value></data>
+</root>

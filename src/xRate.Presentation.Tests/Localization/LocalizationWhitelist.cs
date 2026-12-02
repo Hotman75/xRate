@@ -11,8 +11,27 @@ internal static partial class LocalizationWhitelist
         "xRate", "CSV", "JSON", "Frankfurter", "Visa", "Mastercard", "Microsoft Store", "F2", "F5",
     };
 
+    /// <summary>Noms de touches et mots internationaux identiques dans toutes les langues (glossaire §2, §3.3).</summary>
+    private static readonly HashSet<string> SharedIdentical = new(StringComparer.Ordinal)
+    {
+        "Ctrl", "Alt", "Shift", "Win", "Fiat", "Total",
+    };
+
+    /// <summary>Mots identiques à l'anglais dans une langue donnée (même mot, même sens).</summary>
+    private static readonly Dictionary<string, HashSet<string>> IdenticalByLanguage = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fr-FR"] = new(StringComparer.Ordinal) { "Code", "Source" },
+        ["de-DE"] = new(StringComparer.Ordinal) { "Code", "Name · Symbol", "System", "Bank", "Offline", "1W", "1M" },
+        ["pt-BR"] = new(StringComparer.Ordinal) { "Offline", "Backup" },
+    };
+
     /// <summary>Vrai si une valeur traduite identique à l'anglais est acceptable.</summary>
-    public static bool IsAllowedIdenticalToEnglish(string value) => IsInvariant(value);
+    public static bool IsAllowedIdenticalToEnglish(string value) => IsInvariant(value) || SharedIdentical.Contains(value.Trim());
+
+    /// <summary>Vrai si une valeur traduite identique à l'anglais est acceptable pour la langue <paramref name="tag"/>.</summary>
+    public static bool IsAllowedIdenticalToEnglish(string value, string tag) =>
+        IsAllowedIdenticalToEnglish(value)
+        || (IdenticalByLanguage.TryGetValue(tag, out var words) && words.Contains(value.Trim()));
 
     /// <summary>Vrai si un littéral XAML n'a pas à passer par une ressource.</summary>
     public static bool IsAllowedHardcoded(string value) => IsInvariant(value);

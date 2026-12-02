@@ -57,6 +57,17 @@ public class IcuCurrencyNameLocalizerTests
     }
 
     [Theory]
+    [InlineData("fr-FR")]
+    [InlineData("ja-JP")]
+    public void RealIcu_LongOrCryptoCodes_NeverTruncatedToIso(string language)
+    {
+        // ucurr_getName reads only 3 letters: USDT must not come back as the US dollar.
+        Assert.Equal("Tether", _icu.GetName(Info("USDT", "Tether", CurrencyKind.Crypto), language));
+        Assert.Equal("USD Coin", _icu.GetName(Info("USDC", "USD Coin", CurrencyKind.Crypto), language));
+        Assert.Equal("Tether", _icu.GetName(Info("USDT", "Tether"), language));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("en-US")]
@@ -90,7 +101,7 @@ public class IcuCurrencyNameLocalizerTests
         Assert.Equal("Bitcoin", localizer.GetName(Btc, "fr-FR"));
         Assert.Equal("Euro", localizer.GetName(Eur, "es-ES"));
 
-        Assert.Equal(3, calls);   // (fr-FR, EUR), (fr-FR, BTC), (es-ES, EUR)
+        Assert.Equal(2, calls);   // (fr-FR, EUR), (es-ES, EUR); crypto codes never reach ICU
     }
 
     [Fact]

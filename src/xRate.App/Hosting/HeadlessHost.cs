@@ -71,7 +71,7 @@ public sealed class HeadlessHost
         string? language = StartupLanguage.ReadPreferredLanguage();
         StartupCulture.Apply(language);
         var textSet = texts is null
-            ? AppTextsFactory.Create(language)
+            ? AppTextsFactory.Create(language, ignoreAppOverride: true)
             : new AppTextSet(texts, texts.Sync, AppTextsFactory.WidgetTextsOf(texts, texts.Sync));
 
         var core = CoreServicesFactory.Create(new CoreServicesOptions { WidgetTexts = textSet.Widget });

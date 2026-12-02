@@ -7,8 +7,8 @@
   <!-- Phase 7b (T25): x:Uid of the new controls. The rest of the app interface is localized in phase 8. -->
   <data name="CustomRateFlyout_Save.Content" xml:space="preserve"><value>Guardar</value></data>
   <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>Restablecer</value></data>
-  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restablecer el acceso directo a Ctrl + Alt + C</value></data>
-  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Restablecer el acceso directo a Ctrl + Alt + C</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + C</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + C</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Más opciones</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Más opciones</value></data>
   <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copiar</value></data>
@@ -20,6 +20,304 @@
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Historial</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Conservar el historial de conversiones</value></data>
   <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Conservar el historial de conversiones</value></data>
+  <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>Idioma</value></data>
   <!-- Detail of a conversion history item ("rate 0.9241"); IAppTexts.HistoryRate, English in code until phase 8. -->
-  <data name="HistoryRate" xml:space="preserve"><value>tipo {0}</value></data>
+  <data name="HistoryRate" xml:space="preserve"><value>tasa {0}</value></data>
+  <!-- Phase 8 (T1): code keys read by xRate.Presentation.Text.Resources.ResourceAppTexts / ResourceSyncTexts.
+       Key = IAppTexts member; {0}, {1}… = its parameters in order (values already formatted); Member_Value = enum value;
+       _One / _Other = plural (see PluralRule). Values = EnglishAppTexts / EnglishSyncTexts. No dot in these names. -->
+  <!-- Board: source card, input errors, row edit, copy, default pair -->
+  <data name="Copied" xml:space="preserve"><value>Copiado</value><comment>Confirmation after a copy</comment></data>
+  <data name="AmountIn" xml:space="preserve"><value>Importe en {0}</value><comment>Accessible name of an amount field; {0} = currency code ("USD")</comment></data>
+  <data name="AmountEquals" xml:space="preserve"><value>{0} {1} equivalen a {2} {3}</value><comment>Announced when a row edit is validated; {0} = source amount, {1} = source code, {2} = target amount, {3} = target code</comment></data>
+  <data name="InvalidAmount" xml:space="preserve"><value>Importe no válido</value><comment>Row edit rejected</comment></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>No se puede dividir entre cero</value><comment>Input error, e.g. "10/0"</comment></data>
+  <data name="InvalidExpression" xml:space="preserve"><value>Expresión no válida</value><comment>Input error: unreadable expression</comment></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>Importe demasiado alto</value><comment>Input error: amount out of limits</comment></data>
+  <data name="EditAmount" xml:space="preserve"><value>Editar importe</value><comment>Row context menu (F2)</comment></data>
+  <data name="CopyAmount" xml:space="preserve"><value>Copiar importe</value><comment>Row context menu</comment></data>
+  <data name="CopyAmountWithCode" xml:space="preserve"><value>Copiar importe y código</value><comment>Row context menu</comment></data>
+  <data name="CopyRate" xml:space="preserve"><value>Copiar tasa</value><comment>Row context menu</comment></data>
+  <data name="FromCode" xml:space="preserve"><value>de {0}</value><comment>Source card, when its amount is driven by an edited row; {0} = currency code</comment></data>
+  <data name="ClickToEditAmount" xml:space="preserve"><value>Haz clic para editar el importe</value><comment>Tooltip of the selected row amount</comment></data>
+  <data name="SetDefaultPair" xml:space="preserve"><value>Establecer como par predeterminado</value><comment>Source card menu</comment></data>
+  <data name="ResetDefaultPair" xml:space="preserve"><value>Restablecer el par predeterminado</value><comment>Source card menu</comment></data>
+  <data name="DefaultPairSaved" xml:space="preserve"><value>{0} a {1} guardado como par predeterminado</value><comment>Announced after Set; {0} = source code, {1} = target code</comment></data>
+  <data name="DefaultPairRestored" xml:space="preserve"><value>Se ha vuelto al par predeterminado, {0} a {1}</value><comment>Announced after Reset; {0} = source code, {1} = target code</comment></data>
+  <data name="DefaultPairFavoritesFull" xml:space="preserve"><value>No se puede restaurar el par predeterminado: los favoritos están completos</value><comment>Reset refused</comment></data>
+  <!-- Favorites -->
+  <data name="FavoritesHeader" xml:space="preserve"><value>Favoritos</value><comment>Title of the favorites section</comment></data>
+  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} favorito</value><comment>Accessible name of the counter, singular form; {0} = number</comment></data>
+  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} favoritos</value><comment>Accessible name of the counter, plural form; {0} = number</comment></data>
+  <data name="NoFavoritesTitle" xml:space="preserve"><value>Aún no hay favoritos</value><comment>Empty state title</comment></data>
+  <data name="NoFavoritesHelp" xml:space="preserve"><value>Agrega una moneda para convertir a varias a la vez.</value><comment>Empty state help, under the title</comment></data>
+  <data name="FavoritesLimitReached" xml:space="preserve"><value>Puedes tener hasta {0} favoritos</value><comment>Add currency refused; {0} = maximum number of favorites (always more than 1)</comment></data>
+  <data name="FavoriteRowAccessibleName" xml:space="preserve"><value>{0}, {1}, {2}, {3}</value><comment>Accessible name of a favorite row; {0} = code, {1} = currency name, {2} = amount, {3} = spoken change (ChangeAccessible_*)</comment></data>
+  <data name="FavoriteRowAccessibleName_NoChange" xml:space="preserve"><value>{0}, {1}, {2}</value><comment>Same without change; {0} = code, {1} = currency name, {2} = amount</comment></data>
+  <data name="ChangeAccessible_Up" xml:space="preserve"><value>sube {0}</value><comment>Spoken change; {0} = percent without sign ("0.4 %")</comment></data>
+  <data name="ChangeAccessible_Down" xml:space="preserve"><value>baja {0}</value><comment>Spoken change; {0} = percent without sign ("0.4 %")</comment></data>
+  <data name="ChangeAccessible_Flat" xml:space="preserve"><value>sin cambios</value><comment>Spoken change when flat</comment></data>
+  <data name="CopyAmountIn" xml:space="preserve"><value>Copiar importe en {0}</value><comment>Accessible name of a row copy button; {0} = currency code</comment></data>
+  <data name="MoveUp" xml:space="preserve"><value>Subir</value><comment>Row context menu</comment></data>
+  <data name="MoveDown" xml:space="preserve"><value>Bajar</value><comment>Row context menu</comment></data>
+  <data name="Remove" xml:space="preserve"><value>Quitar</value><comment>Row and history item menu (Delete)</comment></data>
+  <!-- Chart -->
+  <data name="HistoryChartName" xml:space="preserve"><value>Gráfico del historial de {0} a {1}</value><comment>Accessible name of the chart; {0} = source code, {1} = target code</comment></data>
+  <data name="RangeShortLabel_Week" xml:space="preserve"><value>1 s</value><comment>Range segment, 1 week (very short)</comment></data>
+  <data name="RangeShortLabel_Month" xml:space="preserve"><value>1 m</value><comment>Range segment, 1 month (very short)</comment></data>
+  <data name="RangeShortLabel_Year" xml:space="preserve"><value>1 a</value><comment>Range segment, 1 year (very short)</comment></data>
+  <data name="RangeShortLabel_FiveYears" xml:space="preserve"><value>5 a</value><comment>Range segment, 5 years (very short)</comment></data>
+  <data name="RangeAccessibleName_Week" xml:space="preserve"><value>1 semana</value><comment>Accessible name of a range segment</comment></data>
+  <data name="RangeAccessibleName_Month" xml:space="preserve"><value>1 mes</value><comment>Accessible name of a range segment</comment></data>
+  <data name="RangeAccessibleName_Year" xml:space="preserve"><value>1 año</value><comment>Accessible name of a range segment</comment></data>
+  <data name="RangeAccessibleName_FiveYears" xml:space="preserve"><value>5 años</value><comment>Accessible name of a range segment</comment></data>
+  <data name="ShowChart" xml:space="preserve"><value>Mostrar gráfico</value><comment>Chart collapse toggle</comment></data>
+  <data name="HideChart" xml:space="preserve"><value>Ocultar gráfico</value><comment>Chart collapse toggle</comment></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>Historial no disponible</value><comment>Chart empty state</comment></data>
+  <data name="ChartCustomRange" xml:space="preserve"><value>Personalizado</value><comment>Chart free range segment</comment></data>
+  <data name="ChartFrom" xml:space="preserve"><value>Desde</value><comment>Custom range flyout, start date</comment></data>
+  <data name="ChartTo" xml:space="preserve"><value>Hasta</value><comment>Custom range flyout, end date</comment></data>
+  <data name="ChartApply" xml:space="preserve"><value>Aplicar</value><comment>Custom range flyout button</comment></data>
+  <data name="ChartLow" xml:space="preserve"><value>Mín</value><comment>Chart statistics, lowest rate (followed by the rate)</comment></data>
+  <data name="ChartHigh" xml:space="preserve"><value>Máx</value><comment>Chart statistics, highest rate (followed by the rate)</comment></data>
+  <data name="ChartAverage" xml:space="preserve"><value>Prom</value><comment>Chart statistics, average rate (short, followed by the rate)</comment></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Exportar CSV</value><comment>Chart menu; keep "CSV"</comment></data>
+  <data name="Saved" xml:space="preserve"><value>Guardado</value><comment>Toast after an export</comment></data>
+  <!-- Shell: compact window, notification area, shortcut, welcome, rating, widget, Quick convert, backup -->
+  <data name="CompactMode" xml:space="preserve"><value>Modo compacto</value><comment>Title bar button and tray menu</comment></data>
+  <data name="CompactPinOnTop" xml:space="preserve"><value>Fijar encima</value><comment>Compact window button</comment></data>
+  <data name="CompactUnpin" xml:space="preserve"><value>Desfijar</value><comment>Compact window button</comment></data>
+  <data name="CompactExpand" xml:space="preserve"><value>Expandir</value><comment>Compact window button, back to the main window</comment></data>
+  <data name="CompactClose" xml:space="preserve"><value>Cerrar</value><comment>Compact window button</comment></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Abrir xRate</value><comment>Tray menu; keep "xRate"</comment></data>
+  <data name="TrayQuit" xml:space="preserve"><value>Salir de xRate</value><comment>Tray menu; keep "xRate"</comment></data>
+  <data name="HotkeyStatusRegistered" xml:space="preserve"><value>Método abreviado activo</value><comment>Global shortcut status</comment></data>
+  <data name="HotkeyStatusConflict" xml:space="preserve"><value>Método abreviado en uso por otra aplicación</value><comment>Global shortcut status</comment></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Mismo método abreviado que el otro de xRate</value><comment>Global shortcut status: both xRate shortcuts share a combination</comment></data>
+  <data name="HotkeyStatusFailed" xml:space="preserve"><value>No se pudo registrar el método abreviado</value><comment>Global shortcut status</comment></data>
+  <data name="HotkeyStatusOff" xml:space="preserve"><value>Desactivado</value><comment>Global shortcut status: disabled</comment></data>
+  <data name="ModifierKeyName_Control" xml:space="preserve"><value>Ctrl</value><comment>Modifier key name as printed on keyboards</comment></data>
+  <data name="ModifierKeyName_Alt" xml:space="preserve"><value>Alt</value><comment>Modifier key name as printed on keyboards</comment></data>
+  <data name="ModifierKeyName_Shift" xml:space="preserve"><value>Mayús</value><comment>Modifier key name as printed on keyboards</comment></data>
+  <data name="ModifierKeyName_Win" xml:space="preserve"><value>Win</value><comment>Windows logo key name</comment></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Te damos la bienvenida a xRate</value><comment>Welcome dialog title</comment></data>
+  <data name="WelcomeMessage" xml:space="preserve"><value>Elige tu moneda y algunos favoritos para convertir a varias a la vez.</value><comment>Welcome dialog text</comment></data>
+  <data name="WelcomeStayInTray" xml:space="preserve"><value>Mantener xRate en el área de notificación</value><comment>Welcome dialog option</comment></data>
+  <data name="WelcomeGetStarted" xml:space="preserve"><value>Empezar</value><comment>Welcome dialog primary button</comment></data>
+  <data name="WelcomeSkip" xml:space="preserve"><value>Omitir</value><comment>Welcome dialog secondary button</comment></data>
+  <data name="RatingTitle" xml:space="preserve"><value>¿Te gusta xRate?</value><comment>Rating prompt title</comment></data>
+  <data name="RatingMessage" xml:space="preserve"><value>Una valoración en Microsoft Store ayuda a otras personas a encontrarlo.</value><comment>Rating prompt text; keep "Microsoft Store"</comment></data>
+  <data name="RatingRateNow" xml:space="preserve"><value>Valorar ahora</value><comment>Rating prompt button</comment></data>
+  <data name="RatingLater" xml:space="preserve"><value>Más tarde</value><comment>Rating prompt button</comment></data>
+  <data name="WidgetEquals" xml:space="preserve"><value>equivale a</value><comment>Widget, after "1 EUR"</comment></data>
+  <data name="WidgetEmpty" xml:space="preserve"><value>Agrega favoritos en xRate</value><comment>Widget without favorites</comment></data>
+  <data name="WidgetRefresh" xml:space="preserve"><value>Actualizar</value><comment>Widget refresh button tooltip</comment></data>
+  <data name="QuickConvert" xml:space="preserve"><value>Conversión rápida</value><comment>Tray menu, opens the mini converter</comment></data>
+  <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>Sin conexión · tasas del {0}</value><comment>Tray tooltip (127 characters max in total); {0} = date</comment></data>
+  <data name="BackupHeader" xml:space="preserve"><value>Copia de seguridad</value><comment>Settings section</comment></data>
+  <data name="ExportSettings" xml:space="preserve"><value>Exportar configuración…</value><comment>Settings button (opens a file dialog)</comment></data>
+  <data name="ImportSettings" xml:space="preserve"><value>Importar configuración…</value><comment>Settings button (opens a file dialog)</comment></data>
+  <data name="SettingsImported" xml:space="preserve"><value>Configuración importada</value><comment>Toast</comment></data>
+  <data name="BackupImportFailed" xml:space="preserve"><value>No se puede importar este archivo.</value><comment>Import error</comment></data>
+  <data name="BackupImportPartial" xml:space="preserve"><value>Configuración importada, pero no se pudieron agregar algunas alertas.</value><comment>Import partly done</comment></data>
+  <data name="BackupExportFailed" xml:space="preserve"><value>No se pudo exportar la configuración.</value><comment>Export error</comment></data>
+  <data name="LanguageSystemDefault" xml:space="preserve"><value>Predeterminado del sistema</value><comment>Language setting, first choice: follow the Windows display language</comment></data>
+  <data name="LanguageRestartRequired" xml:space="preserve"><value>Reinicia xRate para aplicar el idioma.</value><comment>Language setting, shown under the list when the choice differs from the current language; keep "xRate"</comment></data>
+  <!-- Alerts -->
+  <data name="AlertEditorTitle" xml:space="preserve"><value>Alerta de {0} a {1}</value><comment>Alert editor title; {0} = base code, {1} = quote code</comment></data>
+  <data name="AlertSummaryAbove" xml:space="preserve"><value>{0} por encima de {1}</value><comment>Alert summary; {0} = pair ("EUR/USD"), {1} = threshold rate</comment></data>
+  <data name="AlertSummaryBelow" xml:space="preserve"><value>{0} por debajo de {1}</value><comment>Alert summary; {0} = pair ("EUR/USD"), {1} = threshold rate</comment></data>
+  <data name="AlertCurrentRate" xml:space="preserve"><value>Tasa actual: 1 {0} = {1} {2}</value><comment>Alert editor; {0} = base code, {1} = rate, {2} = quote code</comment></data>
+  <data name="AlertHintAlreadyAbove" xml:space="preserve"><value>La tasa ya está por encima de este umbral. Recibirás una notificación la próxima vez que lo cruce.</value><comment>Alert editor hint</comment></data>
+  <data name="AlertHintAlreadyBelow" xml:space="preserve"><value>La tasa ya está por debajo de este umbral. Recibirás una notificación la próxima vez que lo cruce.</value><comment>Alert editor hint</comment></data>
+  <data name="AlertStatusActive" xml:space="preserve"><value>Activa</value><comment>Alert status</comment></data>
+  <data name="AlertStatusOff" xml:space="preserve"><value>Desactivada</value><comment>Alert status: disabled by the user</comment></data>
+  <data name="AlertStatusReached" xml:space="preserve"><value>Alcanzada el {0}</value><comment>Alert status; {0} = date</comment></data>
+  <data name="AlertErrorThreshold" xml:space="preserve"><value>Escribe una tasa mayor que 0</value><comment>Alert editor error</comment></data>
+  <data name="AlertErrorTooMany" xml:space="preserve"><value>Puedes tener hasta {0} alertas</value><comment>Alert editor error; {0} = maximum number of alerts (50)</comment></data>
+  <data name="AlertErrorSameCurrency" xml:space="preserve"><value>Elige dos monedas distintas</value><comment>Alert editor error</comment></data>
+  <data name="AlertErrorSaveFailed" xml:space="preserve"><value>No se pudo guardar la alerta</value><comment>Alert editor error</comment></data>
+  <data name="AlertSaved" xml:space="preserve"><value>Alerta guardada</value><comment>Announced after Save</comment></data>
+  <data name="AlertDeleted" xml:space="preserve"><value>Alerta eliminada</value><comment>Announced after Delete</comment></data>
+  <data name="AlertsBackgroundOff" xml:space="preserve"><value>Las comprobaciones en segundo plano están desactivadas. Las alertas solo se comprueban mientras xRate está abierto.</value><comment>Alerts section status</comment></data>
+  <data name="AlertsNotificationsOff" xml:space="preserve"><value>Las notificaciones de xRate están desactivadas. Actívalas en la configuración de Windows.</value><comment>Alerts section status</comment></data>
+  <data name="AlertItemName" xml:space="preserve"><value>{0}, {1}</value><comment>Accessible name of an alert; {0} = summary (AlertSummary*), {1} = status (AlertStatus*)</comment></data>
+  <data name="AlertEditName" xml:space="preserve"><value>Editar alerta {0}</value><comment>Accessible name of the Edit button; {0} = summary</comment></data>
+  <data name="AlertDeleteName" xml:space="preserve"><value>Eliminar alerta {0}</value><comment>Accessible name of the Delete button; {0} = summary</comment></data>
+  <data name="AlertToggleName" xml:space="preserve"><value>Activar alerta {0}</value><comment>Accessible name of the switch; {0} = summary</comment></data>
+  <data name="AlertToastTitleAbove" xml:space="preserve"><value>{0} está por encima de {1}</value><comment>Notification title; {0} = pair ("EUR/USD"), {1} = threshold rate</comment></data>
+  <data name="AlertToastTitleBelow" xml:space="preserve"><value>{0} está por debajo de {1}</value><comment>Notification title; {0} = pair ("EUR/USD"), {1} = threshold rate</comment></data>
+  <data name="AlertToastBody" xml:space="preserve"><value>1 {0} = {1} {2}</value><comment>Notification body; {0} = base code, {1} = rate, {2} = quote code</comment></data>
+  <data name="AlertToastSummary_One" xml:space="preserve"><value>{0} alerta de tasa alcanzada</value><comment>Summary notification, singular form; {0} = number</comment></data>
+  <data name="AlertToastSummary_Other" xml:space="preserve"><value>{0} alertas de tasa alcanzadas</value><comment>Summary notification, plural form; {0} = number</comment></data>
+  <!-- Conversions: fees, custom rates, past dates, clipboard shortcut, history -->
+  <data name="FeesAndCustomRates" xml:space="preserve"><value>Comisiones y tipos personalizados…</value><comment>Settings entry (opens a panel)</comment></data>
+  <data name="FeesHeader" xml:space="preserve"><value>Comisiones</value><comment>Settings section header</comment></data>
+  <data name="Fee" xml:space="preserve"><value>Comisión</value><comment>Fee percent label</comment></data>
+  <data name="FeePresetLabel" xml:space="preserve"><value>Valor predefinido</value><comment>Fee preset picker label</comment></data>
+  <data name="FeePresetName_None" xml:space="preserve"><value>Ninguna</value><comment>Fee preset: no fee</comment></data>
+  <data name="FeePresetName_Bank" xml:space="preserve"><value>Banco</value><comment>Fee preset: typical bank fee</comment></data>
+  <data name="FeePresetName_Custom" xml:space="preserve"><value>Personalizada</value><comment>Fee preset: percent typed by the user</comment></data>
+  <data name="FeeHint" xml:space="preserve"><value>Valores habituales. Consulta las condiciones de tu banco.</value><comment>Hint under the presets</comment></data>
+  <data name="FeePill" xml:space="preserve"><value>Comisión {0} %</value><comment>Rate context pill; {0} = percent number without sign ("2.5"); put "%" and spaces as the language requires</comment></data>
+  <data name="IncludingFee" xml:space="preserve"><value>comisión de {0} % incl.</value><comment>Row suffix; {0} = percent number ("2.5"); put "%" and spaces as the language requires</comment></data>
+  <data name="SetCustomRate" xml:space="preserve"><value>Establecer tipo personalizado…</value><comment>Favorite row menu (opens a flyout)</comment></data>
+  <data name="UseMarketRate" xml:space="preserve"><value>Usar tipo de mercado</value><comment>Custom rate flyout, back to the market rate</comment></data>
+  <data name="CustomRateTag" xml:space="preserve"><value>tipo personalizado</value><comment>Tag of a row using a custom rate (lower case)</comment></data>
+  <data name="ConvertAtPastDate" xml:space="preserve"><value>Convertir en una fecha pasada…</value><comment>Source card menu (opens a flyout)</comment></data>
+  <data name="RatesOf" xml:space="preserve"><value>Tasas del {0}</value><comment>Rate context bar; {0} = date asked for</comment></data>
+  <data name="RateOf" xml:space="preserve"><value>tasa del {0}</value><comment>Effective date when different from the date asked for (lower case); {0} = date</comment></data>
+  <data name="DateInFuture" xml:space="preserve"><value>La fecha es futura</value><comment>Date error</comment></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>No hay tasas anteriores al {0}</value><comment>Date error; {0} = first date with rates (Jan 4, 1999, formatted)</comment></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>No hay tasa para {0} el {1}</value><comment>Date error; {0} = currency code, {1} = date</comment></data>
+  <data name="InvalidDate" xml:space="preserve"><value>Fecha no válida</value><comment>Date error</comment></data>
+  <data name="ClipboardShortcut" xml:space="preserve"><value>Método abreviado para convertir el portapapeles</value><comment>Settings section</comment></data>
+  <data name="ClipboardCopyResult" xml:space="preserve"><value>Copiar el resultado al portapapeles</value><comment>Clipboard shortcut option</comment></data>
+  <data name="ClipboardUseSelection" xml:space="preserve"><value>Convertir el texto seleccionado</value><comment>Clipboard shortcut option</comment></data>
+  <data name="NothingToConvert" xml:space="preserve"><value>Nada que convertir</value><comment>Notification title</comment></data>
+  <data name="ClipboardNoAmount" xml:space="preserve"><value>El portapapeles no contiene ningún importe.</value><comment>Notification body</comment></data>
+  <data name="RateOnDate" xml:space="preserve"><value>Tasa {0} · {1}</value><comment>Notification body; {0} = rate, {1} = date</comment></data>
+  <data name="HistoryHeader" xml:space="preserve"><value>Historial</value><comment>Conversion history panel header</comment></data>
+  <data name="NoConversionsYet" xml:space="preserve"><value>Aún no hay conversiones</value><comment>Empty history</comment></data>
+  <data name="CopyResult" xml:space="preserve"><value>Copiar resultado</value><comment>History item menu</comment></data>
+  <data name="ClearHistory" xml:space="preserve"><value>Borrar historial</value><comment>History menu</comment></data>
+  <data name="KeepConversionHistory" xml:space="preserve"><value>Conservar el historial de conversiones</value><comment>Settings switch</comment></data>
+  <!-- Sync row (ISyncTexts): same keys and values as the extension resw -->
+  <data name="SyncJustNow" xml:space="preserve"><value>ahora mismo</value><comment>Relative time (lower case, inserted in SyncSynced / SyncLastSync)</comment></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>hace {0} min</value><comment>{0} = minutes</comment></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>hace {0} h</value><comment>{0} = hours</comment></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>el {0} a las {1}</value><comment>{0} = date, {1} = time</comment></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>Tasas del {0}</value><comment>{0} = date</comment></data>
+  <data name="SyncSynced" xml:space="preserve"><value>sincronizado {0}</value><comment>{0} = relative time ("just now", "5 min ago", "on … at …")</comment></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>Sincronizado {0}</value><comment>{0} = relative time; same as SyncSynced, capitalized (start of a sentence)</comment></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>última sincronización {0}</value><comment>{0} = relative time</comment></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>Última sincronización {0}</value><comment>{0} = relative time; capitalized (start of a sentence)</comment></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>Última sincronización desconocida</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>Sincronizando…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>No hay tasas disponibles sin conexión</value></data>
+  <data name="SyncOffline" xml:space="preserve"><value>Sin conexión</value><comment>Badge / tag</comment></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>Error al actualizar</value><comment>Badge / tag</comment></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value><comment>Leading and trailing spaces are significant</comment></data>
+  <!-- Package manifest (Package.appxmanifest, ms-resource:). DisplayName of the package and of the app stays in clear (Store name). -->
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>Convertidor de divisas rápido</value><comment>App description (VisualElements/Description, at most 2048 characters)</comment></data>
+  <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>Tasas de xRate</value><comment>Name of the widget in the Windows widget picker; "xRate" = brand, keep it</comment></data>
+  <data name="Manifest_WidgetDescription" xml:space="preserve"><value>Tus tipos de cambio favoritos con la tendencia de 7 días</value><comment>Description of the widget in the Windows widget picker</comment></data>
+  <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>Widget de tasas de xRate</value><comment>Alternative text of the widget screenshot in the widget picker</comment></data>
+  <data name="HistoryChart_Root.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Gráfico del historial de tasas</value></data>
+  <data name="RangeSelector_Group.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Intervalo del gráfico</value></data>
+  <data name="RangeSelector_Week.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 semana</value></data>
+  <data name="RangeSelector_Week.Content" xml:space="preserve"><value>1 s</value></data>
+  <data name="RangeSelector_Month.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 mes</value></data>
+  <data name="RangeSelector_Month.Content" xml:space="preserve"><value>1 m</value></data>
+  <data name="RangeSelector_Year.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 año</value></data>
+  <data name="RangeSelector_Year.Content" xml:space="preserve"><value>1 a</value></data>
+  <data name="RangeSelector_FiveYears.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>5 años</value></data>
+  <data name="RangeSelector_FiveYears.Content" xml:space="preserve"><value>5 a</value></data>
+  <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modo compacto</value></data>
+  <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Modo compacto</value></data>
+  <data name="AlertEditor_DirectionSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dirección de la alerta</value></data>
+  <data name="AlertEditor_Above.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Notificar cuando la tasa supere el umbral</value></data>
+  <data name="AlertEditor_Above.Content" xml:space="preserve"><value>Por encima</value></data>
+  <data name="AlertEditor_Below.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Notificar cuando la tasa baje del umbral</value></data>
+  <data name="AlertEditor_Below.Content" xml:space="preserve"><value>Por debajo</value></data>
+  <data name="AlertEditor_Threshold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Umbral de la tasa</value></data>
+  <data name="AlertEditor_Threshold.Header" xml:space="preserve"><value>Tasa</value></data>
+  <data name="AlertEditor_Rearm.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Notificarme cada vez</value></data>
+  <data name="AlertEditor_Rearm.Content" xml:space="preserve"><value>Notificarme cada vez</value></data>
+  <data name="AlertEditor_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Eliminar esta alerta</value></data>
+  <data name="AlertEditor_Delete.Content" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="AlertEditor_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="AlertEditor_Cancel.Content" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="AlertEditor_Save.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Guardar alerta</value></data>
+  <data name="AlertEditor_Save.Content" xml:space="preserve"><value>Guardar</value></data>
+  <data name="AlertsSection_Header.Text" xml:space="preserve"><value>Alertas de tasa</value></data>
+  <data name="AlertsSection_Empty.Text" xml:space="preserve"><value>Aún no hay alertas. Crea una desde el menú … de un favorito.</value></data>
+  <data name="AlertsSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Alertas de tasa</value></data>
+  <data name="AlertsSection_EditButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Editar</value></data>
+  <data name="AlertsSection_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="AlertsSection_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nueva alerta</value></data>
+  <data name="AlertsSection_New.Content" xml:space="preserve"><value>Nueva alerta</value></data>
+  <data name="ChartCard_LoadingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cargando historial</value></data>
+  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Copiar importe convertido</value></data>
+  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copiar importe convertido</value></data>
+  <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Copiar importe</value></data>
+  <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copiar importe</value></data>
+  <data name="CurrencyPickerView_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Buscar monedas</value></data>
+  <data name="CurrencyPickerView_SearchBox.PlaceholderText" xml:space="preserve"><value>Buscar monedas</value></data>
+  <data name="CurrencyPickerView_FilterAll.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Todas las monedas</value></data>
+  <data name="CurrencyPickerView_FilterAll.Content" xml:space="preserve"><value>Todas</value></data>
+  <data name="CurrencyPickerView_FilterFiat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Monedas fiat</value></data>
+  <data name="CurrencyPickerView_FilterFiat.Content" xml:space="preserve"><value>Fiat</value></data>
+  <data name="CurrencyPickerView_FilterMetals.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Metales</value></data>
+  <data name="CurrencyPickerView_FilterMetals.Content" xml:space="preserve"><value>Metales</value></data>
+  <data name="CurrencyPickerView_FilterCrypto.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Criptomonedas</value></data>
+  <data name="CurrencyPickerView_FilterCrypto.Content" xml:space="preserve"><value>Cripto</value></data>
+  <data name="CurrencyPickerView_Results.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Monedas</value></data>
+  <data name="CurrencyPickerView_NoResults.Text" xml:space="preserve"><value>No se encontró ninguna moneda</value></data>
+  <data name="FavoriteRow_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copiar importe</value></data>
+  <data name="FavoriteRow_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copiar importe</value></data>
+  <data name="FavoriteRowMenu_EditAmount.Text" xml:space="preserve"><value>Editar importe</value></data>
+  <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>Copiar importe</value></data>
+  <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>Copiar importe y código</value></data>
+  <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>Copiar tasa</value></data>
+  <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>Subir</value></data>
+  <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>Bajar</value></data>
+  <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>Crear alerta…</value></data>
+  <data name="FavoriteRowMenu_Remove.Text" xml:space="preserve"><value>Quitar</value></data>
+  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Agregar moneda</value></data>
+  <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>Agregar moneda</value></data>
+  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Método abreviado global</value></data>
+  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Haz clic y presiona un método abreviado nuevo</value></data>
+  <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Presiona un método abreviado…</value></data>
+  <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mostrar minigráficos</value></data>
+  <data name="SettingsPanel_ShowSparklines.Header" xml:space="preserve"><value>Mostrar minigráficos</value></data>
+  <data name="SettingsPanel_ShowHistoryChart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mostrar gráfico del historial</value></data>
+  <data name="SettingsPanel_ShowHistoryChart.Header" xml:space="preserve"><value>Mostrar gráfico del historial</value></data>
+  <data name="SettingsPanel_ThemeHeader.Text" xml:space="preserve"><value>Tema</value></data>
+  <data name="SettingsPanel_ThemeSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tema</value></data>
+  <data name="SettingsPanel_ThemeSystem.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tema del sistema</value></data>
+  <data name="SettingsPanel_ThemeSystem.Content" xml:space="preserve"><value>Sistema</value></data>
+  <data name="SettingsPanel_ThemeLight.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tema claro</value></data>
+  <data name="SettingsPanel_ThemeLight.Content" xml:space="preserve"><value>Claro</value></data>
+  <data name="SettingsPanel_ThemeDark.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tema oscuro</value></data>
+  <data name="SettingsPanel_ThemeDark.Content" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="SettingsPanel_AccentHeader.Text" xml:space="preserve"><value>Color de énfasis</value></data>
+  <data name="SettingsPanel_AccentSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Color de énfasis</value></data>
+  <data name="SettingsPanel_AccentBrand.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Color de énfasis azul de la marca</value></data>
+  <data name="SettingsPanel_AccentBrand.Content" xml:space="preserve"><value>Azul de la marca</value></data>
+  <data name="SettingsPanel_AccentWindows.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Color de énfasis de Windows</value></data>
+  <data name="SettingsPanel_AccentWindows.Content" xml:space="preserve"><value>Color de Windows</value></data>
+  <data name="SettingsPanel_HotkeyHeader.Text" xml:space="preserve"><value>Método abreviado global</value></data>
+  <data name="SettingsPanel_HotkeyToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Activar el método abreviado global</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + X</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.Content" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + X</value></data>
+  <data name="SettingsPanel_StayInTray.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mantener xRate en el área de notificación</value></data>
+  <data name="SettingsPanel_StayInTray.Header" xml:space="preserve"><value>Mantener xRate en el área de notificación</value></data>
+  <data name="SourceCard_CurrencyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Cambiar la moneda de origen</value></data>
+  <data name="SourceCard_CurrencyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Cambiar la moneda de origen</value></data>
+  <data name="SourceCard_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Más opciones</value></data>
+  <data name="SourceCard_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Más opciones</value></data>
+  <data name="SourceCard_CopyAmountItem.Text" xml:space="preserve"><value>Copiar importe</value></data>
+  <data name="SourceCard_CopyAmountWithCodeItem.Text" xml:space="preserve"><value>Copiar importe y código</value></data>
+  <data name="SourceCard_CopyRateItem.Text" xml:space="preserve"><value>Copiar tasa</value></data>
+  <data name="SourceCard_SetDefaultItem.Text" xml:space="preserve"><value>Establecer como par predeterminado</value></data>
+  <data name="SourceCard_ResetDefaultItem.Text" xml:space="preserve"><value>Restablecer el par predeterminado</value></data>
+  <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Intercambiar monedas</value></data>
+  <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Intercambiar monedas</value></data>
+  <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Configuración</value></data>
+  <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Configuración</value></data>
+  <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Actualizar (F5)</value></data>
+  <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>Moneda de origen</value></data>
+  <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cambiar la moneda de origen</value></data>
+  <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="WelcomeView_FavoritesHeader.Text" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="WelcomeView_AddFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Agregar una moneda favorita</value></data>
+  <data name="WelcomeView_AddFavoriteButton.Content" xml:space="preserve"><value>Agregar</value></data>
+  <data name="WelcomeView_FavoritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Quitar favorito</value></data>
+  <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Quitar</value></data>
 </root>

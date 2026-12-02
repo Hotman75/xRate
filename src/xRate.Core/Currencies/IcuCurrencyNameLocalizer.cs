@@ -44,6 +44,10 @@ public sealed class IcuCurrencyNameLocalizer : ICurrencyNameLocalizer
         ArgumentNullException.ThrowIfNull(currency);
         if (_unavailable || currency.Code.IsEmpty) return currency.Name;
 
+        // ucurr_getName reads only the first 3 letters (USDT would come back as "US dollar"), and a 3-letter crypto
+        // code may collide with a historical ISO code: only 3-letter non-crypto codes go to ICU.
+        if (currency.Code.Value.Length != 3 || currency.Kind == CurrencyKind.Crypto) return currency.Name;
+
         string? language = NormalizeLanguage(languageTag);
         if (language is null || IsEnglish(language)) return currency.Name;
 
