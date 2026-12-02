@@ -1,4 +1,6 @@
 using xRate.Core.Alerts;
+using xRate.Core.Backup;
+using xRate.Core.Conversions;
 using xRate.Core.Currencies;
 using xRate.Core.History;
 using xRate.Core.Services;
@@ -26,7 +28,42 @@ public sealed class CoreServices
         ISharedFavoritesEditor sharedFavorites,
         TimeProvider time,
         bool isDemo)
+        : this(
+            rates, catalog, preferences, history, alerts, alertChecker, alertManager, cacheAlertChecker,
+            widgetComposer, sharedFavorites, time, isDemo,
+            UnavailableHistoricalRates.Instance, UnavailableHistoryRangeService.Instance,
+            new InMemoryConversionHistory(), UnavailableSettingsBackup.Instance)
     {
+    }
+
+    /// <summary>Phase 7b: same services plus dated rates, free-range history, conversion history and backup.</summary>
+    internal CoreServices(
+        CurrencyService rates,
+        CurrencyCatalog catalog,
+        IPreferencesService preferences,
+        IHistoryService history,
+        IAlertStore alerts,
+        AlertChecker alertChecker,
+        IAlertManager alertManager,
+        IAlertChecker cacheAlertChecker,
+        IWidgetCardComposer widgetComposer,
+        ISharedFavoritesEditor sharedFavorites,
+        TimeProvider time,
+        bool isDemo,
+        IHistoricalRates historicalRates,
+        IHistoryRangeService historyRange,
+        IConversionHistory conversionHistory,
+        ISettingsBackup backup)
+    {
+        ArgumentNullException.ThrowIfNull(historicalRates);
+        ArgumentNullException.ThrowIfNull(historyRange);
+        ArgumentNullException.ThrowIfNull(conversionHistory);
+        ArgumentNullException.ThrowIfNull(backup);
+
+        HistoricalRates = historicalRates;
+        HistoryRange = historyRange;
+        ConversionHistory = conversionHistory;
+        Backup = backup;
         Rates = rates;
         Catalog = catalog;
         Preferences = preferences;
@@ -82,4 +119,18 @@ public sealed class CoreServices
 
     /// <summary>True in demo mode (frozen rates, no write to the user's real files).</summary>
     public bool IsDemo { get; }
+
+    // ---------- Phase 7b ----------
+
+    /// <summary>Rates at a past date (in memory only; never the current rate as a fallback).</summary>
+    public IHistoricalRates HistoricalRates { get; }
+
+    /// <summary>Series over a free range ("Custom" range of the chart, statistics, CSV export).</summary>
+    public IHistoryRangeService HistoryRange { get; }
+
+    /// <summary>Conversion history (conversions.json, app only; in memory in demo mode).</summary>
+    public IConversionHistory ConversionHistory { get; }
+
+    /// <summary>Settings export / import (xrate-backup.json).</summary>
+    public ISettingsBackup Backup { get; }
 }

@@ -56,4 +56,10 @@ public interface IBoardController
     /// Renvoie true si un rafraîchissement a été lancé.
     /// </summary>
     Task<bool> RefreshIfStaleAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Phase 7b : convertit aux taux d'une date passée (<paramref name="date"/>) ou revient aux taux courants (null).
+    /// Mode de session, jamais persisté ; jamais de repli silencieux sur les taux du jour. Visible dans <see cref="BoardState.Context"/>.
+    /// </summary>
+    void SetAsOf(DateOnly? date);
 }

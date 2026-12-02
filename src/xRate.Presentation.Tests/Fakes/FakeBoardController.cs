@@ -90,4 +90,6 @@ internal sealed class FakeBoardController : IBoardController
         if (RefreshIfStaleFailure is { } failure) return Task.FromException<bool>(failure);
         return Task.FromResult(RefreshIfStaleResult);
     }
+
+    public void SetAsOf(DateOnly? date) => Calls.Add($"SetAsOf:{date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "null"}");
 }

@@ -71,8 +71,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             Source = new SourceCardViewModel(board, CopyFeedback, texts, services.Catalog);
             Favorites = new FavoritesViewModel(board, CopyFeedback, announcer, texts, services.Preferences, dispatcher);
-            Chart = new ChartViewModel(
-                board, services.History, services.Preferences, services.UpdatePreferences, dispatcher, texts: texts);
+            // Phase 7b: "Custom" range, statistics and CSV export when the free-range services are given.
+            Chart = services is { HistoryRange: { } range, FileDialogs: { } dialogs }
+                ? new ChartViewModel(
+                    board, services.History, services.Preferences, services.UpdatePreferences, dispatcher,
+                    range, dialogs, services.IsDemo, time, texts: texts)
+                : new ChartViewModel(
+                    board, services.History, services.Preferences, services.UpdatePreferences, dispatcher, texts: texts);
             Picker = new CurrencyPickerSession(new CurrencyPickerViewModel(services.Catalog), board, announcer, texts);
             Settings = settings ?? new SettingsViewModel(services.Preferences, services.UpdatePreferences, dispatcher);
             DefaultPair = new DefaultPairViewModel(board, services.DefaultPairs, announcer, texts);

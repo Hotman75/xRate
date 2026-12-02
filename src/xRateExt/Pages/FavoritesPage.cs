@@ -96,7 +96,7 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 if (_factory is null) return;
 
                 PaletteContext context = _host.CreateContext();
-                PaletteIntent intent = PaletteInterpreter.Interpret(_search, context);
+                PaletteIntent intent = PaletteInterpreter.Interpret(_search, context, _host.Today);
                 PaletteFavoritesState favorites = _host.ReadFavorites();
                 IReadOnlyList<PaletteRow> rows = FavoritesRowComposer.Build(intent, favorites, context, CachedRate, _host.Catalog);
                 var sync = PaletteCacheSync.From(_host.Rates);

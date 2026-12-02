@@ -10,7 +10,7 @@ namespace xRate.Core.Parsing;
 /// No reflection (trim/AOT safe).
 /// </summary>
 /// <remarks>
-/// <para>Steps: <see cref="QueryLexer"/> (numbers in the given culture, operators, words, symbols) →
+/// <para>Steps: <see cref="QueryDateParser"/> (final date clause "on 2024-03-01", phase 7b, additive) → <see cref="QueryLexer"/> (numbers in the given culture, operators, words, symbols) →
 /// <see cref="QueryCurrencyResolver"/> (names, codes, connectors: see <see cref="CurrencyAliases"/>) →
 /// target → <see cref="QuerySegmenter"/> (terms) → <see cref="QueryTermBuilder"/> (amounts via <c>ExpressionEvaluator</c>).</para>
 /// <para>Target: the currency after the connector ("to", "en", "→"…, at most one connector), or, without connector,
@@ -21,22 +21,41 @@ namespace xRate.Core.Parsing;
 /// </remarks>
 public static class QueryParser
 {
-    /// <summary>Parses <paramref name="text"/>, reading numbers in <paramref name="culture"/>.</summary>
-    public static bool TryParse(string? text, CultureInfo culture, [NotNullWhen(true)] out ConversionQuery? query)
+    /// <summary>Parses <paramref name="text"/>, reading numbers in <paramref name="culture"/>. Today = local date.</summary>
+    public static bool TryParse(string? text, CultureInfo culture, [NotNullWhen(true)] out ConversionQuery? query) =>
+        TryParse(text, culture, LocalToday(), out query);
+
+    /// <summary><see cref="TryParse(string?, CultureInfo, out ConversionQuery?)"/> with an explicit today (date clause).</summary>
+    public static bool TryParse(string? text, CultureInfo culture, DateOnly today, [NotNullWhen(true)] out ConversionQuery? query)
     {
-        QueryParseResult result = Parse(text, culture);
+        QueryParseResult result = Parse(text, culture, today);
         query = result.Query;
         return result.IsSuccess;
     }
 
-    /// <summary>Same as <see cref="TryParse"/>, with the reason of a failure.</summary>
-    public static QueryParseResult Parse(string? text, CultureInfo culture)
+    /// <summary>
+    /// Same as <see cref="TryParse(string?, CultureInfo, out ConversionQuery?)"/>, with the reason of a failure.
+    /// Today = local date.
+    /// </summary>
+    public static QueryParseResult Parse(string? text, CultureInfo culture) => Parse(text, culture, LocalToday());
+
+    /// <summary>
+    /// Same as <see cref="Parse(string?, CultureInfo)"/> with an explicit <paramref name="today"/>, used by the final
+    /// date clause ("… on 2024-03-01", <see cref="QueryDateParser"/>): sets <see cref="ConversionQuery.AsOf"/>, or fails
+    /// with <see cref="QueryParseStatus.InvalidDate"/>, <see cref="QueryParseStatus.DateInFuture"/> or
+    /// <see cref="QueryParseStatus.DateTooOld"/>. <see cref="ConversionQuery.Expression"/> keeps the whole text.
+    /// </summary>
+    public static QueryParseResult Parse(string? text, CultureInfo culture, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(culture);
         if (string.IsNullOrWhiteSpace(text)) return QueryParseResult.Failure(QueryParseStatus.Empty);
 
+        // Phase 7b: final date clause, removed only when it is entirely a date (otherwise the text is unchanged).
+        QueryDateResult dated = QueryDateParser.Extract(text, culture, today);
+        if (!dated.IsSuccess) return QueryParseResult.Failure(dated.Status, dated.Detail);
+
         var lexed = new List<QueryToken>();
-        QueryParseStatus status = QueryLexer.Tokenize(text, culture, lexed, out string? detail);
+        QueryParseStatus status = QueryLexer.Tokenize(dated.Text, culture, lexed, out string? detail);
         if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
 
         var tokens = new List<QueryToken>(lexed.Count);
@@ -63,8 +82,10 @@ public static class QueryParser
             terms.Add(term!);
         }
 
-        return new QueryParseResult(QueryParseStatus.Success, new ConversionQuery(terms, target, text));
+        return new QueryParseResult(QueryParseStatus.Success, new ConversionQuery(terms, target, text) { AsOf = dated.AsOf });
     }
+
+    private static DateOnly LocalToday() => DateOnly.FromDateTime(DateTime.Now);
 
     /// <summary>Explicit target: "… to eur". At most one connector, followed by exactly one currency.</summary>
     private static QueryParseStatus SplitTarget(

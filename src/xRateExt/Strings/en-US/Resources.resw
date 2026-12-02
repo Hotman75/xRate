@@ -68,4 +68,13 @@
   <data name="TagSource" xml:space="preserve"><value>Source</value></data>
   <data name="FallbackSubtitle" xml:space="preserve"><value>xRate conversion</value></data>
   <data name="PendingConversion" xml:space="preserve"><value>{0} {1} to {2}</value><comment>Row shown while rates load. {0} = amount, {1} = source currency code, {2} = target currency code</comment></data>
+  <data name="TagFee" xml:space="preserve"><value>incl. {0}% fee</value><comment>Tag of a result that includes the fee set in xRate. {0} = fee percentage, already formatted (e.g. 2.5)</comment></data>
+  <data name="TagCustomRate" xml:space="preserve"><value>custom rate</value><comment>Tag of a result that uses a custom rate set in xRate</comment></data>
+  <data name="TagRateOf" xml:space="preserve"><value>rate of {0}</value><comment>Tag of a result computed with the rate of a past date. {0} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
+  <data name="RatesOf" xml:space="preserve"><value>Rates of {0}</value><comment>{0} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
+  <data name="DateInFuture" xml:space="preserve"><value>Date is in the future</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>No rates before Jan 4, 1999</value></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>No rate for {0} on {1}</value><comment>{0} = currency code, {1} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
+  <data name="InvalidDate" xml:space="preserve"><value>Invalid date</value></data>
+  <data name="PastDatesNotSupported" xml:space="preserve"><value>Past dates aren't supported here</value><comment>Favorites page: a query with a past date (e.g. 100 on 2024-03-01) is refused there</comment></data>
 </root>

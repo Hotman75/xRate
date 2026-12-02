@@ -6,6 +6,7 @@ using System.Threading;
 using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Core.Hosting;
+using xRate.Core.Rates.Adjustments;
 using xRate.Core.Services;
 using xRate.Core.Settings;
 using xRate.Presentation.Palette;
@@ -28,6 +29,7 @@ internal sealed class PaletteHost
         () => CoreServicesFactory.Create(new CoreServicesOptions()), LazyThreadSafetyMode.ExecutionAndPublication);
 
     private readonly Lazy<PaletteRateAcquirer> _acquirer;
+    private readonly Lazy<PreferencesRateAdjustment> _adjustment;
 
     // settings.json v1, read only here (written by SettingsPage). SettingsService is not thread-safe.
     private readonly SettingsService _settings = new();
@@ -44,7 +46,10 @@ internal sealed class PaletteHost
     public PaletteHost()
     {
         _acquirer = new Lazy<PaletteRateAcquirer>(
-            () => new PaletteRateAcquirer(Rates, ct => Rates.RefreshIfStaleAsync(ct)), LazyThreadSafetyMode.ExecutionAndPublication);
+            () => new PaletteRateAcquirer(Rates, ct => Rates.RefreshIfStaleAsync(ct), utcNow: null, dated: Services.HistoricalRates),
+            LazyThreadSafetyMode.ExecutionAndPublication);
+        _adjustment = new Lazy<PreferencesRateAdjustment>(
+            () => new PreferencesRateAdjustment(Preferences), LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     /// <summary>Localized texts (no service needed).</summary>
@@ -65,8 +70,30 @@ internal sealed class PaletteHost
     /// <summary>Targeted favorites edit (never creates preferences.json).</summary>
     public ISharedFavoritesEditor SharedFavorites => Services.SharedFavorites;
 
-    /// <summary>Rates of a query (v1 path, mixed currencies, cache only).</summary>
+    /// <summary>
+    /// Rates of a query (v1 path, mixed currencies, cache only). Phase 7b: a dated query takes the rates of
+    /// <see cref="CoreServices.HistoricalRates"/> (kept in memory by this process), never today's rate.
+    /// </summary>
     public PaletteRateAcquirer Acquirer => _acquirer.Value;
+
+    /// <summary>
+    /// Today for the date clause of a query ("yesterday", future check): local date of the Core clock (frozen in demo
+    /// mode, like the demo rates).
+    /// </summary>
+    public DateOnly Today => DateOnly.FromDateTime(Services.Time.GetLocalNow().DateTime);
+
+    /// <summary>
+    /// Fee and custom rates of preferences.json (phase 7b), read only; <see cref="RateAdjustment.None"/> without the
+    /// file or in demo mode.
+    /// </summary>
+    public RateAdjustment ReadAdjustment() => _adjustment.Value.Read();
+
+    /// <summary>The fee or the custom rates of preferences.json changed (app write). Raised on a thread-pool thread.</summary>
+    public event EventHandler? AdjustmentChanged
+    {
+        add => _adjustment.Value.Changed += value;
+        remove => _adjustment.Value.Changed -= value;
+    }
 
     /// <summary>
     /// preferences.json changed on a field the palette pages show (favorites, their source, selected favorite) or

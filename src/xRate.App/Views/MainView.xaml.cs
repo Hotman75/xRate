@@ -17,6 +17,8 @@ namespace xRate.App.Views;
 /// and <see cref="SyncFooter"/>, hosts the currency picker and the settings in flyouts, the "Copied" toast and the
 /// live region of the announcer. Call <see cref="Initialize"/> once after creation.
 /// Phase 6: <see cref="AttachAlerts"/> (settings section, "Create alert…" editor anchored to the row).
+/// Phase 7b: rate context bar (fee / past date pills), <see cref="AttachConversionTools"/> (history, fees, custom
+/// rates, backup); see MainView.ConversionTools.cs.
 /// Code-behind: wiring of the views, flyouts, F5 / Ctrl+R, and the vertical layout (<see cref="MainLayout"/>).
 /// </summary>
 public sealed partial class MainView : UserControl
@@ -38,6 +40,7 @@ public sealed partial class MainView : UserControl
     {
         InitializeComponent();
         FooterView.SettingsFlyout = SettingsFlyout;
+        InitializeRateContext();
         Unloaded += OnUnloaded;
     }
 
@@ -84,6 +87,8 @@ public sealed partial class MainView : UserControl
 
         FooterView.ViewModel = viewModel.Sync;
         SettingsPanelView.ViewModel = settings;
+        SettingsPanelView.Texts = texts;
+        AttachRateContext(texts);
 
         _ratingPrompt = ratingPrompt;
         if (_ratingPrompt is not null)
@@ -127,6 +132,7 @@ public sealed partial class MainView : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         if (_favorites is not null) _favorites.CreateAlertRequested -= OnCreateAlertRequested;
+        DetachConversionTools();
         // The window is closing (the view is never reparented): stop following the ViewModels.
         if (_picker is not null) _picker.Closed -= OnPickerSessionClosed;
         if (_favorites is not null) _favorites.PropertyChanged -= OnFavoritesPropertyChanged;
@@ -249,7 +255,8 @@ public sealed partial class MainView : UserControl
         if (_viewModel is null || BodyGrid.ActualHeight <= 0) return;
 
         double available = BodyGrid.ActualHeight - BodyGrid.Padding.Top - BodyGrid.Padding.Bottom
-            - SourceCardView.ActualHeight - SourceCardView.Margin.Top - SourceCardView.Margin.Bottom;
+            - SourceCardView.ActualHeight - SourceCardView.Margin.Top - SourceCardView.Margin.Bottom
+            - ContextBarHeight();
 
         var layout = MainLayout.Compute(
             viewHeight: ActualHeight,

@@ -12,6 +12,8 @@ namespace xRate.App.Views;
 /// Phase 4: global shortcut (toggle, <see cref="HotkeyRecorder"/> → <see cref="SettingsViewModel.TrySetHotkey"/>,
 /// Reset, status) and "Keep xRate in the notification area" (<see cref="SettingsViewModel.StayInTray"/>).
 /// Phase 6: "Rate alerts" (<see cref="AlertsSection"/>, <see cref="Alerts"/>); the panel scrolls vertically.
+/// Phase 7b: "Convert clipboard shortcut" (<see cref="ClipboardShortcutSection"/>, same ViewModel), "Keep conversion
+/// history", "Fees" and "Backup" (<see cref="Fees"/>, <see cref="Backup"/>, see SettingsPanel.ConversionTools.cs).
 /// </summary>
 public sealed partial class SettingsPanel : UserControl
 {
@@ -58,6 +60,7 @@ public sealed partial class SettingsPanel : UserControl
             if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _viewModel = value;
             if (_viewModel is not null) _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            ClipboardShortcutView.ViewModel = value;
             Bindings?.Update();
             SyncSegments();
         }

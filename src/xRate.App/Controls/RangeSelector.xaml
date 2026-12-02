@@ -3,6 +3,7 @@
     Segments de période du graphe (.seg : 1W / 1M / 1Y / 5Y), styles SegmentGroupBorderStyle et RangeSegmentStyle (Themes/Controls.xaml).
     RadioButton groupés par leur panneau (pas de GroupName : plusieurs instances restent indépendantes).
     Clavier : un seul arrêt de tabulation, flèches gauche/droite entre les segments.
+    Phase 7b (T21) : 5e segment « Custom » (glyphe calendrier E787), masqué tant que IsCustomAvailable est faux.
 -->
 <UserControl
     x:Class="xRate.App.Controls.RangeSelector"
@@ -50,6 +51,20 @@
                 Checked="OnSegmentChecked"
                 Content="5Y"
                 Style="{StaticResource RangeSegmentStyle}" />
+            <!-- Phase 7b : plage libre. Click (et non Checked) : un clic sur le segment déjà coché rouvre l'éditeur. -->
+            <RadioButton
+                x:Name="CustomSegment"
+                AutomationProperties.AutomationId="RangeButton_Custom"
+                AutomationProperties.Name="{x:Bind CustomText, Mode=OneWay}"
+                Click="OnCustomClick"
+                Style="{StaticResource RangeSegmentStyle}"
+                ToolTipService.ToolTip="{x:Bind CustomText, Mode=OneWay}"
+                Visibility="Collapsed">
+                <FontIcon
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="12"
+                    Glyph="&#xE787;" />
+            </RadioButton>
         </StackPanel>
     </Border>
 </UserControl>

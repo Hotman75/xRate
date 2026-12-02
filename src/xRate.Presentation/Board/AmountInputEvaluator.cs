@@ -35,6 +35,56 @@ internal static partial class AmountInputEvaluator
     }
 
     /// <summary>
+    /// Saisie source, phase 7b (§2.2, §2.7). La clause finale de date est d'abord retirée (<see cref="QueryDateParser"/> :
+    /// un texte sans clause reste inchangé) ; une clause invalide est une erreur de date. Le reste est lu par
+    /// <see cref="QueryParser"/> : s'il additionne au moins deux devises distinctes, c'est une requête multi-devises
+    /// (le lecteur v1 retire les lettres et lirait « 100 usd + 50 gbp » comme 150 USD). Sinon la lecture v1
+    /// (<see cref="EvaluateSource(string, CultureInfo)"/>) s'applique telle quelle : une saisie v1 se comporte comme avant.
+    /// </summary>
+    public static BoardInput EvaluateBoard(string text, CultureInfo culture, DateOnly today)
+    {
+        text ??= string.Empty;
+        if (string.IsNullOrWhiteSpace(text)) return new BoardInput(EvaluateSource(text, culture), null, null);
+
+        QueryDateResult dated = QueryDateParser.Extract(text, culture, today);
+        if (!dated.IsSuccess) return new BoardInput(new SourceInput(null, DateErrorOf(dated.Status), null), null, null);
+
+        string body = dated.Text;
+        if (QueryParser.Parse(body, culture, today) is { IsSuccess: true, Query: { } query } && IsMultiCurrency(query))
+        {
+            return new BoardInput(new SourceInput(null, BoardInputError.None, null), query, dated.AsOf);
+        }
+        return new BoardInput(EvaluateSource(body, culture), null, dated.AsOf);
+    }
+
+    /// <summary>
+    /// Texte sans sa clause finale de date (valide ou non) ; inchangé sans clause. Revue phase 7b : le texte
+    /// mémorisé (LastAmountText) et le texte après retrait de la date n'en gardent pas.
+    /// </summary>
+    public static string StripDateClause(string text, CultureInfo culture, DateOnly today) =>
+        string.IsNullOrWhiteSpace(text) ? text ?? string.Empty : QueryDateParser.Extract(text, culture, today).Text;
+
+    /// <summary>True quand les termes portent au moins deux devises explicites distinctes.</summary>
+    internal static bool IsMultiCurrency(ConversionQuery query)
+    {
+        string? first = null;
+        foreach (var term in query.Terms)
+        {
+            if (term.Currency is not { IsEmpty: false } code) continue;
+            if (first is null) first = code.Value;
+            else if (!string.Equals(first, code.Value, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
+    private static BoardInputError DateErrorOf(QueryParseStatus status) => status switch
+    {
+        QueryParseStatus.DateInFuture => BoardInputError.DateInFuture,
+        QueryParseStatus.DateTooOld => BoardInputError.DateTooOld,
+        _ => BoardInputError.InvalidDate,
+    };
+
+    /// <summary>
     /// Saisie dans une ligne : montants et expressions seulement (pas de codes ni de symboles),
     /// dans les limites de <see cref="AmountLimits"/>. Null si invalide.
     /// </summary>

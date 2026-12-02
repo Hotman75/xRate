@@ -1,5 +1,6 @@
 using xRate.Core.Currencies;
 using xRate.Core.Parsing;
+using xRate.Presentation.Conversions;
 
 namespace xRate.Presentation.Palette;
 
@@ -66,19 +67,32 @@ public static class ConversionRowComposer
     /// A failed computation gives the matching error row.
     /// </remarks>
     public static IReadOnlyList<PaletteRow> Result(
-        PaletteIntent intent, PaletteComputation computation, PaletteContext context, PaletteFavoritesState favorites)
+        PaletteIntent intent, PaletteComputation computation, PaletteContext context, PaletteFavoritesState favorites) =>
+        Result(intent, computation, context, favorites, []);
+
+    /// <summary>
+    /// Result rows with <paramref name="tags"/> (phase 7b: fee, custom rate, rate date; see
+    /// <see cref="PaletteAdjustments.Tags"/>) on the result and rate rows. A missing rate of a dated query reads
+    /// "No rate for BTC on Mar 1, 2024" (<see cref="PaletteErrorKind.MissingDatedRate"/>).
+    /// </summary>
+    public static IReadOnlyList<PaletteRow> Result(
+        PaletteIntent intent, PaletteComputation computation, PaletteContext context, PaletteFavoritesState favorites,
+        IReadOnlyList<string> tags)
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(computation);
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(favorites);
+        ArgumentNullException.ThrowIfNull(tags);
 
         if (intent.Kind == PaletteIntentKind.Error) return Error(intent.Error ?? PaletteErrorKind.AmountError, intent.ErrorDetail, context);
         if (computation.Status != QueryEvaluationStatus.Success || computation.Total is not { } total
             || computation.Target is not { IsEmpty: false } to || computation.Lines.Count == 0)
         {
             PaletteErrorKind error = PaletteErrorMapper.FromEvaluation(computation.Status);
-            return Error(error, error == PaletteErrorKind.MissingRate ? computation.MissingCode : null, context);
+            DateOnly? asOf = intent.Query?.AsOf;
+            if (error == PaletteErrorKind.MissingRate && asOf is not null) error = PaletteErrorKind.MissingDatedRate;
+            return Error(error, error is PaletteErrorKind.MissingRate or PaletteErrorKind.MissingDatedRate ? computation.MissingCode : null, context, asOf);
         }
 
         if (computation.Lines.Count == 1)
@@ -90,14 +104,14 @@ public static class ConversionRowComposer
                 ValueRow(
                     PaletteRowKind.Result, total, to,
                     PaletteFormat.Equation(line.Amount, line.Currency, total, to, context.Culture),
-                    line.Currency, context, favorites, withSyncInfo: false),
-                RateRow(line.Currency, rate, to, context),
+                    line.Currency, context, favorites, withSyncInfo: false, tags: tags),
+                RateRow(line.Currency, rate, to, context, tags),
             ];
         }
 
         var rows = new List<PaletteRow>(computation.Lines.Count + 1)
         {
-            ValueRow(PaletteRowKind.Result, total, to, context.Texts.TotalSubtitle, openFrom: null, context, favorites, withSyncInfo: true),
+            ValueRow(PaletteRowKind.Result, total, to, context.Texts.TotalSubtitle, openFrom: null, context, favorites, withSyncInfo: true, tags: tags),
         };
         foreach (PaletteLine line in computation.Lines)
         {
@@ -111,7 +125,14 @@ public static class ConversionRowComposer
     }
 
     /// <summary>Error row for <paramref name="error"/> (<paramref name="detail"/>: word or code).</summary>
-    public static IReadOnlyList<PaletteRow> Error(PaletteErrorKind error, string? detail, PaletteContext context)
+    public static IReadOnlyList<PaletteRow> Error(PaletteErrorKind error, string? detail, PaletteContext context) =>
+        Error(error, detail, context, null);
+
+    /// <summary>
+    /// Error row; <paramref name="asOf"/>: requested date of a dated query, shown by
+    /// <see cref="PaletteErrorKind.MissingDatedRate"/> ("No rate for BTC on Mar 1, 2024").
+    /// </summary>
+    public static IReadOnlyList<PaletteRow> Error(PaletteErrorKind error, string? detail, PaletteContext context, DateOnly? asOf)
     {
         ArgumentNullException.ThrowIfNull(context);
         IPaletteTexts texts = context.Texts;
@@ -124,11 +145,17 @@ public static class ConversionRowComposer
             PaletteErrorKind.DivisionByZero => texts.DivisionByZero,
             PaletteErrorKind.MissingTarget => texts.MissingTarget,
             PaletteErrorKind.MissingRate => texts.MissingRate(word),
+            PaletteErrorKind.InvalidDate => texts.InvalidDate,
+            PaletteErrorKind.DateInFuture => texts.DateInFuture,
+            PaletteErrorKind.DateTooOld => texts.NoRatesBefore,
+            PaletteErrorKind.MissingDatedRate => asOf is { } date
+                ? texts.NoRateForOn(word, ConversionDateFormatter.LongDate(date, context.Culture))
+                : texts.MissingRate(word),
             _ => texts.AmountError,
         };
 
         // A missing rate can be fixed by a refresh; the v1 errors had no "Refresh rates".
-        bool withRefresh = error == PaletteErrorKind.MissingRate;
+        bool withRefresh = error is PaletteErrorKind.MissingRate or PaletteErrorKind.MissingDatedRate;
         return [Info(PaletteRowKind.Error, title, null, PaletteActions.None, context, withRefresh)];
     }
 
@@ -147,7 +174,8 @@ public static class ConversionRowComposer
         PaletteContext context,
         PaletteFavoritesState? favorites,
         bool withSyncInfo,
-        CurrencyCode? icon = null)
+        CurrencyCode? icon = null,
+        IReadOnlyList<string>? tags = null)
     {
         IPaletteTexts texts = context.Texts;
         var more = new List<PaletteAction>(9);
@@ -165,7 +193,7 @@ public static class ConversionRowComposer
             icon ?? code,
             PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.Culture)),
             more,
-            [],
+            tags ?? [],
             WithSyncInfo: withSyncInfo);
     }
 
@@ -173,7 +201,7 @@ public static class ConversionRowComposer
     /// v1 rate row "1 USD = 0.9117 EUR", inverse rate as subtitle, Copy Rate; sync info unless the currencies are
     /// identical (v1: an identity result has no sync suffix).
     /// </summary>
-    internal static PaletteRow RateRow(CurrencyCode from, double rate, CurrencyCode to, PaletteContext context)
+    internal static PaletteRow RateRow(CurrencyCode from, double rate, CurrencyCode to, PaletteContext context, IReadOnlyList<string>? tags = null)
     {
         IPaletteTexts texts = context.Texts;
         var more = new List<PaletteAction>(7);
@@ -189,7 +217,7 @@ public static class ConversionRowComposer
             NullIfEmpty(from),
             PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(rate, context.Culture)),
             more,
-            [],
+            tags ?? [],
             WithSyncInfo: from != to);
     }
 

@@ -43,8 +43,8 @@ public class PaletteInterpreterTests
         { "fr-FR", "100 xyz", "error:UnknownCurrency" },
         { "en-US", "5 pesos", "error:AmbiguousCurrency" },
         { "fr-FR", "5 pesos", "error:AmbiguousCurrency" },
-        { "en-US", "100 usd to eur on 2024-03-01", "error:UnknownCurrency" },
-        { "fr-FR", "100 usd to eur on 2024-03-01", "error:UnknownCurrency" },
+        { "en-US", "100 usd to eur on 2024-03-01", "100|USD|EUR" },
+        { "fr-FR", "100 usd to eur on 2024-03-01", "100|USD|EUR" },
     };
 
     [Theory]

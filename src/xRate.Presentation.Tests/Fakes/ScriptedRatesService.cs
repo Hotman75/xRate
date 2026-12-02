@@ -66,5 +66,6 @@ internal sealed class ScriptedRatesService : IRatesService
         Source = source,
         FetchedAtUtc = entry.FetchedAtUtc,
         Status = LastSyncStatus,
+        RatesDate = RatesDate,
     };
 }

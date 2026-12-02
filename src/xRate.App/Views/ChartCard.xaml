@@ -2,6 +2,7 @@
 <!--
     Carte du graphe (3.4 ; maquette a-main.html .chartcard) : paire « EUR → USD », taux 22 px, pastille de variation,
     segments 1W / 1M / 1Y / 5Y, bouton de repli, graphe d'historique (Controls/HistoryChart) avec chargement et état vide.
+    Phase 7b (T21) : segment « Custom » + CustomRangeFlyout, légende Low / High / Avg, bouton « Export CSV ».
     Lié à ChartViewModel par x:Bind compilé (propriété ViewModel). La visibilité de la carte entière
     (ChartViewModel.IsVisible) est gérée par l'hôte (MainView).
 -->
@@ -99,6 +100,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- En-tête (.ch-head) : paire, taux + pastille ; segments ; repli -->
@@ -131,10 +133,14 @@
                     </StackPanel>
                 </StackPanel>
 
+                <!-- Phase 7b : segment « Custom » (plage libre) si le ViewModel la propose ; éditeur ouvert par le code-behind. -->
                 <controls:RangeSelector
                     x:Name="Ranges"
                     Grid.Column="1"
                     VerticalAlignment="Top"
+                    CustomText="{x:Bind ViewModel.CustomRangeText, Mode=OneWay}"
+                    IsCustom="{x:Bind ViewModel.IsCustomRange, Mode=OneWay, FallbackValue=False}"
+                    IsCustomAvailable="{x:Bind ViewModel.IsCustomRangeAvailable, Mode=OneWay, FallbackValue=False}"
                     SelectedRange="{x:Bind ViewModel.Range, Mode=OneWay}" />
 
                 <!-- Textes dynamiques (Show chart / Hide chart) : IAppTexts, pas de x:Uid. Masqué en mode en-tête seul. -->
@@ -190,6 +196,75 @@
                     Style="{StaticResource StatusTextStyle}"
                     Text="{x:Bind Texts.HistoryUnavailable, Mode=OneWay}"
                     Visibility="{x:Bind local:ChartCard.EmptyVisibility(ViewModel.IsLoading, ViewModel.Series), Mode=OneWay}" />
+            </Grid>
+
+            <!--
+                Phase 7b (§2.6) : légende 12 px Low / High / Avg (série complète, calculée par le ViewModel) et « Export CSV » (E896,
+                masqué en démo), « Saved » après un export. Affichée avec la courbe ; une colonne par valeur (retour à la ligne à 360 px).
+            -->
+            <Grid
+                x:Name="LegendRow"
+                Grid.Row="2"
+                Margin="0,8,0,0"
+                ColumnSpacing="8"
+                Visibility="{x:Bind local:ChartCard.LegendVisibility(ViewModel.IsExpanded, IsHeaderOnly, ViewModel.HasStatistics, ViewModel.IsExportAvailable), Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Name="LowLabel"
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ChartLow"
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{x:Bind ViewModel.LowText, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="HighLabel"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ChartHigh"
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{x:Bind ViewModel.HighText, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="AverageLabel"
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ChartAverage"
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{x:Bind ViewModel.AverageText, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+                <StackPanel
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="4"
+                    Visibility="{x:Bind ViewModel.IsExportAvailable, Mode=OneWay, FallbackValue=Collapsed}">
+                    <TextBlock
+                        x:Name="SavedLabel"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AutomationId="ChartExportSaved"
+                        AutomationProperties.LiveSetting="Polite"
+                        Style="{StaticResource StatusTextStyle}"
+                        Text="{x:Bind ViewModel.SavedText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.IsSavedVisible, Mode=OneWay, FallbackValue=Collapsed}" />
+                    <Button
+                        x:Name="ExportCsvButton"
+                        AutomationProperties.AutomationId="ChartExportCsvButton"
+                        AutomationProperties.Name="{x:Bind ViewModel.ExportCsvText, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.ExportCsvCommand, Mode=OneWay}"
+                        Style="{StaticResource AppIconButtonStyle}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.ExportCsvText, Mode=OneWay}">
+                        <FontIcon
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="14"
+                            Glyph="&#xE896;" />
+                    </Button>
+                </StackPanel>
             </Grid>
         </Grid>
     </Border>

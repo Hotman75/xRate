@@ -150,6 +150,7 @@ public sealed partial class SourceCardViewModel : ObservableObject
         DriverCode = state.Driver.PinnedRow;
         DriverText = state.Driver.PinnedRow is { } pinned ? _texts.FromCode(pinned.Value) : string.Empty;
         ApplySelection(state);
+        ApplyRateContext(state);
 
         string text = state.Driver.IsSource
             ? state.SourceText

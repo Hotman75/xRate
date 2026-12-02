@@ -108,4 +108,25 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
 
     public string FavoritesFull(int max) =>
         ResourceFormat.Get("FavoritesFull", () => English.FavoritesFull(max), max.ToString(System.Globalization.CultureInfo.CurrentCulture));
+
+    // ---------- Phase 7b: fee, custom rates, past date ----------
+
+    public string TagCustomRate => Loc.Get("TagCustomRate", English.TagCustomRate);
+
+    public string DateInFuture => Loc.Get("DateInFuture", English.DateInFuture);
+
+    public string NoRatesBefore => Loc.Get("NoRatesBefore", English.NoRatesBefore);
+
+    public string InvalidDate => Loc.Get("InvalidDate", English.InvalidDate);
+
+    public string PastDatesNotSupported => Loc.Get("PastDatesNotSupported", English.PastDatesNotSupported);
+
+    public string TagFee(string percent) => ResourceFormat.Get("TagFee", () => English.TagFee(percent), percent);
+
+    public string TagRateOf(string date) => ResourceFormat.Get("TagRateOf", () => English.TagRateOf(date), date);
+
+    public string RatesOf(string date) => ResourceFormat.Get("RatesOf", () => English.RatesOf(date), date);
+
+    public string NoRateForOn(string code, string date) =>
+        ResourceFormat.Get("NoRateForOn", () => English.NoRateForOn(code, date), code, date);
 }

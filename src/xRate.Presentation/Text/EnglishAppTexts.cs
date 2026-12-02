@@ -130,6 +130,8 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string HotkeyStatusConflict => "Shortcut in use by another app";
 
+    public string HotkeyStatusSiblingConflict => "Same shortcut as the other xRate shortcut";
+
     public string HotkeyStatusFailed => "Couldn't register shortcut";
 
     public string HotkeyStatusOff => "Off";
@@ -221,4 +223,109 @@ public sealed class EnglishAppTexts : IAppTexts
     public string WidgetEmpty => "Add favorites in xRate";
 
     public string WidgetRefresh => "Refresh";
+
+    // ---------- Phase 7b ----------
+
+    public string FeesAndCustomRates => "Fees and custom rates…";
+
+    public string FeesHeader => "Fees";
+
+    public string Fee => "Fee";
+
+    public string FeePresetLabel => "Preset";
+
+    public string FeePresetName(FeePreset preset) => preset switch
+    {
+        FeePreset.Visa => "Visa",
+        FeePreset.Mastercard => "Mastercard",
+        FeePreset.Bank => "Bank",
+        FeePreset.Custom => "Custom",
+        _ => "None",
+    };
+
+    public string FeeHint => "Typical values. Check your bank's terms.";
+
+    public string FeePill(string percent) => $"Fee {percent}%";
+
+    public string IncludingFee(string percent) => $"incl. {percent}% fee";
+
+    public string SetCustomRate => "Set custom rate…";
+
+    public string UseMarketRate => "Use market rate";
+
+    public string CustomRateTag => "custom rate";
+
+    public string ConvertAtPastDate => "Convert at a past date…";
+
+    public string RatesOf(string date) => $"Rates of {date}";
+
+    public string RateOf(string date) => $"rate of {date}";
+
+    public string DateInFuture => "Date is in the future";
+
+    public string NoRatesBefore => "No rates before Jan 4, 1999";
+
+    public string NoRateForOn(string code, string date) => $"No rate for {code} on {date}";
+
+    public string InvalidDate => "Invalid date";
+
+    public string ClipboardShortcut => "Convert clipboard shortcut";
+
+    public string ClipboardCopyResult => "Copy the result to the clipboard";
+
+    public string ClipboardUseSelection => "Convert the selected text";
+
+    public string NothingToConvert => "Nothing to convert";
+
+    public string ClipboardNoAmount => "The clipboard doesn't contain an amount.";
+
+    public string RateOnDate(string rate, string date) => $"Rate {rate} · {date}";
+
+    public string HistoryRate(string rate) => $"rate {rate}";
+
+    public string QuickConvert => "Quick convert";
+
+    public string TrayOfflineRatesFrom(string date) => $"Offline · rates from {date}";
+
+    public string HistoryHeader => "History";
+
+    public string NoConversionsYet => "No conversions yet";
+
+    public string CopyResult => "Copy result";
+
+    public string ClearHistory => "Clear history";
+
+    public string KeepConversionHistory => "Keep conversion history";
+
+    public string ChartCustomRange => "Custom";
+
+    public string ChartFrom => "From";
+
+    public string ChartTo => "To";
+
+    public string ChartApply => "Apply";
+
+    public string ChartLow => "Low";
+
+    public string ChartHigh => "High";
+
+    public string ChartAverage => "Avg";
+
+    public string ExportCsv => "Export CSV";
+
+    public string Saved => "Saved";
+
+    public string BackupHeader => "Backup";
+
+    public string ExportSettings => "Export settings…";
+
+    public string ImportSettings => "Import settings…";
+
+    public string SettingsImported => "Settings imported";
+
+    public string BackupImportFailed => "This file can't be imported.";
+
+    public string BackupImportPartial => "Settings imported, but some alerts couldn't be added.";
+
+    public string BackupExportFailed => "The settings couldn't be exported.";
 }

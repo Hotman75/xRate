@@ -17,13 +17,15 @@ public static class BoardBuilder
     /// <param name="amount">Source amount; null (or not finite) when the input is invalid: amounts are then null, rates are kept.</param>
     /// <param name="favorites">Favorite currencies, in display order.</param>
     /// <param name="rateOf">Rate (from, to): 1 from = rate × to; null when unknown. Not called when a favorite is the source (rate 1).</param>
+    /// <param name="marketRateOf">Market rate before fees and custom rates (<see cref="FavoriteQuote.MarketRate"/>); null = same as <paramref name="rateOf"/>.</param>
     /// <param name="sparklines">7-day series per quote code (uppercase), base = <paramref name="source"/>; series of another pair are ignored.</param>
     public static IReadOnlyList<FavoriteQuote> Build(
         CurrencyCode source,
         double? amount,
         IReadOnlyList<CurrencyInfo> favorites,
         Func<string, string, double?> rateOf,
-        IReadOnlyDictionary<string, RateSeries>? sparklines)
+        IReadOnlyDictionary<string, RateSeries>? sparklines,
+        Func<string, string, double?>? marketRateOf = null)
     {
         ArgumentNullException.ThrowIfNull(favorites);
         ArgumentNullException.ThrowIfNull(rateOf);
@@ -37,7 +39,8 @@ public static class BoardBuilder
             double? converted = rate is { } r && validAmount is { } v ? v * r : null;
             var series = SparklineOf(source, currency.Code, sparklines);
             double? change = series is null ? null : TrendCalculator.ComputeWeek(series.Points)?.ChangePercent;
-            quotes[i] = new FavoriteQuote(currency, converted, rate, change, series);
+            double? market = marketRateOf is null ? rate : RateOf(source, currency.Code, marketRateOf);
+            quotes[i] = new FavoriteQuote(currency, converted, rate, change, series) { MarketRate = market };
         }
         return quotes;
     }
@@ -73,12 +76,13 @@ public static class BoardBuilder
         double rowAmount,
         IReadOnlyList<CurrencyInfo> favorites,
         Func<string, string, double?> rateOf,
-        IReadOnlyDictionary<string, RateSeries>? sparklines)
+        IReadOnlyDictionary<string, RateSeries>? sparklines,
+        Func<string, string, double?>? marketRateOf = null)
     {
         ArgumentNullException.ThrowIfNull(favorites);
         if (SourceAmountFromRow(source, editedFavorite, rowAmount, rateOf) is not { } sourceAmount) return null;
 
-        var quotes = Build(source, sourceAmount, favorites, rateOf, sparklines);
+        var quotes = Build(source, sourceAmount, favorites, rateOf, sparklines, marketRateOf);
         var adjusted = new FavoriteQuote[quotes.Count];
         for (int i = 0; i < quotes.Count; i++)
         {

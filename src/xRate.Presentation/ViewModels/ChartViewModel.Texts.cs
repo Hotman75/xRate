@@ -91,13 +91,16 @@ public sealed partial class ChartViewModel
             : string.Empty;
     }
 
-    /// <summary>Taux du tableau pour la favorite affichée, sinon dernier point de la série de la paire.</summary>
+    /// <summary>
+    /// Taux de marché du tableau pour la favorite affichée (jamais le taux ajusté par les frais ou un taux perso :
+    /// le graphe montre le marché), sinon dernier point de la série de la paire.
+    /// </summary>
     private double? ResolveCurrentRate()
     {
         if (Quote is not { } quote) return null;
         foreach (var q in _board.State.Quotes)
         {
-            if (q.Currency.Code == quote && q.Rate is { } rate && double.IsFinite(rate)) return rate;
+            if (q.Currency.Code == quote && q.MarketRate is { } rate && double.IsFinite(rate)) return rate;
         }
         return Series is { Points.Count: > 0 } series && series.Base == Base && series.Quote == quote
             ? series.Points[^1].Rate

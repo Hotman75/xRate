@@ -6,6 +6,7 @@ using xRate.Presentation.Palette.Search;
 using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
+using xRateExt.Search;
 
 namespace xRateExt.Fallback;
 
@@ -14,6 +15,8 @@ namespace xRateExt.Fallback;
 /// conversion that names a currency itself ("100 usd", "1 btc to eur"), computed from the shared cache alone.
 /// <see cref="UpdateQuery"/> runs on each keystroke of the root search: no network call, no write.
 /// Enter copies the result (same text as "Copy Result").
+/// Phase 7b: fee and custom rates of preferences.json applied (named in the subtitle); a dated query is shown only
+/// when its dated rates are already in memory, never with today's rate.
 /// </summary>
 internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 {
@@ -57,7 +60,7 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         if (!PaletteFallbackGate.MayBeConversion(query)) return false;
 
         PaletteContext context = _host.CreateContext();
-        PaletteIntent intent = PaletteInterpreter.Interpret(query, context);
+        PaletteIntent intent = PaletteInterpreter.Interpret(query, context, _host.Today);
         if (intent.Kind != PaletteIntentKind.Convert || !PaletteInterpreter.HasExplicitCurrency(intent)) return false;
 
         // The app or the extension page may have refreshed rates_all.json since: re-read it (cache only, no network),
@@ -69,11 +72,14 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
             _host.Rates.ReloadCacheIfFileChanged();
         }
 
+        // Dated query: rates already in memory only (fetched by the page), never today's rate; otherwise hidden.
         var rates = _host.Acquirer.FromCache(intent, context);
-        PaletteComputation computation = PaletteCalculator.Compute(intent, context, rates.Lookup);
-        if (computation.Status != QueryEvaluationStatus.Success) return false;
+        if (rates.AsOf is not null && !rates.IsComplete) return false;
 
-        var rows = ConversionRowComposer.Result(intent, computation, context, NoFavorites);
+        var result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), NoFavorites);
+        if (result.Computation.Status != QueryEvaluationStatus.Success) return false;
+
+        var rows = result.Rows;
         if (rows.Count == 0 || rows[0].Kind != PaletteRowKind.Result || rows[0].Primary.Text is not { } copy) return false;
 
         PaletteRow row = rows[0];
@@ -83,6 +89,8 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         Title = title;
         // Still stale after the reload: tell when the rates date from, as the extension page does.
         string subtitle = row.Subtitle;
+        // A fallback item has no tags: fee, custom rate and rate date go to the subtitle.
+        foreach (string tag in row.Tags) subtitle = string.IsNullOrEmpty(subtitle) ? tag : $"{subtitle}{separator}{tag}";
         if (rates.Sync is { } sync && sync.IsStaleAt(DateTime.UtcNow))
         {
             subtitle = SyncInfoPresenter.AppendSuffix(subtitle, SyncInfoPresenter.BuildSuffix(sync, context.Texts.Sync), separator);

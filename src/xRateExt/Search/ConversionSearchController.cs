@@ -19,6 +19,8 @@ namespace xRateExt.Search;
 /// <remarks>
 /// Every publication goes through <see cref="PaletteSearchSession.TryPublish"/>: a computation whose generation is no
 /// longer current never overwrites the result of a newer search (v1 N4). No method throws (COM callers).
+/// Phase 7b: a dated query ("… on 2024-03-01") gets dated rates only (a redraw never swaps them for current ones);
+/// results carry the fee and custom rates of preferences.json, redrawn when the app changes them.
 /// </remarks>
 internal sealed partial class ConversionSearchController : IDisposable
 {
@@ -59,6 +61,7 @@ internal sealed partial class ConversionSearchController : IDisposable
         // The page and the services share the process lifetime: these subscriptions cannot outlive the page.
         _host.Rates.SyncStateChanged += OnExternalChange;
         _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
+        _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app (phase 7b)
         Search(string.Empty);
     }
 
@@ -70,7 +73,7 @@ internal sealed partial class ConversionSearchController : IDisposable
             PaletteContext context = _host.CreateContext(); // settings.json re-read at each query (v1 N13)
             _lastContext = context;
             PaletteSearchTicket ticket = _session.Begin(text);
-            PaletteIntent intent = PaletteInterpreter.Interpret(text, context);
+            PaletteIntent intent = PaletteInterpreter.Interpret(text, context, _host.Today);
 
             switch (intent.Kind)
             {
@@ -119,7 +122,7 @@ internal sealed partial class ConversionSearchController : IDisposable
             PaletteContext context = _lastContext ?? _host.CreateContext();
             ShownConversion? shown = _shown;
 
-            if (PaletteInterpreter.Interpret(_session.CurrentText, context).Kind == PaletteIntentKind.Empty)
+            if (PaletteInterpreter.Interpret(_session.CurrentText, context, _host.Today).Kind == PaletteIntentKind.Empty)
             {
                 ShowHome(ticket, context, allowFetch: false);
             }
@@ -146,6 +149,7 @@ internal sealed partial class ConversionSearchController : IDisposable
         {
             _host.Rates.SyncStateChanged -= OnExternalChange;
             _host.FavoritesChanged -= OnExternalChange;
+            _host.AdjustmentChanged -= OnExternalChange;
         }
         _session.Dispose();
     }
@@ -223,9 +227,9 @@ internal sealed partial class ConversionSearchController : IDisposable
     private void ShowResult(int generation, PaletteIntent intent, PaletteContext context, PaletteRateSet rates)
     {
         PaletteFavoritesState favorites = _host.ReadFavorites();
-        PaletteComputation computation = PaletteCalculator.Compute(intent, context, rates.Lookup);
-        IReadOnlyList<PaletteRow> rows = ConversionRowComposer.Result(intent, computation, context, favorites);
-        Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates));
+        // Fee and custom rates re-read on each result and redraw (preferences.json may have changed since the search).
+        AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites);
+        Publish(generation, result.Rows, rates.Sync, new ShownConversion(generation, intent, context, rates));
     }
 
     /// <summary>Maps <paramref name="rows"/> to items and publishes them if <paramref name="generation"/> is current.</summary>

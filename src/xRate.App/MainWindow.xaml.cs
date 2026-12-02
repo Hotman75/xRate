@@ -51,7 +51,9 @@ public sealed partial class MainWindow : Window
         this.InitializeComponent();
         SetupWindow();
 
-        _viewModel = MainViewModelFactory.Create(_host, defaultPairs, settings);
+        // Phase 7b: file dialogs owned by this window (CSV export of the chart, settings backup).
+        FileDialogs = new FileDialogs(() => WinRT.Interop.WindowNative.GetWindowHandle(this));
+        _viewModel = MainViewModelFactory.Create(_host, defaultPairs, settings, FileDialogs);
         Settings = _viewModel.Settings;
         MainScreen.Initialize(_viewModel, _host.Texts, _host.Announcer, Settings, ratingPrompt);
         SetupCompactModeButton(_host.Texts);
@@ -85,6 +87,9 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Settings shown in the panel (the one given to the constructor, otherwise the main ViewModel's).</summary>
     public SettingsViewModel? Settings { get; }
+
+    /// <summary>Phase 7b: open / save dialogs owned by this window (chart CSV export, settings backup).</summary>
+    public IFileDialogs FileDialogs { get; }
 
     /// <summary>The v2 screen (live region, XamlRoot for dialogs).</summary>
     public Views.MainView Screen => MainScreen;

@@ -20,4 +20,11 @@ public sealed record BoardState(
     IReadOnlyList<FavoriteQuote> Quotes,
     CurrencyCode? Selected,
     string? Error,
-    BoardInputError ErrorKind = BoardInputError.None);
+    BoardInputError ErrorKind = BoardInputError.None)
+{
+    /// <summary>Phase 7b : contexte des taux (frais, date passée) ; <see cref="BoardRateContext.None"/> par défaut.</summary>
+    public BoardRateContext Context { get; init; } = BoardRateContext.None;
+
+    /// <summary>Phase 7b : total multi-devises saisi dans le montant source ; null pour une saisie simple.</summary>
+    public BoardQuerySummary? Query { get; init; }
+}

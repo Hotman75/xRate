@@ -73,6 +73,17 @@ internal sealed class BoardTestContext : IDisposable
         return controller;
     }
 
+    /// <summary>Phase 7b : taux datés de <see cref="CreateDated"/>.</summary>
+    public FakeHistoricalRates Historical { get; } = new();
+
+    /// <summary>Phase 7b : contrôleur avec <see cref="Historical"/> ; horloge = <see cref="Clock"/> (aujourd'hui 2026-11-30).</summary>
+    public BoardController CreateDated(BoardControllerOptions? options = null)
+    {
+        var controller = new BoardController(Rates, Preferences, Updater, History, Catalog, Dispatcher, Historical, options ?? new BoardControllerOptions { TimeProvider = Clock });
+        controller.StateChanged += (_, _) => StateChangedCount++;
+        return controller;
+    }
+
     /// <summary>Remet le compteur à zéro et renvoie sa valeur précédente.</summary>
     public int TakeCount()
     {

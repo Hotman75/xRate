@@ -19,20 +19,39 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <Button
-            x:Name="SettingsButton"
-            x:Uid="SyncFooter_SettingsButton"
+        <!-- Settings et (phase 7b) History : le bouton History reste masqué tant que l'hôte ne pose pas HistoryFlyout -->
+        <StackPanel
             Grid.Column="0"
-            AutomationProperties.AutomationId="SettingsButton"
-            AutomationProperties.Name="Settings"
-            Click="OnSettingsClick"
-            Style="{StaticResource AppIconButtonStyle}"
-            ToolTipService.ToolTip="Settings">
-            <FontIcon
-                AutomationProperties.AccessibilityView="Raw"
-                FontSize="16"
-                Glyph="&#xE713;" />
-        </Button>
+            Orientation="Horizontal"
+            Spacing="4">
+            <Button
+                x:Name="SettingsButton"
+                x:Uid="SyncFooter_SettingsButton"
+                AutomationProperties.AutomationId="SettingsButton"
+                AutomationProperties.Name="Settings"
+                Click="OnSettingsClick"
+                Style="{StaticResource AppIconButtonStyle}"
+                ToolTipService.ToolTip="Settings">
+                <FontIcon
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="16"
+                    Glyph="&#xE713;" />
+            </Button>
+
+            <Button
+                x:Name="HistoryButton"
+                x:Uid="SyncFooter_HistoryButton"
+                AutomationProperties.AutomationId="HistoryButton"
+                AutomationProperties.Name="History"
+                Style="{StaticResource AppIconButtonStyle}"
+                ToolTipService.ToolTip="History"
+                Visibility="Collapsed">
+                <FontIcon
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="16"
+                    Glyph="&#xE81C;" />
+            </Button>
+        </StackPanel>
 
         <!-- Grid (et non StackPanel horizontal) : le texte reçoit une largeur finie, donc l'ellipse s'applique à 360 px.
              Espacement par marges : une colonne Auto vide (badge masqué) ne doit pas ajouter d'espace. -->

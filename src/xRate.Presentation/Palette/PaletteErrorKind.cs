@@ -22,5 +22,19 @@ public enum PaletteErrorKind
     MissingTarget,
 
     /// <summary>No rate for a currency (<see cref="PaletteIntent.ErrorDetail"/> = the code).</summary>
-    MissingRate
+    MissingRate,
+
+    // Phase 7b, dated queries. Added at the end: the existing values keep their numbers.
+
+    /// <summary>"Invalid date" (unreadable date clause).</summary>
+    InvalidDate,
+
+    /// <summary>"Date is in the future".</summary>
+    DateInFuture,
+
+    /// <summary>"No rates before Jan 4, 1999".</summary>
+    DateTooOld,
+
+    /// <summary>"No rate for BTC on Mar 1, 2024" (<see cref="PaletteIntent.ErrorDetail"/> = the code).</summary>
+    MissingDatedRate
 }

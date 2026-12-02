@@ -1,7 +1,10 @@
 using System;
 using System.Diagnostics;
 using xRate.App.Interop;
+using xRate.App.Notifications;
+using xRate.App.Services;
 using xRate.App.Tray;
+using xRate.Presentation.Abstractions;
 
 namespace xRate.App.Hosting;
 
@@ -11,6 +14,8 @@ namespace xRate.App.Hosting;
 /// then <see cref="CreateTray"/> (TrayIconImage → TrayIcon → NativeTrayMenu, once the main window exists for its DPI; the image follows the taskbar
 /// theme and DPI through TrayIconRefreshWatcher) —
 /// and released in reverse order by <see cref="Dispose"/>, HiddenWindow last.
+/// Phase 7b: clipboard reader (owner = hidden window) and conversion notifier; the file dialogs belong to the main
+/// window (<c>MainWindow.FileDialogs</c>) and the tray popup to <see cref="QuickConvertHost"/>.
 /// </summary>
 public sealed class NativeShellServices : IDisposable
 {
@@ -23,6 +28,9 @@ public sealed class NativeShellServices : IDisposable
     {
         Window = window;
         Hotkey = hotkey;
+        // Phase 7b: the clipboard is opened by the hidden window (T0.3); the selection copy goes through SendInput.
+        ClipboardReader = new ClipboardReader(() => window.Handle);
+        ConversionNotifier = new ConversionNotifier();
     }
 
     /// <summary>Hidden top-level window receiving WM_HOTKEY and the icon messages.</summary>
@@ -30,6 +38,15 @@ public sealed class NativeShellServices : IDisposable
 
     /// <summary>Global shortcut registration.</summary>
     public GlobalHotkeyService Hotkey { get; }
+
+    /// <summary>
+    /// Phase 7b: clipboard text read without the focus (Win32, owner = <see cref="Window"/>) and copy of the selection
+    /// (<see cref="SelectionCopier"/>, through <see cref="IClipboardReader.TryCopySelection"/>).
+    /// </summary>
+    public IClipboardReader ClipboardReader { get; }
+
+    /// <summary>Phase 7b: notification of a clipboard conversion (a click opens the pair).</summary>
+    public IConversionNotifier ConversionNotifier { get; }
 
     /// <summary>Notification area icon; null before <see cref="CreateTray"/>.</summary>
     public TrayIcon? TrayIcon { get; private set; }

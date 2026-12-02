@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Fenêtre « Quick convert » de l'icône de notification (phase 7b §2.4, T18) : 300 px de large, sans barre de titre,
+    acrylique (AlwaysActiveAcrylicBackdrop posé dans le code-behind, repli sur un fond uni), toujours au premier plan,
+    fermée à la perte d'activation et sur Échap. Coquille seulement : l'intégration met QuickConvertView dans
+    PopupContent.
+-->
+<Window
+    x:Class="xRate.App.Tray.QuickConvertWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="xRate">
+
+    <Grid x:Name="WindowRoot">
+        <!-- Repli quand l'acrylique n'est pas pris en charge (affiché par le code-behind). -->
+        <Border
+            x:Name="FallbackBackground"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            Visibility="Collapsed" />
+        <ContentControl
+            x:Name="ContentHost"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Top"
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Top"
+            IsTabStop="False" />
+    </Grid>
+</Window>

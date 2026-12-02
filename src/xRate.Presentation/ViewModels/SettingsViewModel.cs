@@ -9,7 +9,8 @@ namespace xRate.Presentation.ViewModels;
 
 /// <summary>
 /// Page des réglages : courbes (mini-courbes, graphe d'historique), thème, accent Windows,
-/// zone de notification et raccourci global du mode compact.
+/// zone de notification et raccourci global du mode compact ; phase 7b : raccourci du presse-papiers
+/// (<c>SettingsViewModel.Clipboard.cs</c>) et « Keep conversion history ».
 /// Chaque modification est écrite immédiatement via le délégué d'écriture des préférences ;
 /// un changement venu d'ailleurs (autre fenêtre, fichier) est relu sans réécriture.
 /// </summary>
@@ -63,6 +64,26 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         IUiDispatcher dispatcher,
         IAppTexts texts,
         HotkeyController? hotkeys)
+        : this(preferences, updatePreferences, dispatcher, texts, hotkeys, clipboardHotkeys: null)
+    {
+    }
+
+    /// <param name="preferences">Lecture des préférences et notification des changements.</param>
+    /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
+    /// <param name="dispatcher">Thread UI (les changements de préférences peuvent arriver d'ailleurs).</param>
+    /// <param name="texts">Textes (raccourcis « Ctrl + Alt + X », état de l'enregistrement).</param>
+    /// <param name="hotkeys">Raccourci du mode compact (non possédé) ; null : écrit sans essai.</param>
+    /// <param name="clipboardHotkeys">
+    /// Phase 7b : raccourci « Convert clipboard shortcut » (<see cref="HotkeySlot.Clipboard"/>, non possédé) ;
+    /// null (démo, tests) : écrit sans essai.
+    /// </param>
+    public SettingsViewModel(
+        IPreferencesService preferences,
+        Func<Action<AppPreferences>, Task> updatePreferences,
+        IUiDispatcher dispatcher,
+        IAppTexts texts,
+        HotkeyController? hotkeys,
+        HotkeyController? clipboardHotkeys)
     {
         ArgumentNullException.ThrowIfNull(preferences);
         ArgumentNullException.ThrowIfNull(updatePreferences);
@@ -73,11 +94,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _dispatcher = dispatcher;
         _texts = texts;
         _hotkeys = hotkeys;
+        _clipboardHotkeys = clipboardHotkeys;
 
         LoadFrom(_preferences.Current);
         UpdateHotkeyTexts();
+        UpdateClipboardHotkeyTexts();
         _preferences.Changed += OnPreferencesChanged;
         if (_hotkeys is not null) _hotkeys.PropertyChanged += OnHotkeysPropertyChanged;
+        if (_clipboardHotkeys is not null) _clipboardHotkeys.PropertyChanged += OnClipboardHotkeysPropertyChanged;
     }
 
     /// <summary>Thèmes proposés, dans l'ordre d'affichage.</summary>
@@ -190,6 +214,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _disposed = true;
         _preferences.Changed -= OnPreferencesChanged;
         if (_hotkeys is not null) _hotkeys.PropertyChanged -= OnHotkeysPropertyChanged;
+        if (_clipboardHotkeys is not null) _clipboardHotkeys.PropertyChanged -= OnClipboardHotkeysPropertyChanged;
     }
 
     /// <summary>
@@ -230,7 +255,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     private void OnHotkeysPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(HotkeyController.Status) or nameof(HotkeyController.IsEnabled)) UpdateHotkeyTexts();
+        if (e.PropertyName is nameof(HotkeyController.Status) or nameof(HotkeyController.IsEnabled) or nameof(HotkeyController.IsSiblingConflict))
+            UpdateHotkeyTexts();
     }
 
     /// <summary>Recalcule <see cref="HotkeyText"/>, <see cref="HotkeyStatus"/> et <see cref="HotkeyStatusText"/>.</summary>
@@ -240,16 +266,24 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         if (_texts is null) return;
         HotkeyText = HotkeyTextFormatter.Format(HotkeyModifiers, HotkeyKey, _texts);
         HotkeyStatus = HotkeyEnabled ? _hotkeys?.Status : null;
-        HotkeyStatusText = !HotkeyEnabled
+        HotkeyStatusText = StatusTextOf(HotkeyEnabled, HotkeyStatus, _hotkeys?.IsSiblingConflict == true);
+    }
+
+    /// <summary>
+    /// « Off », « Shortcut active », « Shortcut in use by another app », « Same shortcut as the other xRate shortcut »
+    /// (<paramref name="siblingConflict"/>), « Couldn't register shortcut » ou vide.
+    /// </summary>
+    private string StatusTextOf(bool enabled, HotkeyRegistration? status, bool siblingConflict = false) =>
+        !enabled
             ? _texts.HotkeyStatusOff
-            : HotkeyStatus switch
+            : status switch
             {
                 HotkeyRegistration.Registered => _texts.HotkeyStatusRegistered,
+                HotkeyRegistration.Conflict when siblingConflict => _texts.HotkeyStatusSiblingConflict,
                 HotkeyRegistration.Conflict => _texts.HotkeyStatusConflict,
                 HotkeyRegistration.Failed => _texts.HotkeyStatusFailed,
                 _ => string.Empty,
             };
-    }
 
     private static bool IsModifierKey(int key) => key is
         0x10 or 0x11 or 0x12      // VK_SHIFT, VK_CONTROL, VK_MENU
@@ -279,6 +313,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             // revient à celui des préférences (le nouveau a pu être enregistré avant l'échec).
             Reload();
             _hotkeys?.Resync();
+            _clipboardHotkeys?.Resync();
         }
     }
 
@@ -316,6 +351,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 HotkeyModifiers = DefaultHotkeyModifiers;
                 HotkeyKey = DefaultHotkeyKey;
             }
+            KeepConversionHistory = p.KeepConversionHistory;
+            LoadClipboardFrom(p.ClipboardHotkey ?? new ClipboardHotkeyPreferences());
         }
         finally
         {
@@ -323,5 +360,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
         // Valeurs réellement enregistrées (écriture échouée comprise) : le contrôleur s'y aligne.
         _hotkeys?.SetEnabled(HotkeyEnabled);
+        _clipboardHotkeys?.SetEnabled(ClipboardHotkeyEnabled);
     }
 }

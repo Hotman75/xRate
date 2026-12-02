@@ -5,6 +5,7 @@
     pour le Narrateur. La barre de titre et Mica sont portés par la coquille MainWindow.
     Hauteurs : MainLayout (favorites à leur hauteur naturelle, 2 lignes minimum ; graphe au reste ;
     en-tête du graphe seul sous ~600 px de fenêtre).
+    Phase 7b : barre de contexte (frais, date passée) sous la carte source, flyouts Fees / date / History.
 -->
 <UserControl
     x:Class="xRate.App.Views.MainView"
@@ -52,6 +53,33 @@
             ShouldConstrainToRootBounds="False">
             <local:SettingsPanel x:Name="SettingsPanelView" />
         </Flyout>
+
+        <!-- Phase 7b : historique des conversions (bouton History du pied ; masqué tant que les outils ne sont pas posés) -->
+        <Flyout
+            x:Name="HistoryFlyout"
+            Placement="TopEdgeAlignedLeft"
+            ShouldConstrainToRootBounds="False">
+            <local:HistoryPanel x:Name="HistoryPanelView" CloseRequested="OnHistoryCloseRequested" />
+        </Flyout>
+
+        <!-- Phase 7b : frais (pastille « Fee 2.5% » et menu « … » de la carte source) -->
+        <Flyout
+            x:Name="FeeFlyout"
+            Opened="OnFeeFlyoutOpened"
+            Placement="BottomEdgeAlignedLeft"
+            ShouldConstrainToRootBounds="False">
+            <local:FeesSection x:Name="FeeEditorView" Width="264" />
+        </Flyout>
+
+        <!-- Phase 7b : date passée (pastille « Rates of … » et menu « … » de la carte source) -->
+        <Flyout
+            x:Name="DateFlyout"
+            Opened="OnDateFlyoutOpened"
+            Opening="OnDateFlyoutOpening"
+            Placement="BottomEdgeAlignedLeft"
+            ShouldConstrainToRootBounds="False">
+            <local:AsOfDateFlyout x:Name="DateEditorView" DateApplied="OnDateApplied" />
+        </Flyout>
     </UserControl.Resources>
 
     <Grid x:Name="RootGrid">
@@ -85,6 +113,7 @@
             SizeChanged="OnLayoutInputChanged">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition x:Name="FavoritesRow" Height="200" />
                 <RowDefinition x:Name="ChartRow" Height="*" />
                 <RowDefinition x:Name="FillerRow" Height="0" />
@@ -94,16 +123,29 @@
                 x:Name="SourceCardView"
                 Grid.Row="0"
                 CurrencyPickRequested="OnSourceCurrencyPickRequested"
+                FeesRequested="OnSourceFeesRequested"
+                PastDateRequested="OnSourcePastDateRequested"
                 SizeChanged="OnLayoutInputChanged" />
+
+            <!-- Phase 7b : pastilles « Fee 2.5% » / « Rates of … » (masquée sans frais ni date) -->
+            <local:RateContextBar
+                x:Name="ContextBarView"
+                Grid.Row="1"
+                Margin="0,8,0,0"
+                Context="{x:Bind ViewModel.Source.RateContext, Mode=OneWay}"
+                DateRemoveRequested="OnDateRemoveRequested"
+                FeeRemoveRequested="OnFeeRemoveRequested"
+                SizeChanged="OnLayoutInputChanged"
+                Visibility="Collapsed" />
 
             <local:FavoritesSection
                 x:Name="FavoritesView"
-                Grid.Row="1"
+                Grid.Row="2"
                 AddRequested="OnAddRequested" />
 
             <local:ChartCard
                 x:Name="ChartView"
-                Grid.Row="2"
+                Grid.Row="3"
                 Margin="0,12,0,0"
                 SizeChanged="OnChartSizeChanged"
                 Visibility="{x:Bind local:MainView.VisibleIf(ViewModel.Chart.IsVisible), Mode=OneWay}" />

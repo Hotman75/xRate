@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Détail d'un total multi-devises (phase 7b §2.7, T22) sous le montant de la carte source :
+    « 100 USD + 50 GBP = 151.20 EUR ». Masqué tant que Query est null (saisie à un seul terme).
+    Texte composé par TotalBreakdownText ; lié à BoardQuerySummary (propriété Query) par x:Bind compilé.
+-->
+<UserControl
+    x:Class="xRate.App.Views.TotalBreakdown"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    IsTabStop="False"
+    Visibility="Collapsed">
+    <TextBlock
+        x:Name="BreakdownLabel"
+        AutomationProperties.AutomationId="TotalBreakdown"
+        AutomationProperties.LiveSetting="Polite"
+        IsTextSelectionEnabled="True"
+        MaxLines="2"
+        Style="{StaticResource StatusTextStyle}"
+        Text="{x:Bind local:TotalBreakdown.TextOf(Query), Mode=OneWay}"
+        TextTrimming="CharacterEllipsis"
+        TextWrapping="Wrap" />
+</UserControl>

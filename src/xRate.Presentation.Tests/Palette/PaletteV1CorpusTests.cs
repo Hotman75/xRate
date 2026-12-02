@@ -114,12 +114,15 @@ public class PaletteV1CorpusTests
     [Theory]
     [InlineData("en-US")]
     [InlineData("fr-FR")]
-    public void Deviation_DatedQuery_IsAnError(string culture)
+    public void Deviation_DatedQuery_IsADatedConversion(string culture)
     {
-        // Witness test for phase 7b (historical rates): it will become a conversion "as of" the date.
+        // Phase 7b (historical rates): the former witness test is inverted, a dated query converts "as of" the date.
         PaletteIntent intent = PaletteInterpreter.Interpret("100 usd to eur on 2024-03-01", Context(CultureInfo.GetCultureInfo(culture)));
-        Assert.Equal(PaletteIntentKind.Error, intent.Kind);
-        Assert.Null(intent.Query);
+        Assert.Equal(PaletteIntentKind.Convert, intent.Kind);
+        Assert.Equal(new DateOnly(2024, 3, 1), intent.Query!.AsOf);
+        Assert.Equal(100, intent.Query.Terms[0].Amount);
+        Assert.Equal(Usd, intent.Query.Terms[0].Currency);
+        Assert.Equal(Eur, intent.Query.Target);
     }
 
     [Fact]

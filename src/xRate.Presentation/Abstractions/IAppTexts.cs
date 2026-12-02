@@ -156,6 +156,9 @@ public interface IAppTexts
     /// <summary>"Shortcut in use by another app" (hotkey status: conflict).</summary>
     string HotkeyStatusConflict { get; }
 
+    /// <summary>"Same shortcut as the other xRate shortcut" (hotkey status: both shortcuts of the app share a combination).</summary>
+    string HotkeyStatusSiblingConflict { get; }
+
     /// <summary>"Couldn't register shortcut" (hotkey status: failure).</summary>
     string HotkeyStatusFailed { get; }
 
@@ -279,4 +282,150 @@ public interface IAppTexts
 
     /// <summary>"Refresh" (widget refresh button).</summary>
     string WidgetRefresh { get; }
+
+    // ---------- Phase 7b (texts of §11; dates and percents already formatted by the caller) ----------
+
+    /// <summary>"Fees and custom rates…" (settings entry).</summary>
+    string FeesAndCustomRates { get; }
+
+    /// <summary>"Fees" (settings section header).</summary>
+    string FeesHeader { get; }
+
+    /// <summary>"Fee" (fee switch / amount label).</summary>
+    string Fee { get; }
+
+    /// <summary>"Preset" (fee preset picker label).</summary>
+    string FeePresetLabel { get; }
+
+    /// <summary>"None" / "Visa" / "Mastercard" / "Bank" / "Custom" (fee preset names).</summary>
+    string FeePresetName(FeePreset preset);
+
+    /// <summary>"Typical values. Check your bank's terms." (hint under the presets).</summary>
+    string FeeHint { get; }
+
+    /// <summary>"Fee {0}%" (rate context bar pill).</summary>
+    string FeePill(string percent);
+
+    /// <summary>"incl. {0}% fee" (row and result suffix).</summary>
+    string IncludingFee(string percent);
+
+    /// <summary>"Set custom rate…" (favorite row menu).</summary>
+    string SetCustomRate { get; }
+
+    /// <summary>"Use market rate" (custom rate flyout, back to the market rate).</summary>
+    string UseMarketRate { get; }
+
+    /// <summary>"custom rate" (tag of a row using a custom rate).</summary>
+    string CustomRateTag { get; }
+
+    /// <summary>"Convert at a past date…" (source card menu).</summary>
+    string ConvertAtPastDate { get; }
+
+    /// <summary>"Rates of {0}" (rate context bar, date asked for).</summary>
+    string RatesOf(string date);
+
+    /// <summary>"rate of {0}" (effective date when different from the date asked for).</summary>
+    string RateOf(string date);
+
+    /// <summary>"Date is in the future".</summary>
+    string DateInFuture { get; }
+
+    /// <summary>"No rates before Jan 4, 1999".</summary>
+    string NoRatesBefore { get; }
+
+    /// <summary>"No rate for {0} on {1}" (code, date).</summary>
+    string NoRateForOn(string code, string date);
+
+    /// <summary>"Invalid date".</summary>
+    string InvalidDate { get; }
+
+    /// <summary>"Convert clipboard shortcut" (settings section).</summary>
+    string ClipboardShortcut { get; }
+
+    /// <summary>"Copy the result to the clipboard" (clipboard shortcut option).</summary>
+    string ClipboardCopyResult { get; }
+
+    /// <summary>"Convert the selected text" (clipboard shortcut option).</summary>
+    string ClipboardUseSelection { get; }
+
+    /// <summary>"Nothing to convert" (notification title).</summary>
+    string NothingToConvert { get; }
+
+    /// <summary>"The clipboard doesn't contain an amount." (notification body).</summary>
+    string ClipboardNoAmount { get; }
+
+    /// <summary>"Rate {0} · {1}" (notification body: rate, date).</summary>
+    string RateOnDate(string rate, string date);
+
+    /// <summary>"rate {0}" (second line of a history entry: rate already formatted).</summary>
+    string HistoryRate(string rate);
+
+    /// <summary>"Quick convert" (tray menu, id 4).</summary>
+    string QuickConvert { get; }
+
+    /// <summary>"Offline · rates from {0}" (tray tooltip).</summary>
+    string TrayOfflineRatesFrom(string date);
+
+    /// <summary>"History" (conversion history panel header and footer button). "Remove" reuses <see cref="Remove"/>.</summary>
+    string HistoryHeader { get; }
+
+    /// <summary>"No conversions yet" (empty history).</summary>
+    string NoConversionsYet { get; }
+
+    /// <summary>"Copy result" (history item menu).</summary>
+    string CopyResult { get; }
+
+    /// <summary>"Clear history".</summary>
+    string ClearHistory { get; }
+
+    /// <summary>"Keep conversion history" (settings switch).</summary>
+    string KeepConversionHistory { get; }
+
+    /// <summary>"Custom" (chart free range).</summary>
+    string ChartCustomRange { get; }
+
+    /// <summary>"From" (custom range flyout).</summary>
+    string ChartFrom { get; }
+
+    /// <summary>"To" (custom range flyout).</summary>
+    string ChartTo { get; }
+
+    /// <summary>"Apply" (custom range flyout).</summary>
+    string ChartApply { get; }
+
+    /// <summary>"Low" (chart statistics).</summary>
+    string ChartLow { get; }
+
+    /// <summary>"High" (chart statistics).</summary>
+    string ChartHigh { get; }
+
+    /// <summary>"Avg" (chart statistics).</summary>
+    string ChartAverage { get; }
+
+    /// <summary>"Export CSV" (chart menu).</summary>
+    string ExportCsv { get; }
+
+    /// <summary>"Saved" (toast after an export).</summary>
+    string Saved { get; }
+
+    /// <summary>"Backup" (settings section).</summary>
+    string BackupHeader { get; }
+
+    /// <summary>"Export settings…".</summary>
+    string ExportSettings { get; }
+
+    /// <summary>"Import settings…".</summary>
+    string ImportSettings { get; }
+
+    /// <summary>"Settings imported" (toast).</summary>
+    string SettingsImported { get; }
+
+    /// <summary>"This file can't be imported." (import error).</summary>
+    string BackupImportFailed { get; }
+
+    /// <summary>"Settings imported, but some alerts couldn't be added." (preferences written, alerts not all added).</summary>
+    string BackupImportPartial { get; }
+
+    /// <summary>"The settings couldn't be exported." (export error).</summary>
+    string BackupExportFailed { get; }
 }

@@ -80,6 +80,18 @@
         </MenuFlyoutItem.Icon>
     </MenuFlyoutItem>
 
+    <!-- Phase 7b : taux personnalisé source vers cette favorite (éditeur ancré à la ligne, ouvert par MainView) -->
+    <MenuFlyoutItem
+        x:Name="SetCustomRateItem"
+        x:Uid="FavoriteRowMenu_SetCustomRate"
+        AutomationProperties.AutomationId="RowMenuSetCustomRate"
+        Click="OnSetCustomRateClick"
+        Text="Set custom rate…">
+        <MenuFlyoutItem.Icon>
+            <FontIcon Glyph="&#xE70F;" />
+        </MenuFlyoutItem.Icon>
+    </MenuFlyoutItem>
+
     <MenuFlyoutSeparator />
 
     <MenuFlyoutItem

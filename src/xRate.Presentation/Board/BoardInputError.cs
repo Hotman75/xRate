@@ -14,4 +14,13 @@ public enum BoardInputError
 
     /// <summary>Expression illisible (aucun nombre exploitable).</summary>
     InvalidExpression,
+
+    /// <summary>Phase 7b : clause de date illisible (« Invalid date »).</summary>
+    InvalidDate,
+
+    /// <summary>Phase 7b : date future (« Date is in the future »).</summary>
+    DateInFuture,
+
+    /// <summary>Phase 7b : date antérieure au 4 janvier 1999 (« No rates before Jan 4, 1999 »).</summary>
+    DateTooOld,
 }

@@ -123,4 +123,30 @@ public interface IPaletteTexts
     /// resw key to add: <c>PendingConversion</c> ("{0} {1} to {2}").
     /// </summary>
     string PendingConversion(string amount, string source, string target) => $"{amount} {source} to {target}";
+
+    // ---------- Phase 7b (English defaults so that existing implementations keep compiling; resw keys: Lot E) ----------
+
+    /// <summary>"incl. {0}% fee" (tag of a result with a fee; <paramref name="percent"/> already formatted).</summary>
+    string TagFee(string percent) => $"incl. {percent}% fee";
+
+    /// <summary>"custom rate" (tag of a result using a custom rate).</summary>
+    string TagCustomRate => "custom rate";
+
+    /// <summary>"rate of {0}" (tag when the effective date differs from the date asked for).</summary>
+    string TagRateOf(string date) => $"rate of {date}";
+
+    /// <summary>"Rates of {0}" (subtitle of a dated conversion).</summary>
+    string RatesOf(string date) => $"Rates of {date}";
+
+    string DateInFuture => "Date is in the future";
+
+    string NoRatesBefore => "No rates before Jan 4, 1999";
+
+    /// <summary>"No rate for {0} on {1}" (code, date already formatted).</summary>
+    string NoRateForOn(string code, string date) => $"No rate for {code} on {date}";
+
+    string InvalidDate => "Invalid date";
+
+    /// <summary>"Past dates aren't supported here" (favorites page: a dated query is refused, never shown at today's rates).</summary>
+    string PastDatesNotSupported => "Past dates aren't supported here";
 }

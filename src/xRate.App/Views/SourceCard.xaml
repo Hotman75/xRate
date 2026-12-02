@@ -48,6 +48,7 @@
                 <RowDefinition Height="{StaticResource AppSourceAmountRowHeight}" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- En-tête : devise, menu « … », Swap -->
@@ -133,6 +134,26 @@
                                 Command="{x:Bind ViewModel.CopyRateCommand, Mode=OneWay}"
                                 Text="Copy rate"
                                 Visibility="{x:Bind ViewModel.HasSelectedQuote, Mode=OneWay}" />
+                            <!-- Phase 7b : frais (pastille de la barre de contexte) et conversion à une date passée -->
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem
+                                x:Uid="SourceCard_FeesItem"
+                                AutomationProperties.AutomationId="SourceFeesItem"
+                                Click="OnFeesClick"
+                                Text="Fees and custom rates…">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8C7;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem
+                                x:Uid="SourceCard_PastDateItem"
+                                AutomationProperties.AutomationId="SourcePastDateItem"
+                                Click="OnPastDateClick"
+                                Text="Convert at a past date…">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE787;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
                             <MenuFlyoutSeparator Visibility="{x:Bind local:SourceCard.VisibleIfNotNull(DefaultPair), Mode=OneWay}" />
                             <MenuFlyoutItem
                                 x:Uid="SourceCard_SetDefaultItem"
@@ -257,10 +278,17 @@
                 Text="{x:Bind ViewModel.ErrorText, Mode=OneWay}"
                 Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}" />
 
+            <!-- Phase 7b : détail d'un total multidevise (« 100 USD + 50 GBP = 151.20 EUR »), masqué sinon -->
+            <local:TotalBreakdown
+                x:Name="BreakdownView"
+                Grid.Row="3"
+                Margin="0,-4,0,8"
+                Query="{x:Bind ViewModel.Query, Mode=OneWay}" />
+
             <!-- Soulignement d'accent (.underline : 2 px, pleine largeur, coins bas arrondis) -->
             <Border
                 x:Name="Underline"
-                Grid.Row="3"
+                Grid.Row="4"
                 Height="{StaticResource AppAccentUnderlineHeight}"
                 Margin="-16,0,-16,0"
                 Background="{ThemeResource AccentFillColorDefaultBrush}"

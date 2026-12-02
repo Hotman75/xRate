@@ -15,6 +15,8 @@ internal static class BoardStateEquality
             && a.Selected == b.Selected
             && string.Equals(a.Error, b.Error, StringComparison.Ordinal)
             && a.ErrorKind == b.ErrorKind
+            && Equals(a.Context, b.Context)
+            && Equals(a.Query, b.Query)
             && a.Quotes.SequenceEqual(b.Quotes);
     }
 }

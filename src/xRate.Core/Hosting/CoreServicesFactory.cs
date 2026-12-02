@@ -1,4 +1,6 @@
 using xRate.Core.Alerts;
+using xRate.Core.Backup;
+using xRate.Core.Conversions;
 using xRate.Core.Currencies;
 using xRate.Core.History;
 using xRate.Core.Rates;
@@ -78,12 +80,27 @@ public static class CoreServicesFactory
             ? UnavailableSharedFavoritesEditor.Instance
             : new SharedFavoritesEditor(paths.Preferences);
 
+        // 6. Phase 7b: dated rates and free ranges on the shared rate source (in memory only; the demo provider serves
+        //    its frozen series), stateless backup. Conversion history in conversions.json next to preferences.json;
+        //    demo: in memory, nothing written.
+        IHistoricalRates historicalRates = new HistoricalRateService(provider, time);
+        IHistoryRangeService historyRange = new HistoryRangeService(provider, time);
+        IConversionHistory conversionHistory = demo
+            ? new InMemoryConversionHistory()
+            : new ConversionHistoryStore(ConversionsPath(paths), () => preferences.Current.KeepConversionHistory);
+        ISettingsBackup backup = new SettingsBackup();
+
         return new CoreServices(
             rates, catalog, preferences, history, alerts, alertChecker,
-            alertManager, cacheAlertChecker, widgetComposer, sharedFavorites, time, demo);
+            alertManager, cacheAlertChecker, widgetComposer, sharedFavorites, time, demo,
+            historicalRates, historyRange, conversionHistory, backup);
     }
 
     private static bool AlwaysOnline() => true;
+
+    /// <summary>conversions.json, in the folder of preferences.json (app data folder).</summary>
+    internal static string ConversionsPath(CoreServicesPaths paths) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(paths.Preferences)) ?? ".", "conversions.json");
 
     private static FailoverRateProvider CreateDefaultProvider(Func<bool>? isInternetAvailable, TimeProvider time) =>
         new(new FrankfurterProvider(null, time), new FawazProvider(null, time), isInternetAvailable, time);

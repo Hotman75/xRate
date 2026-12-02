@@ -98,4 +98,24 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
     public string TagSource => "Source";
 
     public string FallbackSubtitle => "xRate conversion";
+
+    // ---------- Phase 7b ----------
+
+    public string TagFee(string percent) => $"incl. {percent}% fee";
+
+    public string TagCustomRate => "custom rate";
+
+    public string TagRateOf(string date) => $"rate of {date}";
+
+    public string RatesOf(string date) => $"Rates of {date}";
+
+    public string DateInFuture => "Date is in the future";
+
+    public string NoRatesBefore => "No rates before Jan 4, 1999";
+
+    public string NoRateForOn(string code, string date) => $"No rate for {code} on {date}";
+
+    public string InvalidDate => "Invalid date";
+
+    public string PastDatesNotSupported => "Past dates aren't supported here";
 }

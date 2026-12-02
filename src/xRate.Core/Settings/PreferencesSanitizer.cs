@@ -26,6 +26,19 @@ internal static class PreferencesSanitizer
         if (p.Rating.ConversionCount < 0) p.Rating.ConversionCount = 0;
         if (p.Rating.ActiveDays < 0) p.Rating.ActiveDays = 0;
 
+        // Phase 7b.
+        p.Fees ??= new FeePreferences();
+        p.Fees.Percent = double.IsFinite(p.Fees.Percent)
+            ? Math.Clamp(p.Fees.Percent, FeePreferences.MinPercent, FeePreferences.MaxPercent)
+            : 0;
+        if (!Enum.IsDefined(p.Fees.Preset)) p.Fees.Preset = FeePreset.None;
+
+        p.CustomRates = CustomRatesSanitizer.Sanitize(p.CustomRates);
+
+        p.ClipboardHotkey ??= new ClipboardHotkeyPreferences();
+        p.ClipboardHotkey.Modifiers &= allModifiers;
+        if (p.ClipboardHotkey.Key is <= 0 or > 0xFF) p.ClipboardHotkey.Key = ClipboardHotkeyPreferences.DefaultKey;
+
         return p;
     }
 }

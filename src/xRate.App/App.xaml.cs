@@ -55,6 +55,7 @@ public partial class App : Application
                 core.History,
                 core.Catalog,
                 ui,
+                core.HistoricalRates,
                 new BoardControllerOptions
                 {
                     // Texte remis dans la carte source puis réévalué : sans séparateur de milliers.
@@ -62,6 +63,11 @@ public partial class App : Application
                     AmountTooHighText = texts.AmountTooHigh,
                     DivisionByZeroText = texts.DivisionByZero,
                     InvalidExpressionText = texts.InvalidExpression,
+                    // Phase 7b: dated conversions ("... on 2024-03-01", "Convert at a past date...").
+                    InvalidDateText = texts.InvalidDate,
+                    DateInFutureText = texts.DateInFuture,
+                    NoRatesBeforeText = texts.NoRatesBefore,
+                    NoRateForOnText = texts.NoRateForOn,
                 }),
         });
 

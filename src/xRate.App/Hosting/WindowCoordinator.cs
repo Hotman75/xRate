@@ -10,6 +10,7 @@ using xRate.App.Services;
 using xRate.App.Views;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
+using xRate.Presentation.Conversions;
 using xRate.Presentation.Hotkeys;
 using xRate.Presentation.Launch;
 using xRate.Presentation.Onboarding;
@@ -26,12 +27,13 @@ namespace xRate.App.Hosting;
 /// notification area icon (not in demo), X of the windows intercepted (hide), welcome dialog on the first display,
 /// rating prompt on activation, single exit <see cref="ExitAsync"/>. Preferences flushed on every hide.
 /// Phase 6: rate alerts (<see cref="AppAlertServices"/>, <see cref="AlertsViewModel"/>) and <see cref="OpenPair"/>.
+/// Phase 7b (WindowCoordinator.ConversionTools.cs): clipboard shortcut, "Quick convert" popup, conversion tools.
 /// UI thread only.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design", "CA1001:Types that own disposable fields should be disposable",
     Justification = "Single instance living as long as the process; ExitCoreAsync (the only exit path) disposes every owned field, alert services included.")]
-public sealed class WindowCoordinator : IShellWindows
+public sealed partial class WindowCoordinator : IShellWindows
 {
     /// <summary>Bound of the preferences flush at exit.</summary>
     public static readonly TimeSpan ShutdownFlushTimeout = TimeSpan.FromSeconds(3);
@@ -54,6 +56,10 @@ public sealed class WindowCoordinator : IShellWindows
     private ShellCoordinator? _shell;
     private AppAlertServices? _alertServices;
     private AlertsViewModel? _alerts;
+    private ConversionHistoryRecorder? _recorder;
+    private ClipboardShortcutHost? _clipboardShortcut;
+    private QuickConvertHost? _quickConvert;
+    private ConversionTools? _tools;
 
     private bool _welcomePending;
     private bool _welcomeOpen;
@@ -103,8 +109,11 @@ public sealed class WindowCoordinator : IShellWindows
             }
         }
 
+        // 1b. Phase 7b: conversion history recorder and engine; clipboard shortcut (id 2) when the shell is native.
+        StartConversionServices();
+
         // 2. ViewModels shared with the main window.
-        _settings = ShellViewModelsFactory.CreateSettings(_host, _hotkeys);
+        _settings = ShellViewModelsFactory.CreateSettings(_host, _hotkeys, _clipboardShortcut?.Hotkeys);
         _settings.PropertyChanged += OnSettingsPropertyChanged;
         _rating = ShellViewModelsFactory.CreateRatingPrompt(_host, new StoreReviewService(() => _mainHwnd), _isDemo);
 
@@ -137,6 +146,9 @@ public sealed class WindowCoordinator : IShellWindows
             Debug.WriteLine($"WindowCoordinator: rate alerts unavailable: {ex.Message}");
         }
 
+        // 3c. Phase 7b: conversion history, fees, custom rates, backup on the main screen.
+        AttachConversionTools();
+
         // 4. Lifecycle, conversions count, welcome.
         // Icon unavailable (taskbar missing, NIM_ADD failed): StayInTray is ignored on close (no ghost process).
         _shell = new ShellCoordinator(
@@ -160,7 +172,8 @@ public sealed class WindowCoordinator : IShellWindows
             {
                 _native.CreateTray(_mainHwnd);
                 _native.TrayMenu!.ItemInvoked += OnTrayItemInvoked;
-                _tray = ShellViewModelsFactory.CreateTray(_host, _native.TrayIcon!, _native.TrayMenu, _shell);
+                // Phase 7b: live tooltip and "Quick convert" (id 4) when its window could be created.
+                _tray = ShellViewModelsFactory.CreateTray(_host, _native.TrayIcon!, _native.TrayMenu, _shell, CreateQuickConvert());
             }
             catch (Exception ex)
             {
@@ -263,16 +276,21 @@ public sealed class WindowCoordinator : IShellWindows
             _tray = null;
             if (_hotkeys is not null) _hotkeys.Pressed -= OnHotkeyPressed;
             Try(() => _hotkeys?.Dispose());
+            Try(() => _clipboardShortcut?.Dispose());
             Try(() => _conversions?.Dispose());
             if (_settings is not null) _settings.PropertyChanged -= OnSettingsPropertyChanged;
 
             // Windows (their placement trackers save on Closed, through the shared updater).
             Try(() => _compact?.CloseForExit());
             Try(() => _compact?.Dispose());
+            Try(() => _quickConvert?.CloseForExit());
+            Try(() => _quickConvert?.Dispose());
             if (_main is not null && !_mainClosed) Try(_main.Close);
             Try(() => _compact?.ViewModel.Dispose());
             Try(() => _compactCopy?.Dispose());
             Try(() => _settings?.Dispose());
+            Try(() => _tools?.Dispose());
+            Try(() => _recorder?.Dispose());
             Try(() => _announcerTargets?.Dispose());
             _host.Announcer.Attach(null);
 

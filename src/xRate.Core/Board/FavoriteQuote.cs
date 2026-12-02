@@ -6,7 +6,7 @@ namespace xRate.Core.Board;
 /// <summary>One row of the favorites list.</summary>
 /// <param name="Currency">Favorite currency.</param>
 /// <param name="Amount">Converted amount; null when the rate is unknown or the input is invalid.</param>
-/// <param name="Rate">1 source = rate x favorite; null when unknown.</param>
+/// <param name="Rate">1 source = rate x favorite (after fees and custom rates); null when unknown.</param>
 /// <param name="ChangePercent7d">Change over 7 days, in percent (+1.5 = +1.5 %); null when unknown.</param>
 /// <param name="Sparkline">7-day series; null when unavailable.</param>
 public sealed record FavoriteQuote(
@@ -14,4 +14,12 @@ public sealed record FavoriteQuote(
     double? Amount,
     double? Rate,
     double? ChangePercent7d,
-    RateSeries? Sparkline);
+    RateSeries? Sparkline)
+{
+    /// <summary>
+    /// Market rate (1 source = rate x favorite) before fees and custom rates; null when unknown.
+    /// Equals <see cref="Rate"/> when the builder got no separate market lookup.
+    /// Used where the market must be shown (chart header, alert editor), never the adjusted rate.
+    /// </summary>
+    public double? MarketRate { get; init; } = Rate;
+}

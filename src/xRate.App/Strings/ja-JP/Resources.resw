@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- Phase 7b (T25): x:Uid of the new controls. The rest of the app interface is localized in phase 8. -->
+  <data name="CustomRateFlyout_Save.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>リセット</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ショートカットを Ctrl + Alt + C にリセット</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>ショートカットを Ctrl + Alt + C にリセット</value></data>
+  <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>その他のオプション</value></data>
+  <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>その他のオプション</value></data>
+  <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コピー</value></data>
+  <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>コピー</value></data>
+  <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>手数料とカスタム レート…</value></data>
+  <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>過去の日付で換算…</value></data>
+  <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>カスタム レートを設定…</value></data>
+  <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>履歴</value></data>
+  <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>履歴</value></data>
+  <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>換算履歴を保存する</value></data>
+  <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>換算履歴を保存する</value></data>
+  <!-- Detail of a conversion history item ("rate 0.9241"); IAppTexts.HistoryRate, English in code until phase 8. -->
+  <data name="HistoryRate" xml:space="preserve"><value>レート {0}</value></data>
+</root>

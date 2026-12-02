@@ -55,4 +55,21 @@ public sealed class AppPreferences
     public OnboardingState Onboarding { get; set; } = new();
 
     public RatingState Rating { get; set; } = new();
+
+    // ---------- Phase 7b (schema 2 unchanged: missing fields keep these defaults) ----------
+
+    /// <summary>Maximum number of custom rates.</summary>
+    public const int MaxCustomRates = 24;
+
+    /// <summary>Fee applied to the displayed amounts (off by default).</summary>
+    public FeePreferences Fees { get; set; } = new();
+
+    /// <summary>Custom rates per pair (at most <see cref="MaxCustomRates"/>).</summary>
+    public List<CustomRatePreference> CustomRates { get; set; } = [];
+
+    /// <summary>"Convert clipboard shortcut" (off by default, Ctrl+Alt+C).</summary>
+    public ClipboardHotkeyPreferences ClipboardHotkey { get; set; } = new();
+
+    /// <summary>"Keep conversion history".</summary>
+    public bool KeepConversionHistory { get; set; } = true;
 }

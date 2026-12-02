@@ -24,6 +24,9 @@ internal static class SourceInputErrors
             BoardInputError.AmountTooHigh => texts.AmountTooHigh,
             BoardInputError.DivisionByZero => texts.DivisionByZero,
             BoardInputError.InvalidExpression => texts.InvalidExpression,
+            BoardInputError.InvalidDate => texts.InvalidDate,
+            BoardInputError.DateInFuture => texts.DateInFuture,
+            BoardInputError.DateTooOld => texts.NoRatesBefore,
             _ => state.Error,
         };
     }

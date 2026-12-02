@@ -9,7 +9,15 @@ public static class MainViewModelFactory
 {
     /// <exception cref="InvalidOperationException">The host has no board controller (<see cref="AppHostOptions.BoardFactory"/>).</exception>
     /// <param name="settings">Settings panel already built (with the shortcut controller); null: built by the ViewModel.</param>
-    public static MainViewModel Create(AppHost host, IDefaultPairStore defaultPairs, SettingsViewModel? settings = null)
+    public static MainViewModel Create(AppHost host, IDefaultPairStore defaultPairs, SettingsViewModel? settings = null) =>
+        Create(host, defaultPairs, settings, fileDialogs: null);
+
+    /// <summary>
+    /// Same, phase 7b: with <paramref name="fileDialogs"/> the chart gets the "Custom" range, its statistics and the
+    /// CSV export (free-range series of <c>CoreServices.HistoryRange</c>; export unavailable in demo).
+    /// </summary>
+    public static MainViewModel Create(
+        AppHost host, IDefaultPairStore defaultPairs, SettingsViewModel? settings, IFileDialogs? fileDialogs)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(defaultPairs);
@@ -24,7 +32,12 @@ public static class MainViewModelFactory
             // Lambda, not a method group: UpdateAsync has an optional CancellationToken.
             mutate => updater.UpdateAsync(mutate),
             core.Catalog,
-            defaultPairs);
+            defaultPairs)
+        {
+            HistoryRange = fileDialogs is null ? null : core.HistoryRange,
+            FileDialogs = fileDialogs,
+            IsDemo = core.IsDemo,
+        };
 
         return new MainViewModel(
             board,

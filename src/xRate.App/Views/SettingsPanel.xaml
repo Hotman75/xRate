@@ -3,6 +3,7 @@
     Réglages (3.8) : Show sparklines, Show history chart, Theme, Accent. Lié à SettingsViewModel par x:Bind compilé.
     Phase 4 (T14) : Global shortcut (activation, HotkeyRecorder, Reset, état) et Keep xRate in the notification area.
     Phase 6 (T18) : section Rate alerts (AlertsSection), panneau défilant.
+    Phase 7b (T25) : Convert clipboard shortcut, Keep conversion history, Fees, Backup.
 -->
 <UserControl
     x:Class="xRate.App.Views.SettingsPanel"
@@ -174,6 +175,9 @@
                 Visibility="{x:Bind ViewModel.HasHotkeyProblem, Mode=OneWay, FallbackValue=Collapsed}" />
         </StackPanel>
 
+        <!-- Raccourci presse-papiers (phase 7b, id 2 : Ctrl+Alt+C, désactivé par défaut) : SettingsViewModel et textes posés par le code -->
+        <local:ClipboardShortcutSection x:Name="ClipboardShortcutView" />
+
         <!-- Zone de notification (phase 4) -->
         <ToggleSwitch
             x:Name="StayInTrayToggle"
@@ -185,8 +189,25 @@
             OffContent=""
             OnContent="" />
 
+        <!-- Historique des conversions (phase 7b) -->
+        <ToggleSwitch
+            x:Name="KeepHistoryToggle"
+            x:Uid="SettingsPanel_KeepHistory"
+            AutomationProperties.AutomationId="KeepHistoryToggle"
+            AutomationProperties.Name="Keep conversion history"
+            Header="Keep conversion history"
+            IsOn="{x:Bind ViewModel.KeepConversionHistory, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+
+        <!-- Frais (phase 7b) : FeesViewModel posé par MainView (masquée sans ViewModel) -->
+        <local:FeesSection x:Name="FeesSectionView" Visibility="Collapsed" />
+
         <!-- Alertes de taux (phase 6) : AlertsViewModel posé par MainView (masquée sans ViewModel) -->
         <local:AlertsSection x:Name="AlertsSectionView" Visibility="Collapsed" />
+
+        <!-- Sauvegarde (phase 7b) : BackupViewModel posé par MainView (masquée sans ViewModel ; la section se masque en démo) -->
+        <local:BackupSection x:Name="BackupSectionView" Visibility="Collapsed" />
     </StackPanel>
     </ScrollViewer>
 </UserControl>

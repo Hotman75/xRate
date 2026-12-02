@@ -12,19 +12,26 @@ namespace xRate.Presentation.Palette;
 /// <para>The intent keeps the query as typed (null currencies = defaults, see <see cref="PaletteDefaults"/>),
 /// so that <see cref="HasExplicitCurrency"/> stays meaningful.</para>
 /// <para>The v1 fallback only rescues malformed queries (<see cref="LegacyQueryReader.MayRescue"/>): an unknown or
-/// ambiguous word, a division by zero or a dated query is reported instead of being silently ignored as in v1.</para>
+/// ambiguous word or a division by zero is reported instead of being silently ignored as in v1.</para>
+/// <para>Phase 7b: a final date clause ("on 2024-03-01") gives <see cref="ConversionQuery.AsOf"/>; its errors are
+/// <see cref="PaletteErrorKind.InvalidDate"/>, <see cref="PaletteErrorKind.DateInFuture"/> and <see cref="PaletteErrorKind.DateTooOld"/>.</para>
 /// </remarks>
 public static class PaletteInterpreter
 {
     private static readonly PaletteIntent EmptyIntent = new(PaletteIntentKind.Empty, null);
 
     /// <summary>Intent of <paramref name="text"/> (blank: <see cref="PaletteIntentKind.Empty"/>).</summary>
-    public static PaletteIntent Interpret(string? text, PaletteContext context)
+    public static PaletteIntent Interpret(string? text, PaletteContext context) => Interpret(text, context, null);
+
+    /// <summary>Intent of <paramref name="text"/>; <paramref name="today"/> dates the clause ("yesterday", future check).</summary>
+    public static PaletteIntent Interpret(string? text, PaletteContext context, DateOnly today) => Interpret(text, context, (DateOnly?)today);
+
+    private static PaletteIntent Interpret(string? text, PaletteContext context, DateOnly? today)
     {
         ArgumentNullException.ThrowIfNull(context);
         if (string.IsNullOrWhiteSpace(text)) return EmptyIntent;
 
-        QueryParseResult parsed = QueryParser.Parse(text, context.Culture);
+        QueryParseResult parsed = today is { } day ? QueryParser.Parse(text, context.Culture, day) : QueryParser.Parse(text, context.Culture);
         if (parsed.IsSuccess) return Checked(new PaletteIntent(PaletteIntentKind.Convert, parsed.Query), context);
         if (parsed.Status == QueryParseStatus.Empty) return EmptyIntent;
 

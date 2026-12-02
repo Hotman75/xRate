@@ -34,6 +34,19 @@ public static class FavoritesRowComposer
             return ConversionRowComposer.Error(intent.Error ?? PaletteErrorKind.AmountError, intent.ErrorDetail, context);
         }
 
+        // The page computes from today's cache only: a dated query ("100 on 2024-03-01") is refused, never shown
+        // silently at today's rates.
+        if (intent.Query?.AsOf is not null)
+        {
+            IPaletteTexts errorTexts = context.Texts;
+            return
+            [
+                new PaletteRow(
+                    PaletteRowKind.Error, errorTexts.PastDatesNotSupported, string.Empty, null, PaletteActions.None,
+                    PaletteActions.V1Menu(errorTexts, false), []),
+            ];
+        }
+
         FavoritesView view = FavoritesView.Read(intent, favorites, rates);
         if (view.MissingCode is not null) return ConversionRowComposer.Error(PaletteErrorKind.MissingRate, view.MissingCode, context);
 

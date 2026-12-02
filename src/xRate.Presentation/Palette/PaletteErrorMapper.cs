@@ -13,12 +13,16 @@ internal static class PaletteErrorMapper
         QueryParseStatus.UnknownCurrency => PaletteErrorKind.UnknownCurrency,
         QueryParseStatus.AmbiguousCurrency => PaletteErrorKind.AmbiguousCurrency,
         QueryParseStatus.MissingTarget => PaletteErrorKind.MissingTarget,
+        QueryParseStatus.InvalidDate => PaletteErrorKind.InvalidDate,
+        QueryParseStatus.DateInFuture => PaletteErrorKind.DateInFuture,
+        QueryParseStatus.DateTooOld => PaletteErrorKind.DateTooOld,
         _ => PaletteErrorKind.AmountError, // SyntaxError, InvalidNumber
     };
 
     /// <summary>True when <paramref name="error"/> carries a word or code shown in its text.</summary>
     public static bool KeepsDetail(PaletteErrorKind error) =>
-        error is PaletteErrorKind.UnknownCurrency or PaletteErrorKind.AmbiguousCurrency or PaletteErrorKind.MissingRate;
+        error is PaletteErrorKind.UnknownCurrency or PaletteErrorKind.AmbiguousCurrency or PaletteErrorKind.MissingRate
+        or PaletteErrorKind.MissingDatedRate;
 
     /// <summary>Error of a failed computation (<see cref="QueryEvaluationStatus.Success"/> excluded).</summary>
     public static PaletteErrorKind FromEvaluation(QueryEvaluationStatus status) => status switch

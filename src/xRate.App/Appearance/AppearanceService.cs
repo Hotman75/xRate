@@ -42,6 +42,14 @@ public sealed class AppearanceService
         ApplyTo(window);
     }
 
+    /// <summary>Retire une fenêtre enregistrée (son hôte est libéré avant sa fermeture) ; sans effet si elle ne l'est pas.</summary>
+    public void Unregister(Window window)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        if (!_windows.Remove(window)) return;
+        window.Closed -= OnWindowClosed;
+    }
+
     /// <summary>Applique le thème et le choix d'accent à toutes les fenêtres enregistrées.</summary>
     public void Apply(AppTheme theme, bool useWindowsAccent)
     {

@@ -31,7 +31,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
 
     private CancellationTokenSource? _loadCts;
     private int _loadVersion;
-    private (CurrencyCode Base, CurrencyCode Quote, HistoryRange Range)? _loadedKey;
+    private ChartLoadKey? _loadedKey;
     private double _width;
     private double _height;
     private bool _disposed;
@@ -85,6 +85,45 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
 
         _board.StateChanged += OnBoardStateChanged;
         _preferences.Changed += OnPreferencesChanged;
+    }
+
+    /// <summary>
+    /// Phase 7b §2.6 : même carte, avec plage libre (« Custom », From / To / Apply), statistiques Low / High / Avg
+    /// sur la série complète et export CSV (masqué en démo).
+    /// </summary>
+    /// <param name="board">Tableau : fournit la source et la favorite sélectionnée.</param>
+    /// <param name="history">Séries d'historique des plages prédéfinies (cache local).</param>
+    /// <param name="preferences">Lecture des préférences et notification des changements.</param>
+    /// <param name="updatePreferences">Seul point d'écriture des préférences.</param>
+    /// <param name="dispatcher">Thread UI.</param>
+    /// <param name="rangeService">Séries d'une plage libre et séries complètes (statistiques, CSV).</param>
+    /// <param name="fileDialogs">Enregistrement du CSV.</param>
+    /// <param name="isDemo">Mode démo : export CSV indisponible.</param>
+    /// <param name="time">Aujourd'hui (validation de la plage libre) et minuterie de « Saved ».</param>
+    /// <param name="padding">Marges de la zone de tracé.</param>
+    /// <param name="texts">Textes localisés.</param>
+    public ChartViewModel(
+        IBoardController board,
+        IHistoryService history,
+        IPreferencesService preferences,
+        Func<Action<AppPreferences>, Task> updatePreferences,
+        IUiDispatcher dispatcher,
+        IHistoryRangeService rangeService,
+        IFileDialogs fileDialogs,
+        bool isDemo,
+        TimeProvider time,
+        ChartPadding? padding = null,
+        IAppTexts? texts = null)
+        : this(board, history, preferences, updatePreferences, dispatcher, padding, texts)
+    {
+        ArgumentNullException.ThrowIfNull(rangeService);
+        ArgumentNullException.ThrowIfNull(fileDialogs);
+        ArgumentNullException.ThrowIfNull(time);
+        _rangeService = rangeService;
+        _fileDialogs = fileDialogs;
+        _isDemo = isDemo;
+        _time = time;
+        InitCustomRangeDates();
     }
 
     /// <summary>Plages proposées, dans l'ordre d'affichage (1W, 1M, 1Y, 5Y).</summary>
@@ -195,7 +234,9 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task SelectRangeAsync(HistoryRange range)
     {
-        if (range == Range) return;
+        // Phase 7b : choisir une plage prédéfinie quitte la plage libre (même si c'est la plage mémorisée).
+        if (range == Range && !IsCustomRange) return;
+        IsCustomRange = false;
         Range = range;
         var load = EnsureLoadedAsync();
         await WritePreferencesAsync(p => p.ChartRange = range);
@@ -222,13 +263,14 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         _loadCts?.Cancel();
         _loadCts?.Dispose();
         _loadCts = null;
+        DisposeStatistics();
     }
 
     private async Task EnsureLoadedAsync()
     {
         if (_disposed || !IsContentVisible || Quote is not { } quote) return;
 
-        (CurrencyCode Base, CurrencyCode Quote, HistoryRange Range) key = (Base, quote, Range);
+        ChartLoadKey key = CurrentKey(quote);
         if (_loadedKey == key)
         {
             // Retour à la série affichée (plage A → B → A) pendant le chargement de B : B est abandonné,
@@ -255,7 +297,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
             bool cacheKey = true;
             try
             {
-                series = await _history.GetSeriesAsync(key.Base, key.Quote, key.Range, cts.Token);
+                series = await FetchChartSeriesAsync(key, cts.Token);
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested)
             {
@@ -280,6 +322,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
             _seriesRange = key.Range;
             Series = series;
             RebuildLayout(keepHoverIndex: false);
+            StartStatistics(key, series, version);
         }
         finally
         {
@@ -342,6 +385,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         _seriesRange = Range;
         Series = null;
         RebuildLayout(keepHoverIndex: false);
+        ClearStatistics();
         return true;
     }
 

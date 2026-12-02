@@ -20,6 +20,8 @@
 	<WindowsAppSDKBackgroundTask>true</WindowsAppSDKBackgroundTask>
 	<!-- Vtables CsWinRT générées à la compilation (serveurs COM widget et tâche, compatible trimming) -->
 	<CsWinRTAotOptimizerEnabled>true</CsWinRTAotOptimizerEnabled>
+	<!-- Phase 7b : Strings\<langue>\Resources.resw ; en-US = dossier Strings/en-US (avec « en », makepri signale PRI257, cf. xRateExt) -->
+	<DefaultLanguage>en-US</DefaultLanguage>
   </PropertyGroup>
 
   <ItemGroup>

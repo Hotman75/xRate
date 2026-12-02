@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    « Convert clipboard shortcut » (phase 7b §2, T22), section des réglages : activation, HotkeyRecorder, Reset
+    (Ctrl + Alt + C), état (conflit, échec) et deux options : copier le résultat, convertir le texte sélectionné.
+    Lié à SettingsViewModel (partie Clipboard) par x:Bind compilé ; titres tirés d'IAppTexts (propriété Texts).
+-->
+<UserControl
+    x:Class="xRate.App.Views.ClipboardShortcutSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    IsTabStop="False">
+    <StackPanel
+        x:Name="SectionRoot"
+        AutomationProperties.AutomationId="ClipboardShortcutSection"
+        Spacing="6">
+        <TextBlock
+            x:Name="HeaderLabel"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind local:ClipboardShortcutSection.HeaderText(Texts), Mode=OneWay}" />
+        <ToggleSwitch
+            x:Name="ClipboardHotkeyToggle"
+            AutomationProperties.AutomationId="ClipboardHotkeyToggle"
+            AutomationProperties.Name="{x:Bind local:ClipboardShortcutSection.ToggleName(Texts), Mode=OneWay}"
+            IsOn="{x:Bind ViewModel.ClipboardHotkeyEnabled, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <local:HotkeyRecorder
+                x:Name="ClipboardRecorder"
+                Grid.Column="0"
+                HasError="{x:Bind ViewModel.HasClipboardHotkeyProblem, Mode=OneWay, FallbackValue=False}"
+                HotkeyRecorded="OnHotkeyRecorded"
+                IsEnabled="{x:Bind ViewModel.ClipboardHotkeyEnabled, Mode=OneWay, FallbackValue=False}"
+                Text="{x:Bind ViewModel.ClipboardHotkeyText, Mode=OneWay}" />
+            <Button
+                x:Name="ClipboardResetButton"
+                x:Uid="ClipboardShortcutSection_ResetButton"
+                Grid.Column="1"
+                Height="32"
+                AutomationProperties.AutomationId="ClipboardHotkeyResetButton"
+                AutomationProperties.Name="Reset shortcut to Ctrl + Alt + C"
+                Click="OnResetClick"
+                Content="Reset"
+                IsEnabled="{x:Bind local:ClipboardShortcutSection.ResetEnabled(ViewModel.ClipboardHotkeyEnabled, ViewModel.IsDefaultClipboardHotkey), Mode=OneWay}"
+                ToolTipService.ToolTip="Reset shortcut to Ctrl + Alt + C" />
+        </Grid>
+        <TextBlock
+            x:Name="ClipboardStatusLabel"
+            AutomationProperties.AutomationId="ClipboardHotkeyStatusText"
+            AutomationProperties.LiveSetting="Polite"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.ClipboardHotkeyStatusText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind local:ClipboardShortcutSection.StatusVisibility(ViewModel.HasClipboardHotkeyProblem), Mode=OneWay}" />
+        <TextBlock
+            x:Name="ClipboardErrorLabel"
+            AutomationProperties.AutomationId="ClipboardHotkeyErrorText"
+            AutomationProperties.LiveSetting="Assertive"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.ClipboardHotkeyStatusText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind ViewModel.HasClipboardHotkeyProblem, Mode=OneWay, FallbackValue=Collapsed}" />
+
+        <CheckBox
+            x:Name="CopyResultBox"
+            AutomationProperties.AutomationId="ClipboardCopyResultBox"
+            Content="{x:Bind local:ClipboardShortcutSection.CopyResultText(Texts), Mode=OneWay}"
+            IsChecked="{x:Bind local:ClipboardShortcutSection.Checked(ViewModel.ClipboardCopyResult), Mode=OneWay}"
+            Click="OnCopyResultClick"
+            IsEnabled="{x:Bind ViewModel.ClipboardHotkeyEnabled, Mode=OneWay, FallbackValue=False}" />
+        <CheckBox
+            x:Name="UseSelectionBox"
+            AutomationProperties.AutomationId="ClipboardUseSelectionBox"
+            Content="{x:Bind local:ClipboardShortcutSection.UseSelectionText(Texts), Mode=OneWay}"
+            IsChecked="{x:Bind local:ClipboardShortcutSection.CheckedSelection(ViewModel.ClipboardUseSelection), Mode=OneWay}"
+            Click="OnUseSelectionClick"
+            IsEnabled="{x:Bind ViewModel.ClipboardHotkeyEnabled, Mode=OneWay, FallbackValue=False}" />
+    </StackPanel>
+</UserControl>

@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Windows.Foundation;
 using xRate.App.Controls;
 using xRate.Core.Charting;
@@ -19,12 +20,16 @@ namespace xRate.App.Views;
 /// Code-behind: chart events → ChartViewModel (Resize, HoverAt, MoveHover, ClearHover), range → SelectRange,
 /// resting reading on the last point. The left-to-right reveal is played by <see cref="HistoryChart"/> on new data,
 /// following <see cref="AnimationPreference"/>.
+/// Phase 7b (T21): « Custom » segment → <see cref="CustomRangeFlyout"/> (Flyout created on first use), legend
+/// Low / High / Avg and « Export CSV » (ChartViewModel.ExportCsvCommand, hidden in demo mode).
 /// </summary>
 public sealed partial class ChartCard : UserControl
 {
     private ChartViewModel? _viewModel;
     private ChartViewModel? _observed;
     private bool _restPending;
+    private Flyout? _customFlyout;
+    private CustomRangeFlyout? _customEditor;
     private IAppTexts _texts = EnglishAppTexts.Instance;
 
     public ChartCard()
@@ -34,6 +39,7 @@ public sealed partial class ChartCard : UserControl
         Unloaded += OnUnloaded;
 
         Ranges.SelectedRangeChanged += OnSelectedRangeChanged;
+        Ranges.CustomRequested += OnCustomRangeRequested;
         HistoryPlot.PlotSizeChanged += OnPlotSizeChanged;
         HistoryPlot.HoverRequested += OnHoverRequested;
         HistoryPlot.HoverStep += OnHoverStep;
@@ -48,6 +54,7 @@ public sealed partial class ChartCard : UserControl
         {
             if (ReferenceEquals(_viewModel, value)) return;
             _viewModel = value;
+            if (_customEditor is not null) _customEditor.ViewModel = value;
             Bindings?.Update();
             if (IsLoaded) Attach(value);
         }
@@ -133,9 +140,31 @@ public sealed partial class ChartCard : UserControl
     private void OnSelectedRangeChanged(object? sender, HistoryRange range)
     {
         // The one-way x:Bind of SelectedRange echoes the ViewModel value back: ignore it.
-        if (_viewModel is null || _viewModel.Range == range) return;
+        // Phase 7b: the same preset while a free range is shown is a real change (leaves the free range).
+        if (_viewModel is null || (_viewModel.Range == range && !_viewModel.IsCustomRange)) return;
         if (_viewModel.SelectRangeCommand is { } command && command.CanExecute(range)) command.Execute(range);
     }
+
+    // ---------- Custom range (phase 7b) ----------
+
+    /// <summary>« Custom » segment activated: opens the free range editor under it.</summary>
+    private void OnCustomRangeRequested(object? sender, EventArgs e)
+    {
+        if (_viewModel is not { IsCustomRangeAvailable: true }) return;
+        if (_customFlyout is null)
+        {
+            _customEditor = new CustomRangeFlyout { ViewModel = _viewModel };
+            _customEditor.Applied += OnCustomRangeApplied;
+            _customFlyout = new Flyout { Content = _customEditor, Placement = FlyoutPlacementMode.Bottom };
+            _customFlyout.Opened += (_, _) => _customEditor.FocusFirst();
+            _customFlyout.Closed += (_, _) => Ranges.SyncSelection(); // not applied: back to the segment shown
+        }
+        _customEditor!.ViewModel = _viewModel;
+        _customEditor.PrepareDates();
+        _customFlyout.ShowAt(Ranges.CustomAnchor);
+    }
+
+    private void OnCustomRangeApplied(object? sender, EventArgs e) => _customFlyout?.Hide();
 
     // ---------- x:Bind functions ----------
 
@@ -165,4 +194,8 @@ public sealed partial class ChartCard : UserControl
     /// <summary>"History unavailable" once loading is over without data (not while the plot has no size yet).</summary>
     internal static Visibility EmptyVisibility(bool isLoading, RateSeries? series) =>
         !isLoading && (series is null || series.Points.Count < 2) ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Phase 7b: legend row shown with the plot, when it has statistics or the export button.</summary>
+    internal static Visibility LegendVisibility(bool expanded, bool headerOnly, bool hasStatistics, bool exportAvailable) =>
+        expanded && !headerOnly && (hasStatistics || exportAvailable) ? Visibility.Visible : Visibility.Collapsed;
 }

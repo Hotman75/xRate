@@ -1,5 +1,6 @@
 using System.Globalization;
 using xRate.Core.Helpers;
+using xRate.Presentation.Conversions;
 
 namespace xRate.Presentation.Board;
 
@@ -26,6 +27,30 @@ public sealed class BoardControllerOptions
 
     /// <summary>Horloge de la péremption des taux (<see cref="IBoardController.RefreshIfStaleAsync"/>) ; null = horloge système.</summary>
     public TimeProvider? TimeProvider { get; init; }
+
+    /// <summary>Phase 7b : erreur d'une clause de date illisible (« … on 2024-13-45 »).</summary>
+    public string InvalidDateText { get; init; } = "Invalid date";
+
+    /// <summary>Phase 7b : erreur d'une date future (saisie ou <see cref="IBoardController.SetAsOf"/>).</summary>
+    public string DateInFutureText { get; init; } = "Date is in the future";
+
+    /// <summary>Phase 7b : erreur d'une date antérieure au 4 janvier 1999.</summary>
+    public string NoRatesBeforeText { get; init; } = "No rates before Jan 4, 1999";
+
+    /// <summary>
+    /// Phase 7b : « No rate for {code} on {date} » (<see cref="BoardRateContext.DatedError"/>) ; null = <see cref="DefaultNoRateForOn"/>.
+    /// Arguments : code de la devise, date formatée par <see cref="FormatDate"/>.
+    /// </summary>
+    public Func<string, string, string>? NoRateForOnText { get; init; }
+
+    /// <summary>Phase 7b : dates des messages (« Mar 1, 2024 ») ; null = <see cref="DefaultFormatDate"/>.</summary>
+    public Func<DateOnly, string>? FormatDate { get; init; }
+
+    /// <summary>« No rate for {code} on {date} » en anglais.</summary>
+    public static string DefaultNoRateForOn(string code, string date) => $"No rate for {code} on {date}";
+
+    /// <summary>Date dans <see cref="UserCulture.Current"/> (« Mar 1, 2024 », <see cref="ConversionDateFormatter.LongDate"/>).</summary>
+    public static string DefaultFormatDate(DateOnly date) => ConversionDateFormatter.LongDate(date, UserCulture.Current);
 
     /// <summary>Formatage par défaut, dans <see cref="UserCulture.Current"/>, sans séparateur de milliers.</summary>
     public static string DefaultFormatAmount(double value)

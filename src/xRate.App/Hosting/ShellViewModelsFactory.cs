@@ -27,11 +27,27 @@ public static class ShellViewModelsFactory
         return new HotkeyController(hotkey, host.Core.Preferences, host.Dispatcher);
     }
 
+    /// <summary>Phase 7b: shortcut controller of <paramref name="slot"/> (<see cref="HotkeySlot.Clipboard"/>: id 2, Ctrl+Alt+C). Not started.</summary>
+    public static HotkeyController CreateHotkeys(AppHost host, IGlobalHotkey hotkey, HotkeySlot slot)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(hotkey);
+        ArgumentNullException.ThrowIfNull(slot);
+        return new HotkeyController(hotkey, host.Core.Preferences, host.Dispatcher, slot);
+    }
+
     /// <summary>Settings panel ViewModel, shortcut tried through <paramref name="hotkeys"/> (null: demo, written without trial).</summary>
     public static SettingsViewModel CreateSettings(AppHost host, HotkeyController? hotkeys)
     {
         ArgumentNullException.ThrowIfNull(host);
         return new SettingsViewModel(host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys);
+    }
+
+    /// <summary>Phase 7b: same, clipboard shortcut tried through <paramref name="clipboardHotkeys"/> (null: demo, written without trial).</summary>
+    public static SettingsViewModel CreateSettings(AppHost host, HotkeyController? hotkeys, HotkeyController? clipboardHotkeys)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new SettingsViewModel(host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys, clipboardHotkeys);
     }
 
     /// <summary>"Copied" feedback of the compact window (its own toast, same clipboard and announcer).</summary>
@@ -54,6 +70,17 @@ public static class ShellViewModelsFactory
     {
         ArgumentNullException.ThrowIfNull(host);
         return new TrayViewModel(icon, menu, shell, host.Texts);
+    }
+
+    /// <summary>
+    /// Phase 7b: icon ViewModel with the live tooltip (rate of the selected pair, offline state) and, with a
+    /// <paramref name="popup"/>, the "Quick convert" menu entry (id 4).
+    /// </summary>
+    public static TrayViewModel CreateTray(
+        AppHost host, ITrayIcon icon, ITrayMenuPresenter menu, ShellCoordinator shell, ITrayPopup? popup)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return new TrayViewModel(icon, menu, shell, host.Texts, RequireBoard(host), host.Rates, host.Dispatcher, popup);
     }
 
     /// <summary>Welcome dialog ViewModel.</summary>

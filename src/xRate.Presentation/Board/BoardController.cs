@@ -2,6 +2,8 @@ using xRate.Core.Board;
 using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Core.History;
+using xRate.Core.Parsing;
+using xRate.Core.Rates.Adjustments;
 using xRate.Core.Services;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
@@ -17,7 +19,7 @@ namespace xRate.Presentation.Board;
 /// <item>L'épingle tombe : saisie dans la source, changement de source, Intervertir, édition d'une autre ligne,
 /// retrait de la favorite (ou taux devenu inconnu). Elle survit au rafraîchissement des taux.</item>
 /// <item>Au plus un <see cref="StateChanged"/> par commande, et seulement si l'état a changé.</item>
-/// <item>Écritures via <see cref="PreferencesUpdater"/> ; l'épingle n'est pas persistée (LastAmountText = texte source).</item>
+/// <item>Écritures via <see cref="PreferencesUpdater"/> ; l'épingle n'est pas persistée (LastAmountText = texte source, sans clause de date).</item>
 /// </list>
 /// Les commandes s'appellent sur le thread UI ; les événements des services y sont ramenés.
 /// Parmi les changements externes de préférences, seuls ceux des favorites sont suivis ; ceux reçus pendant
@@ -43,6 +45,16 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private PinnedRow? _pin;
     private List<CurrencyInfo> _favorites;
     private CurrencyCode? _selected;
+    // Phase 7b : date des taux demandée (mode de session, jamais persisté) ; null = taux courants.
+    private DateOnly? _asOf;
+    // Phase 7b : la date vient de la clause de la saisie (une saisie sans clause la retire) ; false = SetAsOf.
+    private bool _asOfFromInput;
+    // Phase 7b : taux de la date demandée (voir BoardController.Rates.cs).
+    private readonly DatedRatesSession _dated;
+    // Phase 7b : frais et taux personnalisés des préférences.
+    private RateAdjustment _adjustment;
+    // Phase 7b : requête multi-devises saisie (« 100 usd + 50 gbp ») ; son total est recalculé à chaque état.
+    private ConversionQuery? _query;
     private IReadOnlyDictionary<string, RateSeries>? _sparklines;
     private int _sparklineVersion;
     private string _persistedAmountText;
@@ -65,6 +77,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
     // 1 pendant un RefreshAsync (RefreshIfStaleAsync ne relance pas).
     private int _refreshing;
 
+    /// <summary>Contrôleur sans taux datés : en mode daté (<see cref="SetAsOf"/>), toute paire est introuvable.</summary>
     public BoardController(
         IRatesService rates,
         IPreferencesService preferences,
@@ -72,6 +85,21 @@ public sealed partial class BoardController : IBoardController, IDisposable
         IHistoryService history,
         ICurrencyCatalog catalog,
         IUiDispatcher dispatcher,
+        BoardControllerOptions? options = null)
+        : this(rates, preferences, updater, history, catalog, dispatcher, (IHistoricalRates?)null, options)
+    {
+    }
+
+    /// <summary>Phase 7b : contrôleur avec les taux d'une date passée (<see cref="SetAsOf"/>, clause « … on 2024-03-01 »).</summary>
+    /// <param name="historicalRates">Taux datés ; null = aucun (toute paire introuvable en mode daté).</param>
+    public BoardController(
+        IRatesService rates,
+        IPreferencesService preferences,
+        PreferencesUpdater updater,
+        IHistoryService history,
+        ICurrencyCatalog catalog,
+        IUiDispatcher dispatcher,
+        IHistoricalRates? historicalRates,
         BoardControllerOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(rates);
@@ -96,9 +124,12 @@ public sealed partial class BoardController : IBoardController, IDisposable
             : CurrencyCode.Parse(new AppPreferences().SourceCurrency);
         _favorites = ResolveFavorites(p.Favorites);
         _selected = ResolveSelected(p.SelectedFavorite);
-        _sourceText = p.LastAmountText ?? _options.DefaultAmountText;
+        _adjustment = RateAdjustmentFactory.FromPreferences(p);
+        _dated = new DatedRatesSession(historicalRates, RunOnUi, OnDatedRateLoaded, _lifetime.Token);
+        // Revue phase 7b : jamais de retour en mode daté au relancement (un ancien texte mémorisé perd sa clause).
+        _sourceText = StripDateClause(p.LastAmountText ?? _options.DefaultAmountText);
         _persistedAmountText = _sourceText;
-        ApplyInput(EvaluateSource(_sourceText));
+        ApplyBoardInput(EvaluateBoard(_sourceText));
         _state = ComputeState();
 
         _rates.SyncStateChanged += OnSyncStateChanged;
@@ -131,15 +162,17 @@ public sealed partial class BoardController : IBoardController, IDisposable
 
         _pin = null;
         _sourceText = text;
-        var input = EvaluateSource(text);
+        var input = EvaluateBoard(text);
 
         // v1.1 : une devise tapée dans le texte (« 100 usd ») devient la source.
-        bool sourceChanged = input.Currency is { } typed
+        // Phase 7b : pas pour une requête multi-devises (la source ne change pas, §2.7).
+        bool sourceChanged = input.Query is null
+            && input.Source.Currency is { } typed
             && FavoritesManager.NormalizeCode(typed) is { } code
             && !IsSame(code, _source)
             && ChangeSource(code);
 
-        ApplyInput(input);
+        ApplyBoardInput(input);
         Publish();
         if (sourceChanged) StartSparklines();
     }
@@ -187,6 +220,22 @@ public sealed partial class BoardController : IBoardController, IDisposable
         string value = code.Value;
         Persist(p => new FavoritesManager(p).Select(value));
         Publish();
+    }
+
+    /// <summary>
+    /// Phase 7b : taux d'une date passée (aujourd'hui = taux courants). Les taux de la date sont chargés par
+    /// <see cref="DatedRatesSession"/> ; tant qu'ils manquent, les lignes n'ont pas de montant (jamais le taux du jour).
+    /// Une date future ou antérieure au 4 janvier 1999 est signalée dans <see cref="BoardRateContext.DatedError"/>.
+    /// </summary>
+    public void SetAsOf(DateOnly? date)
+    {
+        if (_disposed) return;
+
+        // Revue phase 7b : une date venue de la saisie est désormais pilotée par la pastille ; sa clause quitte le
+        // texte (le « × » retire la date ET la clause), puis le texte est republié.
+        bool textChanged = _asOfFromInput && _pin is null && StripClauseFromSourceText();
+        _asOfFromInput = false;
+        if (SetAsOfCore(date) | textChanged) Publish();
     }
 
     public async Task RefreshAsync(CancellationToken ct)
@@ -240,41 +289,61 @@ public sealed partial class BoardController : IBoardController, IDisposable
 
     private BoardState ComputeState()
     {
-        var rateOf = CreateRateLookup();
+        var market = CreateMarketLookup();
+        var rateOf = Adjust(market);
         if (_pin is { } pin)
         {
-            var edit = BoardBuilder.ApplyRowEdit(_source, pin.Code, pin.Amount, _favorites, rateOf, _sparklines);
+            var edit = BoardBuilder.ApplyRowEdit(_source, pin.Code, pin.Amount, _favorites, rateOf, _sparklines, market);
             if (edit is not null)
             {
+                _query = null;
                 _sourceAmount = edit.SourceAmount;
                 _sourceText = _formatAmount(edit.SourceAmount);
+                // Revue phase 7b : la clause quitte le texte, la date reste mais n'est plus liée à la saisie
+                // (comme après le « × » ou la pastille : seul SetAsOf la change désormais).
+                _asOfFromInput = false;
                 _error = null;
                 _errorKind = BoardInputError.None;
-                return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Row(pin.Code, pin.Amount), edit.Quotes, _selected, null);
+                return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Row(pin.Code, pin.Amount), edit.Quotes, _selected, null)
+                {
+                    Context = ComputeContext(),
+                };
             }
 
             // Taux devenu inconnu : la source reprend la main avec le dernier montant calculé.
             _pin = null;
         }
 
-        var quotes = BoardBuilder.Build(_source, _sourceAmount, _favorites, rateOf, _sparklines);
-        return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Source, quotes, _selected, _error, _errorKind);
-    }
+        BoardQuerySummary? summary = null;
+        if (_query is not null) summary = ComputeQueryTotal(market);
 
-    private Func<string, string, double?> CreateRateLookup()
-    {
-        string source = _source.Value;
-        var codes = new string[_favorites.Count];
-        for (int i = 0; i < codes.Length; i++) codes[i] = _favorites[i].Code.Value;
-        var rates = _rates.GetCachedRates(source, codes);
-
-        return (from, to) =>
-            string.Equals(from, source, StringComparison.OrdinalIgnoreCase) && rates.TryGetValue(to, out double rate) ? rate : null;
+        var quotes = BoardBuilder.Build(_source, _sourceAmount, _favorites, rateOf, _sparklines, market);
+        return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Source, quotes, _selected, _error, _errorKind)
+        {
+            Context = ComputeContext(),
+            Query = summary,
+        };
     }
 
     // ---- Pilote et source ----
 
     private static SourceInput EvaluateSource(string text) => AmountInputEvaluator.EvaluateSource(text, UserCulture.Current);
+
+    private BoardInput EvaluateBoard(string text) => AmountInputEvaluator.EvaluateBoard(text, UserCulture.Current, Today());
+
+    private string StripDateClause(string text) => AmountInputEvaluator.StripDateClause(text, UserCulture.Current, Today());
+
+    /// <summary>Retire la clause de date du texte source et relit la saisie (même montant) ; true si le texte a changé.</summary>
+    private bool StripClauseFromSourceText()
+    {
+        string stripped = StripDateClause(_sourceText);
+        if (string.Equals(stripped, _sourceText, StringComparison.Ordinal)) return false;
+        _sourceText = stripped;
+        var input = EvaluateBoard(stripped);
+        ApplyInput(input.Source);
+        _query = input.Query;
+        return true;
+    }
 
     private void ApplyInput(SourceInput input)
     {
@@ -285,16 +354,53 @@ public sealed partial class BoardController : IBoardController, IDisposable
             BoardInputError.AmountTooHigh => _options.AmountTooHighText,
             BoardInputError.DivisionByZero => _options.DivisionByZeroText,
             BoardInputError.InvalidExpression => _options.InvalidExpressionText,
+            BoardInputError.InvalidDate => _options.InvalidDateText,
+            BoardInputError.DateInFuture => _options.DateInFutureText,
+            BoardInputError.DateTooOld => _options.NoRatesBeforeText,
             _ => null,
         };
     }
+
+    /// <summary>
+    /// Phase 7b : lecture v1 (<see cref="ApplyInput"/>), requête multi-devises (total recalculé par <see cref="ComputeState"/> ;
+    /// « … to jpy » sélectionne JPY si c'est une favorite) et date de la clause finale (une saisie sans clause retire
+    /// la date venue d'une saisie précédente, pas celle choisie par <see cref="SetAsOf"/>).
+    /// </summary>
+    private void ApplyBoardInput(BoardInput input)
+    {
+        ApplyInput(input.Source);
+        _query = input.Query;
+
+        if (input.Query?.Target is { } target && IndexOfFavorite(target) >= 0 && _selected != target)
+        {
+            _selected = target;
+            string value = target.Value;
+            Persist(p => new FavoritesManager(p).Select(value));
+        }
+
+        if (input.AsOf is { } date)
+        {
+            _asOfFromInput = true;
+            SetAsOfCore(date);
+        }
+        else if (_asOfFromInput && !IsDateError(input.Source.Error))
+        {
+            _asOfFromInput = false;
+            SetAsOfCore(null);
+        }
+    }
+
+    private static bool IsDateError(BoardInputError error) =>
+        error is BoardInputError.InvalidDate or BoardInputError.DateInFuture or BoardInputError.DateTooOld;
 
     /// <summary>La source redevient pilote ; son montant est relu depuis le texte affiché (sans changer de devise).</summary>
     private void DropPin()
     {
         if (_pin is null) return;
         _pin = null;
-        ApplyInput(EvaluateSource(_sourceText));
+        var input = EvaluateBoard(_sourceText);
+        ApplyInput(input.Source);
+        _query = input.Query;
     }
 
     /// <summary>
@@ -352,27 +458,29 @@ public sealed partial class BoardController : IBoardController, IDisposable
         return -1;
     }
 
-    private void SyncFavoritesFromPreferences()
+    private bool SyncFavoritesFromPreferences()
     {
-        if (_disposed) return;
+        if (_disposed) return false;
 
         var p = _preferences.Current;
         var favorites = ResolveFavorites(p.Favorites);
-        if (favorites.Select(f => f.Code).SequenceEqual(_favorites.Select(f => f.Code))) return;
+        if (favorites.Select(f => f.Code).SequenceEqual(_favorites.Select(f => f.Code))) return false;
 
         _favorites = favorites;
         if (_pin is { } pin && IndexOfFavorite(pin.Code) < 0) DropPin();
         if (_selected is not { } selected || IndexOfFavorite(selected) < 0) _selected = ResolveSelected(p.SelectedFavorite);
         Publish();
         StartSparklines();
+        return true;
     }
 
     // ---- Persistance ----
 
+    /// <summary>Mémorise le texte source sans sa clause de date (revue phase 7b : jamais de mode daté au relancement).</summary>
     private void PersistAmountTextIfChanged()
     {
-        if (string.Equals(_sourceText, _persistedAmountText, StringComparison.Ordinal)) return;
-        string text = _sourceText;
+        string text = StripDateClause(_sourceText);
+        if (string.Equals(text, _persistedAmountText, StringComparison.Ordinal)) return;
         _persistedAmountText = text;
         Persist(p => p.LastAmountText = text);
     }
@@ -502,14 +610,17 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private void OnPreferencesChanged(object? sender, EventArgs e) => RunOnUi(() =>
     {
         if (_disposed) return;
+        // Phase 7b : frais et taux personnalisés suivis tout de suite (le contrôleur ne les écrit jamais).
+        bool adjusted = RefreshAdjustment();
         // Une de nos écritures est en attente ou en cours : le fichier peut être en retard sur l'affichage
         // (commande arrivée pendant l'écriture). Rattrapé par EndWrite à la fin de la dernière écriture.
         if (Volatile.Read(ref _writesInFlight) > 0)
         {
             _preferencesChangeDeferred = true;
+            if (adjusted) Publish();
             return;
         }
-        SyncFavoritesFromPreferences();
+        if (!SyncFavoritesFromPreferences() && adjusted) Publish();
     });
 
     private void RunOnUi(Action action)
