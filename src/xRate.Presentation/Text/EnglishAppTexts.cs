@@ -328,4 +328,8 @@ public sealed class EnglishAppTexts : IAppTexts
     public string BackupImportPartial => "Settings imported, but some alerts couldn't be added.";
 
     public string BackupExportFailed => "The settings couldn't be exported.";
+
+    public string LanguageSystemDefault => "System default";
+
+    public string LanguageRestartRequired => "Restart xRate to apply the language.";
 }

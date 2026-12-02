@@ -7,6 +7,7 @@ internal sealed partial class LaunchAppCommand : InvokableCommand
 {
     public LaunchAppCommand()
     {
+        this.Id = ExtensionIdentity.LaunchAppCommandId;
         this.Name = Loc.Get("DesktopApp", "Desktop App");
         this.Icon = new IconInfo("\uE8A7");
     }

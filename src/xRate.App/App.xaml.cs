@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using System;
 using xRate.App.Hosting;
+using xRate.App.Localization;
 using xRate.App.Notifications;
 using xRate.Core.Helpers;
 using xRate.Core.Hosting;
@@ -10,6 +11,7 @@ using xRate.Core.Settings;
 using xRate.Presentation.Board;
 using xRate.Presentation.Formatting;
 using xRate.Presentation.Launch;
+using xRate.Presentation.Localization;
 using xRate.Presentation.Preferences;
 using xRate.Presentation.Text;
 
@@ -38,14 +40,17 @@ public partial class App : Application
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
         PathHelper.Initialize();
-        // English until the resw-backed texts arrive (phase 8): same instance for the host and the board errors.
-        var texts = EnglishAppTexts.Instance;
+        // Phase 8: resw-backed texts (English per missing key) in the language of this launch; culture already set
+        // by Program (StartupCulture). Same instance for the host and the board errors; widget card texts to the core.
+        var textSet = AppTextsFactory.Create(StartupLanguage.EffectiveOverride);
+        var texts = textSet.App;
         _host = AppHost.Create(new AppHostOptions
         {
             Core = new CoreServicesOptions
             {
                 DemoMode = _launch.Demo,
                 DemoShowsWelcome = _launch.Demo && _launch.Screen == DemoScreen.Welcome,
+                WidgetTexts = textSet.Widget,
             },
             Texts = texts,
             BoardFactory = (core, ui, updater) => new BoardController(
@@ -53,7 +58,8 @@ public partial class App : Application
                 core.Preferences,
                 updater,
                 core.History,
-                core.Catalog,
+                // Phase 8 (T10): favorite rows show currency names in the language of the texts.
+                TextsLanguage.LocalizeCatalog(core.Catalog, texts),
                 ui,
                 core.HistoricalRates,
                 new BoardControllerOptions

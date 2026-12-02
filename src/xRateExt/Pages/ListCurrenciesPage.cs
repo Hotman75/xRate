@@ -36,6 +36,7 @@ internal sealed partial class ListCurrenciesPage : ListPage
         _host = host;
         _composition = composition;
 
+        this.Id = ExtensionIdentity.CurrenciesCommandId;
         this.Name = host.Texts.SupportedCurrencies;
         this.Icon = new IconInfo("\uE825");
     }

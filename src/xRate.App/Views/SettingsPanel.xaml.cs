@@ -14,6 +14,7 @@ namespace xRate.App.Views;
 /// Phase 6: "Rate alerts" (<see cref="AlertsSection"/>, <see cref="Alerts"/>); the panel scrolls vertically.
 /// Phase 7b: "Convert clipboard shortcut" (<see cref="ClipboardShortcutSection"/>, same ViewModel), "Keep conversion
 /// history", "Fees" and "Backup" (<see cref="Fees"/>, <see cref="Backup"/>, see SettingsPanel.ConversionTools.cs).
+/// Phase 8: "Language" (<see cref="LanguageSection"/>, <see cref="LanguageSettings"/>) after the appearance settings.
 /// </summary>
 public sealed partial class SettingsPanel : UserControl
 {
@@ -39,6 +40,17 @@ public sealed partial class SettingsPanel : UserControl
         {
             AlertsSectionView.ViewModel = value;
             AlertsSectionView.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+        }
+    }
+
+    /// <summary>Interface language of the "Language" section (phase 8); null hides the section. Disposed by the owner.</summary>
+    public LanguageViewModel? LanguageSettings
+    {
+        get => LanguageSectionView.ViewModel;
+        set
+        {
+            LanguageSectionView.ViewModel = value;
+            LanguageSectionView.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
         }
     }
 

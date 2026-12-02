@@ -22,4 +22,10 @@ public sealed record CoreServicesOptions
     /// (<see cref="Rates.DemoRateProvider.Clock"/> in demo mode).
     /// </summary>
     public TimeProvider? TimeProvider { get; init; }
+
+    /// <summary>
+    /// Phase 8: localized texts of the widget card (<see cref="Widgets.WidgetCardComposer"/>);
+    /// null = <see cref="Widgets.WidgetTexts.English"/>.
+    /// </summary>
+    public Widgets.WidgetTexts? WidgetTexts { get; init; }
 }

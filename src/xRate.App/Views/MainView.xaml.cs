@@ -129,6 +129,17 @@ public sealed partial class MainView : UserControl
         _favorites.CreateAlertRequested += OnCreateAlertRequested;
     }
 
+    /// <summary>
+    /// Phase 8: "Language" settings section (owned and disposed by the window coordinator). Call once, after
+    /// <c>Initialize</c>.
+    /// </summary>
+    public void AttachLanguage(LanguageViewModel language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        if (SettingsPanelView.LanguageSettings is not null) throw new InvalidOperationException("MainView language is already attached.");
+        SettingsPanelView.LanguageSettings = language;
+    }
+
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         if (_favorites is not null) _favorites.CreateAlertRequested -= OnCreateAlertRequested;

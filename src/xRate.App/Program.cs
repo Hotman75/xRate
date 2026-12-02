@@ -54,6 +54,8 @@ public class Program
 
         // Before Application.Start: demo language, otherwise reset (the override is persisted by Windows).
         StartupLanguage.ApplyBeforeStart(launch);
+        // Phase 8: culture of the numbers and dates (same override, demo --lang included), before any composition.
+        StartupCulture.Apply(StartupLanguage.EffectiveOverride);
 
         Application.Start((p) =>
         {

@@ -73,7 +73,12 @@ public static class CoreServicesFactory
         // 4. Phase 6: UI alert edits, cache-only alert check, widget cards.
         var alertManager = new AlertManager(alerts);
         var cacheAlertChecker = new AlertChecker(alerts, CachedAlertRates.From(rates), time);
-        var widgetComposer = new WidgetCardComposer(preferences, rates, history, catalog, time);
+        //    Phase 8: card texts from the options (English when not given).
+        //    Currency names in the language of the texts (T10), read time only.
+        ICurrencyCatalog widgetCatalog = options.WidgetTexts?.CurrencyNamesLanguage is { Length: > 0 } namesLanguage
+            ? new LocalizedCurrencyCatalog(catalog, namesLanguage)
+            : catalog;
+        var widgetComposer = new WidgetCardComposer(preferences, rates, history, widgetCatalog, time, options.WidgetTexts);
 
         // 5. Phase 7: targeted favorites edit of preferences.json (never creates it). Demo: nothing is written.
         ISharedFavoritesEditor sharedFavorites = demo

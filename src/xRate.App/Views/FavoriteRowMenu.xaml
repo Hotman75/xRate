@@ -71,7 +71,7 @@
     <!-- Phase 6 : alerte de taux source vers cette favorite (éditeur ancré à la ligne, ouvert par MainView) -->
     <MenuFlyoutItem
         x:Name="CreateAlertItem"
-        x:Uid="RowMenuCreateAlert"
+        x:Uid="FavoriteRowMenu_CreateAlert"
         AutomationProperties.AutomationId="RowMenuCreateAlert"
         Click="OnCreateAlertClick"
         Text="Create alert…">

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    « Language » (phase 8, T9), section des réglages : « System default » puis les 7 langues sous leur nom natif,
+    et « Restart xRate to apply the language. » quand le choix diffère de la langue en cours.
+    Liste remplie dans le code (LanguageViewModel.Options), message lié par x:Bind compilé.
+    Insérée dans SettingsPanel par l'intégration (T11).
+-->
+<UserControl
+    x:Class="xRate.App.Views.LanguageSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    IsTabStop="False">
+    <StackPanel
+        x:Name="SectionRoot"
+        AutomationProperties.AutomationId="LanguageSection"
+        Spacing="6">
+        <ComboBox
+            x:Name="LanguageBox"
+            x:Uid="LanguageSection_LanguageBox"
+            MinWidth="200"
+            AutomationProperties.AutomationId="LanguageBox"
+            Header="Language"
+            SelectionChanged="OnLanguageSelectionChanged" />
+        <TextBlock
+            x:Name="RestartLabel"
+            AutomationProperties.AutomationId="LanguageRestartText"
+            AutomationProperties.LiveSetting="Polite"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.RestartText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind local:LanguageSection.RestartVisibility(ViewModel.IsRestartRequired), Mode=OneWay, FallbackValue=Collapsed}" />
+    </StackPanel>
+</UserControl>

@@ -108,6 +108,7 @@ internal sealed partial class SettingsPage : ContentPage
 
     public SettingsPage()
     {
+        this.Id = ExtensionIdentity.SettingsCommandId;
         this.Name = Loc.Get("Settings", "Settings");
         this.Icon = new IconInfo("\uE713");
     }

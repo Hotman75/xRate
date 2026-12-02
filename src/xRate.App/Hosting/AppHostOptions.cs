@@ -26,6 +26,9 @@ public sealed record AppHostOptions
     /// </summary>
     public Func<CoreServices, IUiDispatcher, PreferencesUpdater, IBoardController>? BoardFactory { get; init; }
 
-    /// <summary>Textes d'interface ; null = <see cref="xRate.Presentation.Text.EnglishAppTexts.Instance"/>.</summary>
+    /// <summary>
+    /// Textes d'interface ; null = <see cref="xRate.App.Localization.AppTextsFactory"/> (resw de
+    /// <see cref="StartupLanguage.EffectiveOverride"/>, repli <see cref="xRate.Presentation.Text.EnglishAppTexts"/> par clé).
+    /// </summary>
     public IAppTexts? Texts { get; init; }
 }

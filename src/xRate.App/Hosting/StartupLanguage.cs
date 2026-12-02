@@ -24,19 +24,32 @@ public static class StartupLanguage
     private static bool _demoOverrideApplied;
     private static string? _previousOverride;
 
+    /// <summary>
+    /// Language override in effect for this launch (phase 8: texts and culture of the numbers), set by
+    /// <see cref="ApplyBeforeStart"/>: the preference, the demo <c>--lang</c>, or in a demo without <c>--lang</c> the
+    /// override left by Windows; null = system languages.
+    /// </summary>
+    public static string? EffectiveOverride { get; private set; }
+
     /// <summary>Before <c>Application.Start</c>: see the class summary.</summary>
     public static void ApplyBeforeStart(LaunchOptions launch)
     {
         ArgumentNullException.ThrowIfNull(launch);
         if (launch.Demo)
         {
-            if (string.IsNullOrWhiteSpace(launch.Language)) return;
+            if (string.IsNullOrWhiteSpace(launch.Language))
+            {
+                EffectiveOverride = Normalize(Get());
+                return;
+            }
             _previousOverride = Get();
             _demoOverrideApplied = Set(launch.Language);
+            EffectiveOverride = Normalize(launch.Language);
             return;
         }
 
-        Set(ReadPreferredLanguage());
+        EffectiveOverride = ReadPreferredLanguage();
+        Set(EffectiveOverride);
     }
 
     /// <summary>
@@ -57,7 +70,7 @@ public static class StartupLanguage
     }
 
     /// <summary><c>LanguageOverride</c> of preferences.json; null when absent, empty or unreadable.</summary>
-    private static string? ReadPreferredLanguage()
+    internal static string? ReadPreferredLanguage()
     {
         try
         {
@@ -81,6 +94,9 @@ public static class StartupLanguage
         }
         return null;
     }
+
+    private static string? Normalize(string? language) =>
+        string.IsNullOrWhiteSpace(language) ? null : language.Trim();
 
     private static string? Get()
     {

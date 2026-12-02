@@ -60,6 +60,7 @@ public sealed partial class WindowCoordinator : IShellWindows
     private ClipboardShortcutHost? _clipboardShortcut;
     private QuickConvertHost? _quickConvert;
     private ConversionTools? _tools;
+    private LanguageViewModel? _language;
 
     private bool _welcomePending;
     private bool _welcomeOpen;
@@ -148,6 +149,18 @@ public sealed partial class WindowCoordinator : IShellWindows
 
         // 3c. Phase 7b: conversion history, fees, custom rates, backup on the main screen.
         AttachConversionTools();
+
+        // 3d. Phase 8: "Language" settings section (demo: the --lang in use, nothing written).
+        try
+        {
+            _language = ShellViewModelsFactory.CreateLanguage(_host, StartupLanguage.EffectiveOverride);
+            _main.Screen.AttachLanguage(_language);
+        }
+        catch (Exception ex)
+        {
+            // Without the section the app still works (language of the preferences or of Windows).
+            Debug.WriteLine($"WindowCoordinator: language section unavailable: {ex.Message}");
+        }
 
         // 4. Lifecycle, conversions count, welcome.
         // Icon unavailable (taskbar missing, NIM_ADD failed): StayInTray is ignored on close (no ghost process).
@@ -290,6 +303,7 @@ public sealed partial class WindowCoordinator : IShellWindows
             Try(() => _compactCopy?.Dispose());
             Try(() => _settings?.Dispose());
             Try(() => _tools?.Dispose());
+            Try(() => _language?.Dispose());
             Try(() => _recorder?.Dispose());
             Try(() => _announcerTargets?.Dispose());
             _host.Announcer.Attach(null);

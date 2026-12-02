@@ -30,6 +30,7 @@ internal sealed class PaletteHost
 
     private readonly Lazy<PaletteRateAcquirer> _acquirer;
     private readonly Lazy<PreferencesRateAdjustment> _adjustment;
+    private readonly Lazy<ICurrencyCatalog> _catalog;
 
     // settings.json v1, read only here (written by SettingsPage). SettingsService is not thread-safe.
     private readonly SettingsService _settings = new();
@@ -50,6 +51,9 @@ internal sealed class PaletteHost
             LazyThreadSafetyMode.ExecutionAndPublication);
         _adjustment = new Lazy<PreferencesRateAdjustment>(
             () => new PreferencesRateAdjustment(Preferences), LazyThreadSafetyMode.ExecutionAndPublication);
+        _catalog = new Lazy<ICurrencyCatalog>(
+            () => new LocalizedCurrencyCatalog(Services.Catalog, CurrencyNamesLanguage()),
+            LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     /// <summary>Localized texts (no service needed).</summary>
@@ -61,8 +65,12 @@ internal sealed class PaletteHost
     /// <summary>Shared rates (cache rates_all.json, v1 N14).</summary>
     public CurrencyService Rates => Services.Rates;
 
-    /// <summary>Currency catalog (currencies.json).</summary>
-    public ICurrencyCatalog Catalog => Services.Catalog;
+    /// <summary>
+    /// Currency catalog (currencies.json), read with names in the Windows display language when it is one of the
+    /// interface languages (phase 8, T10; English otherwise). Same instance for the process: its
+    /// <see cref="ICurrencyCatalog.All"/> keeps its reference until the inner list changes.
+    /// </summary>
+    public ICurrencyCatalog Catalog => _catalog.Value;
 
     /// <summary>preferences.json (watched: <see cref="IPreferencesService.Changed"/> on external writes).</summary>
     public IPreferencesService Preferences => Services.Preferences;
@@ -87,6 +95,13 @@ internal sealed class PaletteHost
     /// file or in demo mode.
     /// </summary>
     public RateAdjustment ReadAdjustment() => _adjustment.Value.Read();
+
+    /// <summary>
+    /// Interface language matching the Windows display language (the language of the resw texts, docs/v2/PHASE8.md
+    /// §2.5); null (English names) when Windows uses another language. <c>LanguageOverride</c> is not applied.
+    /// </summary>
+    private static string? CurrencyNamesLanguage() =>
+        xRate.Presentation.Localization.LanguageCatalog.Find(CultureInfo.CurrentUICulture.Name)?.Tag;
 
     /// <summary>The fee or the custom rates of preferences.json changed (app write). Raised on a thread-pool thread.</summary>
     public event EventHandler? AdjustmentChanged

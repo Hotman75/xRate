@@ -73,8 +73,10 @@
   <data name="TagRateOf" xml:space="preserve"><value>rate of {0}</value><comment>Tag of a result computed with the rate of a past date. {0} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
   <data name="RatesOf" xml:space="preserve"><value>Rates of {0}</value><comment>{0} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
   <data name="DateInFuture" xml:space="preserve"><value>Date is in the future</value></data>
-  <data name="NoRatesBefore" xml:space="preserve"><value>No rates before Jan 4, 1999</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>No rates before {0}</value><comment>Date error; {0} = first date with rates (Jan 4, 1999, formatted). Same key and value as the app resw</comment></data>
   <data name="NoRateForOn" xml:space="preserve"><value>No rate for {0} on {1}</value><comment>{0} = currency code, {1} = date, already formatted (e.g. Mar 1, 2024)</comment></data>
   <data name="InvalidDate" xml:space="preserve"><value>Invalid date</value></data>
   <data name="PastDatesNotSupported" xml:space="preserve"><value>Past dates aren't supported here</value><comment>Favorites page: a query with a past date (e.g. 100 on 2024-03-01) is refused there</comment></data>
+  <!-- Phase 8: package manifest (Package.appxmanifest, ms-resource:) -->
+  <data name="Manifest_ExtDescription" xml:space="preserve"><value>Convert currencies, metals and crypto from the Windows Command Palette, with your xRate favorites.</value><comment>Package description (VisualElements/Description, at most 2048 characters). "Command Palette" = Windows feature name</comment></data>
 </root>

@@ -1,4 +1,7 @@
+using System.Globalization;
+using xRate.Core.Parsing;
 using xRate.Core.Text;
+using xRate.Presentation.Conversions;
 using xRate.Presentation.Palette;
 using xRateExt.Helpers;
 
@@ -115,7 +118,11 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
 
     public string DateInFuture => Loc.Get("DateInFuture", English.DateInFuture);
 
-    public string NoRatesBefore => Loc.Get("NoRatesBefore", English.NoRatesBefore);
+    /// <summary>Template "No rates before {0}" with the first date of rates, formatted as in the app (Windows culture).</summary>
+    public string NoRatesBefore =>
+        ResourceFormat.Get(
+            "NoRatesBefore", () => English.NoRatesBefore,
+            ConversionDateFormatter.LongDate(QueryDateParser.MinDate, CultureInfo.CurrentCulture));
 
     public string InvalidDate => Loc.Get("InvalidDate", English.InvalidDate);
 

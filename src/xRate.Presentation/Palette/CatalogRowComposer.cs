@@ -63,9 +63,17 @@ public static class CatalogRowComposer
             Section: section);
     }
 
-    /// <summary>v1 subtitle: "Name · Symbol", or "Name" without symbol.</summary>
-    private static string Subtitle(CurrencyInfo info) =>
-        string.IsNullOrEmpty(info.Symbol) ? info.Name : $"{info.Name} · {info.Symbol}";
+    /// <summary>
+    /// v1 subtitle: "Name · Symbol", or "Name" without symbol. With a localized name, the English name follows in
+    /// brackets so the Command Palette filter (title + subtitle) still finds the currency by its English name.
+    /// </summary>
+    private static string Subtitle(CurrencyInfo info)
+    {
+        string name = string.IsNullOrEmpty(info.EnglishName) || string.Equals(info.EnglishName, info.Name, StringComparison.OrdinalIgnoreCase)
+            ? info.Name
+            : $"{info.Name} ({info.EnglishName})";
+        return string.IsNullOrEmpty(info.Symbol) ? name : $"{name} · {info.Symbol}";
+    }
 
     private static string SectionTitle(CurrencyKind kind, IPaletteTexts texts) => kind switch
     {

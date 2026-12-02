@@ -5,6 +5,7 @@ using xRate.Presentation.Abstractions;
 using xRate.Presentation.Alerts;
 using xRate.Presentation.Board;
 using xRate.Presentation.Hotkeys;
+using xRate.Presentation.Localization;
 using xRate.Presentation.Onboarding;
 using xRate.Presentation.Rating;
 using xRate.Presentation.Shell;
@@ -50,6 +51,20 @@ public static class ShellViewModelsFactory
         return new SettingsViewModel(host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys, clipboardHotkeys);
     }
 
+    /// <summary>
+    /// Phase 8 (T9): "Language" settings section. Demo: language in use = <paramref name="demoLanguageInUse"/>
+    /// (demo <c>--lang</c>, <c>StartupLanguage.EffectiveOverride</c>), nothing written; otherwise the
+    /// <c>LanguageOverride</c> of the preferences read at launch.
+    /// </summary>
+    public static LanguageViewModel CreateLanguage(AppHost host, string? demoLanguageInUse)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        var core = host.Core;
+        return core.IsDemo
+            ? new LanguageViewModel(core.Preferences, Update(host), host.Dispatcher, host.Texts, isDemo: true, demoLanguageInUse)
+            : new LanguageViewModel(core.Preferences, Update(host), host.Dispatcher, host.Texts, isDemo: false);
+    }
+
     /// <summary>"Copied" feedback of the compact window (its own toast, same clipboard and announcer).</summary>
     public static CopyFeedbackViewModel CreateCopyFeedback(AppHost host)
     {
@@ -87,7 +102,9 @@ public static class ShellViewModelsFactory
     public static OnboardingViewModel CreateOnboarding(AppHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return new OnboardingViewModel(host.Core.Preferences, Update(host), RequireBoard(host), host.Core.Catalog, host.Texts);
+        // Phase 8 (T10): currency names in the language of the texts, read time only.
+        var catalog = TextsLanguage.LocalizeCatalog(host.Core.Catalog, host.Texts);
+        return new OnboardingViewModel(host.Core.Preferences, Update(host), RequireBoard(host), catalog, host.Texts);
     }
 
     /// <summary>Counts the stable conversions for the rating prompt (nothing in demo).</summary>

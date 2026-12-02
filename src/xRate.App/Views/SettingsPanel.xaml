@@ -4,6 +4,7 @@
     Phase 4 (T14) : Global shortcut (activation, HotkeyRecorder, Reset, état) et Keep xRate in the notification area.
     Phase 6 (T18) : section Rate alerts (AlertsSection), panneau défilant.
     Phase 7b (T25) : Convert clipboard shortcut, Keep conversion history, Fees, Backup.
+    Phase 8 (T11) : Language (LanguageSection), après Theme et Accent.
 -->
 <UserControl
     x:Class="xRate.App.Views.SettingsPanel"
@@ -47,13 +48,15 @@
                 Text="Theme" />
             <Border HorizontalAlignment="Left" Style="{StaticResource SegmentGroupBorderStyle}">
                 <StackPanel
+                    x:Uid="SettingsPanel_ThemeSegments"
                     AutomationProperties.AutomationId="ThemeSegments"
                     AutomationProperties.Name="Theme"
                     Orientation="Horizontal">
                     <RadioButton
                         x:Name="ThemeSystemButton"
                         x:Uid="SettingsPanel_ThemeSystem"
-                        Width="70"
+                        Width="Auto"
+                        MinWidth="70"
                         AutomationProperties.AutomationId="ThemeSystemButton"
                         AutomationProperties.Name="System theme"
                         Checked="OnThemeChecked"
@@ -63,7 +66,8 @@
                     <RadioButton
                         x:Name="ThemeLightButton"
                         x:Uid="SettingsPanel_ThemeLight"
-                        Width="70"
+                        Width="Auto"
+                        MinWidth="70"
                         AutomationProperties.AutomationId="ThemeLightButton"
                         AutomationProperties.Name="Light theme"
                         Checked="OnThemeChecked"
@@ -73,7 +77,8 @@
                     <RadioButton
                         x:Name="ThemeDarkButton"
                         x:Uid="SettingsPanel_ThemeDark"
-                        Width="70"
+                        Width="Auto"
+                        MinWidth="70"
                         AutomationProperties.AutomationId="ThemeDarkButton"
                         AutomationProperties.Name="Dark theme"
                         Checked="OnThemeChecked"
@@ -91,13 +96,15 @@
                 Text="Accent" />
             <Border HorizontalAlignment="Left" Style="{StaticResource SegmentGroupBorderStyle}">
                 <StackPanel
+                    x:Uid="SettingsPanel_AccentSegments"
                     AutomationProperties.AutomationId="AccentSegments"
                     AutomationProperties.Name="Accent"
                     Orientation="Horizontal">
                     <RadioButton
                         x:Name="AccentBrandButton"
                         x:Uid="SettingsPanel_AccentBrand"
-                        Width="104"
+                        Width="Auto"
+                        MinWidth="104"
                         AutomationProperties.AutomationId="AccentBrandButton"
                         AutomationProperties.Name="Brand blue accent"
                         Checked="OnAccentChecked"
@@ -107,7 +114,8 @@
                     <RadioButton
                         x:Name="AccentWindowsButton"
                         x:Uid="SettingsPanel_AccentWindows"
-                        Width="104"
+                        Width="Auto"
+                        MinWidth="104"
                         AutomationProperties.AutomationId="AccentWindowsButton"
                         AutomationProperties.Name="Windows accent"
                         Checked="OnAccentChecked"
@@ -117,6 +125,9 @@
                 </StackPanel>
             </Border>
         </StackPanel>
+
+        <!-- Langue (phase 8, T9) : LanguageViewModel posé par MainView.AttachLanguage (masquée sans ViewModel) -->
+        <local:LanguageSection x:Name="LanguageSectionView" Visibility="Collapsed" />
 
         <!-- Raccourci global (phase 4) : activation, enregistreur, Reset, état (conflit, échec) -->
         <StackPanel Spacing="6">

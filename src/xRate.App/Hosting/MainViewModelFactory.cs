@@ -1,5 +1,6 @@
 using System;
 using xRate.Presentation.Abstractions;
+using xRate.Presentation.Localization;
 using xRate.Presentation.ViewModels;
 
 namespace xRate.App.Hosting;
@@ -31,7 +32,8 @@ public static class MainViewModelFactory
             core.Preferences,
             // Lambda, not a method group: UpdateAsync has an optional CancellationToken.
             mutate => updater.UpdateAsync(mutate),
-            core.Catalog,
+            // Phase 8 (T10): currency names in the language of the texts (picker, source card), read time only.
+            TextsLanguage.LocalizeCatalog(core.Catalog, host.Texts),
             defaultPairs)
         {
             HistoryRange = fileDialogs is null ? null : core.HistoryRange,

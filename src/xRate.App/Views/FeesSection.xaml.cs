@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
+using xRate.App.Controls;
 using xRate.Core.Settings;
 using xRate.Presentation.ViewModels;
 
@@ -19,6 +20,8 @@ public sealed partial class FeesSection : UserControl
     public FeesSection()
     {
         InitializeComponent();
+        // Phase 8 (8.4): percent in the culture of the numbers, "1,5" and "1.5" accepted.
+        FeeBox.NumberFormatter = new CultureNumberFormatter();
         FeeBox.Minimum = FeesViewModel.MinPercent;
         FeeBox.Maximum = FeesViewModel.MaxPercent;
     }

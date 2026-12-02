@@ -103,6 +103,7 @@
                     <Border Padding="4" Style="{StaticResource ListCardBorderStyle}">
                         <ItemsControl
                             x:Name="WelcomeFavoritesList"
+                            x:Uid="WelcomeView_FavoritesList"
                             AutomationProperties.AutomationId="WelcomeFavoritesList"
                             AutomationProperties.Name="Favorites"
                             ItemsSource="{x:Bind ViewModel.Favorites, Mode=OneWay}">

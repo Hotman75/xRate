@@ -1,4 +1,5 @@
 using xRate.App.Background;
+using xRate.App.Localization;
 using xRate.App.Notifications;
 using xRate.App.Widgets;
 using xRate.Core.Helpers;
@@ -54,7 +55,7 @@ public sealed class HeadlessHost
     /// <summary>Opens xRate on a pair (xrate:// protocol).</summary>
     public IAppLauncher Launcher { get; }
 
-    /// <summary>Texts of the notifications (English until phase 8).</summary>
+    /// <summary>Texts of the notifications (resw of <c>LanguageOverride</c>, English per missing key).</summary>
     public IAppTexts Texts { get; }
 
     /// <summary>
@@ -63,9 +64,18 @@ public sealed class HeadlessHost
     public static HeadlessHost Create(IAppTexts? texts = null)
     {
         PathHelper.Initialize();
-        var core = CoreServicesFactory.Create(new CoreServicesOptions());
-        // TODO phase 8: apply LanguageOverride (PHASE6.md §12 question 7) before composing the texts.
-        return new HeadlessHost(core, texts ?? EnglishAppTexts.Instance);
+
+        // Phase 8 (PHASE6.md §12 Q7, PHASE8.md probe T0.a): same language and culture as the window, read from
+        // preferences.json before the core. The global PrimaryLanguageOverride is never rewritten from here: the
+        // strings use an explicit resource context (MrtStringSource).
+        string? language = StartupLanguage.ReadPreferredLanguage();
+        StartupCulture.Apply(language);
+        var textSet = texts is null
+            ? AppTextsFactory.Create(language)
+            : new AppTextSet(texts, texts.Sync, AppTextsFactory.WidgetTextsOf(texts, texts.Sync));
+
+        var core = CoreServicesFactory.Create(new CoreServicesOptions { WidgetTexts = textSet.Widget });
+        return new HeadlessHost(core, textSet.App);
     }
 
     /// <summary>

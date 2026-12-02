@@ -7,7 +7,7 @@ using xRate.Core.Currencies;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Sélecteur de devises : recherche par code, nom, alias (« dollar », « bitcoin », « or ») ou symbole,
+/// Sélecteur de devises : recherche par code, nom (localisé, et nom anglais du catalogue en phase 8), alias (« dollar », « bitcoin », « or ») ou symbole,
 /// filtre par nature (fiat / métaux / crypto), depuis <see cref="ICurrencyCatalog"/>.
 /// Recherche insensible à la casse et aux accents ; résultats classés (code exact, alias, début de code,
 /// début de nom ou de mot, nom contenant le texte), l'ordre du catalogue départageant les ex aequo.
@@ -156,7 +156,20 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         if (info.Symbol is { Length: > 0 } symbol && Normalize(symbol) == query) return 2;
         if (code.StartsWith(query, StringComparison.Ordinal)) return 3;
 
-        string name = Normalize(info.Name);
+        // Phase 8: localized name first, then the catalog's English name (always searchable).
+        int rank = NameRank(info.Name, query);
+        if (info.EnglishName is { Length: > 0 } english)
+        {
+            int englishRank = NameRank(english, query);
+            if (englishRank >= 0 && (rank < 0 || englishRank < rank)) rank = englishRank;
+        }
+        return rank;
+    }
+
+    /// <summary>4 (start of the name), 5 (start of a word), 6 (contains) or -1.</summary>
+    private static int NameRank(string displayName, string query)
+    {
+        string name = Normalize(displayName);
         if (name.StartsWith(query, StringComparison.Ordinal)) return 4;
         if (name.Contains(" " + query, StringComparison.Ordinal) || name.Contains("(" + query, StringComparison.Ordinal)) return 5;
         if (name.Contains(query, StringComparison.Ordinal)) return 6;

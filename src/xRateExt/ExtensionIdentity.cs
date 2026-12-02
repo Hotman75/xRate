@@ -26,4 +26,18 @@ internal static class ExtensionIdentity
 
     /// <summary>Id of the conversion shown outside the page (<c>FallbackCommandItem</c>, new in phase 7).</summary>
     public const string FallbackCommandId = "com.hotman.xrate.fallback";
+
+    // Phase 8: Ids of the context commands, so test tools (prototypes/ExtHarness) find them whatever the language.
+
+    /// <summary>Id of the "Refresh rates" context command.</summary>
+    public const string RefreshRatesCommandId = "com.hotman.xrate.refresh";
+
+    /// <summary>Id of the "Settings" context page.</summary>
+    public const string SettingsCommandId = "com.hotman.xrate.settings";
+
+    /// <summary>Id of the "Supported Currencies" context page.</summary>
+    public const string CurrenciesCommandId = "com.hotman.xrate.currencies";
+
+    /// <summary>Id of the "Desktop App" context command.</summary>
+    public const string LaunchAppCommandId = "com.hotman.xrate.launch";
 }

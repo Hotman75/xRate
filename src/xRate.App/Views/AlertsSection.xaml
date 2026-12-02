@@ -43,6 +43,7 @@
 
         <ItemsControl
             x:Name="AlertsList"
+            x:Uid="AlertsSection_List"
             AutomationProperties.AutomationId="AlertsList"
             AutomationProperties.Name="Rate alerts"
             IsTabStop="False"
@@ -94,6 +95,7 @@
                                 OffContent=""
                                 OnContent="" />
                             <Button
+                                x:Uid="AlertsSection_EditButton"
                                 Grid.Column="2"
                                 AutomationProperties.AutomationId="AlertEditButton"
                                 AutomationProperties.Name="{x:Bind EditName, Mode=OneWay}"
@@ -103,6 +105,7 @@
                                 <FontIcon FontSize="16" Glyph="&#xE70F;" />
                             </Button>
                             <Button
+                                x:Uid="AlertsSection_DeleteButton"
                                 Grid.Column="3"
                                 AutomationProperties.AutomationId="AlertDeleteItemButton"
                                 AutomationProperties.Name="{x:Bind DeleteName, Mode=OneWay}"

@@ -428,4 +428,11 @@ public interface IAppTexts
 
     /// <summary>"The settings couldn't be exported." (export error).</summary>
     string BackupExportFailed { get; }
+
+    /// <summary>"System default" (language setting: follow the Windows display language).</summary>
+    string LanguageSystemDefault { get; }
+
+    /// <summary>"Restart xRate to apply the language." (language setting, shown when the choice differs from the
+    /// language in use).</summary>
+    string LanguageRestartRequired { get; }
 }

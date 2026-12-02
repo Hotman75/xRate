@@ -26,22 +26,24 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
     private readonly IHistoryService _history;
     private readonly ICurrencyCatalog _catalog;
     private readonly TimeProvider _time;
-    private readonly ISyncTexts _texts;
+    private readonly WidgetTexts _texts;
     private readonly TimeZoneInfo _zone;
     private readonly Func<CultureInfo> _culture;
 
     /// <param name="time">Clock; <see cref="TimeProvider.System"/> by default.</param>
+    /// <param name="texts">Card texts (phase 8); <see cref="WidgetTexts.English"/> by default.</param>
     public WidgetCardComposer(
         IPreferencesService preferences,
         IRatesService rates,
         IHistoryService history,
         ICurrencyCatalog catalog,
-        TimeProvider? time = null)
-        : this(preferences, rates, history, catalog, time, null, null, null)
+        TimeProvider? time = null,
+        WidgetTexts? texts = null)
+        : this(preferences, rates, history, catalog, time, texts ?? WidgetTexts.English, null, null)
     {
     }
 
-    /// <summary>Texts, time zone and culture injectable (unit tests); English, local time and current culture by default.</summary>
+    /// <summary>Sync texts, time zone and culture injectable (unit tests); English, local time and current culture by default.</summary>
     internal WidgetCardComposer(
         IPreferencesService preferences,
         IRatesService rates,
@@ -51,7 +53,23 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
         ISyncTexts? texts,
         TimeZoneInfo? zone,
         Func<CultureInfo>? culture)
+        : this(preferences, rates, history, catalog, time,
+            texts is null ? WidgetTexts.English : WidgetTexts.English with { Sync = texts }, zone, culture)
     {
+    }
+
+    /// <summary>Card texts, time zone and culture injectable (unit tests); local time and current culture by default.</summary>
+    internal WidgetCardComposer(
+        IPreferencesService preferences,
+        IRatesService rates,
+        IHistoryService history,
+        ICurrencyCatalog catalog,
+        TimeProvider? time,
+        WidgetTexts texts,
+        TimeZoneInfo? zone,
+        Func<CultureInfo>? culture)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
         ArgumentNullException.ThrowIfNull(preferences);
         ArgumentNullException.ThrowIfNull(rates);
         ArgumentNullException.ThrowIfNull(history);
@@ -62,7 +80,7 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
         _history = history;
         _catalog = catalog;
         _time = time ?? TimeProvider.System;
-        _texts = texts ?? EnglishSyncTexts.Instance;
+        _texts = texts;
         _zone = zone ?? TimeZoneInfo.Local;
         _culture = culture ?? (static () => CultureInfo.CurrentCulture);
     }
@@ -87,9 +105,14 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
 
         DateTime nowUtc = _time.GetUtcNow().UtcDateTime;
         string? sourceName = string.IsNullOrWhiteSpace(_rates.RatesSource) ? null : _rates.RatesSource;
-        var input = new WidgetCardInput(size, source, 1, quotes, sourceName, _rates.RatesDate, _rates.LastSyncUtc, nowUtc);
+        var input = new WidgetCardInput(size, source, 1, quotes, sourceName, _rates.RatesDate, _rates.LastSyncUtc, nowUtc)
+        {
+            EqualsText = _texts.EqualsText,
+            EmptyText = _texts.EmptyText,
+            RefreshText = _texts.RefreshText,
+        };
 
-        return WidgetDataBuilder.ToJson(WidgetDataBuilder.Build(input, _culture(), _texts, _zone));
+        return WidgetDataBuilder.ToJson(WidgetDataBuilder.Build(input, _culture(), _texts.Sync, _zone));
     }
 
     /// <summary>True when the shared cache was never synced or is older than <see cref="StaleAfter"/>.</summary>

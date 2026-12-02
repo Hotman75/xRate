@@ -33,13 +33,15 @@
 
         <Border HorizontalAlignment="Left" Style="{StaticResource SegmentGroupBorderStyle}">
             <StackPanel
+                x:Uid="AlertEditor_DirectionSegments"
                 AutomationProperties.AutomationId="AlertDirectionSegments"
                 AutomationProperties.Name="Alert direction"
                 Orientation="Horizontal">
                 <RadioButton
                     x:Name="AboveButton"
                     x:Uid="AlertEditor_Above"
-                    Width="100"
+                    Width="Auto"
+                    MinWidth="100"
                     AutomationProperties.AutomationId="AlertAboveButton"
                     AutomationProperties.Name="Notify when the rate goes above the threshold"
                     Content="Above"
@@ -49,7 +51,8 @@
                 <RadioButton
                     x:Name="BelowButton"
                     x:Uid="AlertEditor_Below"
-                    Width="100"
+                    Width="Auto"
+                    MinWidth="100"
                     AutomationProperties.AutomationId="AlertBelowButton"
                     AutomationProperties.Name="Notify when the rate goes below the threshold"
                     Content="Below"

@@ -1,5 +1,6 @@
 using System;
 using xRate.App.Appearance;
+using xRate.App.Localization;
 using xRate.App.Services;
 using xRate.Core.Hosting;
 using xRate.Core.Services;
@@ -67,7 +68,7 @@ public sealed class AppHost
     /// <summary>Contrôleur du tableau ; null tant qu'aucune <see cref="AppHostOptions.BoardFactory"/> n'est fournie.</summary>
     public IBoardController? Board { get; }
 
-    /// <summary>Textes d'interface (anglais tant que les resw ne sont pas branchés, phase 8).</summary>
+    /// <summary>Textes d'interface (resw de la langue du lancement, repli anglais par clé : phase 8).</summary>
     public IAppTexts Texts { get; }
 
     /// <summary>
@@ -99,7 +100,7 @@ public sealed class AppHost
             new AppearanceService(),
             updater,
             board,
-            options.Texts ?? EnglishAppTexts.Instance);
+            options.Texts ?? AppTextsFactory.Create(StartupLanguage.EffectiveOverride).App);
         return Current;
     }
 }

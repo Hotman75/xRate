@@ -32,7 +32,7 @@
             IsSpellCheckEnabled="False"
             IsTextPredictionEnabled="False"
             KeyDown="OnSearchKeyDown"
-            PlaceholderText="Search currency"
+            PlaceholderText="Search currencies"
             Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
         <Border
@@ -43,7 +43,8 @@
                 <RadioButton
                     x:Name="FilterAllButton"
                     x:Uid="CurrencyPickerView_FilterAll"
-                    Width="52"
+                    Width="Auto"
+                    MinWidth="52"
                     AutomationProperties.AutomationId="CurrencyPickerFilterAll"
                     AutomationProperties.Name="All currencies"
                     Checked="OnFilterChecked"
@@ -54,7 +55,8 @@
                 <RadioButton
                     x:Name="FilterFiatButton"
                     x:Uid="CurrencyPickerView_FilterFiat"
-                    Width="52"
+                    Width="Auto"
+                    MinWidth="52"
                     AutomationProperties.AutomationId="CurrencyPickerFilterFiat"
                     AutomationProperties.Name="Fiat currencies"
                     Checked="OnFilterChecked"
@@ -64,7 +66,8 @@
                 <RadioButton
                     x:Name="FilterMetalsButton"
                     x:Uid="CurrencyPickerView_FilterMetals"
-                    Width="60"
+                    Width="Auto"
+                    MinWidth="60"
                     AutomationProperties.AutomationId="CurrencyPickerFilterMetals"
                     AutomationProperties.Name="Metals"
                     Checked="OnFilterChecked"
@@ -74,7 +77,8 @@
                 <RadioButton
                     x:Name="FilterCryptoButton"
                     x:Uid="CurrencyPickerView_FilterCrypto"
-                    Width="60"
+                    Width="Auto"
+                    MinWidth="60"
                     AutomationProperties.AutomationId="CurrencyPickerFilterCrypto"
                     AutomationProperties.Name="Cryptocurrencies"
                     Checked="OnFilterChecked"
@@ -87,6 +91,7 @@
         <Grid Grid.Row="2">
             <ListView
                 x:Name="CurrencyPickerResults"
+                x:Uid="CurrencyPickerView_Results"
                 AutomationProperties.AutomationId="CurrencyPickerResults"
                 AutomationProperties.Name="Currencies"
                 IsItemClickEnabled="True"

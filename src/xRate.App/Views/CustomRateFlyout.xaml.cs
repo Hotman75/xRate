@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
+using xRate.App.Controls;
 using xRate.Presentation.ViewModels;
 
 namespace xRate.App.Views;
@@ -22,6 +23,8 @@ public sealed partial class CustomRateFlyout : UserControl
     public CustomRateFlyout()
     {
         InitializeComponent();
+        // Phase 8 (8.4): rate in the culture of the numbers, "1,5" and "1.5" accepted, no 0.001 rounding.
+        RateBox.NumberFormatter = new CultureNumberFormatter();
         // handledEventsToo: the NumberBox handles Enter itself (commits the text typed) before us.
         RateBox.AddHandler(KeyDownEvent, new KeyEventHandler(OnRateKeyDown), true);
     }

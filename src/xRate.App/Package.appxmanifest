@@ -40,7 +40,7 @@
 		<Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
 			<uap:VisualElements
 			  DisplayName="xRate"
-			  Description="Quick Currency Converter"
+			  Description="ms-resource:Manifest_AppDescription"
 			  BackgroundColor="transparent"
 			  Square150x150Logo="Assets\Square150x150Logo.png"
 			  Square44x44Logo="Assets\Square44x44Logo.png">
@@ -100,8 +100,8 @@
 								</Activation>
 								<Definitions>
 									<Definition Id="xRate_Rates"
-										DisplayName="xRate rates"
-										Description="Your favorite exchange rates with a 7-day trend">
+										DisplayName="ms-resource:Manifest_WidgetDisplayName"
+										Description="ms-resource:Manifest_WidgetDescription">
 										<Capabilities>
 											<Capability>
 												<Size Name="small" />
@@ -118,7 +118,7 @@
 												<Icon Path="Assets\Widget\Rates_Icon.png" />
 											</Icons>
 											<Screenshots>
-												<Screenshot Path="Assets\Widget\Rates_Screenshot.png" DisplayAltText="xRate rates widget" />
+												<Screenshot Path="Assets\Widget\Rates_Screenshot.png" DisplayAltText="ms-resource:Manifest_WidgetDisplayAltText" />
 											</Screenshots>
 											<DarkMode />
 											<LightMode />

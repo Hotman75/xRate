@@ -47,6 +47,16 @@ public class CatalogRowComposerTests
     }
 
     [Fact]
+    public void Build_LocalizedName_KeepsEnglishNameSearchable()
+    {
+        CurrencyInfo usd = StubCurrencyCatalog.Info("USD", "Dollar des États-Unis", CurrencyKind.Fiat, "$") with { EnglishName = "US Dollar" };
+        CurrencyInfo xau = StubCurrencyCatalog.Info("XAU", "Or", CurrencyKind.Metal) with { EnglishName = "Gold" };
+        IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build([usd, xau], Favorites(), Context());
+        Assert.Equal("Dollar des États-Unis (US Dollar) · $", rows.Single(r => r.Title == "USD").Subtitle);
+        Assert.Equal("Or (Gold)", rows.Single(r => r.Title == "XAU").Subtitle);
+    }
+
+    [Fact]
     public void Build_V1Subtitle()
     {
         IReadOnlyList<PaletteRow> rows = Build();
