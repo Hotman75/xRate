@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using xRate.Core.Charting;
 using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Core.History;
@@ -22,6 +23,9 @@ public sealed partial class ChartViewModel
 
     // Range shown before the first zoom: preset range (From/To null) or free range.
     private ZoomOrigin? _zoomOrigin;
+
+    // Hover is the automatic resting reading (last point), not a point read by the user: it is no zoom pivot.
+    private bool _hoverAtRest;
 
     /// <summary>The zoom is offered (phase 7b constructor: the zoom goes through the free range).</summary>
     public bool IsZoomAvailable => _rangeService is not null;
@@ -78,10 +82,46 @@ public sealed partial class ChartViewModel
     private Task<bool> ZoomInAsync() =>
         CanZoomIn ? ApplyZoomAsync(CurrentWindow().ZoomIn(ZoomAnchor, Today)) : Task.FromResult(false);
 
-    /// <summary>« - »: window doubled around the point read (or its center).</summary>
+    /// <summary>
+    /// « - »: window doubled around the point read (or its center), symmetric of « + ». Once the doubled window covers
+    /// the range shown before the first zoom (which itself contains the window shown), the zoom is left: back to that
+    /// range, as « Reset zoom ». A further « - » widens again from it.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanZoomOut), AllowConcurrentExecutions = true)]
-    private Task<bool> ZoomOutAsync() =>
-        CanZoomOut ? ApplyZoomAsync(CurrentWindow().ZoomOut(ZoomAnchor, Today)) : Task.FromResult(false);
+    private async Task<bool> ZoomOutAsync()
+    {
+        if (!CanZoomOut) return false;
+        ZoomWindow current = CurrentWindow();
+        ZoomWindow widened = current.ZoomOut(ZoomAnchor, Today);
+        if (IsZoomed && _zoomOrigin is { } origin
+            && OriginWindow(origin) is var back && back.Contains(current) && widened.Contains(back))
+        {
+            await ResetZoomAsync();
+            return true;
+        }
+        return await ApplyZoomAsync(widened);
+    }
+
+    /// <summary>
+    /// Resting reading on the last point (shown at rest by the card): same reading as <see cref="HoverIndex"/> on the last
+    /// point, but not a zoom pivot (« + » / « - » then scale around the center of the window).
+    /// </summary>
+    public void RestHoverOnLastPoint()
+    {
+        Hover = ChartHitTester.At(Layout, Layout.Samples.Count - 1);
+        _hoverAtRest = true;
+    }
+
+    /// <summary>Reading asked by the user (pointer, arrows, index) or cleared: a zoom pivot again.</summary>
+    private void SetUserHover(ChartHit? hit)
+    {
+        _hoverAtRest = false;
+        Hover = hit;
+    }
+
+    /// <summary>Window of the range shown before the first zoom.</summary>
+    private ZoomWindow OriginWindow(ZoomOrigin origin) =>
+        origin is { From: { } from, To: { } to } ? new ZoomWindow(from, to) : ZoomWindow.ForRange(origin.Range, Today);
 
     /// <summary>« 0 », double-click, Esc or « Reset zoom »: back to the range shown before the first zoom.</summary>
     [RelayCommand(CanExecute = nameof(IsZoomed), AllowConcurrentExecutions = true)]
@@ -113,8 +153,12 @@ public sealed partial class ChartViewModel
             ? new ZoomWindow(from, to)
             : ZoomWindow.ForRange(Range, Today);
 
-    /// <summary>Date of the point read (Compare chart in Compare mode), the zoom pivot; null without reading.</summary>
-    private DateOnly? ZoomAnchor => IsCompare ? Comparison.Hover?.Date : Hover?.Sample.Date;
+    /// <summary>
+    /// Date of the point read (Compare chart in Compare mode), the zoom pivot; null without reading or when the reading is
+    /// the resting one (<see cref="RestHoverOnLastPoint"/>): otherwise the pivot would stick to the right edge and « - »
+    /// would only widen to the left, never coming back to the range shown before the zoom.
+    /// </summary>
+    private DateOnly? ZoomAnchor => IsCompare ? Comparison.Hover?.Date : _hoverAtRest ? null : Hover?.Sample.Date;
 
     private async Task<bool> ApplyZoomAsync(ZoomWindow window)
     {

@@ -70,6 +70,19 @@ public sealed class PreferencesFileLockTests : IDisposable
     }
 
     [Fact]
+    public async Task NamedMutexLock_Timeout_MessageNamesTheLock_NotTheAlerts()
+    {
+        // Restes phase 11 : le même verrou sert aux alertes, à l'historique et aux préférences.
+        string name = UniqueLockName();
+        using IDisposable held = await NamedMutexLock.AcquireAsync(name, Long, Ct);
+
+        TimeoutException ex = await Assert.ThrowsAsync<TimeoutException>(() => NamedMutexLock.AcquireAsync(name, Short, Ct));
+
+        Assert.Contains(name, ex.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("alert", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task PreferencesService_EditLock_FallsBackToNull_WhenNotAcquiredInTime()
     {
         string name = UniqueLockName();

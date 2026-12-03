@@ -115,10 +115,75 @@ public sealed class ChartViewModelZoomTests : IDisposable
         Assert.Equal(16, vm.AppliedTo!.Value.DayNumber - vm.AppliedFrom!.Value.DayNumber);
         Assert.True(vm.IsZoomed);
 
+        // « - » symétrique de « + » : la fenêtre doublée couvre la plage d'origine (1M), on sort du zoom.
         await vm.ZoomOutCommand.ExecuteAsync(null);
-        Assert.Equal(32, vm.AppliedTo!.Value.DayNumber - vm.AppliedFrom!.Value.DayNumber);
-        Assert.True(vm.AppliedTo <= Today);
+        Assert.False(vm.IsZoomed);
+        Assert.False(vm.IsCustomRange);
+        Assert.Equal(HistoryRange.Month, vm.Range);
+        Assert.Equal("Zoom reset", _announcer.Last);
         Assert.Equal(0, _preferences.UpdateCount);
+    }
+
+    [Fact]
+    public async Task ZoomOut_Repeated_KeepsWideningPastTheOrigin()
+    {
+        using var vm = await LoadedAsync();
+        int origin = Today.DayNumber - HistoryRange.Month.From(Today).DayNumber;
+
+        await vm.ZoomOutCommand.ExecuteAsync(null);
+        Assert.True(vm.IsZoomed);
+        Assert.Equal(origin * 2, vm.AppliedTo!.Value.DayNumber - vm.AppliedFrom!.Value.DayNumber);
+        Assert.Equal(Today, vm.AppliedTo);
+
+        await vm.ZoomOutCommand.ExecuteAsync(null);
+        Assert.Equal(origin * 4, vm.AppliedTo!.Value.DayNumber - vm.AppliedFrom!.Value.DayNumber);
+
+        await vm.ZoomOutCommand.ExecuteAsync(null);
+        Assert.Equal(origin * 8, vm.AppliedTo!.Value.DayNumber - vm.AppliedFrom!.Value.DayNumber);
+        Assert.True(vm.IsZoomed);
+        Assert.Equal(0, _preferences.UpdateCount);
+    }
+
+    [Fact]
+    public async Task ZoomOut_FromASelectionInsideTheRange_LeavesTheZoomInTwoPresses()
+    {
+        // Restes phase 11 : avec la lecture au repos sur le dernier point, « - » ne s'élargissait que vers la gauche et
+        // ne revenait jamais sur la plage d'origine (bouton Reset toujours là après deux appuis).
+        using var vm = await LoadedAsync();
+        await vm.ZoomToDatesAsync(new DateOnly(2026, 11, 6), new DateOnly(2026, 11, 16));
+        vm.RestHoverOnLastPoint();
+        Assert.NotNull(vm.Hover);
+
+        await vm.ZoomOutCommand.ExecuteAsync(null);
+        Assert.True(vm.IsZoomed);
+        Assert.Equal(new DateOnly(2026, 11, 1), vm.AppliedFrom); // centré sur le 11 novembre, pas collé au bord droit
+        Assert.Equal(new DateOnly(2026, 11, 21), vm.AppliedTo);
+
+        vm.RestHoverOnLastPoint();
+        await vm.ZoomOutCommand.ExecuteAsync(null);
+        Assert.False(vm.IsZoomed);
+        Assert.False(vm.IsCustomRange);
+        Assert.Equal(HistoryRange.Month, vm.Range);
+    }
+
+    [Fact]
+    public async Task ZoomIn_PointReadByTheUser_IsThePivot_RestingReadingIsNot()
+    {
+        using var vm = await LoadedAsync();
+        await vm.ZoomToDatesAsync(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 21));
+
+        vm.RestHoverOnLastPoint();
+        await vm.ZoomInCommand.ExecuteAsync(null);
+        Assert.Equal(new DateOnly(2026, 11, 6), vm.AppliedFrom); // centre de la fenêtre
+        Assert.Equal(new DateOnly(2026, 11, 16), vm.AppliedTo);
+
+        await vm.ResetZoomCommand.ExecuteAsync(null);
+        await vm.ZoomToDatesAsync(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 21));
+        vm.HoverIndex(vm.Layout.Samples.Count - 1); // même point (3 novembre : un point par jour dès le 1er), lu par l'utilisateur
+        Assert.Equal(new DateOnly(2026, 11, 3), vm.Hover!.Value.Sample.Date);
+        await vm.ZoomInCommand.ExecuteAsync(null);
+        Assert.Equal(new DateOnly(2026, 11, 2), vm.AppliedFrom); // le point lu garde sa position relative
+        Assert.Equal(new DateOnly(2026, 11, 12), vm.AppliedTo);
     }
 
     [Fact]

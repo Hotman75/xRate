@@ -3,7 +3,8 @@
     Phase 11 (maquettes a-chart-zoom.html / a-chart-compare.html, a-chart.css) : commandes de la carte graphe.
     - ChartCompareToggleStyle (.tbtn) : bascule 28×28, deux courbes croisées ; cochée = fond accent doux, couleur
       accent, soulignement 2 px (bas 3, gauche / droite 9) ; contraste élevé = fond surbrillance, sans soulignement.
-    - ChartResetZoomButtonStyle (.resetbtn) : 28×28, loupe « moins » accent sur fond accent doux.
+    - ChartResetZoomButtonStyle (.resetbtn) : 28×28, loupe « moins » accent sur fond accent doux ; contraste élevé =
+      fond surbrillance, glyphe texte de surbrillance (ChartResetZoom*Brush de Tokens.xaml).
     - ChartAddChipButtonStyle (.chip.add) : « + » 26×26 accent, fond carte secondaire, contour carte ; 0,38 désactivé.
 -->
 <ResourceDictionary
@@ -133,8 +134,8 @@
         <Setter Property="Width" Value="28" />
         <Setter Property="Height" Value="28" />
         <Setter Property="FontSize" Value="15" />
-        <Setter Property="Background" Value="{ThemeResource BrandAccentSoftBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource BrandAccentBrush}" />
+        <Setter Property="Background" Value="{ThemeResource ChartResetZoomBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ChartResetZoomForegroundBrush}" />
     </Style>
 
     <Style

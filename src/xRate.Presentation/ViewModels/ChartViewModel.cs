@@ -269,22 +269,22 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Survol au pointeur : point le plus proche de <paramref name="x"/>.</summary>
-    public void HoverAt(double x) => Hover = ChartHitTester.Nearest(Layout, x);
+    public void HoverAt(double x) => SetUserHover(ChartHitTester.Nearest(Layout, x));
 
     /// <summary>Lecture du point d'index <paramref name="index"/> (borné à la série).</summary>
-    public void HoverIndex(int index) => Hover = ChartHitTester.At(Layout, index);
+    public void HoverIndex(int index) => SetUserHover(ChartHitTester.At(Layout, index));
 
     /// <summary>
     /// Flèches gauche/droite : déplace la lecture de <paramref name="delta"/> points.
     /// Sans lecture en cours, commence au dernier point.
     /// </summary>
     public void MoveHover(int delta) =>
-        Hover = Hover is { } hit
+        SetUserHover(Hover is { } hit
             ? ChartHitTester.At(Layout, hit.Index + delta)
-            : ChartHitTester.At(Layout, Layout.Samples.Count - 1);
+            : ChartHitTester.At(Layout, Layout.Samples.Count - 1));
 
     /// <summary>Fin de la lecture (pointeur sorti, perte de focus, Échap).</summary>
-    public void ClearHover() => Hover = null;
+    public void ClearHover() => SetUserHover(null);
 
     /// <summary>Change la plage, la mémorise et recharge la série.</summary>
     [RelayCommand(AllowConcurrentExecutions = true)]

@@ -39,6 +39,9 @@ public readonly record struct ZoomWindow(DateOnly From, DateOnly To)
         return Place(start, days, today);
     }
 
+    /// <summary>True when <paramref name="other"/> lies within this window (bounds included).</summary>
+    public bool Contains(ZoomWindow other) => From <= other.From && To >= other.To;
+
     /// <summary>True when a zoom-in step can still shorten the window.</summary>
     public bool CanZoomIn => Days > MinDays;
 

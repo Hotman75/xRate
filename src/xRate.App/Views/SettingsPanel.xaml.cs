@@ -20,11 +20,14 @@ namespace xRate.App.Views;
 public sealed partial class SettingsPanel : UserControl
 {
     private SettingsViewModel? _viewModel;
+    private SettingsViewModel? _observed; // PropertyChanged followed while loaded
     private bool _syncing;
 
     public SettingsPanel()
     {
         InitializeComponent();
+        Loaded += (_, _) => Observe(_viewModel); // before SyncSegments: catches up with changes made while unloaded
+        Unloaded += (_, _) => { if (!IsLoaded) Observe(null); }; // late Unloaded after a new Loaded: keep following
         Loaded += (_, _) => SyncSegments();
         Loaded += OnLoadedRefreshAlerts;
         Loaded += OnLoadedRefreshStartup;
@@ -74,9 +77,8 @@ public sealed partial class SettingsPanel : UserControl
         {
             if (ReferenceEquals(_viewModel, value)) return;
             HotkeyRecorderControl.CancelRecording(); // resumes the shortcut of the previous ViewModel
-            if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _viewModel = value;
-            if (_viewModel is not null) _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            Observe(IsLoaded ? value : null); // followed while the panel is loaded only
             ClipboardShortcutView.ViewModel = value;
             Bindings?.Update();
             SyncSegments();
@@ -119,6 +121,15 @@ public sealed partial class SettingsPanel : UserControl
     internal static bool ResetEnabled(bool hotkeyEnabled, bool isDefaultHotkey) => hotkeyEnabled && !isDefaultHotkey;
 
     internal static Visibility CollapsedIf(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Follows the PropertyChanged of <paramref name="viewModel"/> only (null: none); Loaded / Unloaded.</summary>
+    private void Observe(SettingsViewModel? viewModel)
+    {
+        if (ReferenceEquals(_observed, viewModel)) return;
+        if (_observed is not null) _observed.PropertyChanged -= OnViewModelPropertyChanged;
+        _observed = viewModel;
+        if (viewModel is not null) viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

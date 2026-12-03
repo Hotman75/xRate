@@ -10,7 +10,8 @@ namespace xRate.Core.Alerts;
 internal static class NamedMutexLock
 {
     /// <summary>
-    /// Acquires the mutex <paramref name="name"/>. Throws <see cref="TimeoutException"/> after
+    /// Acquires the mutex <paramref name="name"/> (alerts, history, preferences...). Throws <see cref="TimeoutException"/>
+    /// (its message names the lock) after
     /// <paramref name="timeout"/>, <see cref="OperationCanceledException"/> if <paramref name="ct"/> is canceled.
     /// Dispose the result to release the lock.
     /// </summary>
@@ -45,7 +46,7 @@ internal static class NamedMutexLock
 
         using (mutex)
         {
-            if (!TryWait(mutex, timeout, ct, acquired)) return;
+            if (!TryWait(mutex, name, timeout, ct, acquired)) return;
 
             var releaser = new Releaser();
             if (!acquired.TrySetResult(releaser))
@@ -60,7 +61,7 @@ internal static class NamedMutexLock
         }
     }
 
-    private static bool TryWait(Mutex mutex, TimeSpan timeout, CancellationToken ct,
+    private static bool TryWait(Mutex mutex, string name, TimeSpan timeout, CancellationToken ct,
         TaskCompletionSource<IDisposable> acquired)
     {
         try
@@ -69,7 +70,7 @@ internal static class NamedMutexLock
             if (index == 0) return true;
 
             if (index == WaitHandle.WaitTimeout)
-                acquired.TrySetException(new TimeoutException("Timed out waiting for the alerts lock."));
+                acquired.TrySetException(new TimeoutException($"Timed out waiting for the lock '{name}'."));
             else
                 acquired.TrySetCanceled(ct);
             return false;

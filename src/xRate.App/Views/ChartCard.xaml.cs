@@ -152,9 +152,9 @@ public sealed partial class ChartCard : UserControl
             _restPending = false;
             if (!IsLoaded) return;
             // Phase 11: single chart only (the Compare chips show the change over the window when nothing is read).
-            if (_observed is { IsCompare: false, Hover: null, Layout: { IsEmpty: false } layout } vm)
+            if (_observed is { IsCompare: false, Hover: null, Layout.IsEmpty: false } vm)
             {
-                vm.HoverIndex(layout.Samples.Count - 1);
+                vm.RestHoverOnLastPoint();
                 HistoryPlot.IsReadingAtRest = true; // Esc skips a resting reading (straight to the zoom reset)
             }
         });

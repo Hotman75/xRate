@@ -109,6 +109,8 @@ public sealed partial class ChartViewModel
 
     partial void OnHoverChanged(ChartHit? value)
     {
+        if (value is null) _hoverAtRest = false; // plus de lecture : plus de lecture « au repos » non plus
+
         // Pendant la construction, _texts n'est pas encore affecté (Layout initial).
         if (_texts is not null) HoverText = ChartTextFormatter.Hover(value, _seriesRange, UserCulture.Current);
     }

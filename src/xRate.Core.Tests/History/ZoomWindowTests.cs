@@ -80,6 +80,24 @@ public class ZoomWindowTests
     }
 
     [Fact]
+    public void Contains_BoundsIncluded()
+    {
+        Assert.True(June.Contains(June));
+        Assert.True(June.Contains(new ZoomWindow(D(6, 10), D(6, 20))));
+        Assert.False(June.Contains(new ZoomWindow(D(5, 31), D(6, 20))));
+        Assert.False(June.Contains(new ZoomWindow(D(6, 10), D(7, 2))));
+    }
+
+    [Fact]
+    public void ZoomOut_ThenZoomIn_AroundCenter_IsSymmetric()
+    {
+        // « - » puis « + » autour du centre : retour à la même fenêtre (×2 puis ÷2, sans dérive).
+        var window = new ZoomWindow(D(6, 10), D(6, 30));
+
+        Assert.Equal(window, window.ZoomOut(null, Today).ZoomIn(null, Today));
+    }
+
+    [Fact]
     public void Create_AnyOrder_WidenedToFloorAroundCenter()
     {
         Assert.Equal(new ZoomWindow(D(6, 6), D(6, 13)), ZoomWindow.Create(D(6, 10), D(6, 8), Today));

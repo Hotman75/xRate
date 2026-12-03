@@ -1,7 +1,8 @@
 # 03b-chart-zoom (phase 11) : zoom du graphe simple. Glisser pour selectionner une fenetre (ChartResetZoomButton present,
 # segment Custom coche), double-clic, Ctrl+molette (changement de segment), touche 0 et Echap (retour). Cible : ChartCard.
 # Plage de depart 3M : assez de points pour une bande de selection. Les touches passent par SendKeys (caracteres : l'app
-# lit CharacterReceived, donc independant de la disposition AZERTY). Plusieurs appuis sur « - » ne sont volontairement pas testes.
+# lit CharacterReceived, donc independant de la disposition AZERTY). Deux appuis sur « - » apres une bande centrale
+# sortent du zoom (fenetre doublee autour du centre, retour a 3M des qu'elle couvre la plage d'origine).
 @{
   Id       = '03b-chart-zoom'
   Title    = 'Graphe : zoom (glisser, double-clic, Ctrl+molette, 0, Echap)'
@@ -39,6 +40,14 @@
     @{ Do = 'assert-exists'; Id = 'ChartResetZoomButton'; Timeout = 8; Note = 'second zoom' }
     @{ Do = 'keys'; Id = 'ChartCard'; Keys = '0' }
     @{ Do = 'assert-absent'; Id = 'ChartResetZoomButton'; Timeout = 8; Note = 'touche 0 : zoom annule' }
+    @{ Do = 'assert-text'; Id = 'RangeButton_3M'; Prop = 'Selected'; Equals = 'True' }
+
+    # touche - repetee : elargit puis sort du zoom (retour a 3M)
+    @{ Do = 'drag'; Id = 'ChartCard'; FromX = 0.3; FromY = 0.5; ToX = 0.7; ToY = 0.5 }
+    @{ Do = 'assert-exists'; Id = 'ChartResetZoomButton'; Timeout = 8; Note = 'zoom avant les appuis sur -' }
+    @{ Do = 'keys'; Id = 'ChartCard'; Keys = '-' }
+    @{ Do = 'keys'; Id = 'ChartCard'; Keys = '-' }
+    @{ Do = 'assert-absent'; Id = 'ChartResetZoomButton'; Timeout = 8; Note = 'deux appuis sur - : sortie du zoom' }
     @{ Do = 'assert-text'; Id = 'RangeButton_3M'; Prop = 'Selected'; Equals = 'True' }
 
     # Echap (plusieurs niveaux : bande, lecture, zoom)

@@ -26,6 +26,7 @@ public sealed partial class FavoriteRow : UserControl
 {
     private readonly FavoriteRowMenu _menu = new();
     private FavoriteRowViewModel? _viewModel;
+    private FavoriteRowViewModel? _observed; // PropertyChanged followed while loaded (Loaded / Unloaded)
     private IAppTexts _texts = EnglishAppTexts.Instance;
     private ListViewItem? _container;
     private bool _isPointerOver;
@@ -40,6 +41,8 @@ public sealed partial class FavoriteRow : UserControl
         EditTipText.Text = _texts.ClickToEditAmount;
         if (EditBox.ContextFlyout is { } flyout) flyout.Closed += OnEditFlyoutClosed;
         if (EditBox.SelectionFlyout is { } selection) selection.Closed += OnEditFlyoutClosed;
+        Loaded += OnRowLoaded;
+        Unloaded += OnRowUnloaded;
         Loaded += OnCompareLoaded;
         Unloaded += OnCompareUnloaded;
     }
@@ -51,9 +54,9 @@ public sealed partial class FavoriteRow : UserControl
         set
         {
             if (ReferenceEquals(_viewModel, value)) return;
-            if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _viewModel = value;
-            if (_viewModel is not null) _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            // Recycled row: the previous ViewModel is let go at once, the new one followed while the row is loaded.
+            Observe(IsLoaded ? value : null);
             _menu.ViewModel = value;
             _editBoxHadFocus = false;
             Bindings?.Update();
@@ -97,6 +100,43 @@ public sealed partial class FavoriteRow : UserControl
     }
 
     // ---------- ViewModel → view ----------
+
+    /// <summary>
+    /// Loaded (again, e.g. after the list recycled or re-realized the row): follows the current ViewModel and catches
+    /// up with what changed while unloaded. The edit field keeps its focus and selection when its state did not change.
+    /// </summary>
+    private void OnRowLoaded(object sender, RoutedEventArgs e)
+    {
+        if (ReferenceEquals(_observed, _viewModel)) return;
+        Observe(_viewModel);
+        if ((_viewModel?.IsEditing == true) != (EditBox.Visibility == Visibility.Visible)) UpdateEditState();
+        else if (_viewModel is { IsEditing: true } row && EditBox.Text != row.EditText) SetEditText(row.EditText);
+        UpdateCopyButton();
+        UpdateAffordance();
+        UpdateTrendState();
+        UpdateAutomation();
+        UpdateEditError();
+        // UpdateCompare: run by OnCompareLoaded.
+    }
+
+    /// <summary>
+    /// Unloaded: no PropertyChanged subscription outlives the row's presence in the tree. A late Unloaded (row moved
+    /// in the list: Loaded of the reinsertion arrives first) is ignored while the row is still loaded.
+    /// </summary>
+    private void OnRowUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded) return;
+        Observe(null);
+    }
+
+    /// <summary>Follows the PropertyChanged of <paramref name="viewModel"/> only (null: none).</summary>
+    private void Observe(FavoriteRowViewModel? viewModel)
+    {
+        if (ReferenceEquals(_observed, viewModel)) return;
+        if (_observed is not null) _observed.PropertyChanged -= OnViewModelPropertyChanged;
+        _observed = viewModel;
+        if (viewModel is not null) viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

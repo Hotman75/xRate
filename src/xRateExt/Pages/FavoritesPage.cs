@@ -55,7 +55,11 @@ internal sealed partial class FavoritesPage : DynamicListPage
         return _items;
     }
 
-    /// <summary>First use: item factory, subscriptions, first draw, cache refresh if stale. False on failure.</summary>
+    /// <summary>
+    /// First use: item factory, subscriptions, first rows, cache refresh if stale. False on failure. The first rows are
+    /// built without notifying the host (phase 11 review, as <see cref="HistoryPage"/>: never RaiseItemsChanged nor
+    /// IsLoading during GetItems); the caller returns them or redraws itself.
+    /// </summary>
     private bool EnsureStarted()
     {
         if (Volatile.Read(ref _started) == 1) return true;
@@ -75,7 +79,7 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 Volatile.Write(ref _started, 1);
             }
 
-            Redraw();
+            Rebuild();
             RefreshIfStale();
             return true;
         }
@@ -90,15 +94,22 @@ internal sealed partial class FavoritesPage : DynamicListPage
 
     private void OnExternalChange(object? sender, EventArgs e) => Redraw();
 
-    /// <summary>Recomputes the rows from the current query, favorites and cache, then notifies the host.</summary>
+    /// <summary>Recomputes the rows from the current query, favorites and cache, then notifies the host (events and commands only).</summary>
     private void Redraw()
     {
-        IListItem[] items;
+        if (Rebuild() is not { } count) return;
+        RaiseItemsChanged(count);
+        UpdateLoading();
+    }
+
+    /// <summary>Recomputes the rows from the current query, favorites and cache, without notifying; their count, null on failure.</summary>
+    private int? Rebuild()
+    {
         try
         {
             lock (_drawLock)
             {
-                if (_factory is null || _rows is null) return;
+                if (_factory is null || _rows is null) return null;
 
                 PaletteContext context = _host.CreateContext();
                 PaletteIntent intent = PaletteInterpreter.Interpret(_search, context, _host.Today);
@@ -108,21 +119,19 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 IReadOnlyList<PaletteRow> rows = _rows.Build(intent, favorites, context, CachedRate);
                 var sync = PaletteCacheSync.From(_host.Rates);
 
-                items = new IListItem[rows.Count];
+                var items = new IListItem[rows.Count];
                 for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i], sync);
                 _items = items;
+                return items.Length;
             }
         }
-#pragma warning disable CA1031 // Called from file watcher and sync events on any thread.
+#pragma warning disable CA1031 // Called from GetItems, file watcher and sync events on any thread.
         catch (Exception ex)
 #pragma warning restore CA1031
         {
             System.Diagnostics.Debug.WriteLine($"Favorites redraw failed: {ex.Message}");
-            return;
+            return null;
         }
-
-        RaiseItemsChanged(items.Length);
-        UpdateLoading();
     }
 
     /// <summary>Rate from the shared cache only (no network).</summary>

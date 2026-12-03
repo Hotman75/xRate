@@ -49,6 +49,9 @@
             <SolidColorBrush x:Key="ChartToggleOnBackgroundBrush" Color="#294CA8FF" />
             <SolidColorBrush x:Key="ChartToggleOnForegroundBrush" Color="#4CA8FF" />
             <SolidColorBrush x:Key="ChartToggleUnderlineBrush" Color="#4CA8FF" />
+            <!-- Bouton « Reset zoom » : mêmes valeurs que BrandAccentSoftBrush / BrandAccentBrush ; contraste : surbrillance système -->
+            <SolidColorBrush x:Key="ChartResetZoomBackgroundBrush" Color="#294CA8FF" />
+            <SolidColorBrush x:Key="ChartResetZoomForegroundBrush" Color="#4CA8FF" />
             <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#2B2D33" />
             <SolidColorBrush x:Key="BadgeBorderBrush" Color="#1AFFFFFF" />
 
@@ -114,6 +117,9 @@
             <SolidColorBrush x:Key="ChartToggleOnBackgroundBrush" Color="#1A0067C0" />
             <SolidColorBrush x:Key="ChartToggleOnForegroundBrush" Color="#0067C0" />
             <SolidColorBrush x:Key="ChartToggleUnderlineBrush" Color="#0067C0" />
+            <!-- Bouton « Reset zoom » (voir le dictionnaire Dark) -->
+            <SolidColorBrush x:Key="ChartResetZoomBackgroundBrush" Color="#1A0067C0" />
+            <SolidColorBrush x:Key="ChartResetZoomForegroundBrush" Color="#0067C0" />
             <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="BadgeBorderBrush" Color="#14000000" />
 
@@ -174,6 +180,9 @@
             <SolidColorBrush x:Key="ChartToggleOnBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="ChartToggleOnForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="ChartToggleUnderlineBrush" Color="Transparent" />
+            <!-- Bouton « Reset zoom » : surbrillance système (fond Highlight, glyphe HighlightText), comme la bascule cochée -->
+            <SolidColorBrush x:Key="ChartResetZoomBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ChartResetZoomForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="BadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
