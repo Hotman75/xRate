@@ -32,7 +32,8 @@ internal static class StoreSampleListing
         - 02-chart: Five years of history
         """;
 
-    /// <summary>La fiche d'essai avec <paramref name="oldText"/> remplacé.</summary>
+    /// <summary>La fiche d'essai avec <paramref name="oldText"/> remplacé (fins de ligne normalisées : le source peut être extrait en CRLF).</summary>
     public static StoreListing With(string oldText, string newText) =>
-        StoreListingParser.Parse(AppEnglish.Replace(oldText, newText, StringComparison.Ordinal));
+        StoreListingParser.Parse(AppEnglish.ReplaceLineEndings("\n")
+            .Replace(oldText.ReplaceLineEndings("\n"), newText, StringComparison.Ordinal));
 }
