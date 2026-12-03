@@ -115,7 +115,7 @@ public static class CurrencyMapper
         "QAR - Qatari Rial", "RON - Romanian Leu", "RSD - Serbian Dinar",
         "RUB - Russian Ruble", "RWF - Rwandan Franc", "SAR - Saudi Riyal",
         "SBD - Solomon Islands Dollar", "SCR - Seychellois Rupee", "SDG - Sudanese Pound",
-        "SEK - Swedish Krone", "SGD - Singapore Dollar", "SHP - St. Helena Pound",
+        "SEK - Swedish Krona", "SGD - Singapore Dollar", "SHP - St. Helena Pound",
         "SLE - Sierra Leonean Leone", "SOS - Somali Shilling", "SRD - Surinamese Dollar",
         "SSP - South Sudanese Pound", "STN - São Tomé and Príncipe Dobra",
         "SVC - Salvadoran Colón", "SYP - Syrian Pound", "SZL - Swazi Lilangeni",

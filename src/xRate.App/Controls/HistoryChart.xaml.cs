@@ -1,5 +1,7 @@
 using System;
+using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -264,7 +266,18 @@ public sealed partial class HistoryChart : UserControl
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             _glideRestorePending = false;
-            SetGlide(AnimationPreference.IsEnabled);
+            // Out of the tree (window closed, app exiting): OnLoaded restores the glide if it comes back. After
+            // Application.Exit the queue still drains, and creating a Vector3Transition then throws RPC_E_WRONG_THREAD;
+            // an exception leaving a DispatcherQueue callback is a fail-fast (0xc000027b in CoreMessagingXP.dll).
+            if (!IsLoaded) return;
+            try
+            {
+                SetGlide(AnimationPreference.IsEnabled);
+            }
+            catch (COMException ex)
+            {
+                Debug.WriteLine($"HistoryChart: glide not restored: {ex.Message}");
+            }
         });
     }
 }

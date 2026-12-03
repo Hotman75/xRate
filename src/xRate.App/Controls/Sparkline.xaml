@@ -11,6 +11,7 @@
     Width="56"
     Height="20"
     AutomationProperties.AccessibilityView="Raw"
+    AutomationProperties.AutomationId="Sparkline"
     IsHitTestVisible="False"
     IsTabStop="False">
     <Grid x:Name="Root">

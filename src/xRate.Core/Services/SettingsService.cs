@@ -51,8 +51,9 @@ public class SettingsService
     /// <summary>
     /// Un settings.json modifié à la main ne doit produire que des codes connus :
     /// tout code inconnu est remplacé par la valeur par défaut correspondante.
+    /// Interne (et non privée) : réutilisée telle quelle par <see cref="Settings.LegacySettingsReader"/>.
     /// </summary>
-    private static UserSettings Validate(UserSettings? loaded)
+    internal static UserSettings Validate(UserSettings? loaded)
     {
         var defaults = new UserSettings();
         if (loaded == null) return defaults;

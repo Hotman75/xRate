@@ -2,9 +2,10 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
   pull_request:
-    branches: [main]
+    branches: [main, v2]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +17,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -24,7 +26,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       # CI : pas de signature ni de paquet MSIX. PublishTrimmed / PublishReadyToRun (activés
       # en Release dans xRate.App) exigent un RID autonome fourni par le profil de publication
@@ -52,3 +54,85 @@ jobs:
         run: >-
           dotnet test --project src/xRate.Presentation.Tests/xRate.Presentation.Tests.csproj
           --no-build -c Release -p:Platform=x64
+
+      # Déjà couvertes par les deux étapes de test ci-dessus (projets complets) : exécutées ici à part
+      # pour rendre visibles les contrôles de localisation (resw, x:Uid, clés) et des fiches Store.
+      - name: Chaînes et fiches (traits Localization et Store)
+        shell: pwsh
+        run: |
+          foreach ($trait in 'Localization', 'Store') {
+            dotnet test --project src/xRate.Presentation.Tests/xRate.Presentation.Tests.csproj `
+              --no-build -c Release -p:Platform=x64 --filter-trait "$trait=true"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  publish:
+    name: publish (${{ matrix.platform }})
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Publication trimée à froid, garde-fou IL (il-baseline.txt) et contrôle de sortie.
+      - name: Publish (App + Ext, ${{ matrix.platform }})
+        shell: pwsh
+        run: tools/release/Publish-Trimmed.ps1 -Project All -Platform ${{ matrix.platform }}
+
+      - name: Upload publish report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-report-${{ matrix.platform }}
+          path: artifacts/publish/logs/
+          if-no-files-found: warn
+
+  arm64:
+    name: tests (ARM64 natif, optionnel)
+    runs-on: windows-11-arm
+    timeout-minutes: 30
+    continue-on-error: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: >-
+          dotnet restore xRate.slnx
+          -p:Platform=ARM64 -p:Configuration=Release
+          -p:PublishTrimmed=false -p:PublishReadyToRun=false
+
+      - name: Build (ARM64 Release)
+        run: >-
+          dotnet build xRate.slnx --no-restore -c Release
+          -p:Platform=ARM64
+          -p:AppxPackageSigningEnabled=false
+          -p:GenerateAppxPackageOnBuild=false
+          -p:PublishTrimmed=false -p:PublishReadyToRun=false
+
+      - name: Test
+        run: >-
+          dotnet test --project src/xRate.Core.Tests/xRate.Core.Tests.csproj
+          --no-build -c Release -p:Platform=ARM64
+
+      - name: Test (Presentation)
+        run: >-
+          dotnet test --project src/xRate.Presentation.Tests/xRate.Presentation.Tests.csproj
+          --no-build -c Release -p:Platform=ARM64
+

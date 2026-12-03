@@ -22,8 +22,16 @@ internal static class AtomicFile
     /// juste avant le renommage (qui la conserve), ou null si le remplacement a échoué après
     /// plusieurs tentatives (sans lever d'IOException).
     /// </summary>
-    public static async Task<DateTime?> WriteAllTextAsync(string path, string content)
+    public static Task<DateTime?> WriteAllTextAsync(string path, string content) =>
+        WriteAllTextAsync(path, content, static delay => Task.Delay(delay));
+
+    /// <summary>
+    /// <see cref="WriteAllTextAsync(string, string)"/> avec l'attente entre deux remplacements injectable
+    /// (<see cref="Task.Delay(TimeSpan)"/> en production) : les tests y relâchent un verrou de façon déterministe.
+    /// </summary>
+    internal static async Task<DateTime?> WriteAllTextAsync(string path, string content, Func<TimeSpan, Task> retryWait)
     {
+        ArgumentNullException.ThrowIfNull(retryWait);
         string directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         string tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
 
@@ -46,7 +54,7 @@ internal static class AtomicFile
                         System.Diagnostics.Debug.WriteLine($"AtomicFile: unable to replace '{path}': {ex.Message}");
                         return null;
                     }
-                    await Task.Delay(RetryDelayMs * attempt).ConfigureAwait(false);
+                    await retryWait(TimeSpan.FromMilliseconds(RetryDelayMs * attempt)).ConfigureAwait(false);
                 }
             }
             return null;

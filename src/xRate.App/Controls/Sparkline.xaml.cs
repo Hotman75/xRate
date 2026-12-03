@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Shapes;
 using xRate.App.Charting;
@@ -48,6 +49,12 @@ public sealed partial class Sparkline : UserControl
 
     /// <summary>Direction of the change (FavoriteRowViewModel.Trend): selects the stroke color.</summary>
     public TrendDirection Trend { get => (TrendDirection)GetValue(TrendProperty); set => SetValue(TrendProperty, value); }
+
+    /// <summary>
+    /// Generic peer so UI tests can find the curve (AutomationId <c>Sparkline</c>). The control stays in the Raw view
+    /// (AccessibilityView="Raw" in XAML): screen readers, which use the Control view, still skip it.
+    /// </summary>
+    protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 
     private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((Sparkline)d).Redraw();
 

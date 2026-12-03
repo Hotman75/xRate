@@ -5,5 +5,12 @@
     <AnalysisMode>Recommended</AnalysisMode>
     <NuGetAuditMode>direct</NuGetAuditMode>
     <PlatformTarget>$(Platform)</PlatformTarget>
+    <!--
+      Projection Windows (Microsoft.Windows.SDK.NET.Ref) commune à tous les projets : celle du SDK .NET 10 (lib net8.0,
+      WinRT.Runtime 2.2.0.0, Microsoft.Windows.SDK.NET 10.0.26100.38), que la boîte à outils Command Palette référence
+      aussi. L'extension fixait 10.0.26100.69 (lib net6.0 seule, WinRT.Runtime 2.1.0.0) : elle embarquait une autre
+      Microsoft.Windows.SDK.NET que celle avec laquelle xRate.Core et xRate.Presentation sont compilés.
+    -->
+    <WindowsSdkPackageVersion>10.0.26100.57</WindowsSdkPackageVersion>
   </PropertyGroup>
 </Project>

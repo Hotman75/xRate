@@ -34,6 +34,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
     private readonly string _legacySettingsPath;
     private readonly TimeProvider _timeProvider;
     private readonly RegionInfo? _region;
+    private readonly Func<string, UserSettings?> _readLegacySettings;
 
     private readonly object _gate = new();
     private readonly SemaphoreSlim _saveLock = new(1, 1);
@@ -50,7 +51,9 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
     }
 
     /// <summary>Explicit paths, clock and region (unit tests). <paramref name="region"/> null = Windows region.</summary>
-    internal PreferencesService(string preferencesPath, string legacySettingsPath, TimeProvider timeProvider, RegionInfo? region = null)
+    /// <param name="readLegacySettings">Reader of settings.json v1 at first launch; null = <see cref="LegacySettingsReader.TryRead(string)"/>.</param>
+    internal PreferencesService(string preferencesPath, string legacySettingsPath, TimeProvider timeProvider, RegionInfo? region = null,
+        Func<string, UserSettings?>? readLegacySettings = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(preferencesPath);
         ArgumentException.ThrowIfNullOrEmpty(legacySettingsPath);
@@ -60,6 +63,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
         _legacySettingsPath = legacySettingsPath;
         _timeProvider = timeProvider;
         _region = region;
+        _readLegacySettings = readLegacySettings ?? LegacySettingsReader.TryRead;
     }
 
     public event EventHandler? Changed;
@@ -223,12 +227,10 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
 
     private AppPreferences CreateInitialPreferences()
     {
-        UserSettings? legacy = null;
-        if (File.Exists(_legacySettingsPath))
-        {
-            // Lecture seule : SettingsService.GetSettings n'écrit jamais.
-            legacy = new SettingsService(_legacySettingsPath).GetSettings(forceReload: true);
-        }
+        // Lecture seule. Phase 10 : un settings.json illisible (vide, tronqué, null, mal typé : souvent une écriture
+        // non atomique de l'ancienne extension en cours) est relu brièvement, puis traité comme absent (défauts
+        // régionaux) au lieu de graver EUR → USD comme s'il s'agissait du choix de l'utilisateur.
+        UserSettings? legacy = _readLegacySettings(_legacySettingsPath);
 
         return PreferencesMigrator.FromLegacy(legacy, _region ?? GetWindowsRegion());
     }

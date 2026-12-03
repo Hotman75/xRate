@@ -112,7 +112,9 @@ public sealed partial class ChartCard : UserControl
 
     /// <summary>
     /// Resting reading on the last point (mockup: the bubble is always shown). Deferred: the ViewModel resets
-    /// Hover after publishing a new Layout, within the same call.
+    /// Hover after publishing a new Layout, within the same call. Skipped once the card left the tree: hiding the
+    /// window at exit clears the reading (pointer exited), and the callback may run after the window closed, its
+    /// ViewModel disposed and XAML stopped (the chart would then start work that fails on a dead UI thread).
     /// </summary>
     private void ScheduleRestingReading()
     {
@@ -121,6 +123,7 @@ public sealed partial class ChartCard : UserControl
         DispatcherQueue.TryEnqueue(() =>
         {
             _restPending = false;
+            if (!IsLoaded) return;
             if (_observed is { Hover: null, Layout: { IsEmpty: false } layout } vm) vm.HoverIndex(layout.Samples.Count - 1);
         });
     }

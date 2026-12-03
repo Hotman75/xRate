@@ -30,7 +30,6 @@
         x:Name="ToastRoot"
         Opacity="0"
         Visibility="Collapsed"
-        AutomationProperties.AutomationId="CopiedToast"
         Style="{StaticResource CopiedToastBorderStyle}">
         <StackPanel Orientation="Horizontal" Spacing="6">
             <FontIcon
@@ -42,6 +41,7 @@
             <TextBlock
                 x:Name="MessageText"
                 VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CopiedToast"
                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                 Style="{StaticResource TipTextStyle}"
                 Text="{x:Bind Message, Mode=OneWay}" />

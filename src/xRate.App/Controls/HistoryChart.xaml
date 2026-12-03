@@ -15,10 +15,20 @@
     IsTabStop="True"
     UseSystemFocusVisuals="True">
     <UserControl.Resources>
+        <!--
+            Hauteur fixe des libellés de l'axe (et de AxisHeightReserve) : identique quelle que soit la police de repli
+            (ja-JP, zh-Hans…), donc l'axe ne peut pas changer de hauteur quand les libellés apparaissent.
+            14 = hauteur naturelle mesurée d'un libellé à 11 px (Segoe UI Variable Text) : rendu en-US inchangé au pixel
+            (une hauteur de ligne fixe BlockLineHeight décalait la ligne de base d'un pixel). MinHeight de Axis = Padding
+            6 + cette valeur.
+        -->
+        <x:Double x:Key="AxisLabelHeight">14</x:Double>
         <Style
             x:Key="AxisLabelStyle"
             BasedOn="{StaticResource ChartAxisTextStyle}"
-            TargetType="TextBlock" />
+            TargetType="TextBlock">
+            <Setter Property="Height" Value="{StaticResource AxisLabelHeight}" />
+        </Style>
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -99,13 +109,30 @@
             </Canvas>
         </Grid>
 
-        <!-- Axe des dates : libellés posés en code à leur X (AxisLabels), bornés aux bords -->
+        <!--
+            Axe des dates : libellés posés en code à leur X (AxisLabels), bornés aux bords.
+            AxisHeightReserve (invisible, même style que les libellés) fixe la hauteur de l'axe, avec ou sans libellés :
+            sinon une zone de tracé trop basse pour la marge haute (ChartPadding.HistoryChart, 34 + 6) donne une
+            géométrie vide, donc aucun libellé, l'axe se replie, la zone grandit, les libellés reviennent… et WinUI
+            lève AG_E_LAYOUT_CYCLE (plantage 0xc000027b, vu avec 6 favorites dans la fenêtre par défaut).
+            MinHeight (Padding 6 + AxisLabelHeight 14) garantit cette hauteur même si la réserve mesurait moins
+            (police absente ou substituée) ; la hauteur fixe des libellés empêche une police de repli plus haute de la dépasser.
+        -->
         <Grid
             x:Name="Axis"
             Grid.Row="1"
+            MinHeight="20"
             Padding="0,6,0,0"
             AutomationProperties.AccessibilityView="Raw"
             IsHitTestVisible="False"
-            SizeChanged="Axis_SizeChanged" />
+            SizeChanged="Axis_SizeChanged">
+            <TextBlock
+                x:Name="AxisHeightReserve"
+                AutomationProperties.AccessibilityView="Raw"
+                IsHitTestVisible="False"
+                Opacity="0"
+                Style="{StaticResource AxisLabelStyle}"
+                Text="0" />
+        </Grid>
     </Grid>
 </UserControl>

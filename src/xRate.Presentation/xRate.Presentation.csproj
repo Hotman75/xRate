@@ -7,6 +7,14 @@
     <Nullable>enable</Nullable>
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
+    <!--
+      Vtables COM (CsWinRT) générées à la compilation pour les types d'ici que XAML reçoit en object (collections,
+      lignes, commandes) : sans elles, le repli par réflexion de CsWinRT plante sous trimming (Release).
+      Liste : Interop/XamlExposedTypes.cs. Seul WinRT.Runtime (TFM Windows) est requis, pas WinUI.
+    -->
+    <CsWinRTAotOptimizerEnabled>true</CsWinRTAotOptimizerEnabled>
+    <!-- Exigé par le code généré des interfaces WinRT génériques (IVector<T>…) : CsWinRT1030 sinon. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
