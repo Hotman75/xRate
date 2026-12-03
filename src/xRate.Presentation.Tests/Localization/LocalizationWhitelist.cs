@@ -20,8 +20,9 @@ internal static partial class LocalizationWhitelist
     /// <summary>Mots identiques à l'anglais dans une langue donnée (même mot, même sens).</summary>
     private static readonly Dictionary<string, HashSet<string>> IdenticalByLanguage = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["fr-FR"] = new(StringComparer.Ordinal) { "Code", "Source" },
-        ["de-DE"] = new(StringComparer.Ordinal) { "Code", "Name · Symbol", "System", "Bank", "Offline", "1W", "1M" },
+        // Phase 11: "Max" / "Maximum" (range segment) are the same words in French and German; "3M" as "1M" in German.
+        ["fr-FR"] = new(StringComparer.Ordinal) { "Code", "Source", "Max", "Maximum" },
+        ["de-DE"] = new(StringComparer.Ordinal) { "Code", "Name · Symbol", "System", "Bank", "Offline", "1W", "1M", "3M", "Max", "Maximum" },
         ["pt-BR"] = new(StringComparer.Ordinal) { "Offline", "Backup" },
     };
 

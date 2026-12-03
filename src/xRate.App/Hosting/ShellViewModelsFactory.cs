@@ -44,11 +44,17 @@ public static class ShellViewModelsFactory
         return new SettingsViewModel(host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys);
     }
 
-    /// <summary>Phase 7b: same, clipboard shortcut tried through <paramref name="clipboardHotkeys"/> (null: demo, written without trial).</summary>
+    /// <summary>
+    /// Phase 7b: same, clipboard shortcut tried through <paramref name="clipboardHotkeys"/> (null: demo, written without trial).
+    /// Phase 11: "Start with Windows" over <see cref="StartupTaskRegistration"/> (none in demo nor without package
+    /// identity: the setting is hidden).
+    /// </summary>
     public static SettingsViewModel CreateSettings(AppHost host, HotkeyController? hotkeys, HotkeyController? clipboardHotkeys)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return new SettingsViewModel(host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys, clipboardHotkeys);
+        IStartupRegistration? startup = host.Core.IsDemo ? null : StartupTaskRegistration.TryCreate();
+        return new SettingsViewModel(
+            host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys, clipboardHotkeys, startup);
     }
 
     /// <summary>

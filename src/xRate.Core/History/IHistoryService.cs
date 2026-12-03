@@ -10,4 +10,11 @@ public interface IHistoryService
 
     /// <summary>7-day series per quote code (uppercase) for the sparklines; quotes without data are absent.</summary>
     Task<IReadOnlyDictionary<string, RateSeries>> GetSparklinesAsync(CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, CancellationToken ct);
+
+    /// <summary>
+    /// Phase 11 (Compare mode): series of several pairs on the same <paramref name="range"/>, per quote code (uppercase);
+    /// quotes without data (or equal to the base) are absent. Never throws for a missing series.
+    /// </summary>
+    Task<IReadOnlyDictionary<string, RateSeries>> GetSeriesManyAsync(
+        CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, HistoryRange range, CancellationToken ct);
 }

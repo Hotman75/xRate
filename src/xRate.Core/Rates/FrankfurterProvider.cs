@@ -17,11 +17,13 @@ namespace xRate.Core.Rates;
 /// <item>Series keep a first point dated before <c>from</c>; a daily series that stops the day before
 /// <c>to</c> is completed with the latest rate.</item>
 /// <item>ETag / <c>If-None-Match</c>: a 304 reuses the previous body.</item>
+/// <item>Grouped series (<see cref="IMultiSeriesProvider"/>, FrankfurterProvider.MultiSeries.cs): one request for
+/// several quotes of one base.</item>
 /// <item>Timeout per request: 8 s for latest rates, longer for series (a weekly 5-year series takes about 6 s).</item>
 /// </list>
 /// Never throws, except <see cref="OperationCanceledException"/> when <c>ct</c> is cancelled.
 /// </summary>
-public sealed class FrankfurterProvider : IDetailedRateProvider
+public sealed partial class FrankfurterProvider : IDetailedRateProvider, IMultiSeriesProvider
 {
     internal static readonly TimeSpan LatestTimeout = TimeSpan.FromSeconds(8);
     internal static readonly TimeSpan SeriesTimeout = TimeSpan.FromSeconds(15);
@@ -199,8 +201,11 @@ public sealed class FrankfurterProvider : IDetailedRateProvider
         return new RateSnapshot(@base, rates, latest, _timeProvider.GetUtcNow().UtcDateTime, Name);
     }
 
-    /// <summary>Outcome of a /rates request: rows, or the code named by a 422.</summary>
-    private readonly record struct RatesResponse(RateResponse[]? Rows, ProviderStatus Status, string? InvalidCode = null);
+    /// <summary>
+    /// Outcome of a /rates request: rows, or the code named by a 422. <c>IsEmpty</c>: the API answered 200 <c>[]</c>
+    /// (no data, not an error).
+    /// </summary>
+    private readonly record struct RatesResponse(RateResponse[]? Rows, ProviderStatus Status, string? InvalidCode = null, bool IsEmpty = false);
 
     /// <param name="isLatest">Latest rates: any HTTP error except 422 is an outage (<see cref="ClassifyLatest"/>).</param>
     private async Task<RatesResponse> GetRatesAsync(string url, TimeSpan timeout, bool isLatest, CancellationToken ct)
@@ -229,7 +234,7 @@ public sealed class FrankfurterProvider : IDetailedRateProvider
             string json = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
             var rows = JsonSerializer.Deserialize(json, ProviderJsonContext.Default.RateResponseArray);
             if (rows is null) return new(null, ProviderStatus.Unavailable);
-            if (rows.Length == 0) return new(null, ProviderStatus.NoData);
+            if (rows.Length == 0) return new(null, ProviderStatus.NoData, IsEmpty: true);
 
             _etags.Store(url, response.Headers.ETag?.ToString(), rows);
             return new(rows, ProviderStatus.Ok);

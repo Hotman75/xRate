@@ -16,7 +16,8 @@ namespace xRateExt.Fallback;
 /// <see cref="UpdateQuery"/> runs on each keystroke of the root search: no network call, no write.
 /// Enter copies the result (same text as "Copy Result").
 /// Phase 7b: fee and custom rates of preferences.json applied (named in the subtitle); a dated query is shown only
-/// when its dated rates are already in memory, never with today's rate.
+/// when its dated rates are already in memory, never with today's rate. Lot E (E5): those dated rates are fetched in the
+/// background once typing pauses (<see cref="FallbackDatedPrefetch"/>), then the item shows the conversion.
 /// </summary>
 internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 {
@@ -26,6 +27,9 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
     private readonly PaletteHost _host;
     private readonly object _gate = new();
     private long? _lastCacheCheck; // Environment.TickCount64 of the last cache-file check (null: never); guarded by _gate
+    private FallbackDatedPrefetch? _prefetch; // Lot E (E5), created on the first dated query; guarded by _gate
+    private string _query = string.Empty; // current root search; guarded by _gate
+    private bool _prefetchScheduled; // set by TryShow; guarded by _gate
 
     public ConversionFallbackItem(PaletteHost host)
         : base(new NoOpCommand(), host.Texts.FallbackSubtitle, ExtensionIdentity.FallbackCommandId)
@@ -42,7 +46,10 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         {
             lock (_gate)
             {
+                _query = query ?? string.Empty;
+                _prefetchScheduled = false;
                 if (!TryShow(query)) Hide();
+                if (!_prefetchScheduled) _prefetch?.Cancel();
             }
         }
 #pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
@@ -74,7 +81,14 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 
         // Dated query: rates already in memory only (fetched by the page), never today's rate; otherwise hidden.
         var rates = _host.Acquirer.FromCache(intent, context);
-        if (rates.AsOf is not null && !rates.IsComplete) return false;
+        if (rates.AsOf is not null && !rates.IsComplete)
+        {
+            // Lot E (E5): fetched once typing pauses, then shown by OnDatedRatesLoaded.
+            _prefetch ??= new FallbackDatedPrefetch(_host.Acquirer, OnDatedRatesLoaded);
+            _prefetch.Schedule(query ?? string.Empty, intent, context);
+            _prefetchScheduled = true;
+            return false;
+        }
 
         var result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), NoFavorites);
         if (result.Computation.Status != QueryEvaluationStatus.Success) return false;
@@ -100,6 +114,25 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         Icon = icon;
         Command = new CopyTextCommand(copy) { Name = row.Primary.Name };
         return true;
+    }
+
+    /// <summary>Lot E (E5): dated rates of <paramref name="query"/> now in memory; shown if it is still the root search.</summary>
+    private void OnDatedRatesLoaded(string query)
+    {
+        try
+        {
+            lock (_gate)
+            {
+                if (!string.Equals(_query, query, StringComparison.Ordinal)) return;
+                if (!TryShow(query)) Hide();
+            }
+        }
+#pragma warning disable CA1031 // Background callback.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Fallback dated conversion failed: {ex.Message}");
+        }
     }
 
     /// <summary>An empty title hides the fallback item.</summary>

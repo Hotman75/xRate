@@ -65,6 +65,9 @@ Un fichier `scenarios/NN-nom.psd1` par scénario :
 | `assert-disjoint` | `A`, `B` (cibles : table `@{ Id; Within; Raw }`), `Gap` (px, défaut 0) | les deux rectangles ne se chevauchent pas |
 | `assert-luminance` | `Mode` (`Light` > 0,6, `Dark` < 0,4, `System` = thème des applications Windows), `X`, `Y` (fractions du cadre de la fenêtre, défaut 0,02 / 0,5 = marge gauche) | luminance du fond lue à l'écran (fenêtre au premier plan) |
 | `hover` | cible + `X`, `Y` (fractions du rectangle, défaut 0,5) | fenêtre TOPMOST au premier plan, curseur posé avec un vrai mouvement |
+| `drag` | cible + `FromX`, `FromY`, `ToX`, `ToY` (fractions du rectangle, défaut 0,5) | appui gauche en From, déplacement progressif (12 étapes de 15 ms) jusqu'à To, relâchement (toujours relâché, même en erreur) |
+| `wheel` | cible + `Clicks` (entier, positif = vers l'avant, 1 cran = 120), `Modifier` (`'ctrl'`, facultatif), `X`, `Y` (fractions, défaut 0,5) | molette au-dessus de l'élément ; avec `ctrl`, VK_CONTROL enfoncé pendant la molette puis relâché (même en erreur) |
+| `doubleclick` | cible + `X`, `Y` (fractions, défaut 0,5 = centre) | double-clic gauche (intervalle 100 ms, sous le délai système) |
 | `resize` | `Width`, `Height` (DIP) | redimensionne, attend la stabilité ; jetons `{width}` `{height}` = taille obtenue |
 | `hotkey` | `Combo` (`Ctrl+Alt+X`) | **IGNORÉ en démo** (raccourci jamais enregistré) |
 | `keys` | `Keys` (syntaxe SendKeys), cible facultative (focus), `Ms` | frappe clavier, fenêtre au premier plan |
@@ -78,15 +81,17 @@ Toute étape accepte `Requires` (précondition propre, sinon IGNORÉ) et `Note` 
 - `lib/Read.ps1` : recherche (`Within`, vue Raw), propriétés, nombres localisés, presse-papiers.
 - `lib/Assert.ps1` : assertions à attente active.
 - `lib/Window.ps1` : premier plan, TOPMOST, taille en DIP, cadre visible.
-- `lib/Mouse.ps1` : survol.
+- `lib/Mouse.ps1` : survol, glisser (`drag`), molette (`wheel`), double-clic (`doubleclick`) via SendInput.
 - `lib/Hotkey.ps1` : raccourci global (et motif d'IGNORÉ en démo).
 - `lib/Layout.ps1` : chevauchement de deux éléments, luminance d'un point du fond.
 - `lib/TestSteps.ps1` : répartition des verbes, préconditions, captures.
 - `lib/Report.ps1` : statuts, `report.md`, `report.json`.
 - `scenarios/00-smoke.psd1` : témoin du moteur.
+- `scenarios/03-chart.psd1` (plages dont 3M et Max, 360 px), `03b-chart-zoom.psd1` (glisser, double-clic, Ctrl+molette, 0, Échap), `03c-chart-compare.psd1` (`--compare`, puces, ajout, retrait, pastilles). `04-visibility.psd1` vérifie aussi `StartWithWindowsToggle` absent en démo.
 
 ## Pièges connus
 
+- `drag`, `wheel`, `doubleclick` utilisent la souris réelle (SendInput) : fenêtre au premier plan, PC inutilisable pendant l'étape. Exemples : `@{ Do = 'drag'; Id = 'ChartCard'; Raw = $true; FromX = 0.3; FromY = 0.5; ToX = 0.7; ToY = 0.5 }`, `@{ Do = 'wheel'; Id = 'ChartCard'; Clicks = 3; Modifier = 'ctrl' }`.
 - Survol et clavier exigent la fenêtre active : `hover` et `keys` la mettent au premier plan (TOPMOST pour `hover`).
 - `ChartCard.HelpText` porte une valeur avant tout survol (dernier point) : vérifier qu'elle **change** (`NotEquals = '{avant}'`).
 - Les ids des lignes de favorites sont répétés (`AmountText`) : toujours préciser `Within`.
@@ -94,3 +99,5 @@ Toute étape accepte `Requires` (précondition propre, sinon IGNORÉ) et `Note` 
 - Un élément `Visibility="Collapsed"` n'existe pas pour UIA (`assert-absent` réussit).
 - `FavoritesEmptyState`, `CustomRangeEditor` (StackPanel sans peer UIA) ne sont pas exposés : tester l'absence de la liste, ou `CustomRangeFrom/To/Apply`.
 - `-Scenarios 02` ne retient que `02-favorites` ; `02b-favorites-cap` se désigne en entier.
+- Premier lancement d'un exe fraichement publie (`artifacts/publish/App-x64`) : la fenetre peut ne pas apparaitre en 40 s (2 KO « Fenetre principale non apparue » sur 00-smoke et 01-input, aucun plantage dans l'observateur d'evenements, passe suivante verte). Relancer la campagne avant de conclure a un plantage ; un vrai plantage trime se reproduit a chaque lancement.
+- `--compare` : trois series (USD selectionnee + GBP, JPY) ; ChartLow, ChartCard et les statistiques n'existent pas tant que `ComparisonChart` est affiche, et `FavoriteCompareToggle_{code}` n'existe qu'en Compare.

@@ -119,7 +119,9 @@ public partial class StoreScreenshotTests
             var scenes = StoreScenes.Of(product);
             Assert.Equal(scenes.Count, scenes.Select(s => s.Number).Distinct().Count());
             Assert.Equal(scenes.Count, scenes.Select(s => s.Id).Distinct().Count());
-            Assert.True(scenes.Count <= StoreListingLimits.ScreenshotCountMax);
+            // Catalogue de scènes (11 en app) : la limite Store (10 captures livrées) vaut pour les scènes obligatoires
+            // et pour chaque dossier livré (Screenshots_*), pas pour le catalogue.
+            Assert.True(scenes.Count(s => s.Required) <= StoreListingLimits.ScreenshotCountMax);
             Assert.All(scenes, s => Assert.Matches(FileNamePattern(), s.FileName));
         }
     }

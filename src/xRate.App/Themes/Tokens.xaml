@@ -38,6 +38,17 @@
             <SolidColorBrush x:Key="ChartHoverLineBrush" Color="#8AFFFFFF" />
             <SolidColorBrush x:Key="ChartDotFillBrush" Color="#1E2027" />
             <SolidColorBrush x:Key="ChartHaloBrush" Color="#384CA8FF" />
+            <!-- Phase 11 : séries 2 à 4 du mode Compare (la série 1 reste le bleu marque) et bande de sélection du zoom.
+                 Ni vert ni rouge (réservés à la tendance) ; valeurs des maquettes (docs/maquettes/src/a-shell.css). -->
+            <SolidColorBrush x:Key="ChartSeries2Brush" Color="#FFB547" />
+            <SolidColorBrush x:Key="ChartSeries3Brush" Color="#B79CFF" />
+            <SolidColorBrush x:Key="ChartSeries4Brush" Color="#F58FC4" />
+            <SolidColorBrush x:Key="ChartSelectionFillBrush" Color="#2E4CA8FF" />
+            <SolidColorBrush x:Key="ChartSelectionStrokeBrush" Color="#D94CA8FF" />
+            <!-- Phase 11 : bascule Compare cochée et bouton « Reset zoom » (accent sur fond accent doux ; contraste : surbrillance) -->
+            <SolidColorBrush x:Key="ChartToggleOnBackgroundBrush" Color="#294CA8FF" />
+            <SolidColorBrush x:Key="ChartToggleOnForegroundBrush" Color="#4CA8FF" />
+            <SolidColorBrush x:Key="ChartToggleUnderlineBrush" Color="#4CA8FF" />
             <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#2B2D33" />
             <SolidColorBrush x:Key="BadgeBorderBrush" Color="#1AFFFFFF" />
 
@@ -93,6 +104,16 @@
             <SolidColorBrush x:Key="ChartHoverLineBrush" Color="#75000000" />
             <SolidColorBrush x:Key="ChartDotFillBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="ChartHaloBrush" Color="#380067C0" />
+            <!-- Phase 11 : séries 2 à 4 du mode Compare et bande de sélection du zoom (voir le dictionnaire Dark). -->
+            <SolidColorBrush x:Key="ChartSeries2Brush" Color="#B45309" />
+            <SolidColorBrush x:Key="ChartSeries3Brush" Color="#7C3AED" />
+            <SolidColorBrush x:Key="ChartSeries4Brush" Color="#C2188A" />
+            <SolidColorBrush x:Key="ChartSelectionFillBrush" Color="#240067C0" />
+            <SolidColorBrush x:Key="ChartSelectionStrokeBrush" Color="#D90067C0" />
+            <!-- Phase 11 : bascule Compare cochée et bouton « Reset zoom » (accent sur fond accent doux ; contraste : surbrillance) -->
+            <SolidColorBrush x:Key="ChartToggleOnBackgroundBrush" Color="#1A0067C0" />
+            <SolidColorBrush x:Key="ChartToggleOnForegroundBrush" Color="#0067C0" />
+            <SolidColorBrush x:Key="ChartToggleUnderlineBrush" Color="#0067C0" />
             <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="BadgeBorderBrush" Color="#14000000" />
 
@@ -143,6 +164,16 @@
             <SolidColorBrush x:Key="ChartHoverLineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="ChartDotFillBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ChartHaloBrush" Color="Transparent" />
+            <!-- Phase 11 : couleurs système uniquement ; les séries 3 et 4 se distinguent par le style de trait (tirets, points). -->
+            <SolidColorBrush x:Key="ChartSeries2Brush" Color="{ThemeResource SystemColorHotlightColor}" />
+            <SolidColorBrush x:Key="ChartSeries3Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ChartSeries4Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ChartSelectionFillBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.25" />
+            <SolidColorBrush x:Key="ChartSelectionStrokeBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <!-- Phase 11 : bascule Compare cochée et bouton « Reset zoom » (accent sur fond accent doux ; contraste : surbrillance) -->
+            <SolidColorBrush x:Key="ChartToggleOnBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ChartToggleOnForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="ChartToggleUnderlineBrush" Color="Transparent" />
             <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="BadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 

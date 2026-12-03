@@ -59,10 +59,14 @@
   <data name="RangeShortLabel_Month" xml:space="preserve"><value>1个月</value></data>
   <data name="RangeShortLabel_Year" xml:space="preserve"><value>1年</value></data>
   <data name="RangeShortLabel_FiveYears" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeShortLabel_ThreeMonths" xml:space="preserve"><value>3个月</value></data>
+  <data name="RangeShortLabel_Max" xml:space="preserve"><value>最大</value></data>
   <data name="RangeAccessibleName_Week" xml:space="preserve"><value>1 周</value></data>
   <data name="RangeAccessibleName_Month" xml:space="preserve"><value>1 个月</value></data>
   <data name="RangeAccessibleName_Year" xml:space="preserve"><value>1 年</value></data>
   <data name="RangeAccessibleName_FiveYears" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeAccessibleName_ThreeMonths" xml:space="preserve"><value>3 个月</value></data>
+  <data name="RangeAccessibleName_Max" xml:space="preserve"><value>最大</value></data>
   <data name="ShowChart" xml:space="preserve"><value>显示图表</value></data>
   <data name="HideChart" xml:space="preserve"><value>隐藏图表</value></data>
   <data name="HistoryUnavailable" xml:space="preserve"><value>历史记录不可用</value></data>
@@ -75,6 +79,16 @@
   <data name="ChartAverage" xml:space="preserve"><value>平均</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>导出 CSV</value></data>
   <data name="Saved" xml:space="preserve"><value>已保存</value></data>
+  <data name="ChartResetZoom" xml:space="preserve"><value>重置缩放</value></data>
+  <data name="ChartZoomShowing" xml:space="preserve"><value>显示 {0} 至 {1}</value></data>
+  <data name="ChartZoomReset" xml:space="preserve"><value>缩放已重置</value></data>
+  <data name="ChartCompare" xml:space="preserve"><value>比较</value></data>
+  <data name="AddToComparison" xml:space="preserve"><value>添加到比较</value></data>
+  <data name="RemoveFromComparison" xml:space="preserve"><value>从比较中移除</value></data>
+  <data name="CompareLimitReached" xml:space="preserve"><value>最多 {0} 种货币</value></data>
+  <data name="CompareSeriesFrom" xml:space="preserve"><value>自 {0} 起</value></data>
+  <data name="CompareSeriesUnavailable" xml:space="preserve"><value>不可用</value></data>
+  <data name="CompareToggleName" xml:space="preserve"><value>比较 {0}</value></data>
   <data name="CompactMode" xml:space="preserve"><value>紧凑模式</value></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>置顶</value></data>
   <data name="CompactUnpin" xml:space="preserve"><value>取消置顶</value></data>
@@ -114,6 +128,11 @@
   <data name="BackupExportFailed" xml:space="preserve"><value>无法导出设置。</value></data>
   <data name="LanguageSystemDefault" xml:space="preserve"><value>系统默认</value></data>
   <data name="LanguageRestartRequired" xml:space="preserve"><value>重启 xRate 以应用语言。</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>随 Windows 启动</value></data>
+  <data name="StartupDisabledByUser" xml:space="preserve"><value>已在 Windows 设置中关闭</value></data>
+  <data name="StartupManagedByPolicy" xml:space="preserve"><value>由你的组织管理</value></data>
+  <data name="OpenWindowsSettings" xml:space="preserve"><value>打开 Windows 设置</value></data>
+  <data name="StartupStayInTrayHint" xml:space="preserve"><value>若要在后台启动，请开启“让 xRate 保留在通知区域”。</value></data>
   <data name="AlertEditorTitle" xml:space="preserve"><value>{0} 兑 {1} 的警报</value></data>
   <data name="AlertSummaryAbove" xml:space="preserve"><value>{0} 高于 {1}</value></data>
   <data name="AlertSummaryBelow" xml:space="preserve"><value>{0} 低于 {1}</value></data>
@@ -200,6 +219,10 @@
   <data name="RangeSelector_Year.Content" xml:space="preserve"><value>1年</value></data>
   <data name="RangeSelector_FiveYears.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>5 年</value></data>
   <data name="RangeSelector_FiveYears.Content" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeSelector_ThreeMonths.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>3 个月</value></data>
+  <data name="RangeSelector_ThreeMonths.Content" xml:space="preserve"><value>3个月</value></data>
+  <data name="RangeSelector_Max.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeSelector_Max.Content" xml:space="preserve"><value>最大</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>紧凑模式</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>紧凑模式</value></data>
   <data name="AlertEditor_DirectionSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>警报方向</value></data>

@@ -79,4 +79,60 @@
   <data name="PastDatesNotSupported" xml:space="preserve"><value>Past dates aren't supported here</value><comment>Favorites page: a query with a past date (e.g. 100 on 2024-03-01) is refused there</comment></data>
   <!-- Phase 8: package manifest (Package.appxmanifest, ms-resource:) -->
   <data name="Manifest_ExtDescription" xml:space="preserve"><value>Convert currencies, metals and crypto from the Windows Command Palette, with your xRate favorites.</value><comment>Package description (VisualElements/Description, at most 2048 characters). "Command Palette" = Windows feature name</comment></data>
+  <!-- Phase 11: top-level subtitles, settings, app absent, favorite refused, refresh, ambiguity -->
+  <data name="MainCommandSubtitle" xml:space="preserve"><value>Convert currencies, metals and crypto</value><comment>Subtitle of the top-level "xRate" command in the Command Palette</comment></data>
+  <data name="FavoritesCommandSubtitle" xml:space="preserve"><value>Convert an amount into all your favorites</value><comment>Subtitle of the top-level "xRate favorites" command in the Command Palette</comment></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>Settings saved</value><comment>Toast after the extension settings (default currencies) were saved</comment></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Couldn't save settings</value><comment>Toast when the extension settings could not be saved</comment></data>
+  <data name="AppNotInstalled" xml:space="preserve"><value>xRate isn't installed. Opening the Microsoft Store…</value><comment>Toast when the xRate app is not installed, shown just before its Microsoft Store page opens. Keep "xRate" and "Microsoft Store"</comment></data>
+  <data name="FavoriteIsSource" xml:space="preserve"><value>{0} is the favorites source currency</value><comment>Toast when adding a favorite is refused because it is the favorites source currency. {0} = currency code</comment></data>
+  <data name="FavoriteInvalidCode" xml:space="preserve"><value>“{0}” isn't a valid currency code</value><comment>Toast when a currency code is refused as invalid. {0} = code as received</comment></data>
+  <data name="RefreshFailed" xml:space="preserve"><value>Couldn't refresh rates</value><comment>Toast when "Refresh rates" failed</comment></data>
+  <data name="DidYouMean" xml:space="preserve"><value>Did you mean {0}?</value><comment>Subtitle of the error shown for an ambiguous currency word (e.g. "peso"). {0} = currency codes, already joined (e.g. MXN, ARS, CLP)</comment></data>
+  <data name="CommandFailed" xml:space="preserve"><value>Something went wrong. Please try again.</value><comment>Toast when a palette command failed unexpectedly</comment></data>
+  <!-- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees -->
+  <data name="TagWeekChange" xml:space="preserve"><value>{0}% 7d</value><comment>Tag of a favorite: change over 7 days. {0} = signed change, already formatted (e.g. +1.24)</comment></data>
+  <data name="ChangePercent" xml:space="preserve"><value>{0}%</value><comment>Tag of a history row: change over the range. {0} = signed change, already formatted</comment></data>
+  <data name="History" xml:space="preserve"><value>History</value><comment>Action and page title: rate history of a pair</comment></data>
+  <data name="RangeWeek" xml:space="preserve"><value>1 week</value><comment>History range</comment></data>
+  <data name="RangeMonth" xml:space="preserve"><value>1 month</value><comment>History range</comment></data>
+  <data name="RangeThreeMonths" xml:space="preserve"><value>3 months</value><comment>History range</comment></data>
+  <data name="RangeYear" xml:space="preserve"><value>1 year</value><comment>History range</comment></data>
+  <data name="RangeFiveYears" xml:space="preserve"><value>5 years</value><comment>History range</comment></data>
+  <data name="RangeMax" xml:space="preserve"><value>Maximum</value><comment>History range: all the available history</comment></data>
+  <data name="RangeSince" xml:space="preserve"><value>Since {0}</value><comment>History range unknown to this version. {0} = start date, already formatted</comment></data>
+  <data name="HistoryStats" xml:space="preserve"><value>Low {0} · High {1} · Avg {2}</value><comment>Subtitle of a history row. {0} = lowest rate, {1} = highest rate, {2} = average rate</comment></data>
+  <data name="CopyAsCsv" xml:space="preserve"><value>Copy as CSV</value><comment>Action of a history row. Keep "CSV"</comment></data>
+  <data name="HistoryLoading" xml:space="preserve"><value>Loading history…</value><comment>Subtitle of a history row while it loads</comment></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>History unavailable</value><comment>Subtitle of a history row without data</comment></data>
+  <data name="LoadingRates" xml:space="preserve"><value>Loading rates…</value><comment>Favorites page: a dated query while its rates load</comment></data>
+  <data name="SwapCurrencies" xml:space="preserve"><value>Swap currencies</value><comment>Action of a result: swaps the two currencies of the query</comment></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value><comment>Action of a favorite: moves it up in the list</comment></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value><comment>Action of a favorite: moves it down in the list</comment></data>
+  <data name="RecentConversions" xml:space="preserve"><value>Recent conversions</value><comment>Page title and home link: conversions recorded by the app</comment></data>
+  <data name="NoConversionsYet" xml:space="preserve"><value>No conversions yet</value><comment>Recent conversions page without conversion</comment></data>
+  <data name="RateAlerts" xml:space="preserve"><value>Rate alerts</value><comment>Page title and home link: rate alerts of the app</comment></data>
+  <data name="NoAlerts" xml:space="preserve"><value>No alerts yet</value><comment>Rate alerts page without alert</comment></data>
+  <data name="AlertAbove" xml:space="preserve"><value>{0} above {1}</value><comment>Alert title. {0} = pair (EUR/USD), {1} = threshold</comment></data>
+  <data name="AlertBelow" xml:space="preserve"><value>{0} below {1}</value><comment>Alert title. {0} = pair (EUR/USD), {1} = threshold</comment></data>
+  <data name="AlertActive" xml:space="preserve"><value>active</value><comment>Short status tag of an enabled alert</comment></data>
+  <data name="AlertOff" xml:space="preserve"><value>off</value><comment>Short status tag of a disabled alert</comment></data>
+  <data name="AlertReachedOn" xml:space="preserve"><value>reached on {0}</value><comment>Short status tag of a one-shot alert that was triggered. {0} = date and time</comment></data>
+  <data name="AlertCurrentRate" xml:space="preserve"><value>Current rate: {0}</value><comment>Subtitle of an alert. {0} = current rate, already formatted</comment></data>
+  <data name="CreateAlertInXRate" xml:space="preserve"><value>Create an alert in xRate</value><comment>Last row of the rate alerts page: opens the app. Keep "xRate"</comment></data>
+  <data name="ConvertClipboard" xml:space="preserve"><value>Convert clipboard</value><comment>Page title and home link: converts the amount copied to the clipboard</comment></data>
+  <data name="NothingToConvert" xml:space="preserve"><value>Nothing to convert</value><comment>Convert clipboard page: the clipboard holds no amount (title)</comment></data>
+  <data name="ClipboardNoAmount" xml:space="preserve"><value>The clipboard doesn't contain an amount.</value><comment>Convert clipboard page: the clipboard holds no amount (subtitle)</comment></data>
+  <data name="Fees" xml:space="preserve"><value>Fees</value><comment>Page title and home link: fee applied to the amounts</comment></data>
+  <data name="FeePreset" xml:space="preserve"><value>Preset</value><comment>Fee form: label of the preset list</comment></data>
+  <data name="FeePresetNone" xml:space="preserve"><value>None</value><comment>Fee preset: no fee</comment></data>
+  <data name="FeePresetBank" xml:space="preserve"><value>Bank</value><comment>Fee preset: bank transfer or bank card abroad</comment></data>
+  <data name="FeePresetCustom" xml:space="preserve"><value>Custom</value><comment>Fee preset: percentage typed by the user</comment></data>
+  <data name="FeePresetOption" xml:space="preserve"><value>{0} ({1}%)</value><comment>Fee preset with its percentage (e.g. Visa (0.4%)). {0} = preset name, {1} = percentage, already formatted</comment></data>
+  <data name="FeeCustomPercent" xml:space="preserve"><value>Custom fee (%)</value><comment>Fee form: label of the custom percentage field</comment></data>
+  <data name="SaveFee" xml:space="preserve"><value>Save fee</value><comment>Fee form: submit button</comment></data>
+  <data name="FeeSaved" xml:space="preserve"><value>Fee saved</value><comment>Toast after the fee was saved</comment></data>
+  <data name="FeeSaveFailed" xml:space="preserve"><value>Couldn't save the fee</value><comment>Toast when the fee could not be saved</comment></data>
+  <data name="FeeInvalid" xml:space="preserve"><value>Enter a fee between {0}% and {1}%</value><comment>Toast when the custom fee is out of range. {0} = lowest, {1} = highest, already formatted</comment></data>
+  <data name="FeeUnavailable" xml:space="preserve"><value>Fees unavailable — open xRate first</value><comment>Toast when preferences.json cannot be edited. Keep "xRate"</comment></data>
 </root>

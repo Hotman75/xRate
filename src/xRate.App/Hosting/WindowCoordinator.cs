@@ -41,6 +41,7 @@ public sealed partial class WindowCoordinator : IShellWindows
     private readonly AppHost _host;
     private readonly LaunchOptions _launch;
     private readonly bool _isDemo;
+    private readonly bool _startedByStartupTask;
 
     private NativeShellServices? _native;
     private HotkeyController? _hotkeys;
@@ -69,10 +70,22 @@ public sealed partial class WindowCoordinator : IShellWindows
     private Task? _exitTask;
 
     public WindowCoordinator(AppHost host, LaunchOptions launch)
+        : this(host, launch, startedByStartupTask: false)
+    {
+    }
+
+    /// <param name="host">Process services.</param>
+    /// <param name="launch">Launch options (demo, screen, size).</param>
+    /// <param name="startedByStartupTask">
+    /// Phase 11: launched by "start with Windows" (<see cref="StartupActivation"/>); with "Keep in tray" on and the
+    /// welcome completed (never in demo), <see cref="Start"/> keeps the main window hidden behind the tray icon.
+    /// </param>
+    public WindowCoordinator(AppHost host, LaunchOptions launch, bool startedByStartupTask)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _launch = launch ?? throw new ArgumentNullException(nameof(launch));
         _isDemo = launch.Demo;
+        _startedByStartupTask = startedByStartupTask;
     }
 
     /// <summary>Window lifecycle; null before <see cref="Start"/>.</summary>
@@ -84,6 +97,8 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// <summary>
     /// Creates the services and the main window, shows the start window (main; compact for the demo screen
     /// <see cref="DemoScreen.Compact"/>), then the notification icon (after a window is visible: no flash).
+    /// Phase 11: started by "start with Windows" (<see cref="StartupWindowPolicy"/>): no window, icon only; main
+    /// window shown anyway when the icon could not be added.
     /// </summary>
     public void Start()
     {
@@ -170,9 +185,13 @@ public sealed partial class WindowCoordinator : IShellWindows
         _welcomePending = OnboardingViewModel.ShouldShow(_host.Core.Preferences.Current, _launch);
         if (_welcomePending) _main.Screen.Loaded += OnMainScreenLoaded;
 
-        // 5. Start window.
+        // 5. Start window. Phase 11: launched by "start with Windows" with "Keep in tray" on and the welcome completed
+        // (never in demo): no window, only the icon (step 6); the shortcuts started above work as usual.
+        var startPrefs = _host.Core.Preferences.Current;
+        bool startHidden = _native is not null && StartupWindowPolicy.ShouldStartHidden(
+            _startedByStartupTask, startPrefs.StayInTray, startPrefs.Onboarding is { Completed: true }, _isDemo);
         if (_isDemo && _launch.Screen == DemoScreen.Compact) _shell.ShowCompactMode();
-        else _shell.ActivateMain();
+        else if (!startHidden) _shell.ActivateMain();
 
         // 5b. Alert checks and background task sync, off the UI thread; alerts list loaded.
         _alertServices?.Start();
@@ -193,6 +212,10 @@ public sealed partial class WindowCoordinator : IShellWindows
                 Debug.WriteLine($"WindowCoordinator: notification icon unavailable: {ex.Message}");
             }
         }
+
+        // 6b. Phase 11: hidden start but no icon (creation failed, taskbar not ready): normal window, never an
+        // invisible process.
+        if (startHidden && _native?.TrayIcon?.IsAdded != true) _shell.ActivateMain();
     }
 
     // ---------- Rate alerts (phase 6) ----------

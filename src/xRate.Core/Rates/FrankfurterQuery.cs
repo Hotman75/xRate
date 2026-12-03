@@ -23,9 +23,16 @@ internal static class FrankfurterQuery
     }
 
     /// <summary><c>rates?from=&amp;to=&amp;base=&amp;quotes=[&amp;group=week|month]</c>.</summary>
-    public static string Series(CurrencyCode @base, CurrencyCode quote, DateOnly from, DateOnly to, SeriesGrouping grouping)
+    public static string Series(CurrencyCode @base, CurrencyCode quote, DateOnly from, DateOnly to, SeriesGrouping grouping) =>
+        MultiSeries(@base, [quote.Value], from, to, grouping);
+
+    /// <summary>
+    /// <c>rates?from=&amp;to=&amp;base=&amp;quotes=A,B,C[&amp;group=week|month]</c> (phase 11, grouped series).
+    /// <paramref name="sortedQuotes"/> should be sorted for a stable, cacheable URL.
+    /// </summary>
+    public static string MultiSeries(CurrencyCode @base, IReadOnlyList<string> sortedQuotes, DateOnly from, DateOnly to, SeriesGrouping grouping)
     {
-        string url = $"rates?from={Format(from)}&to={Format(to)}&base={@base.Value}&quotes={quote.Value}";
+        string url = $"rates?from={Format(from)}&to={Format(to)}&base={@base.Value}&quotes={string.Join(',', sortedQuotes)}";
         return grouping switch
         {
             SeriesGrouping.Week => url + "&group=week",

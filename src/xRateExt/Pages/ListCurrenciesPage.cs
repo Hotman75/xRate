@@ -76,7 +76,9 @@ internal sealed partial class ListCurrenciesPage : ListPage
 
     private IListItem[] Build(IReadOnlyList<CurrencyInfo> currencies)
     {
-        IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build(currencies, _host.ReadFavorites(), _host.CreateContext());
+        // Phase 11 (Q5/V9): "Open in xRate" opens the pair from the source of the app, as the favorites do.
+        PaletteFavoritesState favorites = _host.ReadFavorites();
+        IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build(currencies, favorites, _host.CreateContext(), favorites.Source);
         var items = new IListItem[rows.Count];
         for (int i = 0; i < rows.Count; i++) items[i] = _factory!.Create(rows[i]);
         return items;

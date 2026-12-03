@@ -136,4 +136,123 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
 
     public string NoRateForOn(string code, string date) =>
         ResourceFormat.Get("NoRateForOn", () => English.NoRateForOn(code, date), code, date);
+
+    // ---------- Phase 11: subtitles, settings, app absent, favorite refused, refresh, ambiguity ----------
+
+    public string MainCommandSubtitle => Loc.Get("MainCommandSubtitle", English.MainCommandSubtitle);
+
+    public string FavoritesCommandSubtitle => Loc.Get("FavoritesCommandSubtitle", English.FavoritesCommandSubtitle);
+
+    public string SettingsSaved => Loc.Get("SettingsSaved", English.SettingsSaved);
+
+    public string SettingsSaveFailed => Loc.Get("SettingsSaveFailed", English.SettingsSaveFailed);
+
+    public string AppNotInstalled => Loc.Get("AppNotInstalled", English.AppNotInstalled);
+
+    public string RefreshFailed => Loc.Get("RefreshFailed", English.RefreshFailed);
+
+    public string FavoriteIsSource(string code) =>
+        ResourceFormat.Get("FavoriteIsSource", () => English.FavoriteIsSource(code), code);
+
+    public string FavoriteInvalidCode(string code) =>
+        ResourceFormat.Get("FavoriteInvalidCode", () => English.FavoriteInvalidCode(code), code);
+
+    public string DidYouMean(string candidates) =>
+        ResourceFormat.Get("DidYouMean", () => English.DidYouMean(candidates), candidates);
+
+    public string CommandFailed => Loc.Get("CommandFailed", English.CommandFailed);
+
+    // ---------- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees ----------
+
+    public string TagWeekChange(string change) => ResourceFormat.Get("TagWeekChange", () => English.TagWeekChange(change), change);
+
+    public string ChangePercent(string change) => ResourceFormat.Get("ChangePercent", () => English.ChangePercent(change), change);
+
+    public string History => Loc.Get("History", English.History);
+
+    public string RangeWeek => Loc.Get("RangeWeek", English.RangeWeek);
+
+    public string RangeMonth => Loc.Get("RangeMonth", English.RangeMonth);
+
+    public string RangeThreeMonths => Loc.Get("RangeThreeMonths", English.RangeThreeMonths);
+
+    public string RangeYear => Loc.Get("RangeYear", English.RangeYear);
+
+    public string RangeFiveYears => Loc.Get("RangeFiveYears", English.RangeFiveYears);
+
+    public string RangeMax => Loc.Get("RangeMax", English.RangeMax);
+
+    public string RangeSince(string date) => ResourceFormat.Get("RangeSince", () => English.RangeSince(date), date);
+
+    public string HistoryStats(string low, string high, string average) =>
+        ResourceFormat.Get("HistoryStats", () => English.HistoryStats(low, high, average), low, high, average);
+
+    public string CopyAsCsv => Loc.Get("CopyAsCsv", English.CopyAsCsv);
+
+    public string HistoryLoading => Loc.Get("HistoryLoading", English.HistoryLoading);
+
+    public string HistoryUnavailable => Loc.Get("HistoryUnavailable", English.HistoryUnavailable);
+
+    public string LoadingRates => Loc.Get("LoadingRates", English.LoadingRates);
+
+    public string SwapCurrencies => Loc.Get("SwapCurrencies", English.SwapCurrencies);
+
+    public string MoveUp => Loc.Get("MoveUp", English.MoveUp);
+
+    public string MoveDown => Loc.Get("MoveDown", English.MoveDown);
+
+    public string RecentConversions => Loc.Get("RecentConversions", English.RecentConversions);
+
+    public string NoConversionsYet => Loc.Get("NoConversionsYet", English.NoConversionsYet);
+
+    public string RateAlerts => Loc.Get("RateAlerts", English.RateAlerts);
+
+    public string NoAlerts => Loc.Get("NoAlerts", English.NoAlerts);
+
+    public string AlertAbove(string pair, string threshold) =>
+        ResourceFormat.Get("AlertAbove", () => English.AlertAbove(pair, threshold), pair, threshold);
+
+    public string AlertBelow(string pair, string threshold) =>
+        ResourceFormat.Get("AlertBelow", () => English.AlertBelow(pair, threshold), pair, threshold);
+
+    public string AlertActive => Loc.Get("AlertActive", English.AlertActive);
+
+    public string AlertOff => Loc.Get("AlertOff", English.AlertOff);
+
+    public string AlertReachedOn(string date) => ResourceFormat.Get("AlertReachedOn", () => English.AlertReachedOn(date), date);
+
+    public string AlertCurrentRate(string rate) => ResourceFormat.Get("AlertCurrentRate", () => English.AlertCurrentRate(rate), rate);
+
+    public string CreateAlertInXRate => Loc.Get("CreateAlertInXRate", English.CreateAlertInXRate);
+
+    public string ConvertClipboard => Loc.Get("ConvertClipboard", English.ConvertClipboard);
+
+    public string NothingToConvert => Loc.Get("NothingToConvert", English.NothingToConvert);
+
+    public string ClipboardNoAmount => Loc.Get("ClipboardNoAmount", English.ClipboardNoAmount);
+
+    public string Fees => Loc.Get("Fees", English.Fees);
+
+    public string FeePreset => Loc.Get("FeePreset", English.FeePreset);
+
+    public string FeePresetNone => Loc.Get("FeePresetNone", English.FeePresetNone);
+
+    public string FeePresetBank => Loc.Get("FeePresetBank", English.FeePresetBank);
+
+    public string FeePresetCustom => Loc.Get("FeePresetCustom", English.FeePresetCustom);
+
+    public string FeePresetOption(string name, string percent) =>
+        ResourceFormat.Get("FeePresetOption", () => English.FeePresetOption(name, percent), name, percent);
+
+    public string FeeCustomPercent => Loc.Get("FeeCustomPercent", English.FeeCustomPercent);
+
+    public string SaveFee => Loc.Get("SaveFee", English.SaveFee);
+
+    public string FeeSaved => Loc.Get("FeeSaved", English.FeeSaved);
+
+    public string FeeSaveFailed => Loc.Get("FeeSaveFailed", English.FeeSaveFailed);
+
+    public string FeeInvalid(string min, string max) => ResourceFormat.Get("FeeInvalid", () => English.FeeInvalid(min, max), min, max);
+
+    public string FeeUnavailable => Loc.Get("FeeUnavailable", English.FeeUnavailable);
 }

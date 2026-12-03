@@ -19,4 +19,11 @@ internal sealed class UnavailableHistoryRangeService : IHistoryRangeService
         ct.ThrowIfCancellationRequested();
         return Task.FromResult<RateSeries?>(null);
     }
+
+    public Task<IReadOnlyDictionary<string, RateSeries>> GetManyAsync(
+        CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, DateOnly from, DateOnly to, HistoryDetail detail, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        return Task.FromResult<IReadOnlyDictionary<string, RateSeries>>(new Dictionary<string, RateSeries>());
+    }
 }

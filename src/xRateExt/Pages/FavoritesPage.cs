@@ -8,6 +8,7 @@ using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Search;
 using xRateExt.Hosting;
 using xRateExt.Items;
+using xRateExt.Pages.Favorites;
 
 namespace xRateExt.Pages;
 
@@ -23,6 +24,7 @@ internal sealed partial class FavoritesPage : DynamicListPage
     private readonly PaletteComposition _composition;
     private readonly object _drawLock = new();
     private ListItemFactory? _factory;
+    private FavoritesRowsBuilder? _rows;
     private volatile IListItem[] _items = [];
     private volatile string _search = string.Empty;
     private int _started;
@@ -62,11 +64,14 @@ internal sealed partial class FavoritesPage : DynamicListPage
             lock (_drawLock)
             {
                 if (_started == 1) return true;
-                _factory = _composition.CreateItemFactory(Redraw);
+                // Phase 11 review: a successful "Refresh rates" fetches the dated rates and 7-day series again.
+                _factory = _composition.CreateItemFactory(Redraw, replaceQuery: null, onRefreshSucceeded: () => _rows?.InvalidateFetches());
+                _rows = new FavoritesRowsBuilder(_host, Redraw);
 
                 // Page and services share the process lifetime: these subscriptions cannot outlive the page.
                 _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
                 _host.Rates.SyncStateChanged += OnExternalChange;
+                _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app (phase 11, V3)
                 Volatile.Write(ref _started, 1);
             }
 
@@ -93,12 +98,14 @@ internal sealed partial class FavoritesPage : DynamicListPage
         {
             lock (_drawLock)
             {
-                if (_factory is null) return;
+                if (_factory is null || _rows is null) return;
 
                 PaletteContext context = _host.CreateContext();
                 PaletteIntent intent = PaletteInterpreter.Interpret(_search, context, _host.Today);
                 PaletteFavoritesState favorites = _host.ReadFavorites();
-                IReadOnlyList<PaletteRow> rows = FavoritesRowComposer.Build(intent, favorites, context, CachedRate, _host.Catalog);
+                // Phase 11 (V3): fee and custom rates of the app, as in the main page and the app itself.
+                // Lot E: past dates (E5), 7-day tag (E1), History and Move up / Move down (E2, E6).
+                IReadOnlyList<PaletteRow> rows = _rows.Build(intent, favorites, context, CachedRate);
                 var sync = PaletteCacheSync.From(_host.Rates);
 
                 items = new IListItem[rows.Count];

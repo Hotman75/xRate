@@ -2,7 +2,11 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using xRate.Core.Models;
 using xRate.Core.Services;
+using xRate.Presentation.Palette;
+using xRateExt.Commands;
+using xRateExt.Text;
 
 namespace xRateExt.Helpers;
 
@@ -10,37 +14,63 @@ namespace xRateExt.Helpers;
 /// Forces a refresh of the shared rates cache, then asks the page to redraw.
 /// Runs in the background so the palette stays responsive.
 /// </summary>
+/// <remarks>
+/// Phase 11 (V5): a failed refresh (offline, HTTP error, exception) is reported by a toast; a failure of the redraw is
+/// caught (never an unobserved exception on the thread pool). Success stays silent (v1): the page shows the new rates.
+/// </remarks>
 internal sealed partial class RefreshRatesCommand : InvokableCommand
 {
     private readonly CurrencyService _currencyService;
     private readonly Action _onRefreshed;
+    private readonly Action? _onSucceeded;
+    private readonly IPaletteTexts _texts;
 
-    public RefreshRatesCommand(CurrencyService currencyService, Action onRefreshed)
+    /// <param name="texts">Texts of the failure toast; null: the extension resources.</param>
+    /// <param name="onSucceeded">Runs after a successful refresh only, before the redraw (phase 11 review: the page drops
+    /// its fetched dated rates and 7-day series so they are fetched again).</param>
+    public RefreshRatesCommand(CurrencyService currencyService, Action onRefreshed, IPaletteTexts? texts = null, Action? onSucceeded = null)
     {
         _currencyService = currencyService;
         _onRefreshed = onRefreshed;
+        _onSucceeded = onSucceeded;
+        _texts = texts ?? ResourcePaletteTexts.Instance;
 
         this.Id = ExtensionIdentity.RefreshRatesCommandId;
         this.Name = Loc.Get("RefreshRates", "Refresh rates");
-        this.Icon = new IconInfo("\uE72C");
+        this.Icon = new IconInfo("");
     }
 
-    public override ICommandResult Invoke()
+    public override ICommandResult Invoke() =>
+        SafeInvoke.RunInBackground(RefreshAsync, _texts, "Refresh rates");
+
+    /// <summary>Refresh, redraw, then the failure text (null on success).</summary>
+    private async Task<string?> RefreshAsync()
     {
-        _ = Task.Run(async () =>
+        bool ok;
+        try
         {
-            try
-            {
-                await _currencyService.ForceRefreshAsync();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Rates refresh failed: {ex.Message}");
-            }
+            ok = await _currencyService.ForceRefreshAsync().ConfigureAwait(false) == SyncStatus.Ok;
+        }
+#pragma warning disable CA1031 // Reported as "Couldn't refresh rates"; the page still redraws (cache kept).
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Rates refresh failed: {ex.Message}");
+            ok = false;
+        }
 
+        try
+        {
+            if (ok) _onSucceeded?.Invoke();
             _onRefreshed();
-        });
+        }
+#pragma warning disable CA1031 // Redraw only: the refresh itself is done.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Redraw after refresh failed: {ex.Message}");
+        }
 
-        return CommandResult.KeepOpen();
+        return ok ? null : _texts.RefreshFailed;
     }
 }

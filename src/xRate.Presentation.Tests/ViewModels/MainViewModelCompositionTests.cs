@@ -56,6 +56,20 @@ public sealed class MainViewModelCompositionTests
     }
 
     [Fact]
+    public async Task Without_range_service_chart_and_favorites_share_one_comparison_session()
+    {
+        using var f = new MainViewModelFixture(composed: true);
+        // Écriture refusée : seule la valeur optimiste de la session partagée peut atteindre la liste.
+        f.Preferences.UpdateFailure = new IOException("locked");
+
+        await f.Vm.Chart!.ToggleCompareCommand.ExecuteAsync(null);
+
+        Assert.False(f.Preferences.Current.IsChartCompare);
+        Assert.True(f.Vm.Chart.IsCompare);
+        Assert.True(f.Vm.Favorites.IsCompareMode);
+    }
+
+    [Fact]
     public void Base_constructor_keeps_the_base_screen_only()
     {
         var board = new FakeBoardController(Default());

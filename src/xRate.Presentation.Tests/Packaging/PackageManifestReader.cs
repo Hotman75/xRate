@@ -12,6 +12,16 @@ internal static class PackageManifestReader
     private static readonly XNamespace Uap = "http://schemas.microsoft.com/appx/manifest/uap/windows10";
     private static readonly XNamespace Uap3 = "http://schemas.microsoft.com/appx/manifest/uap/windows10/3";
     private static readonly XNamespace Com = "http://schemas.microsoft.com/appx/manifest/com/windows10";
+    private static readonly XNamespace Desktop = "http://schemas.microsoft.com/appx/manifest/desktop/windows10";
+
+    /// <summary>Phase 11 : extensions <c>desktop:Extension</c> de catégorie <paramref name="category"/>.</summary>
+    public static IReadOnlyList<XElement> DesktopExtensions(string package, string category) =>
+        Root(package).Descendants(Desktop + "Extension")
+            .Where(e => (string?)e.Attribute("Category") == category).ToList();
+
+    /// <summary>Phase 11 : éléments <c>desktop:StartupTask</c> déclarés.</summary>
+    public static IReadOnlyList<XElement> StartupTasks(string package) =>
+        Root(package).Descendants(Desktop + "StartupTask").ToList();
 
 
     public static string ManifestPath(string package) => package == "app" ? RepoPaths.AppManifest : RepoPaths.ExtManifest;

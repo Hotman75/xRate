@@ -16,6 +16,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly IBoardController _board;
     private readonly SourceResultAnnouncer _resultAnnouncer;
     private readonly TimeProvider _time;
+    private readonly ChartCacheInvalidator? _chartCacheInvalidator;
     private DateTimeOffset? _lastRefreshAttempt;
     private bool _disposed;
 
@@ -70,14 +71,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         else
         {
             Source = new SourceCardViewModel(board, CopyFeedback, texts, services.Catalog);
-            Favorites = new FavoritesViewModel(board, CopyFeedback, announcer, texts, services.Preferences, dispatcher);
+            // Phase 11: Compare choices shared by the favorite dots and the chart.
+            var comparison = new ComparisonSession(services.Preferences, services.UpdatePreferences, dispatcher);
+            Favorites = new FavoritesViewModel(board, CopyFeedback, announcer, texts, services.Preferences, dispatcher, comparison);
             // Phase 7b: "Custom" range, statistics and CSV export when the free-range services are given.
             Chart = services is { HistoryRange: { } range, FileDialogs: { } dialogs }
                 ? new ChartViewModel(
                     board, services.History, services.Preferences, services.UpdatePreferences, dispatcher,
-                    range, dialogs, services.IsDemo, time, texts: texts)
+                    range, dialogs, services.IsDemo, time, texts: texts, announcer: announcer, comparison: comparison)
                 : new ChartViewModel(
-                    board, services.History, services.Preferences, services.UpdatePreferences, dispatcher, texts: texts);
+                    board, services.History, services.Preferences, services.UpdatePreferences, dispatcher, texts: texts, comparison: comparison);
+            // Phase 11 T22: series cache of the chart cleared at each rates refresh.
+            _chartCacheInvalidator = new ChartCacheInvalidator(rates, dispatcher, Chart);
             Picker = new CurrencyPickerSession(new CurrencyPickerViewModel(services.Catalog), board, announcer, texts);
             Settings = settings ?? new SettingsViewModel(services.Preferences, services.UpdatePreferences, dispatcher);
             DefaultPair = new DefaultPairViewModel(board, services.DefaultPairs, announcer, texts);
@@ -156,6 +161,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _resultAnnouncer.Dispose();
         Picker?.Dispose();
         DefaultPair?.Dispose();
+        _chartCacheInvalidator?.Dispose();
         Chart?.Dispose();
         Settings?.Dispose();
         Favorites.Dispose();

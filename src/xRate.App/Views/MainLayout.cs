@@ -34,7 +34,14 @@ internal static class MainLayout
     public const int MinVisibleRows = 2;
 
     /// <summary>Minimum height of an expanded chart card, gap above included (header + a readable plot).</summary>
-    public const double ExpandedChartMinHeight = 200;
+    /// <remarks>Phase 11: 200 → 252, the range selector has its own row under the header.</remarks>
+    public const double ExpandedChartMinHeight = 252;
+
+    /// <summary>
+    /// Phase 11: minimum height of an expanded chart card in Compare mode, gap above included (header, ranges, a readable
+    /// plot and one row of series chips).
+    /// </summary>
+    public const double CompareChartMinHeight = 330;
 
     /// <summary>
     /// Height of the main view (window minus the 40 px title bar) under which the chart shows its header only:
@@ -48,24 +55,27 @@ internal static class MainLayout
     /// <param name="chartVisible">Chart card shown (setting on and a selected currency).</param>
     /// <param name="chartExpanded">Chart expanded (remembered collapse state).</param>
     /// <param name="chartCompactHeight">Measured height of the chart card reduced to its header, gap above included.</param>
+    /// <param name="chartCompare">Phase 11: chart in Compare mode (minimum <see cref="CompareChartMinHeight"/>).</param>
     public static MainLayoutResult Compute(
         double viewHeight,
         double availableHeight,
         int favoriteCount,
         bool chartVisible,
         bool chartExpanded,
-        double chartCompactHeight)
+        double chartCompactHeight,
+        bool chartCompare = false)
     {
         double natural = NaturalFavoritesHeight(favoriteCount);
         double minimum = Math.Min(natural, SectionHeaderHeight + ListCardChrome + MinVisibleRows * RowHeight);
 
         // Header only in a short window, or when the favorites minimum would leave the expanded chart under
-        // ExpandedChartMinHeight: the plot is never squashed under 200 px.
-        bool tooShort = viewHeight < ShortViewHeight || availableHeight < minimum + ExpandedChartMinHeight;
+        // the expanded minimum (ExpandedChartMinHeight, CompareChartMinHeight in Compare mode): the plot is never squashed.
+        double chartMinimum = chartCompare ? CompareChartMinHeight : ExpandedChartMinHeight;
+        bool tooShort = viewHeight < ShortViewHeight || availableHeight < minimum + chartMinimum;
         bool headerOnly = chartVisible && chartExpanded && tooShort;
         bool chartFills = chartVisible && chartExpanded && !headerOnly;
 
-        double chartReserve = !chartVisible ? 0 : chartFills ? ExpandedChartMinHeight : Math.Max(0, chartCompactHeight);
+        double chartReserve = !chartVisible ? 0 : chartFills ? chartMinimum : Math.Max(0, chartCompactHeight);
         double room = Math.Max(0, availableHeight - chartReserve);
 
         double height = Math.Max(minimum, Math.Min(natural, room));

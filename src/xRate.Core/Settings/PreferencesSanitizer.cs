@@ -39,6 +39,30 @@ internal static class PreferencesSanitizer
         p.ClipboardHotkey.Modifiers &= allModifiers;
         if (p.ClipboardHotkey.Key is <= 0 or > 0xFF) p.ClipboardHotkey.Key = ClipboardHotkeyPreferences.DefaultKey;
 
+        // Phase 11 (after the favorites are normalized).
+        p.ComparedFavorites = SanitizeCompared(p.ComparedFavorites, p.Favorites);
+
         return p;
+    }
+
+    /// <summary>
+    /// Compared favorites: valid codes (upper case), present in <paramref name="favorites"/>, without duplicates,
+    /// at most <see cref="ComparisonSelection.MaxSeries"/>, order kept.
+    /// </summary>
+    internal static List<string> SanitizeCompared(List<string>? compared, List<string> favorites)
+    {
+        var cleaned = new List<string>(ComparisonSelection.MaxSeries);
+        if (compared is null) return cleaned;
+
+        foreach (var raw in compared)
+        {
+            var code = FavoritesManager.NormalizeCode(raw);
+            if (code is null
+                || !favorites.Contains(code, StringComparer.OrdinalIgnoreCase)
+                || cleaned.Contains(code, StringComparer.OrdinalIgnoreCase)) continue;
+            cleaned.Add(code);
+            if (cleaned.Count == ComparisonSelection.MaxSeries) break;
+        }
+        return cleaned;
     }
 }

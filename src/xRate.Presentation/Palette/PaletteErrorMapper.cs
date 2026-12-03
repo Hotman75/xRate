@@ -1,3 +1,4 @@
+using xRate.Core.Currencies;
 using xRate.Core.Parsing;
 
 namespace xRate.Presentation.Palette;
@@ -23,6 +24,13 @@ internal static class PaletteErrorMapper
     public static bool KeepsDetail(PaletteErrorKind error) =>
         error is PaletteErrorKind.UnknownCurrency or PaletteErrorKind.AmbiguousCurrency or PaletteErrorKind.MissingRate
         or PaletteErrorKind.MissingDatedRate;
+
+    /// <summary>
+    /// Currencies <paramref name="detail"/> may mean for an <see cref="PaletteErrorKind.AmbiguousCurrency"/> error
+    /// (phase 11, V11); empty for any other error.
+    /// </summary>
+    public static IReadOnlyList<CurrencyCode> Candidates(PaletteErrorKind error, string? detail) =>
+        error == PaletteErrorKind.AmbiguousCurrency ? PaletteAmbiguityCandidates.For(detail) : [];
 
     /// <summary>Error of a failed computation (<see cref="QueryEvaluationStatus.Success"/> excluded).</summary>
     public static PaletteErrorKind FromEvaluation(QueryEvaluationStatus status) => status switch

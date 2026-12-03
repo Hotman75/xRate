@@ -79,4 +79,60 @@
   <data name="PastDatesNotSupported" xml:space="preserve"><value>Aquí no se admiten fechas pasadas</value><comment>Favorites page: a query with a past date (e.g. 100 on 2024-03-01) is refused there</comment></data>
   <!-- Phase 8: package manifest (Package.appxmanifest, ms-resource:) -->
   <data name="Manifest_ExtDescription" xml:space="preserve"><value>Convierte monedas, metales y criptomonedas desde la Paleta de comandos de Windows, con tus favoritos de xRate.</value><comment>Package description (VisualElements/Description, at most 2048 characters). "Command Palette" = Windows feature name</comment></data>
+  <!-- Phase 11: top-level subtitles, settings, app absent, favorite refused, refresh, ambiguity -->
+  <data name="MainCommandSubtitle" xml:space="preserve"><value>Convierte monedas, metales y criptomonedas</value><comment>Subtitle of the top-level "xRate" command in the Command Palette</comment></data>
+  <data name="FavoritesCommandSubtitle" xml:space="preserve"><value>Convierte un importe a todos tus favoritos</value><comment>Subtitle of the top-level "xRate favorites" command in the Command Palette</comment></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>Configuración guardada</value><comment>Toast after the extension settings (default currencies) were saved</comment></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>No se pudo guardar la configuración</value><comment>Toast when the extension settings could not be saved</comment></data>
+  <data name="AppNotInstalled" xml:space="preserve"><value>xRate no está instalado. Abriendo Microsoft Store…</value><comment>Toast when the xRate app is not installed, shown just before its Microsoft Store page opens. Keep "xRate" and "Microsoft Store"</comment></data>
+  <data name="FavoriteIsSource" xml:space="preserve"><value>{0} es la moneda de origen de los favoritos</value><comment>Toast when adding a favorite is refused because it is the favorites source currency. {0} = currency code</comment></data>
+  <data name="FavoriteInvalidCode" xml:space="preserve"><value>“{0}” no es un código de moneda válido</value><comment>Toast when a currency code is refused as invalid. {0} = code as received</comment></data>
+  <data name="RefreshFailed" xml:space="preserve"><value>No se pudieron actualizar las tasas</value><comment>Toast when "Refresh rates" failed</comment></data>
+  <data name="DidYouMean" xml:space="preserve"><value>¿Quisiste decir {0}?</value><comment>Subtitle of the error shown for an ambiguous currency word (e.g. "peso"). {0} = currency codes, already joined (e.g. MXN, ARS, CLP)</comment></data>
+  <data name="CommandFailed" xml:space="preserve"><value>Algo salió mal. Inténtalo de nuevo.</value><comment>Toast when a palette command failed unexpectedly</comment></data>
+  <!-- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees -->
+  <data name="TagWeekChange" xml:space="preserve"><value>{0} % 7 d</value></data>
+  <data name="ChangePercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="History" xml:space="preserve"><value>Historial</value></data>
+  <data name="RangeWeek" xml:space="preserve"><value>1 semana</value></data>
+  <data name="RangeMonth" xml:space="preserve"><value>1 mes</value></data>
+  <data name="RangeThreeMonths" xml:space="preserve"><value>3 meses</value></data>
+  <data name="RangeYear" xml:space="preserve"><value>1 año</value></data>
+  <data name="RangeFiveYears" xml:space="preserve"><value>5 años</value></data>
+  <data name="RangeMax" xml:space="preserve"><value>Máximo</value></data>
+  <data name="RangeSince" xml:space="preserve"><value>Desde el {0}</value></data>
+  <data name="HistoryStats" xml:space="preserve"><value>Mín {0} · Máx {1} · Prom {2}</value></data>
+  <data name="CopyAsCsv" xml:space="preserve"><value>Copiar como CSV</value></data>
+  <data name="HistoryLoading" xml:space="preserve"><value>Cargando historial…</value></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>Historial no disponible</value></data>
+  <data name="LoadingRates" xml:space="preserve"><value>Cargando tasas…</value></data>
+  <data name="SwapCurrencies" xml:space="preserve"><value>Intercambiar monedas</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="RecentConversions" xml:space="preserve"><value>Conversiones recientes</value></data>
+  <data name="NoConversionsYet" xml:space="preserve"><value>Aún no hay conversiones</value></data>
+  <data name="RateAlerts" xml:space="preserve"><value>Alertas de tasa</value></data>
+  <data name="NoAlerts" xml:space="preserve"><value>Aún no hay alertas</value></data>
+  <data name="AlertAbove" xml:space="preserve"><value>{0} por encima de {1}</value></data>
+  <data name="AlertBelow" xml:space="preserve"><value>{0} por debajo de {1}</value></data>
+  <data name="AlertActive" xml:space="preserve"><value>activa</value></data>
+  <data name="AlertOff" xml:space="preserve"><value>desactivada</value></data>
+  <data name="AlertReachedOn" xml:space="preserve"><value>alcanzada el {0}</value></data>
+  <data name="AlertCurrentRate" xml:space="preserve"><value>Tasa actual: {0}</value></data>
+  <data name="CreateAlertInXRate" xml:space="preserve"><value>Crear una alerta en xRate</value></data>
+  <data name="ConvertClipboard" xml:space="preserve"><value>Convertir el portapapeles</value></data>
+  <data name="NothingToConvert" xml:space="preserve"><value>Nada que convertir</value></data>
+  <data name="ClipboardNoAmount" xml:space="preserve"><value>El portapapeles no contiene ningún importe.</value></data>
+  <data name="Fees" xml:space="preserve"><value>Comisiones</value></data>
+  <data name="FeePreset" xml:space="preserve"><value>Valor predefinido</value></data>
+  <data name="FeePresetNone" xml:space="preserve"><value>Ninguna</value></data>
+  <data name="FeePresetBank" xml:space="preserve"><value>Banco</value></data>
+  <data name="FeePresetCustom" xml:space="preserve"><value>Personalizada</value></data>
+  <data name="FeePresetOption" xml:space="preserve"><value>{0} ({1} %)</value></data>
+  <data name="FeeCustomPercent" xml:space="preserve"><value>Comisión personalizada (%)</value></data>
+  <data name="SaveFee" xml:space="preserve"><value>Guardar comisión</value></data>
+  <data name="FeeSaved" xml:space="preserve"><value>Comisión guardada</value></data>
+  <data name="FeeSaveFailed" xml:space="preserve"><value>No se pudo guardar la comisión</value></data>
+  <data name="FeeInvalid" xml:space="preserve"><value>Introduce una comisión entre {0} % y {1} %</value></data>
+  <data name="FeeUnavailable" xml:space="preserve"><value>Comisiones no disponibles: abre primero xRate</value></data>
 </root>

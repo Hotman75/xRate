@@ -71,17 +71,30 @@ public class SettingsService
         return CurrencyService.IsValidCurrencyCode(normalized) ? normalized! : fallback;
     }
 
-    public async Task SaveSettingsAsync(UserSettings settings)
+    /// <summary>
+    /// Écrit settings.json (format v1 à deux champs, inchangé) via <see cref="AtomicFile"/>, en créant le dossier
+    /// parent s'il manque. Le cache de <see cref="GetSettings"/> prend les valeurs soumises quoi qu'il arrive (v1.1).
+    /// Renvoie true seulement si le fichier a bien été remplacé ; une erreur est journalisée, jamais levée.
+    /// </summary>
+    public async Task<bool> SaveSettingsAsync(UserSettings settings)
     {
         try
         {
             _currentSettings = settings;
             var json = JsonSerializer.Serialize(_currentSettings, SettingsJsonContext.Default.UserSettings);
-            await AtomicFile.WriteAllTextAsync(_settingsFilePath, json).ConfigureAwait(false);
+
+            string? directory = Path.GetDirectoryName(Path.GetFullPath(_settingsFilePath));
+            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+
+            if (await AtomicFile.WriteAllTextAsync(_settingsFilePath, json).ConfigureAwait(false) is not null) return true;
+
+            System.Diagnostics.Debug.WriteLine($"Error saving settings: unable to replace '{_settingsFilePath}'.");
+            return false;
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error saving settings: {ex.Message}");
+            return false;
         }
     }
 }

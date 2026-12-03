@@ -12,11 +12,13 @@ namespace xRate.Core.Rates;
 /// <see cref="PrimaryRetryDelay"/> (15 min), or earlier if the fallback fails too.</item>
 /// <item>Only latest rates fail over: series and catalog always come from the primary, and their
 /// outages never mark it down (fawazahmed0 provides neither).</item>
+/// <item>Grouped series (<see cref="IMultiSeriesProvider"/>) are relayed to the primary when it implements them and
+/// is up; a grouped failure returns null (the caller falls back to one request per pair) and never marks it down.</item>
 /// <item>The effective source is in <see cref="RateSnapshot.Source"/> and <see cref="Name"/> (last success).</item>
 /// </list>
 /// Thread-safe. Never throws, except <see cref="OperationCanceledException"/> when <c>ct</c> is cancelled.
 /// </summary>
-public sealed class FailoverRateProvider : IDetailedRateProvider
+public sealed class FailoverRateProvider : IDetailedRateProvider, IMultiSeriesProvider
 {
     /// <summary>Delay before trying the primary source again after an outage.</summary>
     public static readonly TimeSpan PrimaryRetryDelay = TimeSpan.FromMinutes(15);
@@ -82,6 +84,29 @@ public sealed class FailoverRateProvider : IDetailedRateProvider
     /// </summary>
     internal Task<ProviderResult<RateSeries>> TryGetSeriesAsync(CurrencyCode @base, CurrencyCode quote, DateOnly from, DateOnly to, SeriesGrouping grouping, CancellationToken ct) =>
         _primary.TryGetSeriesAsync(@base, quote, from, to, grouping, ct);
+
+    /// <summary>
+    /// Grouped series from the primary only, and only while it is up and implements <see cref="IMultiSeriesProvider"/>;
+    /// null otherwise or on failure (never marks it down: the caller falls back to one request per pair).
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, RateSeries>?> GetMultiSeriesAsync(
+        CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, DateOnly from, DateOnly to, SeriesGrouping grouping, CancellationToken ct)
+    {
+        if (IsPrimaryDown || _primary is not IMultiSeriesProvider multi) return null;
+        try
+        {
+            return await multi.GetMultiSeriesAsync(@base, quotes, from, to, grouping, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failover: grouped series {@base} failed: {ex.Message}");
+            return null;
+        }
+    }
 
     /// <summary>Catalog from the primary only, never marking it down (the fallback has no usable catalog).</summary>
     internal Task<ProviderResult<IReadOnlyList<CurrencyInfo>>> TryGetCurrenciesAsync(CancellationToken ct) =>

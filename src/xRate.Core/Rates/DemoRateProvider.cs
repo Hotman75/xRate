@@ -1,5 +1,6 @@
 using xRate.Core.Currencies;
 using xRate.Core.History;
+using xRate.Core.Parsing;
 
 namespace xRate.Core.Rates;
 
@@ -7,7 +8,9 @@ namespace xRate.Core.Rates;
 /// Frozen, realistic rates and series for the demo mode (reproducible Store screenshots), consistent with
 /// the mockups (docs/maquettes): 29/11/2026, 1 EUR = 1.0969 USD / 0.8350 GBP / 164.2496 JPY / 0.9300 CHF,
 /// 7-day changes +0.4 % / -0.2 % / +0.6 % / -0.1 %, gold +1.8 %. Never touches the network.
-/// Series are deterministic: the same request always returns the same points.
+/// Series are deterministic: the same request always returns the same points, daily (3M, 1Y…) or monthly back to
+/// <c>QueryDateParser.MinDate</c> (Max). No grouped request (<see cref="IMultiSeriesProvider"/>): the demo exercises the
+/// one-request-per-pair fallback of <see cref="HistoryService"/>.
 /// A <c>CurrencyService</c> built on it keeps its rates in memory only and never writes the cache file,
 /// so the demo cannot overwrite the shared rates_all.json with frozen rates.
 /// </summary>
@@ -24,6 +27,12 @@ public sealed class DemoRateProvider : IRateProvider
 
     /// <summary>Clock frozen at <see cref="NowUtc"/>, to pass to the services in demo mode.</summary>
     public static TimeProvider Clock { get; } = new FixedTimeProvider(new DateTimeOffset(NowUtc));
+
+    /// <summary>
+    /// Days back after which the generated trend and drift stop (5 years and a margin): the 3M, 1Y and 5Y series are
+    /// unchanged, the monthly series back to 1999 (Max) stay plausible.
+    /// </summary>
+    internal const int LongHorizonDays = 5 * 366 + 7;
 
     // 1 EUR = Rate × code; Change7d in percent over the 7 days ending on RatesDate.
     private static readonly DemoCurrency[] Table =
@@ -93,6 +102,7 @@ public sealed class DemoRateProvider : IRateProvider
             return Task.FromResult<RateSeries?>(null);
 
         if (to > RatesDate) to = RatesDate;
+        if (from < QueryDateParser.MinDate) from = QueryDateParser.MinDate; // first rates of the sources (Max range)
         if (from > to) return Task.FromResult<RateSeries?>(null);
 
         var points = new List<RatePoint>();
@@ -150,7 +160,10 @@ public sealed class DemoRateProvider : IRateProvider
             double vol = Kind == CurrencyKind.Crypto ? 0.012 : Kind == CurrencyKind.Metal ? 0.004 : 0.0012;
 
             // Linear over the week, then a damped continuation of the trend.
-            double trend = k <= 7 ? Rate + slope * k : weekStart + slope * 0.2 * (k - 7);
+            // Beyond LongHorizonDays (Max range, phase 11) the trend and the drift stop: older dates keep the cycles
+            // around the level reached, instead of drifting to the floor. Unchanged up to 5 years (screenshots).
+            int kTrend = Math.Min(k, LongHorizonDays);
+            double trend = k <= 7 ? Rate + slope * k : weekStart + slope * 0.2 * (kTrend - 7);
 
             // Wiggles that vanish at k = 0 and k = 7 (keep the 7-day change exact).
             double wiggle = Rate * vol * (0.55 * s1 * Math.Sin(Math.PI * k / 7) + 0.35 * s2 * Math.Sin(3 * Math.PI * k / 7));
@@ -163,7 +176,7 @@ public sealed class DemoRateProvider : IRateProvider
                 double phase = (seed & 0xFF) / 255.0 * 2 * Math.PI;
                 far = Rate * vol * 4 * (Math.Sin(2 * Math.PI * d / 97 + phase) - Math.Sin(phase))
                     + Rate * vol * 10 * (Math.Sin(2 * Math.PI * d / 730 + phase) - Math.Sin(phase))
-                    + Rate * (s1 * 0.02) * d / 365;
+                    + Rate * (s1 * 0.02) * Math.Min(d, LongHorizonDays - 7) / 365;
             }
 
             return Math.Max(trend + wiggle + far, Rate * 0.05);

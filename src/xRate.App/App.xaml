@@ -12,6 +12,8 @@
                 <ResourceDictionary Source="ms-appx:///Themes/Tokens.xaml" />
                 <ResourceDictionary Source="ms-appx:///Themes/Typography.xaml" />
                 <ResourceDictionary Source="ms-appx:///Themes/Controls.xaml" />
+                <!-- Phase 11: chart card commands (Compare toggle, Reset zoom, add chip) -->
+                <ResourceDictionary Source="ms-appx:///Themes/ChartControls.xaml" />
                 <!-- Brand accent last (overrides SystemAccentColor*); AppearanceService removes it when the Windows accent is chosen -->
                 <ResourceDictionary Source="ms-appx:///Themes/BrandAccent.xaml" />
                 <!-- Other merged dictionaries here -->

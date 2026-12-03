@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using xRate.Core.History;
 
 namespace xRate.Core.Settings;
@@ -34,8 +35,12 @@ public sealed class AppPreferences
     /// <summary>History chart card expanded (true) or collapsed.</summary>
     public bool IsChartExpanded { get; set; } = true;
 
+    /// <summary>Range of the history chart; an unknown name reads as <see cref="HistoryRange.Month"/> (phase 11).</summary>
+    [JsonConverter(typeof(HistoryRangeJsonConverter))]
     public HistoryRange ChartRange { get; set; } = HistoryRange.Month;
 
+    /// <summary>Theme; an unknown name reads as <see cref="AppTheme.System"/> (phase 11).</summary>
+    [JsonConverter(typeof(AppThemeJsonConverter))]
     public AppTheme Theme { get; set; } = AppTheme.System;
 
     /// <summary>Use the Windows accent color instead of the brand blue.</summary>
@@ -72,4 +77,16 @@ public sealed class AppPreferences
 
     /// <summary>"Keep conversion history".</summary>
     public bool KeepConversionHistory { get; set; } = true;
+
+    // ---------- Phase 11 (schema 2 unchanged: missing fields keep these defaults) ----------
+
+    /// <summary>History chart in Compare mode (series normalized in %).</summary>
+    public bool IsChartCompare { get; set; }
+
+    /// <summary>
+    /// Favorites compared with the selected one, in order (codes of <see cref="Favorites"/>, no duplicates, at most
+    /// <see cref="ComparisonSelection.MaxSeries"/>; sanitized on load). The series shown are resolved by
+    /// <see cref="ComparisonSelection.Resolve"/>.
+    /// </summary>
+    public List<string> ComparedFavorites { get; set; } = [];
 }

@@ -27,6 +27,7 @@
     @{ Do = 'assert-exists'; Id = 'ShowSparklinesToggle'; Timeout = 5 }
     @{ Do = 'assert-toggle'; Id = 'ShowSparklinesToggle'; State = 'On' }
     @{ Do = 'assert-toggle'; Id = 'ShowHistoryChartToggle'; State = 'On' }
+    @{ Do = 'assert-absent'; Id = 'StartWithWindowsToggle'; Timeout = 3; Note = 'phase 11 : demarrage avec Windows masque en demo (sans identite de paquet)' }
     @{ Do = 'toggle'; Id = 'ShowSparklinesToggle'; State = 'Off' }
     @{ Do = 'assert-toggle'; Id = 'ShowSparklinesToggle'; State = 'Off' }
     @{ Do = 'assert-absent'; Id = 'Sparkline'; Within = 'FavoriteRow_USD'; Raw = $true; Timeout = 5; Note = 'C2 : mini-courbe USD masquee' }

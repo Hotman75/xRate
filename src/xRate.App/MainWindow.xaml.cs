@@ -180,7 +180,13 @@ public sealed partial class MainWindow : Window
 
     private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
     {
-        if (_isClosed || args.WindowActivationState == WindowActivationState.Deactivated) return;
+        if (_isClosed) return;
+        // Inactive window: dimmed wordmark (phase 11, T28).
+        var deactivated = args.WindowActivationState == WindowActivationState.Deactivated;
+        AppTitleText.Style = deactivated
+            ? (Style)RootGrid.Resources["BrandWordmarkInactiveStyle"]
+            : (Style)Application.Current.Resources["BrandWordmarkStyle"];
+        if (deactivated) return;
         // Re-reads settings.json (the extension may have rewritten it), refreshes if stale; never throws.
         _ = _viewModel.OnActivatedAsync();
     }

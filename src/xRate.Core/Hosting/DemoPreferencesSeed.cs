@@ -31,7 +31,7 @@ public static class DemoPreferencesSeed
 
     /// <summary>
     /// Phase 9: same seed with the values of a demo <paramref name="profile"/> (source, amount, favorites, selected
-    /// favorite, chart range), already validated by <see cref="DemoProfile.Create"/>. Null = the fixed seed above,
+    /// favorite, chart range, phase 11 compared favorites), already validated by <see cref="DemoProfile.Create"/>. Null = the fixed seed above,
     /// strictly identical to <see cref="Create(bool)"/>.
     /// </summary>
     public static AppPreferences Create(bool onboardingCompleted, DemoProfile? profile) => new()
@@ -45,6 +45,8 @@ public static class DemoPreferencesSeed
         ShowHistoryChart = true,
         IsChartExpanded = true,
         ChartRange = profile?.ChartRange ?? HistoryRange.Month,
+        IsChartCompare = profile?.IsChartCompare ?? false,
+        ComparedFavorites = profile is null ? [] : [.. profile.ComparedFavorites],
         Theme = AppTheme.System,
         UseWindowsAccent = false,
         MainPlacement = null,

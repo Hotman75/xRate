@@ -39,16 +39,20 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Same, with <see cref="ShowSparklines"/> following <see cref="AppPreferences.ShowSparklines"/>
     /// (<see cref="IPreferencesService.Changed"/>, brought back to the UI thread by <paramref name="dispatcher"/>).
+    /// Phase 11: Compare dots of the rows (<see cref="IsCompareMode"/>).
     /// </summary>
+    /// <param name="comparison">Compare choices shared with the chart; null: read-only session (dots shown, disabled).</param>
     public FavoritesViewModel(
         IBoardController board, CopyFeedbackViewModel copy, IAnnouncer announcer, IAppTexts texts,
-        IPreferencesService preferences, IUiDispatcher dispatcher)
+        IPreferencesService preferences, IUiDispatcher dispatcher, ComparisonSession? comparison = null)
         : this(board, copy, announcer, texts)
     {
         _preferences = preferences ?? throw new ArgumentNullException(nameof(preferences));
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+        _comparison = comparison ?? new ComparisonSession(preferences, null);
         ShowSparklines = preferences.Current.ShowSparklines;
         _preferences.Changed += OnPreferencesChanged;
+        _comparison.Changed += OnComparisonChanged;
     }
 
     /// <summary>Raised when an edit ends (validated or cancelled): the view gives focus back to the row.</summary>
@@ -131,6 +135,7 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
             if (isSelected) selected = row;
         }
         SelectedRow = selected;
+        RefreshCompare();
     }
 
     private void SyncRows(List<FavoriteRowViewModel> ordered)
@@ -165,6 +170,7 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     {
         if (_disposed || _preferences is null) return;
         ShowSparklines = _preferences.Current.ShowSparklines;
+        RefreshCompare();
     }
 
     /// <summary>Stops following the preferences.</summary>
@@ -173,6 +179,7 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
         if (_disposed) return;
         _disposed = true;
         if (_preferences is not null) _preferences.Changed -= OnPreferencesChanged;
+        if (_comparison is not null) _comparison.Changed -= OnComparisonChanged;
     }
 
     // Management (Remove, Move up / down): FavoritesViewModel.Management.cs.

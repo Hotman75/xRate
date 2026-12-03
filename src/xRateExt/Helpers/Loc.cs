@@ -1,14 +1,12 @@
 using System;
-using System.IO;
 using Microsoft.Windows.ApplicationModel.Resources;
-using xRate.Core.Helpers;
 
 namespace xRateExt.Helpers;
 
 /// <summary>
 /// Localized strings of the extension (MRT Core, <c>Strings/&lt;lang&gt;/Resources.resw</c>), ported from
-/// prototypes/LocProto without its debug suffixes. Language: Windows display language; Debug builds only also read
-/// <c>lang-override.txt</c> in the shared folder (one BCP-47 tag, test aid kept from the prototype, never in Release).
+/// prototypes/LocProto without its debug suffixes. Language: <see cref="ExtensionLanguage.Tag"/> (language chosen in the
+/// app, phase 11 V10; Debug builds: <c>lang-override.txt</c> first), otherwise the Windows display language.
 /// Lookup failures (missing key, no resources.pri outside a package) return the fallback, never throw.
 /// </summary>
 internal static class Loc
@@ -36,7 +34,7 @@ internal static class Loc
 
     private static Func<string, string?> Create()
     {
-        string? language = ReadOverride();
+        string? language = ExtensionLanguage.Tag;
         if (string.IsNullOrEmpty(language))
         {
             var loader = new ResourceLoader();
@@ -48,24 +46,5 @@ internal static class Loc
         context.QualifierValues["Language"] = language;
         var map = manager.MainResourceMap.GetSubtree("Resources");
         return key => map.TryGetValue(key, context)?.ValueAsString;
-    }
-
-    private static string? ReadOverride()
-    {
-#if DEBUG
-        try
-        {
-            string path = Path.Combine(PathHelper.GetAppDataFolder(), "lang-override.txt");
-            return File.Exists(path) ? File.ReadAllText(path).Trim() : null;
-        }
-#pragma warning disable CA1031 // Unreadable override: Windows language.
-        catch (Exception)
-#pragma warning restore CA1031
-        {
-            return null;
-        }
-#else
-        return null;
-#endif
     }
 }

@@ -33,6 +33,16 @@
         <Setter Property="FontSize" Value="12" />
     </Style>
 
+    <!-- Phase 11 (A1) : marque « xRate » en Ubuntu Medium 14 px (barre de titre, accueil). Même URI que UbuntuMedium (App.xaml). -->
+    <FontFamily x:Key="BrandFontFamily">ms-appx:///Assets/Fonts/Ubuntu-Medium.ttf#Ubuntu</FontFamily>
+
+    <Style x:Key="BrandWordmarkStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
+        <Setter Property="FontFamily" Value="{StaticResource BrandFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    </Style>
+
     <!-- Carte source : code et nom de la devise (.picker .code 15/600, .name 13) -->
     <Style x:Key="SourceCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="15" />

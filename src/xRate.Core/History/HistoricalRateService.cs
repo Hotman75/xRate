@@ -118,7 +118,7 @@ public sealed class HistoricalRateService : IHistoricalRates
     private bool IsValidRequest(CurrencyCode @base, CurrencyCode quote, DateOnly date) =>
         !@base.IsEmpty && !quote.IsEmpty && date >= QueryDateParser.MinDate && date <= Today();
 
-    private DateOnly Today() => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+    private DateOnly Today() => HistoryCalendar.Today(_time);
 
     private static string Key(CurrencyCode @base, CurrencyCode quote, DateOnly date) =>
         $"{@base.Value}|{quote.Value}|{date.DayNumber}";

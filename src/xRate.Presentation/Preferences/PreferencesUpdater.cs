@@ -11,6 +11,8 @@ namespace xRate.Presentation.Preferences;
 /// Écriture externe pendant une écriture regroupée en attente : <b>fusion</b>. Les modifications en file sont des
 /// mutations (deltas), jamais un instantané ; rejouées sur l'état relu au moment d'écrire, elles s'ajoutent à la
 /// modification externe au lieu de l'écraser (ex. favorite ajoutée par l'extension + texte saisi dans l'app).
+/// Revue phase 11 : le cycle relecture → mutations → écriture est tenu sous le verrou inter-process du fichier
+/// (<see cref="IPreferencesService.AcquireEditLockAsync"/>), partagé avec les éditeurs ciblés de l'extension.
 /// Thread-safe.
 /// </summary>
 public sealed class PreferencesUpdater : IAsyncDisposable
@@ -147,6 +149,10 @@ public sealed class PreferencesUpdater : IAsyncDisposable
         await _writeLock.WaitAsync().ConfigureAwait(false);
         try
         {
+            // Revue phase 11 : verrou inter-process de preferences.json (partagé avec l'extension) autour de la
+            // relecture, des mutations et de l'écriture. Non obtenu à temps (null) : on écrit quand même.
+            using IDisposable? crossProcess = await _preferences.AcquireEditLockAsync().ConfigureAwait(false);
+
             // ReadLatest et non Current : Current ne revérifie le fichier qu'une fois par seconde et pourrait rendre
             // un état antérieur à une écriture de l'extension, que cette sauvegarde écraserait.
             var fresh = PreferencesCopier.Copy(_preferences.ReadLatest());

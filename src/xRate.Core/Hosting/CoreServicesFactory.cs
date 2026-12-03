@@ -61,14 +61,18 @@ public static class CoreServicesFactory
         var rates = new CurrencyService(paths.RatesCache, provider, online, time);
         var history = new HistoryService(provider, new HistoryStore(paths.HistoryDirectory), time);
         //    Phase 9, demo --samples: sample alerts in memory (no alerts.json read or written).
-        IAlertStore alerts = samples ? new DemoAlertStore(DemoSampleData.CreateAlerts(profile!)) : new AlertStore(paths.Alerts);
+        //    Phase 11 review: the extension (BackUpCorruptPreferences false) never moves alerts.json to alerts.json.bak.
+        IAlertStore alerts = samples
+            ? new DemoAlertStore(DemoSampleData.CreateAlerts(profile!))
+            : new AlertStore(paths.Alerts, backUpCorruptFile: options.BackUpCorruptPreferences);
         var alertChecker = new AlertChecker(alerts, (b, q, ct) => FetchRatesAsync(provider, b, q, ct), time);
 
         // 3. Preferences last: first read (migration from settings.json v1) with the catalog wired.
         //    Demo: deterministic seed kept in memory (no preferences.json read or written).
         IPreferencesService preferences = demo
             ? new InMemoryPreferencesService(DemoPreferencesSeed.Create(onboardingCompleted: !options.DemoShowsWelcome, profile))
-            : new PreferencesService(paths.Preferences, paths.LegacySettings, time);
+            : new PreferencesService(paths.Preferences, paths.LegacySettings, time,
+                backUpCorruptFile: options.BackUpCorruptPreferences);
         _ = preferences.Current;
         // Phase 7: writes by the other process (app <-> Command Palette extension) are reloaded at once and raise
         // Changed. Never creates the file nor its folder (no watching when the folder is missing).
@@ -99,10 +103,23 @@ public static class CoreServicesFactory
             : new ConversionHistoryStore(ConversionsPath(paths), () => preferences.Current.KeepConversionHistory);
         ISettingsBackup backup = new SettingsBackup();
 
+        // 7. Lot E (PHASE11-EXT): targeted fee edit of preferences.json (never creates it) and conversion history and alerts re-read
+        //    on each call (never written). Demo: nothing read from nor written to the user's files.
+        ISharedFeeEditor sharedFees = demo ? UnavailableSharedFeeEditor.Instance : new SharedFeeEditor(paths.Preferences);
+        IConversionHistoryReader conversionHistoryReader = demo
+            ? new SnapshotConversionHistoryReader(conversionHistory)
+            : new ConversionHistoryReader(ConversionsPath(paths));
+        IAlertListReader alertsReader = samples ? new SnapshotAlertListReader(alerts) : new AlertListReader(paths.Alerts);
+
         return new CoreServices(
             rates, catalog, preferences, history, alerts, alertChecker,
             alertManager, cacheAlertChecker, widgetComposer, sharedFavorites, time, demo,
-            historicalRates, historyRange, conversionHistory, backup);
+            historicalRates, historyRange, conversionHistory, backup)
+        {
+            SharedFees = sharedFees,
+            ConversionHistoryReader = conversionHistoryReader,
+            AlertsReader = alertsReader,
+        };
     }
 
     private static bool AlwaysOnline() => true;

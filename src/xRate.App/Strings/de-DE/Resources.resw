@@ -59,10 +59,14 @@
   <data name="RangeShortLabel_Month" xml:space="preserve"><value>1M</value></data>
   <data name="RangeShortLabel_Year" xml:space="preserve"><value>1J</value></data>
   <data name="RangeShortLabel_FiveYears" xml:space="preserve"><value>5J</value></data>
+  <data name="RangeShortLabel_ThreeMonths" xml:space="preserve"><value>3M</value></data>
+  <data name="RangeShortLabel_Max" xml:space="preserve"><value>Max</value></data>
   <data name="RangeAccessibleName_Week" xml:space="preserve"><value>1 Woche</value></data>
   <data name="RangeAccessibleName_Month" xml:space="preserve"><value>1 Monat</value></data>
   <data name="RangeAccessibleName_Year" xml:space="preserve"><value>1 Jahr</value></data>
   <data name="RangeAccessibleName_FiveYears" xml:space="preserve"><value>5 Jahre</value></data>
+  <data name="RangeAccessibleName_ThreeMonths" xml:space="preserve"><value>3 Monate</value></data>
+  <data name="RangeAccessibleName_Max" xml:space="preserve"><value>Maximum</value></data>
   <data name="ShowChart" xml:space="preserve"><value>Diagramm anzeigen</value></data>
   <data name="HideChart" xml:space="preserve"><value>Diagramm ausblenden</value></data>
   <data name="HistoryUnavailable" xml:space="preserve"><value>Verlauf nicht verfügbar</value></data>
@@ -75,6 +79,16 @@
   <data name="ChartAverage" xml:space="preserve"><value>Ø</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>CSV exportieren</value></data>
   <data name="Saved" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="ChartResetZoom" xml:space="preserve"><value>Zoom zurücksetzen</value></data>
+  <data name="ChartZoomShowing" xml:space="preserve"><value>Anzeige: {0} bis {1}</value></data>
+  <data name="ChartZoomReset" xml:space="preserve"><value>Zoom zurückgesetzt</value></data>
+  <data name="ChartCompare" xml:space="preserve"><value>Vergleichen</value></data>
+  <data name="AddToComparison" xml:space="preserve"><value>Zum Vergleich hinzufügen</value></data>
+  <data name="RemoveFromComparison" xml:space="preserve"><value>Aus dem Vergleich entfernen</value></data>
+  <data name="CompareLimitReached" xml:space="preserve"><value>Bis zu {0} Währungen</value></data>
+  <data name="CompareSeriesFrom" xml:space="preserve"><value>ab {0}</value></data>
+  <data name="CompareSeriesUnavailable" xml:space="preserve"><value>nicht verfügbar</value></data>
+  <data name="CompareToggleName" xml:space="preserve"><value>{0} vergleichen</value></data>
   <data name="CompactMode" xml:space="preserve"><value>Kompaktmodus</value></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>Im Vordergrund halten</value></data>
   <data name="CompactUnpin" xml:space="preserve"><value>Lösen</value></data>
@@ -114,6 +128,11 @@
   <data name="BackupExportFailed" xml:space="preserve"><value>Die Einstellungen konnten nicht exportiert werden.</value></data>
   <data name="LanguageSystemDefault" xml:space="preserve"><value>Systemstandard</value></data>
   <data name="LanguageRestartRequired" xml:space="preserve"><value>Starten Sie xRate neu, um die Sprache zu übernehmen.</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Mit Windows starten</value></data>
+  <data name="StartupDisabledByUser" xml:space="preserve"><value>In den Windows-Einstellungen deaktiviert</value></data>
+  <data name="StartupManagedByPolicy" xml:space="preserve"><value>Von Ihrer Organisation verwaltet</value></data>
+  <data name="OpenWindowsSettings" xml:space="preserve"><value>Windows-Einstellungen öffnen</value></data>
+  <data name="StartupStayInTrayHint" xml:space="preserve"><value>Aktivieren Sie „xRate im Infobereich behalten“, um im Hintergrund zu starten.</value></data>
   <data name="AlertEditorTitle" xml:space="preserve"><value>Kursalarm für {0} zu {1}</value></data>
   <data name="AlertSummaryAbove" xml:space="preserve"><value>{0} über {1}</value></data>
   <data name="AlertSummaryBelow" xml:space="preserve"><value>{0} unter {1}</value></data>
@@ -200,6 +219,10 @@
   <data name="RangeSelector_Year.Content" xml:space="preserve"><value>1J</value></data>
   <data name="RangeSelector_FiveYears.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>5 Jahre</value></data>
   <data name="RangeSelector_FiveYears.Content" xml:space="preserve"><value>5J</value></data>
+  <data name="RangeSelector_ThreeMonths.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>3 Monate</value></data>
+  <data name="RangeSelector_ThreeMonths.Content" xml:space="preserve"><value>3M</value></data>
+  <data name="RangeSelector_Max.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Maximum</value></data>
+  <data name="RangeSelector_Max.Content" xml:space="preserve"><value>Max</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kompaktmodus</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Kompaktmodus</value></data>
   <data name="AlertEditor_DirectionSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Richtung des Kursalarms</value></data>

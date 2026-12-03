@@ -133,4 +133,24 @@ public sealed class CoreServices
 
     /// <summary>Settings export / import (xrate-backup.json).</summary>
     public ISettingsBackup Backup { get; }
+
+    // ---------- Lot E (docs/v2/PHASE11-EXT.md) ----------
+
+    /// <summary>
+    /// Targeted edit of the fee in preferences.json (Command Palette extension, E9): never creates the file, keeps every
+    /// other field. Demo mode: always <see cref="SharedFeeEditResult.Unavailable"/>, nothing written.
+    /// </summary>
+    public ISharedFeeEditor SharedFees { get; internal init; } = UnavailableSharedFeeEditor.Instance;
+
+    /// <summary>
+    /// Conversion history read again on each call (Command Palette extension, E3): conversions.json, never written;
+    /// demo mode: the in-memory entries of <see cref="ConversionHistory"/>.
+    /// </summary>
+    public IConversionHistoryReader ConversionHistoryReader { get; internal init; } = EmptyConversionHistoryReader.Instance;
+
+    /// <summary>
+    /// Rate alerts read again on each call (Command Palette extension, E7): alerts.json, never written nor moved aside;
+    /// demo <c>--samples</c>: the in-memory alerts of <see cref="Alerts"/>.
+    /// </summary>
+    public IAlertListReader AlertsReader { get; internal init; } = EmptyAlertListReader.Instance;
 }

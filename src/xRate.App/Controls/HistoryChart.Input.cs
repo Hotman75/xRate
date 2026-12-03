@@ -24,11 +24,13 @@ public sealed partial class HistoryChart
     {
         if (e.Pointer.PointerDeviceType != PointerDeviceType.Mouse && Plot.CapturePointer(e.Pointer))
             _capturedPointerId = e.Pointer.PointerId;
+        else SelectionPressed(e); // phase 11: left mouse press arms the zoom band (nothing changes under 6 px)
         RequestHoverAt(e);
     }
 
     private void Plot_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
+        if (SelectionMoved(e)) return;
         // Touch / pen read only while pressed (dragging); the mouse reads on hover.
         if (e.Pointer.PointerDeviceType != PointerDeviceType.Mouse && _capturedPointerId != e.Pointer.PointerId) return;
         RequestHoverAt(e);
@@ -36,17 +38,20 @@ public sealed partial class HistoryChart
 
     private void Plot_PointerReleased(object sender, PointerRoutedEventArgs e)
     {
+        if (SelectionReleased(e)) return;
         if (_capturedPointerId == e.Pointer.PointerId) Plot.ReleasePointerCapture(e.Pointer);
     }
 
     private void Plot_PointerExited(object sender, PointerRoutedEventArgs e)
     {
         if (_capturedPointerId == e.Pointer.PointerId) return; // dragging outside keeps the reading
+        if (!Selector.Exit(e)) return; // captured band: the drag goes on outside
         ClearReading();
     }
 
     private void Plot_PointerEnded(object sender, PointerRoutedEventArgs e)
     {
+        if (Selector.End(e)) UpdateHoverVisuals();
         if (_capturedPointerId != e.Pointer.PointerId) return;
         _capturedPointerId = null;
         ClearReading();
@@ -95,14 +100,23 @@ public sealed partial class HistoryChart
                     HoverRequested?.Invoke(this, layout.Samples[^1].Position.X);
                     e.Handled = true;
                     break;
-                case VirtualKey.Escape when Hover is not null:
-                    _announceReading = false;
-                    HoverCleared?.Invoke(this, null);
-                    e.Handled = true;
-                    break;
             }
         }
+        // Phase 11 §3.3: Esc drops the band, else clears the reading, else resets the zoom; handled only if one happened.
+        if (e.Key == VirtualKey.Escape) e.Handled = HandleEscape();
         if (!e.Handled) base.OnKeyDown(e);
+    }
+
+    private bool HandleEscape()
+    {
+        if (CancelSelection()) return true;
+        if (Hover is not null && !IsReadingAtRest)
+        {
+            _announceReading = false;
+            HoverCleared?.Invoke(this, null);
+            return true;
+        }
+        return RequestZoom(PlotZoomCommand.Reset);
     }
 
     /// <summary>The reading produced by this keyboard step is announced (x:Bind updates HoverText synchronously).</summary>

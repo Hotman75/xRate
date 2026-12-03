@@ -12,6 +12,12 @@
     </Window.SystemBackdrop>
 
     <Grid x:Name="RootGrid">
+        <Grid.Resources>
+            <!-- Marque en fenêtre inactive (T28) : suit le thème effectif de la fenêtre. -->
+            <Style x:Key="BrandWordmarkInactiveStyle" TargetType="TextBlock" BasedOn="{StaticResource BrandWordmarkStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Style>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="40" />
             <RowDefinition Height="*" />
@@ -29,7 +35,7 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="12">
                 <Image Source="ms-appx:///Assets/Square44x44Logo.targetsize-32.png" Width="16" Height="16"
                     AutomationProperties.AccessibilityView="Raw" />
-                <TextBlock Text="xRate" Style="{StaticResource TitleBarTextStyle}" VerticalAlignment="Center" />
+                <TextBlock x:Name="AppTitleText" Text="xRate" Style="{StaticResource BrandWordmarkStyle}" VerticalAlignment="Center" />
             </StackPanel>
             <Button
                 x:Name="CompactModeButton"

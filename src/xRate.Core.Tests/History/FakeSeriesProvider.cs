@@ -22,6 +22,9 @@ internal class FakeSeriesProvider : IRateProvider
     /// <summary>Every request fails (null), like an offline machine.</summary>
     public bool Offline { get; set; }
 
+    /// <summary>Single-pair requests fail (null); grouped requests still answer.</summary>
+    public bool PairsOffline { get; set; }
+
     /// <summary>Every request throws.</summary>
     public bool Throws { get; set; }
 
@@ -50,7 +53,7 @@ internal class FakeSeriesProvider : IRateProvider
     public async Task<RateSeries?> GetSeriesAsync(CurrencyCode @base, CurrencyCode quote, DateOnly from, DateOnly to, SeriesGrouping grouping, CancellationToken ct)
     {
         await BeforeAnswerAsync(new SeriesCall(@base, [quote.Value], from, to, grouping));
-        if (Offline) return null;
+        if (Offline || PairsOffline) return null;
         return new RateSeries(@base, quote, Serve(quote, from, to, grouping), false);
     }
 
@@ -85,6 +88,9 @@ internal class FakeSeriesProvider : IRateProvider
 /// <summary>Same provider with grouped requests (<see cref="IMultiSeriesProvider"/>).</summary>
 internal sealed class FakeMultiSeriesProvider : FakeSeriesProvider, IMultiSeriesProvider
 {
+    /// <summary>Quotes left out of a successful grouped answer although the single-pair request has data.</summary>
+    public HashSet<string> OmitFromGrouped { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public async Task<IReadOnlyDictionary<string, RateSeries>?> GetMultiSeriesAsync(
         CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, DateOnly from, DateOnly to, SeriesGrouping grouping, CancellationToken ct)
     {
@@ -94,6 +100,7 @@ internal sealed class FakeMultiSeriesProvider : FakeSeriesProvider, IMultiSeries
         var result = new Dictionary<string, RateSeries>();
         foreach (var quote in quotes)
         {
+            if (OmitFromGrouped.Contains(quote.Value)) continue;
             var points = Serve(quote, from, to, grouping);
             if (points.Count > 0) result[quote.Value] = new RateSeries(@base, quote, points, false);
         }

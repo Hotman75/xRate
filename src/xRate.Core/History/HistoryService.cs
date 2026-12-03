@@ -8,11 +8,13 @@ namespace xRate.Core.History;
 /// Rate history with a local cache (<see cref="HistoryStore"/>, history/{BASE}-{QUOTE}.json).
 /// <list type="bullet">
 /// <item>Cache first, then incremental download of the missing dates only (<see cref="HistoryFetchPlanner"/>).</item>
-/// <item>1W / 1M / 1Y: daily points (1Y downsampled with <see cref="SeriesSampler"/> for display);
-/// 5Y: monthly points (<c>group=month</c>).</item>
-/// <item>Sparklines: one 7-day request per quote, run in parallel (N requests for N quotes), <c>to</c> = today
-/// so each URL is stable for the day (CDN cache). No provider implements <see cref="IMultiSeriesProvider"/>
-/// yet; when one does, its single grouped request (quotes sorted) is used instead.</item>
+/// <item>1W / 1M / 3M / 1Y: daily points (downsampled with <see cref="SeriesSampler"/> for display); 3M is a slice of
+/// the daily section, so it needs no download once 1Y is cached and fresh. 5Y / Max: monthly points
+/// (<c>group=month</c>); Max extends the monthly section back to <c>QueryDateParser.MinDate</c> with a head download,
+/// and the covered range is remembered even when the API starts later (currency with a short history).</item>
+/// <item>Sparklines and Compare (<see cref="GetSeriesManyAsync"/>): one grouped request (quotes sorted, <c>to</c> = today,
+/// stable URL for the CDN cache) when the provider implements <see cref="IMultiSeriesProvider"/>; when it does not, or
+/// when the grouped request fails (null), one request per quote in parallel (HistoryService.Many.cs).</item>
 /// <item>Offline or failure: cached data only, with <see cref="RateSeries.IsStale"/> = true.</item>
 /// <item>Concurrent identical requests share one operation; the files not read for 90 days are purged
 /// on first use.</item>
@@ -20,10 +22,10 @@ namespace xRate.Core.History;
 /// runs on the thread pool.</item>
 /// <item>Never throws, cancellation included (null / empty result).</item>
 /// </list>
-/// "Today" is the UTC date. The last point is usually yesterday (series stop the day before): the caller
-/// may append the current rate.
+/// "Today" is the local date (<see cref="HistoryCalendar.Today"/>, shared with the free ranges, the zoom and the chart).
+/// The last point is usually yesterday (series stop the day before): the caller may append the current rate.
 /// </summary>
-public sealed class HistoryService : IHistoryService
+public sealed partial class HistoryService : IHistoryService
 {
     /// <summary>Days requested for the sparklines: 7 days plus one for the carried-over start value.</summary>
     internal const int SparklineRequestDays = 8;
@@ -34,6 +36,7 @@ public sealed class HistoryService : IHistoryService
     private readonly HistoryServiceOptions _options;
     private readonly InFlightRequests<RateSeries?> _seriesRequests = new();
     private readonly InFlightRequests<IReadOnlyDictionary<string, RateSeries>> _sparklineRequests = new();
+    private readonly InFlightRequests<IReadOnlyDictionary<string, RateSeries>> _manyRequests = new();
     private int _purged;
 
     public HistoryService(IRateProvider provider)
@@ -129,6 +132,12 @@ public sealed class HistoryService : IHistoryService
             await StampAccessAsync(@base, quote, file, now).ConfigureAwait(false);
         }
 
+        return ChartSeries(@base, quote, section, from, stale);
+    }
+
+    /// <summary>Displayed series of a cached section: points from <paramref name="from"/>, downsampled; null without points.</summary>
+    private RateSeries? ChartSeries(CurrencyCode @base, CurrencyCode quote, HistorySection? section, DateOnly from, bool stale)
+    {
         if (section is null) return null;
 
         IReadOnlyList<RatePoint> points = HistorySlicer.Slice(section.Points, from);
@@ -155,7 +164,7 @@ public sealed class HistoryService : IHistoryService
         var failed = new HashSet<CurrencyCode>();
         if (needed)
         {
-            var fetched = await FetchManyAsync(@base, quotes, range).ConfigureAwait(false);
+            var fetched = await FetchManyAsync(@base, quotes, range, SeriesGrouping.Day).ConfigureAwait(false);
             foreach (var quote in quotes)
             {
                 if (!fetched.TryGetValue(quote, out var points))
@@ -197,41 +206,6 @@ public sealed class HistoryService : IHistoryService
             System.Diagnostics.Debug.WriteLine($"HistoryService: provider failed for {@base}-{quote}: {ex.Message}");
             return null;
         }
-    }
-
-    /// <summary>
-    /// Downloaded daily points per quote: one request per quote, in parallel (the current behavior: no provider
-    /// implements <see cref="IMultiSeriesProvider"/> yet), or one grouped request when the provider supports it.
-    /// Quotes absent from the result failed; present with no points = no data.
-    /// </summary>
-    private async Task<Dictionary<CurrencyCode, IReadOnlyList<RatePoint>>> FetchManyAsync(CurrencyCode @base, List<CurrencyCode> quotes, FetchRange range)
-    {
-        var result = new Dictionary<CurrencyCode, IReadOnlyList<RatePoint>>();
-
-        if (_provider is IMultiSeriesProvider multi)
-        {
-            IReadOnlyDictionary<string, RateSeries>? grouped;
-            try
-            {
-                grouped = await multi.GetMultiSeriesAsync(@base, quotes, range.From, range.To, SeriesGrouping.Day, CancellationToken.None).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"HistoryService: grouped request failed for {@base}: {ex.Message}");
-                grouped = null;
-            }
-            if (grouped is null) return result;
-
-            foreach (var quote in quotes)
-                result[quote] = grouped.TryGetValue(quote.Value, out var series) && series?.Points is { } points ? points : [];
-            return result;
-        }
-
-        var tasks = quotes.Select(q => FetchPairAsync(@base, q, range, SeriesGrouping.Day)).ToArray();
-        var all = await Task.WhenAll(tasks).ConfigureAwait(false);
-        for (int i = 0; i < quotes.Count; i++)
-            if (all[i] is { } points) result[quotes[i]] = points;
-        return result;
     }
 
     private Task<HistoryFile?> SaveMergedAsync(
@@ -281,5 +255,6 @@ public sealed class HistoryService : IHistoryService
     private static HistorySection? SectionOf(HistoryFile? file, SeriesGrouping grouping) =>
         grouping == SeriesGrouping.Month ? file?.Monthly : file?.Daily;
 
-    private static DateOnly Today(DateTimeOffset nowUtc) => DateOnly.FromDateTime(nowUtc.UtcDateTime);
+    /// <summary>Local date of <paramref name="now"/> (<see cref="HistoryCalendar"/>, same "today" as the rest of the app).</summary>
+    private DateOnly Today(DateTimeOffset now) => HistoryCalendar.DateOf(now, _time);
 }

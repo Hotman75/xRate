@@ -50,6 +50,8 @@ public class ChartTextFormatterTests
     [InlineData(HistoryRange.Month, "12 nov.")]
     [InlineData(HistoryRange.Year, "nov.")]
     [InlineData(HistoryRange.FiveYears, "2025")]
+    [InlineData(HistoryRange.ThreeMonths, "12 nov.")]
+    [InlineData(HistoryRange.Max, "2025")]
     public void AxisDate_French_ByRange(HistoryRange range, string expected) =>
         Assert.Equal(expected, ChartTextFormatter.AxisDate(Nov12, range, Fr));
 
@@ -57,6 +59,8 @@ public class ChartTextFormatterTests
     [InlineData(HistoryRange.Month, "Nov 12")]
     [InlineData(HistoryRange.Year, "Nov")]
     [InlineData(HistoryRange.FiveYears, "2025")]
+    [InlineData(HistoryRange.ThreeMonths, "Nov 12")]
+    [InlineData(HistoryRange.Max, "2025")]
     public void AxisDate_English_FollowsCultureOrder(HistoryRange range, string expected) =>
         Assert.Equal(expected, ChartTextFormatter.AxisDate(Nov12, range, En));
 
@@ -79,12 +83,16 @@ public class ChartTextFormatterTests
     [InlineData(HistoryRange.Month, "12 nov.")]
     [InlineData(HistoryRange.Year, "12 nov. 2025")]
     [InlineData(HistoryRange.FiveYears, "nov. 2025")]
+    [InlineData(HistoryRange.ThreeMonths, "12 nov.")]
+    [InlineData(HistoryRange.Max, "nov. 2025")]
     public void HoverDate_French_YearWhenAmbiguous(HistoryRange range, string expected) =>
         Assert.Equal(expected, ChartTextFormatter.HoverDate(Nov12, range, Fr));
 
     [Theory]
     [InlineData(HistoryRange.Year, "Nov 12, 2025")]
     [InlineData(HistoryRange.FiveYears, "Nov 2025")]
+    [InlineData(HistoryRange.ThreeMonths, "Nov 12")]
+    [InlineData(HistoryRange.Max, "Nov 2025")]
     public void HoverDate_English(HistoryRange range, string expected) =>
         Assert.Equal(expected, ChartTextFormatter.HoverDate(Nov12, range, En));
 

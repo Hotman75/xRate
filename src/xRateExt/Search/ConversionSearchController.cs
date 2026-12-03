@@ -30,6 +30,7 @@ internal sealed partial class ConversionSearchController : IDisposable
     private readonly LoadingIndicator _loading;
     private readonly Action<IListItem[]> _setItems;
     private readonly Action<int> _raiseItemsChanged;
+    private readonly Func<PaletteContext, IReadOnlyList<PaletteRow>>? _emptyView;
 
     // Written under the session lock (TryPublish), read without it.
     private volatile ShownConversion? _shown;
@@ -39,17 +40,25 @@ internal sealed partial class ConversionSearchController : IDisposable
     /// <param name="setItems">Stores the items of the page (called under the session lock, must not call back).</param>
     /// <param name="raiseItemsChanged">Notifies the host (called outside the lock).</param>
     /// <param name="setLoading">Sets the page <c>IsLoading</c>.</param>
+    /// <param name="replaceQuery">Replaces the search text of the page ("Swap currencies", Lot E E4); null: no-op.</param>
+    /// <param name="emptyView">
+    /// Rows of an empty query instead of the home view (Lot E E8, clipboard page; no default pair fetch); null: home view
+    /// followed by the Lot E links.
+    /// </param>
     public ConversionSearchController(
         PaletteHost host,
         PaletteComposition composition,
         Action<IListItem[]> setItems,
         Action<int> raiseItemsChanged,
-        Action<bool> setLoading)
+        Action<bool> setLoading,
+        Action<string>? replaceQuery = null,
+        Func<PaletteContext, IReadOnlyList<PaletteRow>>? emptyView = null)
     {
         _host = host;
         _setItems = setItems;
         _raiseItemsChanged = raiseItemsChanged;
-        _items = composition.CreateItemFactory(Redraw);
+        _emptyView = emptyView;
+        _items = composition.CreateItemFactory(Redraw, replaceQuery);
         _loading = new LoadingIndicator(host.Rates, setLoading);
     }
 
@@ -84,7 +93,7 @@ internal sealed partial class ConversionSearchController : IDisposable
 
                 case PaletteIntentKind.Error:
                     _loading.SetFetching(false);
-                    Publish(ticket.Generation, ConversionRowComposer.Error(intent.Error ?? PaletteErrorKind.AmountError, intent.ErrorDetail, context), null, null);
+                    Publish(ticket.Generation, ConversionRowComposer.Error(intent, context), null, null); // phase 11 V11: ambiguity candidates
                     return;
             }
 
@@ -186,12 +195,19 @@ internal sealed partial class ConversionSearchController : IDisposable
     /// <summary>Home rows: "Enter Amount...", default pair rate from the cache, "Favorites"; silent fetch if stale (v1).</summary>
     private void ShowHome(PaletteSearchTicket ticket, PaletteContext context, bool allowFetch)
     {
+        if (_emptyView is not null)
+        {
+            Publish(ticket.Generation, _emptyView(context), null, null);
+            return;
+        }
+
         string from = context.DefaultSource.Value;
         string to = context.DefaultTarget.Value;
         ConversionResult? cache = _host.Rates.GetCachedConversion(from, to);
         double? rate = cache?.Rates is { Length: > 0 } rates ? rates[0].Rate : null;
 
-        Publish(ticket.Generation, ConversionRowComposer.Home(context, rate), cache, null);
+        // Lot E: links to the new pages after the v1 home rows (unchanged).
+        Publish(ticket.Generation, HomeLinksComposer.Apply(ConversionRowComposer.Home(context, rate), context), cache, null);
 
         if (allowFetch && (cache is null || cache.IsStale))
         {
@@ -229,7 +245,9 @@ internal sealed partial class ConversionSearchController : IDisposable
         PaletteFavoritesState favorites = _host.ReadFavorites();
         // Fee and custom rates re-read on each result and redraw (preferences.json may have changed since the search).
         AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites);
-        Publish(generation, result.Rows, rates.Sync, new ShownConversion(generation, intent, context, rates));
+        // Lot E (E2, E4): History and Swap currencies on the result and rate rows of a single pair.
+        IReadOnlyList<PaletteRow> rows = PairResultActions.Apply(result.Rows, intent, result.Computation, context);
+        Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates));
     }
 
     /// <summary>Maps <paramref name="rows"/> to items and publishes them if <paramref name="generation"/> is current.</summary>

@@ -11,7 +11,8 @@ namespace xRate.Presentation.Launch;
 /// <item><c>--demo</c> : mode démo ; <c>--lang=fr</c> ; <c>--theme=light|dark|system</c> ;
 /// <c>--size=440x744</c> (largeur x hauteur) ; <c>--screen=main|compact|welcome</c>.</item>
 /// <item>Phase 9, profil de démo (PHASE9.md §12.1) : <c>--source=USD</c> ; <c>--amount=1250</c> ; <c>--favorites=EUR,GBP</c> ;
-/// <c>--selected=EUR</c> ; <c>--range=week|month|year|5y</c> ; <c>--samples</c> (drapeau). Ignorées hors démo
+/// <c>--selected=EUR</c> ; <c>--range=week|month|3m|year|5y|max</c> ; <c>--samples</c> (drapeau) ; phase 11 : <c>--compare=GBP,JPY</c>
+/// (favorites comparées à la sélection, mode Comparer du graphique). Ignorées hors démo
 /// (<see cref="LaunchOptions.Profile"/> null) ; valeur invalide : graine de démo pour cette option (<see cref="DemoProfile.Create"/>).</item>
 /// <item>Préfixe <c>--</c> ou <c>-</c>, casse indifférente ; arguments inconnus ou valeurs invalides ignorés.</item>
 /// <item>XRATE_DEMO : « 1 » / « true » active la démo ; tout autre contenu non vide (« --lang=ja --size=440x744 »,
@@ -123,6 +124,7 @@ public static class LaunchOptionsParser
         private string? _selected;
         private HistoryRange? _range;
         private bool _samples;
+        private IReadOnlyList<string>? _compare;
 
         public void Apply(string? raw)
         {
@@ -170,6 +172,9 @@ public static class LaunchOptionsParser
                 case "range" when DemoProfile.TryParseRange(value, out var range):
                     _range = range;
                     break;
+                case "compare" when DemoProfile.TryParseCompare(value, out var compare):
+                    _compare = compare;
+                    break;
                 case "samples" when value is null:
                     _samples = true;
                     break;
@@ -182,9 +187,10 @@ public static class LaunchOptionsParser
         private DemoProfile? BuildProfile()
         {
             if (!Demo) return null;
-            if (_source is null && _amount is null && _favorites is null && _selected is null && _range is null && !_samples)
+            if (_source is null && _amount is null && _favorites is null && _selected is null && _range is null && !_samples
+                && _compare is null)
                 return null;
-            return DemoProfile.Create(_source, _amount, _favorites, _selected, _range, _samples);
+            return DemoProfile.Create(_source, _amount, _favorites, _selected, _range, _samples, _compare);
         }
 
         private static bool TryParseTheme(string value, out AppTheme theme)

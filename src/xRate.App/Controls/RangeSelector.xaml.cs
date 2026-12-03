@@ -6,7 +6,7 @@ using xRate.Core.History;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Range segments of the history chart (1W / 1M / 1Y / 5Y). <see cref="SelectedRange"/> reflects the value
+/// Range segments of the history chart (phase 11: 1W / 1M / 3M / 1Y / 5Y / Max, order of HistoryRangeLadder.Steps). <see cref="SelectedRange"/> reflects the value
 /// (bind it OneWay to ChartViewModel.Range); <see cref="SelectedRangeChanged"/> is raised only when the user
 /// picks another segment (forward it to the range command). Setting <see cref="SelectedRange"/> from code
 /// does not raise the event.
@@ -101,7 +101,8 @@ public sealed partial class RangeSelector : UserControl
         try
         {
             if (IsCustom && IsCustomAvailable) CustomSegment.IsChecked = true;
-            else SegmentFor(SelectedRange).IsChecked = true;
+            else if (SegmentFor(SelectedRange) is { } segment) segment.IsChecked = true;
+            else UncheckAll();
         }
         finally
         {
@@ -109,21 +110,40 @@ public sealed partial class RangeSelector : UserControl
         }
     }
 
-    private RadioButton SegmentFor(HistoryRange range) => range switch
+    /// <summary>Segment of each preset range (phase 11: exhaustive, no fallback segment); null for an unknown value.</summary>
+    private RadioButton? SegmentFor(HistoryRange range) => range switch
     {
         HistoryRange.Week => WeekSegment,
+        HistoryRange.Month => MonthSegment,
+        HistoryRange.ThreeMonths => ThreeMonthsSegment,
         HistoryRange.Year => YearSegment,
         HistoryRange.FiveYears => FiveYearsSegment,
-        _ => MonthSegment,
+        HistoryRange.Max => MaxSegment,
+        _ => null,
     };
+
+    /// <summary>Preset range of a segment (phase 11: exhaustive); null for any other sender.</summary>
+    private HistoryRange? RangeOf(object sender) =>
+        ReferenceEquals(sender, WeekSegment) ? HistoryRange.Week
+        : ReferenceEquals(sender, MonthSegment) ? HistoryRange.Month
+        : ReferenceEquals(sender, ThreeMonthsSegment) ? HistoryRange.ThreeMonths
+        : ReferenceEquals(sender, YearSegment) ? HistoryRange.Year
+        : ReferenceEquals(sender, FiveYearsSegment) ? HistoryRange.FiveYears
+        : ReferenceEquals(sender, MaxSegment) ? HistoryRange.Max
+        : null;
+
+    /// <summary>Unknown range value (never written by the app): no segment checked rather than a wrong one.</summary>
+    private void UncheckAll()
+    {
+        foreach (var child in SegmentsPanel.Children)
+        {
+            if (child is RadioButton button) button.IsChecked = false;
+        }
+    }
 
     private void OnSegmentChecked(object sender, RoutedEventArgs e)
     {
-        if (_syncing) return;
-        HistoryRange range = ReferenceEquals(sender, WeekSegment) ? HistoryRange.Week
-            : ReferenceEquals(sender, YearSegment) ? HistoryRange.Year
-            : ReferenceEquals(sender, FiveYearsSegment) ? HistoryRange.FiveYears
-            : HistoryRange.Month;
+        if (_syncing || RangeOf(sender) is not { } range) return;
         // Phase 7b: leaving a free range for the remembered preset is a change too.
         if (range == SelectedRange && !IsCustom) return;
         // Phase 7b: leaves the free range locally too; the segment just checked is already the right one.

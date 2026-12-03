@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Core.Hosting;
@@ -20,21 +21,26 @@ namespace xRateExt.Hosting;
 /// (once per process: the factory sets static state). Named <c>PaletteHost</c> because the Toolkit already has an
 /// <c>ExtensionHost</c> class. Thread-safe.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001",
+    Justification = "SemaphoreSlim without AvailableWaitHandle: nothing to release; the host lives as long as the process.")]
 internal sealed class PaletteHost
 {
     private static readonly CurrencyCode DefaultSource = CurrencyCode.Parse("EUR");
     private static readonly CurrencyCode DefaultTarget = CurrencyCode.Parse("USD");
 
     private readonly Lazy<CoreServices> _services = new(
-        () => CoreServicesFactory.Create(new CoreServicesOptions()), LazyThreadSafetyMode.ExecutionAndPublication);
+        // Phase 11 (PHASE11-EXT V14): never writes preferences.json.bak, which belongs to the app.
+        () => CoreServicesFactory.Create(new CoreServicesOptions { BackUpCorruptPreferences = false }),
+        LazyThreadSafetyMode.ExecutionAndPublication);
 
     private readonly Lazy<PaletteRateAcquirer> _acquirer;
     private readonly Lazy<PreferencesRateAdjustment> _adjustment;
     private readonly Lazy<ICurrencyCatalog> _catalog;
 
-    // settings.json v1, read only here (written by SettingsPage). SettingsService is not thread-safe.
+    // settings.json v1, read and written only here (SaveDefaultPairAsync, from the Settings form). SettingsService is not thread-safe.
     private readonly SettingsService _settings = new();
     private readonly object _settingsLock = new();
+    private readonly SemaphoreSlim _settingsSaveGate = new(1, 1); // one save at a time (async: never held under _settingsLock)
     private FileStamp? _settingsStamp; // stamp of the last read (null: never read); guarded by _settingsLock
     private UserSettings _cachedSettings = new();
 
@@ -99,10 +105,13 @@ internal sealed class PaletteHost
     /// <summary>
     /// Language of the resw texts actually served (docs/v2/PHASE8.md §2.5): first application language (Windows
     /// language list, package override in Debug) offered by xRate, as MRT picks the resw folder; null (English
-    /// names) when none is offered. <c>LanguageOverride</c> is not applied.
+    /// names) when none is offered. Phase 11 (V10): the language chosen in the app (<c>LanguageOverride</c>, read at
+    /// startup by <see cref="Helpers.ExtensionLanguage"/>) comes first, as for the resw texts.
     /// </summary>
     private static string? CurrencyNamesLanguage()
     {
+        if (Helpers.ExtensionLanguage.Tag is { } chosen) return chosen;
+
         try
         {
             foreach (string tag in global::Windows.Globalization.ApplicationLanguages.Languages)
@@ -156,10 +165,24 @@ internal sealed class PaletteHost
     /// </summary>
     public PaletteContext CreateContext()
     {
+        UserSettings settings = ReadSettings();
+
+        return new PaletteContext(
+            CultureInfo.CurrentCulture,
+            ParseOr(settings.DefaultFrom, DefaultSource),
+            ParseOr(settings.DefaultTo, DefaultTarget),
+            Texts);
+    }
+
+    /// <summary>
+    /// settings.json v1 as of now (codes validated by <see cref="SettingsService.GetSettings(bool)"/>), re-read only when
+    /// its date or size changed. Never writes.
+    /// </summary>
+    public UserSettings ReadSettings()
+    {
         // Services first: the catalog backs the validation of 4-5 letter codes in settings.json.
         _ = Services;
 
-        UserSettings settings;
         lock (_settingsLock)
         {
             var stamp = FileStamp.Of(PathHelper.GetSettingsPath());
@@ -169,14 +192,48 @@ internal sealed class PaletteHost
                 _settingsStamp = stamp;
             }
 
-            settings = _cachedSettings;
+            return _cachedSettings;
+        }
+    }
+
+    /// <summary>
+    /// Saves the default pair to settings.json v1 (two fields, format unchanged, written by
+    /// <see cref="SettingsService.SaveSettingsAsync(UserSettings)"/> through AtomicFile): true only when the file was
+    /// actually replaced (the result of <c>SaveSettingsAsync</c>). Saves are serialized by an async gate; no lock is
+    /// held across the write. The next <see cref="ReadSettings"/> re-reads the file whatever the outcome. Never throws.
+    /// </summary>
+    public async Task<bool> SaveDefaultPairAsync(CurrencyCode from, CurrencyCode to)
+    {
+        if (from.IsEmpty || to.IsEmpty) return false;
+
+        bool saved = false;
+        try
+        {
+            _ = Services;
+            await _settingsSaveGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                Task<bool> save;
+                // Synchronous part of the save (cache of SettingsService) under the read lock: ReadSettings shares it.
+                lock (_settingsLock) save = _settings.SaveSettingsAsync(new UserSettings { DefaultFrom = from.Value, DefaultTo = to.Value });
+                saved = await save.ConfigureAwait(false);
+            }
+            finally
+            {
+                _settingsSaveGate.Release();
+            }
+        }
+#pragma warning disable CA1031 // Any failure is reported to the user as "Couldn't save settings".
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Default pair save failed: {ex.Message}");
+            saved = false;
         }
 
-        return new PaletteContext(
-            CultureInfo.CurrentCulture,
-            ParseOr(settings.DefaultFrom, DefaultSource),
-            ParseOr(settings.DefaultTo, DefaultTarget),
-            Texts);
+        // Re-read on the next query: the file is the truth (validated codes), saved or not.
+        lock (_settingsLock) _settingsStamp = null;
+        return saved;
     }
 
     /// <summary>

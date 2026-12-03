@@ -183,6 +183,26 @@ public sealed class PaletteRateAcquirer
     }
 
     /// <summary>
+    /// Lot E (E5): dated rates of explicit <paramref name="pairs"/> (favorites page, fallback prefetch) from memory only,
+    /// no network; with <paramref name="requireAll"/>, null unless every non-identity pair is known.
+    /// </summary>
+    public PaletteRateSet? DatedPairsFromCache(IReadOnlyList<PaletteRatePair> pairs, DateOnly asOf, bool requireAll)
+    {
+        ArgumentNullException.ThrowIfNull(pairs);
+        return DatedFromCache(pairs, asOf, requireAll);
+    }
+
+    /// <summary>
+    /// Lot E (E5): dated rates of explicit <paramref name="pairs"/>, network allowed (one request per non-identity pair,
+    /// in parallel); never today's rate. A pair whose rate stays unknown is absent from the result.
+    /// </summary>
+    public Task<PaletteRateSet> AcquireDatedPairsAsync(IReadOnlyList<PaletteRatePair> pairs, DateOnly asOf, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(pairs);
+        return AcquireDatedAsync(pairs, asOf, ct);
+    }
+
+    /// <summary>
     /// Dated rates from the memory of <see cref="IHistoricalRates.TryGetCached"/> only (no network). With
     /// <paramref name="requireAll"/>: null unless every non-identity pair is known.
     /// </summary>

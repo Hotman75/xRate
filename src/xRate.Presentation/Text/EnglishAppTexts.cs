@@ -74,8 +74,10 @@ public sealed class EnglishAppTexts : IAppTexts
     {
         HistoryRange.Week => "1W",
         HistoryRange.Month => "1M",
+        HistoryRange.ThreeMonths => "3M",
         HistoryRange.Year => "1Y",
         HistoryRange.FiveYears => "5Y",
+        HistoryRange.Max => "Max",
         _ => throw new ArgumentOutOfRangeException(nameof(range))
     };
 
@@ -83,8 +85,10 @@ public sealed class EnglishAppTexts : IAppTexts
     {
         HistoryRange.Week => "1 week",
         HistoryRange.Month => "1 month",
+        HistoryRange.ThreeMonths => "3 months",
         HistoryRange.Year => "1 year",
         HistoryRange.FiveYears => "5 years",
+        HistoryRange.Max => "Maximum",
         _ => throw new ArgumentOutOfRangeException(nameof(range))
     };
 
@@ -315,6 +319,27 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string Saved => "Saved";
 
+    public string ChartResetZoom => "Reset zoom";
+
+    public string ChartZoomShowing(string fromDate, string toDate) => $"Showing {fromDate} to {toDate}";
+
+    public string ChartZoomReset => "Zoom reset";
+
+    public string ChartCompare => "Compare";
+
+    public string AddToComparison => "Add to comparison";
+
+    public string RemoveFromComparison => "Remove from comparison";
+
+    public string CompareLimitReached(int max) =>
+        $"Up to {max.ToString(CultureInfo.InvariantCulture)} currencies";
+
+    public string CompareSeriesFrom(string startDate) => $"from {startDate}";
+
+    public string CompareSeriesUnavailable => "unavailable";
+
+    public string CompareToggleName(string code) => $"Compare {code}";
+
     public string BackupHeader => "Backup";
 
     public string ExportSettings => "Export settings…";
@@ -332,4 +357,14 @@ public sealed class EnglishAppTexts : IAppTexts
     public string LanguageSystemDefault => "System default";
 
     public string LanguageRestartRequired => "Restart xRate to apply the language.";
+
+    public string StartWithWindows => "Start with Windows";
+
+    public string StartupDisabledByUser => "Turned off in Windows settings";
+
+    public string StartupManagedByPolicy => "Managed by your organization";
+
+    public string OpenWindowsSettings => "Open Windows settings";
+
+    public string StartupStayInTrayHint => "Turn on \"Keep xRate in the notification area\" to start in the background.";
 }

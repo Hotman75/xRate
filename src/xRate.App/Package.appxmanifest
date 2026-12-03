@@ -78,6 +78,12 @@
 					<desktop:ToastNotificationActivation ToastActivatorCLSID="F699F28E-B5EA-4E11-91D2-25C3294752E1" />
 				</desktop:Extension>
 
+				<!-- Phase 11. Démarrage avec Windows : désactivé par défaut, activé seulement par l'utilisateur (Réglages).
+				     TaskId = StartupTaskId.Value (xRate.Presentation) ; état système seule source de vérité. -->
+				<desktop:Extension Category="windows.startupTask" Executable="xRate.App.exe" EntryPoint="Windows.FullTrustApplication">
+					<desktop:StartupTask TaskId="xRateStartup" Enabled="false" DisplayName="xRate" />
+				</desktop:Extension>
+
 				<!-- Tâche de fond Windows App SDK (point d'entrée universel, obligatoire en C#) -->
 				<Extension Category="windows.backgroundTasks" EntryPoint="Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.Task">
 					<BackgroundTasks>

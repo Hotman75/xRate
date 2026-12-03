@@ -26,7 +26,7 @@ public class CatalogRowComposerTests
         Assert.Equal(PaletteRowKind.Header, header.Kind);
         Assert.Equal("Code", header.Title);
         Assert.Equal("Name · Symbol", header.Subtitle);
-        Assert.Null(header.Section);
+        Assert.Equal("Fiat", header.Section);
         Assert.Equal(PaletteActionKind.None, header.Primary.Kind);
     }
 
@@ -44,6 +44,14 @@ public class CatalogRowComposerTests
     {
         IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build([Catalog[1]], Favorites(), Context());
         Assert.Equal(2, rows.Count);
+    }
+
+    [Fact]
+    public void Build_HeaderSection_IsFirstNonEmptySection()
+    {
+        Assert.Equal("Metals", CatalogRowComposer.Build([Catalog[2], Catalog[0]], Favorites(), Context())[0].Section);
+        Assert.Equal("Crypto", CatalogRowComposer.Build([Catalog[0]], Favorites(), Context())[0].Section);
+        Assert.Null(Assert.Single(CatalogRowComposer.Build([], Favorites(), Context())).Section);
     }
 
     [Fact]
@@ -100,5 +108,31 @@ public class CatalogRowComposerTests
         PaletteRow usd = rows.Single(r => r.Title == "USD");
         Assert.Equal(["Favorite"], usd.Tags);
         Assert.Equal(["Copy name", "Open in xRate"], Names(usd.More));
+    }
+
+    [Fact]
+    public void Build_OpenFrom_OpensFromAppSource()
+    {
+        CurrencyCode gbp = CurrencyCode.Parse("GBP");
+        IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build(Catalog, Favorites("USD"), Context(), gbp);
+
+        PaletteRow eth = rows.Single(r => r.Title == "ETH");
+        PaletteAction open = eth.More.Single(a => a.Kind == PaletteActionKind.OpenPair);
+        Assert.Equal((gbp, CurrencyCode.Parse("ETH")), (open.Base!.Value, open.Quote!.Value));
+
+        // The default source of settings.json (EUR) is now an ordinary target.
+        PaletteRow eur = rows.Single(r => r.Title == "EUR");
+        PaletteAction openEur = eur.More.Single(a => a.Kind == PaletteActionKind.OpenPair);
+        Assert.Equal((gbp, Eur), (openEur.Base!.Value, openEur.Quote!.Value));
+    }
+
+    [Fact]
+    public void Build_OpenFromEmpty_KeepsDefaultSource()
+    {
+        IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build(Catalog, Favorites("USD"), Context(), default(CurrencyCode));
+
+        PaletteRow eth = rows.Single(r => r.Title == "ETH");
+        PaletteAction open = eth.More.Single(a => a.Kind == PaletteActionKind.OpenPair);
+        Assert.Equal(Eur, open.Base!.Value);
     }
 }

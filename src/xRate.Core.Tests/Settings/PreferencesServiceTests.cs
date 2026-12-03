@@ -147,7 +147,7 @@ public class PreferencesServiceTests
     [InlineData("null")]
     [InlineData("")]
     [InlineData("[1, 2]")]
-    [InlineData("{ \"Theme\": \"Neon\" }")]
+    [InlineData("{ \"Favorites\": 5 }")]   // phase 11 : remplace { "Theme": "Neon" }, désormais lu comme System (AppThemeJsonConverter)
     public void InvalidContent_FallsBackToDefaults(string content)
     {
         using var temp = new TempDirectory();

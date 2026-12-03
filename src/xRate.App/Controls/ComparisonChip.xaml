@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Phase 11 (§3.4, maquette a-chart-compare.html .chip) : pastille d'une série Compare sous le graphe. 26 px de haut,
+    fond carte secondaire, contour carte, rayon 4 : repère de couleur (disque 10 px ; échantillon de trait 20 px en
+    contraste élevé), code 600, valeur t2 (variation, ou valeur lue), « from Mar 2021 » / « unavailable » t3 11 px,
+    bouton de retrait 18×18 (séries 2 à 4). Focalisable (nom accessible = ComparisonSeriesViewModel.AccessibleName).
+    Masquée par l'hôte quand le créneau est inactif.
+-->
+<UserControl
+    x:Class="xRate.App.Controls.ComparisonChip"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Controls"
+    AutomationProperties.Name="{x:Bind Series.AccessibleName, Mode=OneWay, FallbackValue=''}"
+    IsTabStop="True"
+    UseSystemFocusVisuals="True">
+    <UserControl.Resources>
+        <!-- .chip .x : 18×18, glyphe 9 px t3, rayon 3, marges -2 / -4 -->
+        <Style
+            x:Key="ChipRemoveButtonStyle"
+            BasedOn="{StaticResource AppIconButtonStyle}"
+            TargetType="Button">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="-2,0,-4,0" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+            <Setter Property="FocusVisualMargin" Value="-2" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border
+        x:Name="ChipBorder"
+        Height="26"
+        Padding="8,0"
+        Background="{ThemeResource AppCardSecondaryBrush}"
+        BorderBrush="{ThemeResource AppCardStrokeBrush}"
+        BorderThickness="1"
+        CornerRadius="4">
+        <StackPanel
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="6">
+            <Grid VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
+                <Ellipse
+                    x:Name="SwatchDot"
+                    Width="10"
+                    Height="10"
+                    Fill="{x:Bind SeriesBrush, Mode=OneWay}" />
+                <Line
+                    x:Name="SwatchLine"
+                    Width="20"
+                    Height="2"
+                    Stroke="{x:Bind SeriesBrush, Mode=OneWay}"
+                    StrokeThickness="2"
+                    Visibility="Collapsed"
+                    X1="0"
+                    X2="20"
+                    Y1="1"
+                    Y2="1" />
+            </Grid>
+            <TextBlock
+                x:Name="CodeText"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                FontSize="12"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                Text="{x:Bind Series.Code, Mode=OneWay, FallbackValue=''}" />
+            <TextBlock
+                x:Name="ValueTextBlock"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                FontFamily="{StaticResource NumberFontFamily}"
+                FontSize="12"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind Series.ValueText, Mode=OneWay, FallbackValue=''}"
+                Visibility="{x:Bind local:ComparisonChip.VisibleIfText(Series.ValueText), Mode=OneWay, FallbackValue=Collapsed}" />
+            <TextBlock
+                x:Name="StatusTextBlock"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                FontSize="11"
+                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                Text="{x:Bind Series.StatusText, Mode=OneWay, FallbackValue=''}"
+                Visibility="{x:Bind local:ComparisonChip.VisibleIfText(Series.StatusText), Mode=OneWay, FallbackValue=Collapsed}" />
+            <Button
+                x:Name="RemoveButton"
+                AutomationProperties.Name="{x:Bind Series.RemoveText, Mode=OneWay, FallbackValue=''}"
+                Command="{x:Bind Series.RemoveCommand, Mode=OneWay}"
+                Content="&#xE711;"
+                Style="{StaticResource ChipRemoveButtonStyle}"
+                ToolTipService.ToolTip="{x:Bind Series.RemoveText, Mode=OneWay, FallbackValue=''}"
+                Visibility="{x:Bind Series.CanRemove, Mode=OneWay, FallbackValue=Collapsed}" />
+        </StackPanel>
+    </Border>
+</UserControl>

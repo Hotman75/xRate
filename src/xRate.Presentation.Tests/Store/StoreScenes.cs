@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Tests.Store;
 
-/// <summary>Scène de capture : numéro (01–10), identifiant, nom de fichier <c>NN-id.png</c>.</summary>
+/// <summary>Scène de capture : numéro (01–11), identifiant, nom de fichier <c>NN-id.png</c>.</summary>
 internal sealed record StoreScene(int Number, string Id, bool Required)
 {
     /// <summary><c>01-main</c> : préfixe des légendes et nom de fichier sans extension.</summary>
@@ -27,6 +27,7 @@ internal static class StoreScenes
         new(8, "palette", Required: false),
         new(9, "settings", Required: false),
         new(10, "history", Required: false),
+        new(11, "compare", Required: false),
     ];
 
     /// <summary>Scènes de l'extension (alias du plan : e1 à e6), toutes manuelles, donc facultatives.</summary>

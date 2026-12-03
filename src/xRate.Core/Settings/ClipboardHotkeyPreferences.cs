@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace xRate.Core.Settings;
 
 /// <summary>"Convert clipboard shortcut" (phase 7b §2.3). Off by default, like its options.</summary>
@@ -8,7 +10,8 @@ public sealed class ClipboardHotkeyPreferences
 
     public bool Enabled { get; set; }
 
-    /// <summary>Default: Ctrl+Alt.</summary>
+    /// <summary>Default: Ctrl+Alt. Tolerant reading (<see cref="HotkeyModifiersJsonConverter"/>): an unknown value reads as Ctrl+Alt.</summary>
+    [JsonConverter(typeof(HotkeyModifiersJsonConverter))]
     public HotkeyModifiers Modifiers { get; set; } = HotkeyModifiers.Control | HotkeyModifiers.Alt;
 
     /// <summary>Virtual-key code of the shortcut. Default: <see cref="DefaultKey"/>.</summary>

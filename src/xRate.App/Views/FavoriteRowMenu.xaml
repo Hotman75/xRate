@@ -66,6 +66,16 @@
         </MenuFlyoutItem.Icon>
     </MenuFlyoutItem>
 
+    <!-- Phase 11 : ajout / retrait de la série dans la comparaison (visible en mode Compare seulement, texte posé à l'ouverture) -->
+    <MenuFlyoutItem
+        x:Name="CompareItem"
+        AutomationProperties.AutomationId="RowMenuCompare"
+        Visibility="Collapsed">
+        <MenuFlyoutItem.Icon>
+            <FontIcon Glyph="&#xE9D9;" />
+        </MenuFlyoutItem.Icon>
+    </MenuFlyoutItem>
+
     <MenuFlyoutSeparator />
 
     <!-- Phase 6 : alerte de taux source vers cette favorite (éditeur ancré à la ligne, ouvert par MainView) -->

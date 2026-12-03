@@ -26,4 +26,16 @@ internal sealed class FakeHistoryRangeService : IHistoryRangeService
         var points = rates.Select((r, i) => new RatePoint(from.AddDays(i), r)).ToArray();
         return new RateSeries(@base, quote, points, false);
     }
+
+    /// <summary>Une demande <see cref="GetRangeAsync"/> par devise distincte ; les paires sans données sont absentes.</summary>
+    public async Task<IReadOnlyDictionary<string, RateSeries>> GetManyAsync(
+        CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, DateOnly from, DateOnly to, HistoryDetail detail, CancellationToken ct)
+    {
+        var result = new Dictionary<string, RateSeries>(StringComparer.OrdinalIgnoreCase);
+        foreach (var quote in quotes.Distinct())
+        {
+            if (await GetRangeAsync(@base, quote, from, to, detail, ct) is { } series) result[quote.Value] = series;
+        }
+        return result;
+    }
 }

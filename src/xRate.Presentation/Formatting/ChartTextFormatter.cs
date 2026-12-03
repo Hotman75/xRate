@@ -8,11 +8,11 @@ namespace xRate.Presentation.Formatting;
 
 /// <summary>
 /// Texts of the history chart card, in the culture's format: pair ("EUR → USD"), current rate ("1,0969"),
-/// change pill ("+0,40 %"), X axis labels by range (1W/1M "12 nov.", 1Y "nov.", 5Y "2025"),
+/// change pill ("+0,40 %"), X axis labels by range (1W/1M/3M "12 nov.", 1Y "nov.", 5Y/Max "2025"),
 /// hover bubble ("12 nov. · 1,0942") and accessible summary.
 /// Rates use the same rules as <see cref="AmountFormatter.FormatRate"/> (4 decimals, ~4 significant digits below 1).
 /// </summary>
-public static class ChartTextFormatter
+public static partial class ChartTextFormatter
 {
     /// <summary>Arrow between the two codes of the pair.</summary>
     public const string PairArrow = "→";
@@ -58,14 +58,16 @@ public static class ChartTextFormatter
         return (Math.Abs(changePercent) / 100).ToString("P" + PercentDecimals, culture);
     }
 
-    /// <summary>X axis label: day and short month for 1W/1M ("12 nov."), short month for 1Y ("nov."), year for 5Y ("2025").</summary>
+    /// <summary>
+    /// X axis label: day and short month for 1W/1M/3M ("12 nov."), short month for 1Y ("nov."), year for 5Y and Max ("2025").
+    /// </summary>
     public static string AxisDate(DateOnly date, HistoryRange range, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
         string pattern = range switch
         {
             HistoryRange.Year => "MMM",
-            HistoryRange.FiveYears => "yyyy",
+            HistoryRange.FiveYears or HistoryRange.Max => "yyyy",
             _ => ShortMonthDayPattern(culture)
         };
         return date.ToString(pattern, culture);
@@ -83,8 +85,8 @@ public static class ChartTextFormatter
     }
 
     /// <summary>
-    /// Date of the hover bubble: "12 nov." for 1W/1M, with the year for 1Y ("12 nov. 2025"),
-    /// month and year for 5Y (monthly points: "nov. 2025").
+    /// Date of the hover bubble: "12 nov." for 1W/1M/3M, with the year for 1Y ("12 nov. 2025"),
+    /// month and year for 5Y and Max (monthly points: "nov. 2025").
     /// </summary>
     public static string HoverDate(DateOnly date, HistoryRange range, CultureInfo culture)
     {
@@ -92,7 +94,7 @@ public static class ChartTextFormatter
         string pattern = range switch
         {
             HistoryRange.Year => ShortLongDatePattern(culture),
-            HistoryRange.FiveYears => Shorten(culture.DateTimeFormat.YearMonthPattern),
+            HistoryRange.FiveYears or HistoryRange.Max => Shorten(culture.DateTimeFormat.YearMonthPattern),
             _ => ShortMonthDayPattern(culture)
         };
         return date.ToString(pattern, culture);

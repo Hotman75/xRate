@@ -80,7 +80,7 @@ public static class PaletteInterpreter
     }
 
     private static PaletteIntent Error(PaletteErrorKind error, string? detail) =>
-        new(PaletteIntentKind.Error, null, error, detail);
+        new(PaletteIntentKind.Error, null, error, detail) { Candidates = PaletteErrorMapper.Candidates(error, detail) };
 
     private static void AddDistinct(List<CurrencyCode> codes, CurrencyCode code)
     {

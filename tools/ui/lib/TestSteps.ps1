@@ -110,6 +110,28 @@ function Invoke-UiTestStep {
       $pt = Invoke-UiHover -ProcessId $ProcessId -Id $Step.Id -Within $Step.Within -Raw:([bool]$Step.Raw) -FracX $fx -FracY $fy
       $res.Detail = "curseur en $($pt.X),$($pt.Y)"
     }
+    'drag' {
+      $a = @{ FromX = 0.5; FromY = 0.5; ToX = 0.5; ToY = 0.5 }
+      foreach ($k in @($a.Keys)) { if ($Step.ContainsKey($k)) { $a[$k] = [double]$Step[$k] } }
+      $pt = Invoke-UiDrag -ProcessId $ProcessId -Id $Step.Id -Within $Step.Within -Raw:([bool]$Step.Raw) @a
+      $res.Detail = "glisse de $($pt.FromX),$($pt.FromY) a $($pt.ToX),$($pt.ToY)"
+    }
+    'wheel' {
+      if (-not $Step.ContainsKey('Clicks')) { throw "wheel : 'Clicks' manquant." }
+      $mod = if ($Step.ContainsKey('Modifier')) { [string]$Step.Modifier } else { '' }
+      if ($mod -and $mod -ne 'ctrl') { throw "wheel : modificateur inconnu '$mod' (ctrl)." }
+      $fx = if ($Step.ContainsKey('X')) { [double]$Step.X } else { 0.5 }
+      $fy = if ($Step.ContainsKey('Y')) { [double]$Step.Y } else { 0.5 }
+      $pt = Invoke-UiWheel -ProcessId $ProcessId -Id $Step.Id -Within $Step.Within -Raw:([bool]$Step.Raw) `
+        -FracX $fx -FracY $fy -Clicks ([int]$Step.Clicks) -Ctrl:($mod -eq 'ctrl')
+      $res.Detail = "$($Step.Clicks) cran(s)$(if ($mod) { " + $mod" }) en $($pt.X),$($pt.Y)"
+    }
+    'doubleclick' {
+      $fx = if ($Step.ContainsKey('X')) { [double]$Step.X } else { 0.5 }
+      $fy = if ($Step.ContainsKey('Y')) { [double]$Step.Y } else { 0.5 }
+      $pt = Invoke-UiDoubleClick -ProcessId $ProcessId -Id $Step.Id -Within $Step.Within -Raw:([bool]$Step.Raw) -FracX $fx -FracY $fy
+      $res.Detail = "double-clic en $($pt.X),$($pt.Y)"
+    }
     'resize' {
       $size = Set-UiWindowSize -ProcessId $ProcessId -Width ([double]$Step.Width) -Height ([double]$Step.Height)
       $tok['width'] = $size.Width; $tok['height'] = $size.Height

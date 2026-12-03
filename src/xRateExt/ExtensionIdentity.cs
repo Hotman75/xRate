@@ -40,4 +40,21 @@ internal static class ExtensionIdentity
 
     /// <summary>Id of the "Desktop App" context command.</summary>
     public const string LaunchAppCommandId = "com.hotman.xrate.launch";
+
+    // Lot E (PHASE11-EXT): pages opened from the home links and the row menus.
+
+    /// <summary>Id of the "History" page of a pair (one page per pair, same Id).</summary>
+    public const string HistoryCommandId = "com.hotman.xrate.history";
+
+    /// <summary>Id of the "Recent conversions" page.</summary>
+    public const string RecentConversionsCommandId = "com.hotman.xrate.conversions";
+
+    /// <summary>Id of the "Rate alerts" page.</summary>
+    public const string AlertsCommandId = "com.hotman.xrate.alerts";
+
+    /// <summary>Id of the "Convert clipboard" page.</summary>
+    public const string ClipboardCommandId = "com.hotman.xrate.clipboard";
+
+    /// <summary>Id of the "Fees" page.</summary>
+    public const string FeesCommandId = "com.hotman.xrate.fees";
 }

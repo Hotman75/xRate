@@ -95,4 +95,14 @@ public sealed partial class ResourceAppTexts
     public string LanguageSystemDefault => Text.Get(nameof(LanguageSystemDefault), _english.LanguageSystemDefault);
 
     public string LanguageRestartRequired => Text.Get(nameof(LanguageRestartRequired), _english.LanguageRestartRequired);
+
+    public string StartWithWindows => Text.Get(nameof(StartWithWindows), _english.StartWithWindows);
+
+    public string StartupDisabledByUser => Text.Get(nameof(StartupDisabledByUser), _english.StartupDisabledByUser);
+
+    public string StartupManagedByPolicy => Text.Get(nameof(StartupManagedByPolicy), _english.StartupManagedByPolicy);
+
+    public string OpenWindowsSettings => Text.Get(nameof(OpenWindowsSettings), _english.OpenWindowsSettings);
+
+    public string StartupStayInTrayHint => Text.Get(nameof(StartupStayInTrayHint), _english.StartupStayInTrayHint);
 }

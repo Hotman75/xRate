@@ -34,6 +34,14 @@ public class FrankfurterQueryTests
     }
 
     [Theory]
+    [InlineData(SeriesGrouping.Day, "rates?from=1999-01-04&to=2026-11-30&base=EUR&quotes=GBP,JPY,USD")]
+    [InlineData(SeriesGrouping.Month, "rates?from=1999-01-04&to=2026-11-30&base=EUR&quotes=GBP,JPY,USD&group=month")]
+    public void MultiSeries_JoinsQuotesAndGroup(SeriesGrouping grouping, string expected)
+    {
+        Assert.Equal(expected, FrankfurterQuery.MultiSeries(Code("EUR"), ["GBP", "JPY", "USD"], new DateOnly(1999, 1, 4), new DateOnly(2026, 11, 30), grouping));
+    }
+
+    [Theory]
     [InlineData("invalid currency: ZZZ", "ZZZ")]
     [InlineData("  Invalid Currency:   usdt ", "USDT")]
     [InlineData("invalid currency: 1INCH", null)]

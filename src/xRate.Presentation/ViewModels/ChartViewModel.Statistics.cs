@@ -61,11 +61,11 @@ public sealed partial class ChartViewModel
     [ObservableProperty]
     public partial string HighDateText { get; private set; } = string.Empty;
 
-    /// <summary>The legend has values.</summary>
-    public bool HasStatistics => Statistics is not null;
+    /// <summary>The legend has values (hidden in Compare mode, phase 11).</summary>
+    public bool HasStatistics => Statistics is not null && !IsCompare;
 
-    /// <summary>« Export CSV » is shown (phase 7b constructor, not in demo mode).</summary>
-    public bool IsExportAvailable => !_isDemo && _fileDialogs is not null && _rangeService is not null;
+    /// <summary>« Export CSV » is shown (phase 7b constructor, not in demo mode, not in Compare mode).</summary>
+    public bool IsExportAvailable => !_isDemo && _fileDialogs is not null && _rangeService is not null && !IsCompare;
 
     /// <summary>« Export CSV ».</summary>
     public string ExportCsvText => _texts.ExportCsv;

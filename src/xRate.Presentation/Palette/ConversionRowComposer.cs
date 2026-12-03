@@ -129,6 +129,22 @@ public static class ConversionRowComposer
         Error(error, detail, context, null);
 
     /// <summary>
+    /// Error row of an error <paramref name="intent"/>: same title as
+    /// <see cref="Error(PaletteErrorKind, string?, PaletteContext)"/>, plus "Did you mean MXN, ARS…?" as subtitle when
+    /// the intent carries <see cref="PaletteIntent.Candidates"/> (ambiguous currency, phase 11 V11).
+    /// </summary>
+    public static IReadOnlyList<PaletteRow> Error(PaletteIntent intent, PaletteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(intent);
+        ArgumentNullException.ThrowIfNull(context);
+        IReadOnlyList<PaletteRow> rows = Error(intent.Error ?? PaletteErrorKind.AmountError, intent.ErrorDetail, context, null);
+        if (intent.Candidates.Count == 0) return rows;
+
+        string subtitle = context.Texts.DidYouMean(PaletteAmbiguityCandidates.Join(intent.Candidates));
+        return [rows[0] with { Subtitle = subtitle }];
+    }
+
+    /// <summary>
     /// Error row; <paramref name="asOf"/>: requested date of a dated query, shown by
     /// <see cref="PaletteErrorKind.MissingDatedRate"/> ("No rate for BTC on Mar 1, 2024").
     /// </summary>

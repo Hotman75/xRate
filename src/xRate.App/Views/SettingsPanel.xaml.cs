@@ -15,6 +15,7 @@ namespace xRate.App.Views;
 /// Phase 7b: "Convert clipboard shortcut" (<see cref="ClipboardShortcutSection"/>, same ViewModel), "Keep conversion
 /// history", "Fees" and "Backup" (<see cref="Fees"/>, <see cref="Backup"/>, see SettingsPanel.ConversionTools.cs).
 /// Phase 8: "Language" (<see cref="LanguageSection"/>, <see cref="LanguageSettings"/>) after the appearance settings.
+/// Phase 11: "Start with Windows" after "Keep in tray" (system state re-read each time the panel opens).
 /// </summary>
 public sealed partial class SettingsPanel : UserControl
 {
@@ -26,6 +27,7 @@ public sealed partial class SettingsPanel : UserControl
         InitializeComponent();
         Loaded += (_, _) => SyncSegments();
         Loaded += OnLoadedRefreshAlerts;
+        Loaded += OnLoadedRefreshStartup;
         HotkeyRecorderControl.RecordingChanged += OnHotkeyRecordingChanged;
     }
 
@@ -53,6 +55,9 @@ public sealed partial class SettingsPanel : UserControl
             LanguageSectionView.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
         }
     }
+
+    /// <summary>Phase 11: "Start with Windows" state re-read (the user may have changed it in Windows settings).</summary>
+    private void OnLoadedRefreshStartup(object sender, RoutedEventArgs e) => _ = _viewModel?.RefreshStartupAsync();
 
     private void OnLoadedRefreshAlerts(object sender, RoutedEventArgs e)
     {

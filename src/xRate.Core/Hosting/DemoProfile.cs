@@ -8,7 +8,7 @@ namespace xRate.Core.Hosting;
 
 /// <summary>
 /// Phase 9 (frozen contract, PHASE9.md §12.1): demo profile of the Store screenshots, given by the demo options
-/// <c>--source</c>, <c>--amount</c>, <c>--favorites</c>, <c>--selected</c>, <c>--range</c> and <c>--samples</c>.
+/// <c>--source</c>, <c>--amount</c>, <c>--favorites</c>, <c>--selected</c>, <c>--range</c>, <c>--samples</c> and (phase 11) <c>--compare</c>.
 /// Only built by <see cref="Create"/> (or <see cref="Default"/>): every value is already validated and priced by
 /// <see cref="Rates.DemoRateProvider"/>; an invalid or missing value falls back to the seed
 /// (<see cref="DemoPreferencesSeed"/>) for that option only.
@@ -22,7 +22,8 @@ public sealed record DemoProfile
         IReadOnlyList<string> favorites,
         string selectedFavorite,
         HistoryRange chartRange,
-        bool includeSamples)
+        bool includeSamples,
+        IReadOnlyList<string> comparedFavorites)
     {
         SourceCurrency = sourceCurrency;
         Amount = amount;
@@ -31,6 +32,7 @@ public sealed record DemoProfile
         SelectedFavorite = selectedFavorite;
         ChartRange = chartRange;
         IncludeSamples = includeSamples;
+        ComparedFavorites = comparedFavorites;
     }
 
     /// <summary>Profile without any option: exactly the seed (EUR 1250, USD/GBP/JPY/CHF/XAU, USD selected, Month).</summary>
@@ -65,6 +67,15 @@ public sealed record DemoProfile
     public bool IncludeSamples { get; private init; }
 
     /// <summary>
+    /// Phase 11, <c>--compare</c>: favorites compared with the selected one (codes of <see cref="Favorites"/>, never the
+    /// selected one, at most <see cref="ComparisonSelection.MaxSeries"/> - 1). Empty: the chart is not in Compare mode.
+    /// </summary>
+    public IReadOnlyList<string> ComparedFavorites { get; private init; }
+
+    /// <summary>Phase 11: the chart starts in Compare mode (<see cref="ComparedFavorites"/> not empty).</summary>
+    public bool IsChartCompare => ComparedFavorites.Count > 0;
+
+    /// <summary>
     /// Resolves a profile from optional values (null = option absent). Each value is checked again here; an invalid
     /// one falls back to the seed for that option only. Dependencies: the favorites lose the final source, the
     /// selected favorite must be one of the final favorites (else USD when present, else the first favorite).
@@ -75,7 +86,8 @@ public sealed record DemoProfile
         IReadOnlyList<string>? favorites = null,
         string? selected = null,
         HistoryRange? range = null,
-        bool includeSamples = false)
+        bool includeSamples = false,
+        IReadOnlyList<string>? compare = null)
     {
         string finalSource = TryParseSource(source, out var s) ? s : DemoPreferencesSeed.SourceCurrency;
 
@@ -93,7 +105,10 @@ public sealed record DemoProfile
 
         HistoryRange finalRange = range is { } r && Enum.IsDefined(r) ? r : HistoryRange.Month;
 
-        return new DemoProfile(finalSource, finalAmount, amountText, finalFavorites, finalSelected, finalRange, includeSamples);
+        IReadOnlyList<string> finalCompared = ResolveCompared(compare, finalFavorites, finalSelected);
+
+        return new DemoProfile(
+            finalSource, finalAmount, amountText, finalFavorites, finalSelected, finalRange, includeSamples, finalCompared);
     }
 
     /// <summary>
@@ -161,18 +176,29 @@ public sealed record DemoProfile
         return true;
     }
 
-    /// <summary><c>--range=</c>: <c>week</c>, <c>month</c>, <c>year</c> or <c>5y</c>, any case; nothing else.</summary>
+    /// <summary>
+    /// <c>--range=</c>: <c>week</c>, <c>month</c>, <c>3m</c>, <c>year</c>, <c>5y</c> or <c>max</c>, any case; nothing else.
+    /// </summary>
     public static bool TryParseRange(string? text, out HistoryRange range)
     {
         switch (text?.Trim().ToLowerInvariant())
         {
             case "week": range = HistoryRange.Week; return true;
             case "month": range = HistoryRange.Month; return true;
+            case "3m": range = HistoryRange.ThreeMonths; return true;
             case "year": range = HistoryRange.Year; return true;
             case "5y": range = HistoryRange.FiveYears; return true;
+            case "max": range = HistoryRange.Max; return true;
             default: range = default; return false;
         }
     }
+
+    /// <summary>
+    /// Phase 11, <c>--compare=</c>: same syntax as <see cref="TryParseFavorites"/> (codes separated by commas, each one
+    /// valid and priced, duplicates removed). Membership in the favorites, the selected favorite and the series limit are
+    /// applied by <see cref="Create"/>.
+    /// </summary>
+    public static bool TryParseCompare(string? text, out IReadOnlyList<string> codes) => TryParseFavorites(text, out codes);
 
     // ---------- Equality on the content of the favorites ----------
 
@@ -184,7 +210,8 @@ public sealed record DemoProfile
         && Favorites.SequenceEqual(other.Favorites, StringComparer.Ordinal)
         && SelectedFavorite == other.SelectedFavorite
         && ChartRange == other.ChartRange
-        && IncludeSamples == other.IncludeSamples;
+        && IncludeSamples == other.IncludeSamples
+        && ComparedFavorites.SequenceEqual(other.ComparedFavorites, StringComparer.Ordinal);
 
     public override int GetHashCode()
     {
@@ -196,6 +223,7 @@ public sealed record DemoProfile
         hash.Add(SelectedFavorite);
         hash.Add(ChartRange);
         hash.Add(IncludeSamples);
+        foreach (var code in ComparedFavorites) hash.Add(code);
         return hash.ToHashCode();
     }
 
@@ -231,6 +259,25 @@ public sealed record DemoProfile
         if (list.Count is 0 or > AppPreferences.MaxFavorites) return false;
         result = list;
         return true;
+    }
+
+    /// <summary>
+    /// <c>--compare</c>: an invalid code (or an absent option) gives no comparison; codes that are not final favorites,
+    /// and the selected favorite, are dropped; at most <see cref="ComparisonSelection.MaxSeries"/> - 1 codes.
+    /// </summary>
+    private static IReadOnlyList<string> ResolveCompared(IReadOnlyList<string>? compare, IReadOnlyList<string> favorites, string selected)
+    {
+        if (compare is null) return [];
+
+        var list = new List<string>(ComparisonSelection.MaxSeries - 1);
+        foreach (var raw in compare)
+        {
+            if (!TryParseQuotedCode(raw, out var code)) return [];
+            if (code == selected || !Contains(favorites, code) || list.Contains(code, StringComparer.Ordinal)) continue;
+            if (list.Count == ComparisonSelection.MaxSeries - 1) break;
+            list.Add(code);
+        }
+        return list;
     }
 
     private static IReadOnlyList<string> SeedFavoritesWithout(string source) =>

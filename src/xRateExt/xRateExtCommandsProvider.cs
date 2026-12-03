@@ -26,11 +26,13 @@ public partial class xRateExtCommandsProvider : CommandProvider
             new ListItem(composition.Main)
             {
                 Title = "xRate",
+                Subtitle = composition.Host.Texts.MainCommandSubtitle, // phase 11 V13
                 Icon = icon
             },
             new ListItem(composition.Favorites)
             {
                 Title = composition.Host.Texts.FavoritesTopLevelTitle,
+                Subtitle = composition.Host.Texts.FavoritesCommandSubtitle,
                 Icon = icon
             }
         ];

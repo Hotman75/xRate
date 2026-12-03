@@ -41,4 +41,16 @@ internal sealed class StubHistoryService : IHistoryService
     public Task<IReadOnlyDictionary<string, RateSeries>> GetSparklinesAsync(
         CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, CancellationToken ct) =>
         Task.FromResult<IReadOnlyDictionary<string, RateSeries>>(new Dictionary<string, RateSeries>());
+
+    /// <summary>Phase 11: one <see cref="GetSeriesAsync"/> per distinct quote; quotes without series are absent.</summary>
+    public async Task<IReadOnlyDictionary<string, RateSeries>> GetSeriesManyAsync(
+        CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, HistoryRange range, CancellationToken ct)
+    {
+        var result = new Dictionary<string, RateSeries>(StringComparer.OrdinalIgnoreCase);
+        foreach (var quote in quotes.Distinct())
+        {
+            if (await GetSeriesAsync(@base, quote, range, ct) is { } series) result[quote.Value] = series;
+        }
+        return result;
+    }
 }

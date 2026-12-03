@@ -86,17 +86,22 @@ public partial class App : Application
         DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
 
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
-        _windows = new WindowCoordinator(_host, _launch);
+        var currentInstance = AppInstance.GetCurrent();
+        var initialActivation = currentInstance.GetActivatedEventArgs();
+
+        // Phase 11: launched by "start with Windows" → may start hidden in the notification area (StartupWindowPolicy).
+        _windows = new WindowCoordinator(_host, _launch, StartupActivation.IsStartupTask(initialActivation));
         _windows.Start();
 
-        var currentInstance = AppInstance.GetCurrent();
-
-        HandleActivation(ActivationReader.Read(currentInstance.GetActivatedEventArgs()), isInitial: true);
+        HandleActivation(ActivationReader.Read(initialActivation), isInitial: true);
 
         // Second instance, xrate:// links and notification clicks redirected by Program: main window shown and
         // activated, then the requested pair opened (data read here, on the activation thread).
         currentInstance.Activated += (s, e) =>
         {
+            // Phase 11: a startup task activation redirected to this running instance shows nothing.
+            if (StartupActivation.IsStartupTask(e)) return;
+
             var request = ActivationReader.Read(e);
 
             _dispatcherQueue.TryEnqueue(() =>

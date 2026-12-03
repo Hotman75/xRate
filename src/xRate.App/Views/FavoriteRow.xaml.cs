@@ -40,6 +40,8 @@ public sealed partial class FavoriteRow : UserControl
         EditTipText.Text = _texts.ClickToEditAmount;
         if (EditBox.ContextFlyout is { } flyout) flyout.Closed += OnEditFlyoutClosed;
         if (EditBox.SelectionFlyout is { } selection) selection.Closed += OnEditFlyoutClosed;
+        Loaded += OnCompareLoaded;
+        Unloaded += OnCompareUnloaded;
     }
 
     /// <summary>Row bound with compiled x:Bind (set by the list item template).</summary>
@@ -119,6 +121,12 @@ public sealed partial class FavoriteRow : UserControl
             case nameof(FavoriteRowViewModel.Currency):
                 UpdateAutomation();
                 break;
+            case nameof(FavoriteRowViewModel.IsCompareMode):
+            case nameof(FavoriteRowViewModel.CompareSlot):
+            case nameof(FavoriteRowViewModel.CanToggleCompare):
+            case nameof(FavoriteRowViewModel.IsCompareLimitReached):
+                UpdateCompare();
+                break;
             case nameof(FavoriteRowViewModel.HasEditError):
                 UpdateEditError();
                 break;
@@ -135,6 +143,7 @@ public sealed partial class FavoriteRow : UserControl
         UpdateTrendState();
         UpdateAutomation();
         UpdateEditError();
+        UpdateCompare();
     }
 
     private void UpdateEditState()
@@ -279,6 +288,7 @@ public sealed partial class FavoriteRow : UserControl
     {
         if (_viewModel is not { IsEditing: false } row) return; // double-click inside the field selects a word
         if (IsWithin(e.OriginalSource as DependencyObject, CopyButton)) return;
+        if (IsWithin(e.OriginalSource as DependencyObject, CompareDotHost)) return;
         if (row.BeginEditCommand.CanExecute(null)) row.BeginEditCommand.Execute(null);
         e.Handled = true;
     }

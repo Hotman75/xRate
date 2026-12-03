@@ -17,12 +17,16 @@ internal sealed class PaletteCommandFactory
     private readonly Func<ICommand> _settingsPage;
     private readonly Action? _onFavoritesEdited;
     private readonly Func<ICommand>? _refreshCommand;
+    private readonly PaletteLinkedPages? _pages;
+    private readonly Action<string>? _replaceQuery;
 
     /// <param name="favoritesPage">Favorites page (OpenFavorites). Resolved on use, so the pages may build the factory.</param>
     /// <param name="catalogPage">Supported Currencies page (OpenCatalog).</param>
     /// <param name="settingsPage">Settings page (OpenSettings).</param>
     /// <param name="onFavoritesEdited">Called after an Add/Remove favorite attempt, may be null.</param>
     /// <param name="refreshCommand">"Refresh rates" command of the page (RefreshRates, Lot D); null: the action is a no-op.</param>
+    /// <param name="pages">Lot E pages (history, recent conversions, alerts, clipboard, fees); null: those actions are no-ops.</param>
+    /// <param name="replaceQuery">Replaces the search text of the page (ReplaceQuery, E4); null: the action is a no-op.</param>
     public PaletteCommandFactory(
         IPaletteTexts texts,
         ISharedFavoritesEditor favorites,
@@ -30,7 +34,9 @@ internal sealed class PaletteCommandFactory
         Func<ICommand> catalogPage,
         Func<ICommand> settingsPage,
         Action? onFavoritesEdited = null,
-        Func<ICommand>? refreshCommand = null)
+        Func<ICommand>? refreshCommand = null,
+        PaletteLinkedPages? pages = null,
+        Action<string>? replaceQuery = null)
     {
         _texts = texts;
         _favorites = favorites;
@@ -39,19 +45,29 @@ internal sealed class PaletteCommandFactory
         _settingsPage = settingsPage;
         _onFavoritesEdited = onFavoritesEdited;
         _refreshCommand = refreshCommand;
+        _pages = pages;
+        _replaceQuery = replaceQuery;
     }
 
     public ICommand Create(PaletteAction action) => action.Kind switch
     {
         PaletteActionKind.CopyText => new CopyTextCommand(action.Text ?? string.Empty) { Name = action.Name },
-        PaletteActionKind.OpenPair when action.Base is { } b && action.Quote is { } q => new OpenPairCommand(action.Name, b, q),
+        PaletteActionKind.OpenPair when action.Base is { } b && action.Quote is { } q => new OpenPairCommand(action.Name, b, q, _texts),
         PaletteActionKind.AddFavorite when action.Base is { } code => new AddFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
         PaletteActionKind.RemoveFavorite when action.Base is { } code => new RemoveFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
         PaletteActionKind.OpenFavorites => _favoritesPage(),
         PaletteActionKind.OpenCatalog => _catalogPage(),
         PaletteActionKind.OpenSettings => _settingsPage(),
-        PaletteActionKind.LaunchApp => new LaunchAppCommand { Name = action.Name },
+        PaletteActionKind.LaunchApp => new LaunchAppCommand(_texts) { Name = action.Name },
         PaletteActionKind.RefreshRates when _refreshCommand is not null => _refreshCommand(),
+        PaletteActionKind.MoveFavoriteUp when action.Base is { } code => new MoveFavoriteCommand(action.Name, code, -1, _favorites, _texts, _onFavoritesEdited),
+        PaletteActionKind.MoveFavoriteDown when action.Base is { } code => new MoveFavoriteCommand(action.Name, code, 1, _favorites, _texts, _onFavoritesEdited),
+        PaletteActionKind.ReplaceQuery when _replaceQuery is not null && action.Text is { } query => new ReplaceQueryCommand(action.Name, query, _replaceQuery, _texts),
+        PaletteActionKind.OpenHistory when _pages is not null && action.Base is { } b && action.Quote is { } q => _pages.History(b, q),
+        PaletteActionKind.OpenRecentConversions when _pages is not null => _pages.RecentConversions(),
+        PaletteActionKind.OpenAlerts when _pages is not null => _pages.Alerts(),
+        PaletteActionKind.OpenClipboard when _pages is not null => _pages.Clipboard(),
+        PaletteActionKind.OpenFees when _pages is not null => _pages.Fees(),
         _ => new NoOpCommand()
     };
 }

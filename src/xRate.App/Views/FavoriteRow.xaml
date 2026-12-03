@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Ligne de favorite (3.3, 3.10, 3.11), contenu d'un ListViewItem (FavoriteRowItemStyle) :
-    drapeau 32, code + nom, mini-courbe (si ShowSparkline), bouton copier (survol ou sélection),
+    drapeau 32, code + nom, pastille Compare (mode Compare), mini-courbe (si ShowSparkline), bouton copier (survol ou sélection),
     montant ou champ d'édition (RowAmountEdit), variation ▲▼.
     Affordance d'édition sur la ligne sélectionnée : soulignement pointillé, curseur texte,
     info-bulle « Click to edit amount  F2 » (maquette A-edition-survol.png).
@@ -20,6 +20,7 @@
     <Grid
         x:Name="RootGrid"
         MinHeight="{StaticResource AppRowHeight}"
+        SizeChanged="OnRootSizeChanged"
         Background="Transparent">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="TrendStates">
@@ -37,6 +38,39 @@
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
+            <!-- Pastille Compare : pleine de la couleur de la série (rang 1 = sélection, bleu ; 2 à 4 = ChartSeries2..4). -->
+            <VisualStateGroup x:Name="CompareStates">
+                <VisualState x:Name="CompareOff" />
+                <VisualState x:Name="CompareSlot1">
+                    <VisualState.Setters>
+                        <Setter Target="DotEllipse.Fill" Value="{ThemeResource BrandAccentBrush}" />
+                        <Setter Target="DotEllipse.Stroke" Value="{ThemeResource BrandAccentBrush}" />
+                        <Setter Target="DotCheck.Foreground" Value="{ThemeResource OnBrandAccentBrush}" />
+                        <Setter Target="DotCheck.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CompareSlot2">
+                    <VisualState.Setters>
+                        <Setter Target="DotEllipse.Fill" Value="{ThemeResource ChartSeries2Brush}" />
+                        <Setter Target="DotEllipse.Stroke" Value="{ThemeResource ChartSeries2Brush}" />
+                        <Setter Target="DotCheck.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CompareSlot3">
+                    <VisualState.Setters>
+                        <Setter Target="DotEllipse.Fill" Value="{ThemeResource ChartSeries3Brush}" />
+                        <Setter Target="DotEllipse.Stroke" Value="{ThemeResource ChartSeries3Brush}" />
+                        <Setter Target="DotCheck.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CompareSlot4">
+                    <VisualState.Setters>
+                        <Setter Target="DotEllipse.Fill" Value="{ThemeResource ChartSeries4Brush}" />
+                        <Setter Target="DotEllipse.Stroke" Value="{ThemeResource ChartSeries4Brush}" />
+                        <Setter Target="DotCheck.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
         <Grid.ColumnDefinitions>
@@ -44,10 +78,12 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="104" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition x:Name="AmountColumn" Width="104" />
         </Grid.ColumnDefinitions>
 
         <controls:RoundFlag
+            x:Name="FlagControl"
             Grid.Column="0"
             Margin="0,0,12,0"
             VerticalAlignment="Center"
@@ -67,8 +103,43 @@
                 TextTrimming="CharacterEllipsis" />
         </StackPanel>
 
-        <controls:Sparkline
+        <!-- Pastille à cocher (mode Compare) : zone de frappe 32 px x hauteur de ligne, entre le nom et la mini-courbe. -->
+        <Grid
+            x:Name="CompareDotHost"
             Grid.Column="2"
+            Width="32"
+            Background="Transparent"
+            PointerPressed="OnCompareHostPointerPressed"
+            PointerReleased="OnCompareHostPointerReleased"
+            Tapped="OnCompareHostTapped"
+            Visibility="Collapsed">
+            <ToggleButton
+                x:Name="CompareDotButton"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Click="OnCompareDotClick"
+                Command="{x:Bind ViewModel.ToggleCompareCommand, Mode=OneWay}"
+                Style="{StaticResource RowCompareDotButtonStyle}">
+                <Grid Width="18" Height="18">
+                    <Ellipse
+                        x:Name="DotEllipse"
+                        Fill="Transparent"
+                        Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                        StrokeThickness="2" />
+                    <FontIcon
+                        x:Name="DotCheck"
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="9"
+                        Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                        Glyph="&#xE73E;"
+                        Visibility="Collapsed" />
+                </Grid>
+            </ToggleButton>
+        </Grid>
+
+        <controls:Sparkline
+            x:Name="SparklineControl"
+            Grid.Column="3"
             Margin="0,0,18,0"
             VerticalAlignment="Center"
             Series="{x:Bind ViewModel.Sparkline, Mode=OneWay}"
@@ -78,7 +149,7 @@
         <Button
             x:Name="CopyButton"
             x:Uid="FavoriteRow_CopyButton"
-            Grid.Column="3"
+            Grid.Column="4"
             Margin="-14,0,4,0"
             VerticalAlignment="Center"
             AutomationProperties.Name="Copy amount"
@@ -88,7 +159,7 @@
             ToolTipService.ToolTip="Copy amount"
             Visibility="Collapsed" />
 
-        <Grid Grid.Column="4" VerticalAlignment="Center">
+        <Grid Grid.Column="5" VerticalAlignment="Center">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />

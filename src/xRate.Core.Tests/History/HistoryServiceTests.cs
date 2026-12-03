@@ -472,6 +472,50 @@ public class HistoryServiceTests
         Assert.Equal(Start.AddDays(2), h.Store.Load(Eur, Usd)!.LastAccessUtc);
     }
 
+    // ---- Phase 11: several series on the same range (Compare mode) ----
+
+    [Fact]
+    public async Task SeriesMany_ReturnsOneSeriesPerQuote_SameAsSingleCalls()
+    {
+        using var h = new Harness();
+        h.LoadDailyFixture("frankfurter-timeseries-daily.json");
+
+        var many = await h.Service.GetSeriesManyAsync(Eur, [Usd, Gbp, Jpy], HistoryRange.Week, Ct);
+
+        Assert.Equal(["GBP", "JPY", "USD"], many.Keys.Order());
+        Assert.Equal(Gbp, many["gbp"].Quote); // keys are case-insensitive
+        var single = await h.Service.GetSeriesAsync(Eur, Usd, HistoryRange.Week, Ct);
+        Assert.Equal(single!.Points, many["USD"].Points);
+    }
+
+    [Fact]
+    public async Task SeriesMany_SkipsBaseDuplicatesAndMissingSeries()
+    {
+        using var h = new Harness();
+        h.LoadDailyFixture("frankfurter-timeseries-daily.json");
+        h.Provider.Offline = true;
+        await h.Service.GetSeriesAsync(Eur, Usd, HistoryRange.Week, Ct); // nothing cached while offline
+
+        h.Provider.Offline = false;
+        await h.Service.GetSeriesAsync(Eur, Usd, HistoryRange.Week, Ct); // USD cached
+        h.Provider.Offline = true;
+        h.Provider.ClearCalls();
+
+        var many = await h.Service.GetSeriesManyAsync(Eur, [Usd, Eur, Usd, Chf], HistoryRange.Week, Ct);
+
+        Assert.Equal(["USD"], many.Keys);
+        Assert.DoesNotContain(h.Provider.Calls, c => c.Quotes.Contains("EUR"));
+    }
+
+    [Fact]
+    public async Task SeriesMany_EmptyQuotes_ReturnsEmpty()
+    {
+        using var h = new Harness();
+
+        Assert.Empty(await h.Service.GetSeriesManyAsync(Eur, [], HistoryRange.Month, Ct));
+        Assert.Empty(h.Provider.Calls);
+    }
+
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
         for (int i = 0; i < 200 && !condition(); i++) await Task.Delay(10, Ct);

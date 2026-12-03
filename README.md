@@ -11,8 +11,10 @@ Currency converter for Windows. Free, no ads, open source (MIT). Available as a 
 * **Instant conversion**: type an amount, see it converted. Type in any row to convert the other way. Over 150 currencies, plus precious metals and cryptocurrencies.
 * **Math support**: arithmetic (+, -, *, /) directly in the amount field.
 * **Favorites**: up to 12 currencies converted at once, with a 7-day sparkline and daily variation for each.
-* **History chart**: 1 week, 1 month, 1 year, 5 years or a custom range, with Low / High / Average, values on hover and CSV export.
+* **History chart**: 1 week, 1 month, 3 months, 1 year, 5 years, Max (all available history) or a custom range, with Low / High / Average, values on hover and CSV export. Zoom by dragging across the chart (double-click or Reset to go back), or step through the ranges with Ctrl+mouse wheel.
+* **Compare mode**: plot up to 4 currencies on one chart as a percentage change, picked with the dots on your favorites.
 * **Compact mode**: a small always-on-top window, opened with the global shortcut Ctrl+Alt+X (configurable).
+* **Start with Windows**: optional, off by default; starts quietly in the notification area when "Keep in tray" is on.
 * **Quick convert**: from the notification area icon. Optional Ctrl+Alt+C converts the clipboard or the selected text (off by default).
 * **Fees and custom rates**: add a bank or card fee (Visa, Mastercard, Bank presets or custom %) and set your own rate for a pair.
 * **Past dates**: convert at the rate of a given day, with no fallback to today's rate.
@@ -37,7 +39,6 @@ xRate integrates into the PowerToys Command Palette for near-instant access.
 * **xRate favorites** page shared with the app.
 * **Supported currencies**: browse the full catalog.
 * **Direct result** without opening a page.
-
 <img width="784" height="473" alt="cmdpal2" src="https://github.com/user-attachments/assets/28f156c2-92d9-4189-9769-0273f07cec5f" />
 
 

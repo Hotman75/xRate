@@ -25,5 +25,11 @@ public enum SharedFavoriteEditResult
     InvalidCode,
 
     /// <summary>preferences.json missing, unreadable, or written by a newer schema (&gt; 2): never created nor modified.</summary>
-    Unavailable
+    Unavailable,
+
+    /// <summary>Move (Lot E, E6): the favorite was moved.</summary>
+    Moved,
+
+    /// <summary>Move (Lot E, E6): the favorite is already first (up) or last (down); file untouched.</summary>
+    AtEdge
 }

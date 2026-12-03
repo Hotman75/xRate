@@ -202,6 +202,37 @@
             OffContent=""
             OnContent="" />
 
+        <!-- Démarrage avec Windows (phase 11) : état système relu à chaque ouverture ; masqué sans tâche (démo, sans identité) -->
+        <StackPanel
+            x:Name="StartWithWindowsSection"
+            Spacing="4"
+            Visibility="{x:Bind ViewModel.IsStartupAvailable, Mode=OneWay, FallbackValue=Collapsed}">
+            <ToggleSwitch
+                x:Name="StartWithWindowsToggle"
+                AutomationProperties.AutomationId="StartWithWindowsToggle"
+                AutomationProperties.Name="{x:Bind ViewModel.StartWithWindowsLabel, Mode=OneWay}"
+                Header="{x:Bind ViewModel.StartWithWindowsLabel, Mode=OneWay}"
+                IsEnabled="{x:Bind ViewModel.IsStartupToggleEnabled, Mode=OneWay, FallbackValue=False}"
+                IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}"
+                OffContent=""
+                OnContent="" />
+            <TextBlock
+                x:Name="StartupStatusTextBlock"
+                AutomationProperties.AutomationId="StartupStatusText"
+                AutomationProperties.LiveSetting="Polite"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.StartupStatusText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.HasStartupStatus, Mode=OneWay, FallbackValue=Collapsed}" />
+            <HyperlinkButton
+                x:Name="StartupSettingsLink"
+                Padding="0"
+                AutomationProperties.AutomationId="StartupSettingsLink"
+                Content="{x:Bind ViewModel.OpenWindowsSettingsLabel, Mode=OneWay}"
+                NavigateUri="ms-settings:startupapps"
+                Visibility="{x:Bind ViewModel.ShowStartupSettingsLink, Mode=OneWay, FallbackValue=Collapsed}" />
+        </StackPanel>
+
         <!-- Historique des conversions (phase 7b) -->
         <ToggleSwitch
             x:Name="KeepHistoryToggle"

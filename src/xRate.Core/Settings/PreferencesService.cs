@@ -8,7 +8,8 @@ namespace xRate.Core.Settings;
 /// <summary>
 /// Lecture / écriture de preferences.json, partagé entre l'app et l'extension.
 /// - Fichier absent : préférences créées depuis settings.json v1 (lu seulement, jamais modifié) et la région.
-/// - Fichier corrompu : copie en « preferences.json.bak » puis mêmes préférences initiales.
+/// - Fichier corrompu : copie en « preferences.json.bak » (app seulement : jamais par l'extension, phase 11) puis mêmes
+///   préférences initiales.
 /// - Écriture atomique (<see cref="AtomicFile"/>) ; relecture quand la date de modification change
 ///   (écriture par l'autre process), vérifiée au plus une fois par <see cref="ReloadCheckInterval"/>.
 /// - Phase 7 : <see cref="StartWatching()"/> surveille le fichier (<see cref="PreferencesFileWatcher"/>, anti-rebond
@@ -17,6 +18,8 @@ namespace xRate.Core.Settings;
 ///   est mémorisée et la date du fichier n'a donc pas changé. <see cref="ReadLatest"/> relit sans attendre
 ///   l'intervalle (lecture juste avant une écriture regroupée, pour ne pas écraser l'autre process).
 /// - Thread-safe ; <see cref="Changed"/> est levé hors verrou, sur le thread qui a constaté le changement.
+/// - Revue phase 11 : <see cref="AcquireEditLockAsync"/> fournit le verrou inter-process de preferences.json
+///   (<see cref="PreferencesFileLock"/>), à tenir autour d'un cycle ReadLatest → SaveAsync (PreferencesUpdater).
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001",
     Justification = "Dispose libère la surveillance du fichier (watcher + minuterie). _saveLock (SemaphoreSlim sans AvailableWaitHandle, aucune ressource native) n'est volontairement pas libéré : une sauvegarde en cours peut encore le relâcher après Dispose ; service de durée de vie = process.")]
@@ -35,6 +38,9 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
     private readonly TimeProvider _timeProvider;
     private readonly RegionInfo? _region;
     private readonly Func<string, UserSettings?> _readLegacySettings;
+    private readonly bool _backUpCorruptFile;
+    private readonly string _editLockName;
+    private readonly TimeSpan _editLockTimeout;
 
     private readonly object _gate = new();
     private readonly SemaphoreSlim _saveLock = new(1, 1);
@@ -52,8 +58,12 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
 
     /// <summary>Explicit paths, clock and region (unit tests). <paramref name="region"/> null = Windows region.</summary>
     /// <param name="readLegacySettings">Reader of settings.json v1 at first launch; null = <see cref="LegacySettingsReader.TryRead(string)"/>.</param>
+    /// <param name="backUpCorruptFile">False: an unreadable file is not copied to <see cref="BackupPath"/> (extension).</param>
+    /// <param name="editLockName">Cross-process lock of <see cref="AcquireEditLockAsync"/>; null = <see cref="PreferencesFileLock.DefaultLockName"/>.</param>
+    /// <param name="editLockTimeout">Its maximum wait; null = <see cref="PreferencesFileLock.DefaultTimeout"/>.</param>
     internal PreferencesService(string preferencesPath, string legacySettingsPath, TimeProvider timeProvider, RegionInfo? region = null,
-        Func<string, UserSettings?>? readLegacySettings = null)
+        Func<string, UserSettings?>? readLegacySettings = null, bool backUpCorruptFile = true,
+        string? editLockName = null, TimeSpan? editLockTimeout = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(preferencesPath);
         ArgumentException.ThrowIfNullOrEmpty(legacySettingsPath);
@@ -64,7 +74,21 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
         _timeProvider = timeProvider;
         _region = region;
         _readLegacySettings = readLegacySettings ?? LegacySettingsReader.TryRead;
+        _backUpCorruptFile = backUpCorruptFile;
+        _editLockName = string.IsNullOrEmpty(editLockName) ? PreferencesFileLock.DefaultLockName : editLockName;
+        _editLockTimeout = editLockTimeout ?? PreferencesFileLock.DefaultTimeout;
     }
+
+    /// <summary>True when an unreadable file is copied to <see cref="BackupPath"/> (app); false for the extension.</summary>
+    internal bool BacksUpCorruptFile => _backUpCorruptFile;
+
+    /// <summary>
+    /// Phase 11 review: cross-process lock of preferences.json (<see cref="PreferencesFileLock"/>, shared with the
+    /// targeted editors of the extension), held by the caller around ReadLatest + SaveAsync. Null when not acquired in
+    /// time (non-blocking fallback). Never taken by this service itself.
+    /// </summary>
+    public Task<IDisposable?> AcquireEditLockAsync(CancellationToken ct = default) =>
+        PreferencesFileLock.TryAcquireAsync(_editLockName, _editLockTimeout, ct);
 
     public event EventHandler? Changed;
 
@@ -210,7 +234,8 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
                 System.Diagnostics.Debug.WriteLine($"PreferencesService: invalid preferences.json: {ex.Message}");
             }
 
-            if (loaded == null) BackUpCorruptFile(json);
+            // Phase 11: the extension never writes the backup (it belongs to the app, PHASE11-EXT V14).
+            if (loaded == null && _backUpCorruptFile) BackUpCorruptFile(json);
         }
 
         if (loaded == null)

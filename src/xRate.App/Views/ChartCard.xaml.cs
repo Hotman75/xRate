@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Windows.Input;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Windows.Foundation;
@@ -22,6 +25,10 @@ namespace xRate.App.Views;
 /// following <see cref="AnimationPreference"/>.
 /// Phase 7b (T21): « Custom » segment → <see cref="CustomRangeFlyout"/> (Flyout created on first use), legend
 /// Low / High / Avg and « Export CSV » (ChartViewModel.ExportCsvCommand, hidden in demo mode).
+/// Phase 11 (T36-T38): four rows (header with the Compare toggle; ranges + « Reset zoom »; plot; legend or Compare chips).
+/// Selection band, Ctrl+wheel, keys + / - / 0, Esc and double-click of the plots → ChartViewModel zoom (ZoomToDatesAsync,
+/// StepRange, ZoomIn / ZoomOut / ResetZoom commands). <see cref="ComparisonChart"/> replaces <see cref="HistoryChart"/>
+/// in Compare mode (own size: value gutter); « + » opens a menu of <see cref="ChartViewModel.CompareCandidates"/>.
 /// </summary>
 public sealed partial class ChartCard : UserControl
 {
@@ -31,6 +38,7 @@ public sealed partial class ChartCard : UserControl
     private Flyout? _customFlyout;
     private CustomRangeFlyout? _customEditor;
     private IAppTexts _texts = EnglishAppTexts.Instance;
+    private Size? _comparisonSize;
 
     public ChartCard()
     {
@@ -44,6 +52,17 @@ public sealed partial class ChartCard : UserControl
         HistoryPlot.HoverRequested += OnHoverRequested;
         HistoryPlot.HoverStep += OnHoverStep;
         HistoryPlot.HoverCleared += OnHoverCleared;
+        HistoryPlot.RangeSelected += OnRangeSelected;
+        HistoryPlot.ZoomRequested += OnZoomRequested;
+        HistoryPlot.RangeStepRequested += OnRangeStepRequested;
+
+        ComparisonPlot.PlotSizeChanged += OnComparisonPlotSizeChanged;
+        ComparisonPlot.HoverRequested += OnComparisonHoverRequested;
+        ComparisonPlot.HoverStep += OnComparisonHoverStep;
+        ComparisonPlot.HoverCleared += OnComparisonHoverCleared;
+        ComparisonPlot.RangeSelected += OnRangeSelected;
+        ComparisonPlot.ZoomRequested += OnZoomRequested;
+        ComparisonPlot.RangeStepRequested += OnRangeStepRequested;
     }
 
     /// <summary>Chart ViewModel, bound with compiled x:Bind.</summary>
@@ -100,6 +119,7 @@ public sealed partial class ChartCard : UserControl
         _observed = viewModel;
         if (viewModel is null) return;
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ApplyComparisonSize();
         _ = viewModel.LoadAsync(); // no-op when hidden, collapsed or already loaded; never throws
         ScheduleRestingReading();
     }
@@ -108,6 +128,13 @@ public sealed partial class ChartCard : UserControl
     {
         // New series (Hover reset to null right after Layout) or reading cleared: back to the last point.
         if (e.PropertyName is nameof(ChartViewModel.Hover) or nameof(ChartViewModel.Layout)) ScheduleRestingReading();
+        // Phase 11: back to the single chart (series served by the cache, Layout may not change) or to the Compare
+        // chart (its plot keeps the size measured last time it was shown: no SizeChanged).
+        if (e.PropertyName is nameof(ChartViewModel.IsCompare))
+        {
+            ScheduleRestingReading();
+            ApplyComparisonSize();
+        }
     }
 
     /// <summary>
@@ -124,19 +151,105 @@ public sealed partial class ChartCard : UserControl
         {
             _restPending = false;
             if (!IsLoaded) return;
-            if (_observed is { Hover: null, Layout: { IsEmpty: false } layout } vm) vm.HoverIndex(layout.Samples.Count - 1);
+            // Phase 11: single chart only (the Compare chips show the change over the window when nothing is read).
+            if (_observed is { IsCompare: false, Hover: null, Layout: { IsEmpty: false } layout } vm)
+            {
+                vm.HoverIndex(layout.Samples.Count - 1);
+                HistoryPlot.IsReadingAtRest = true; // Esc skips a resting reading (straight to the zoom reset)
+            }
         });
     }
 
     // ---------- Chart ----------
 
-    private void OnPlotSizeChanged(HistoryChart sender, Size size) => _viewModel?.Resize(size.Width, size.Height);
+    private void OnPlotSizeChanged(HistoryChart sender, Size size)
+    {
+        _viewModel?.Resize(size.Width, size.Height);
+        // ChartViewModel.Resize also sizes the Compare chart, whose plot is narrower (value gutter): keep its own size.
+        ApplyComparisonSize();
+    }
 
-    private void OnHoverRequested(HistoryChart sender, double x) => _viewModel?.HoverAt(x);
+    private void OnHoverRequested(HistoryChart sender, double x)
+    {
+        HistoryPlot.IsReadingAtRest = false;
+        _viewModel?.HoverAt(x);
+    }
 
-    private void OnHoverStep(HistoryChart sender, int delta) => _viewModel?.MoveHover(delta);
+    private void OnHoverStep(HistoryChart sender, int delta)
+    {
+        HistoryPlot.IsReadingAtRest = false;
+        _viewModel?.MoveHover(delta);
+    }
 
-    private void OnHoverCleared(HistoryChart sender, object? args) => _viewModel?.ClearHover();
+    private void OnHoverCleared(HistoryChart sender, object? args)
+    {
+        HistoryPlot.IsReadingAtRest = false;
+        _viewModel?.ClearHover();
+    }
+
+    // ---------- Compare chart (phase 11) ----------
+
+    private void OnComparisonPlotSizeChanged(ComparisonChart sender, Size size)
+    {
+        _comparisonSize = size;
+        ApplyComparisonSize();
+    }
+
+    /// <summary>Size of the Compare plot, once measured (it stays collapsed outside Compare mode).</summary>
+    private void ApplyComparisonSize()
+    {
+        if (_comparisonSize is { } size && _viewModel is { IsCompare: true } vm)
+        {
+            vm.Comparison.Resize(size.Width, size.Height);
+        }
+    }
+
+    private void OnComparisonHoverRequested(ComparisonChart sender, double x) => _viewModel?.Comparison.HoverAt(x);
+
+    private void OnComparisonHoverStep(ComparisonChart sender, int delta) => _viewModel?.Comparison.MoveHover(delta);
+
+    private void OnComparisonHoverCleared(ComparisonChart sender, object? args) => _viewModel?.Comparison.ClearHover();
+
+    /// <summary>« + » chip: menu of the favorites not compared yet (closures: no Command / Tag passed to XAML).</summary>
+    private void AddToComparisonButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel is not { } vm || vm.CompareCandidates.Count == 0) return;
+        var menu = new MenuFlyout { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
+        foreach (string code in vm.CompareCandidates)
+        {
+            var item = new MenuFlyoutItem { Text = code };
+            AutomationProperties.SetAutomationId(item, $"ChartCompareCandidate_{code}");
+            item.Click += (_, _) =>
+            {
+                if (vm.ToggleComparedCommand.CanExecute(code)) vm.ToggleComparedCommand.Execute(code);
+            };
+            menu.Items.Add(item);
+        }
+        menu.ShowAt(AddToComparisonButton);
+    }
+
+    // ---------- Zoom (phase 11) ----------
+
+    /// <summary>Selection band released: zoom on its dates (any order; widened to 7 days by the ViewModel).</summary>
+    private void OnRangeSelected(object sender, PlotDateRange range) => _ = _viewModel?.ZoomToDatesAsync(range.From, range.To);
+
+    /// <summary>Ctrl+wheel: next shorter (&lt; 0) or longer (&gt; 0) preset range.</summary>
+    private void OnRangeStepRequested(object sender, int direction) => _ = _viewModel?.StepRange(direction);
+
+    /// <summary>+ / - / 0, Esc (last level) and double-click: handled only when the command can run.</summary>
+    private void OnZoomRequested(object sender, PlotZoomRequestedEventArgs args)
+    {
+        ICommand? command = args.Command switch
+        {
+            PlotZoomCommand.ZoomIn => _viewModel?.ZoomInCommand,
+            PlotZoomCommand.ZoomOut => _viewModel?.ZoomOutCommand,
+            PlotZoomCommand.Reset => _viewModel?.ResetZoomCommand,
+            _ => null,
+        };
+        if (command is null || !command.CanExecute(null)) return;
+        command.Execute(null);
+        args.Handled = true;
+    }
 
     // ---------- Range ----------
 
@@ -194,9 +307,38 @@ public sealed partial class ChartCard : UserControl
     /// <summary>Ring only while loading with nothing to show (a reload keeps the previous curve).</summary>
     internal static bool ShowLoading(bool isLoading, bool hasData) => isLoading && !hasData;
 
+    /// <summary>
+    /// Phase 11: ring of the chart shown, after 150 ms of loading (IsLoadingIndicatorVisible) and with nothing to show
+    /// (a reload keeps the previous curves).
+    /// </summary>
+    internal static bool RingActive(bool compare, bool indicator, bool hasData, bool compareIndicator, bool compareHasData) =>
+        compare ? compareIndicator && !compareHasData : indicator && !hasData;
+
     /// <summary>"History unavailable" once loading is over without data (not while the plot has no size yet).</summary>
     internal static Visibility EmptyVisibility(bool isLoading, RateSeries? series) =>
         !isLoading && (series is null || series.Points.Count < 2) ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// Phase 11: "History unavailable" of the chart shown (Compare: no series with valid points could be loaded,
+    /// <see cref="ComparisonViewModel.HasSeries"/>, independent of the plot size).
+    /// </summary>
+    internal static Visibility EmptyVisibilityFor(bool compare, bool isLoading, RateSeries? series, bool compareLoading, bool compareHasSeries) =>
+        !compare ? EmptyVisibility(isLoading, series)
+        : !compareLoading && !compareHasSeries ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Phase 11: Compare chips under the plot, in place of the legend.</summary>
+    internal static Visibility ChipsVisibility(bool expanded, bool headerOnly, bool compare) =>
+        expanded && !headerOnly && compare ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Phase 11: « + » enabled while fewer than four series are shown and a favorite remains.</summary>
+    internal static bool CanAdd(bool canAdd, IReadOnlyList<string>? candidates) => canAdd && candidates is { Count: > 0 };
+
+    /// <summary>Phase 11: disabled « + » chip at 0.38 (mockup .chip.add.dis).</summary>
+    internal static double AddChipOpacity(bool canAdd, IReadOnlyList<string>? candidates) => CanAdd(canAdd, candidates) ? 1 : 0.38;
+
+    /// <summary>Phase 11: « Add to comparison », or « Up to 4 currencies » once the limit is reached.</summary>
+    internal static string AddTooltip(bool canAdd, string? addText, string? limitText) =>
+        (canAdd ? addText : limitText) ?? string.Empty;
 
     /// <summary>Phase 7b: legend row shown with the plot, when it has statistics or the export button.</summary>
     internal static Visibility LegendVisibility(bool expanded, bool headerOnly, bool hasStatistics, bool exportAvailable) =>

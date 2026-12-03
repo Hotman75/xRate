@@ -25,6 +25,19 @@ public static class PathGeometryBuilder
         return geometry;
     }
 
+    /// <summary>
+    /// Phase 11 (Compare chart): same as <see cref="Line"/>, but a one-point series gets a zero-length segment to that
+    /// point, drawn as a dot by the Round line caps of the stroke (otherwise nothing would be drawn). The single chart
+    /// and the sparklines keep <see cref="Line"/>.
+    /// </summary>
+    public static PathGeometry LineOrDot(ChartPath path)
+    {
+        var geometry = Line(path);
+        if (path.Line.Count == 1 && geometry.Figures.Count == 1 && geometry.Figures[0].Segments.Count == 0)
+            geometry.Figures[0].Segments.Add(new LineSegment { Point = ToPoint(path.Line[0]) });
+        return geometry;
+    }
+
     /// <summary>Closed, filled figure of the area: curve, down to the baseline, back to the start.</summary>
     public static PathGeometry Area(ChartLayout layout)
     {

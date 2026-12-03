@@ -16,8 +16,8 @@
     IsTabStop="False">
     <Grid
         x:Name="RootGrid"
-        Width="320"
-        MinWidth="320"
+        MinWidth="280"
+        MaxWidth="320"
         MaxHeight="520">
 
         <!-- Écran principal de l'accueil. -->
@@ -28,6 +28,22 @@
             Visibility="{x:Bind local:WelcomeView.MainPanelVisibility(ViewModel.IsPickerOpen), Mode=OneWay}">
             <StackPanel Spacing="14">
                 <StackPanel Spacing="6">
+                    <!-- Ligne de marque (phase 11, T29) : décorative, hors arbre UIA. -->
+                    <StackPanel
+                        AutomationProperties.AccessibilityView="Raw"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Image
+                            Width="20"
+                            Height="20"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Source="ms-appx:///Assets/Square44x44Logo.targetsize-32.png" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Style="{StaticResource BrandWordmarkStyle}"
+                            Text="xRate" />
+                    </StackPanel>
                     <TextBlock
                         x:Name="WelcomeTitleText"
                         AutomationProperties.AutomationId="WelcomeTitle"

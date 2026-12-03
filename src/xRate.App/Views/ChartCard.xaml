@@ -3,6 +3,10 @@
     Carte du graphe (3.4 ; maquette a-main.html .chartcard) : paire « EUR → USD », taux 22 px, pastille de variation,
     segments 1W / 1M / 1Y / 5Y, bouton de repli, graphe d'historique (Controls/HistoryChart) avec chargement et état vide.
     Phase 7b (T21) : segment « Custom » + CustomRangeFlyout, légende Low / High / Avg, bouton « Export CSV ».
+    Phase 11 (T36) : quatre lignes. En-tête (paire, taux, pastille, bascule Compare, repli) ; ligne des plages (RangeSelector
+    + « Reset zoom » visible seulement zoomé ; reste affichée en mode en-tête seul et carte repliée) ; graphe (HistoryChart
+    ou ComparisonChart en mode Compare) ; légende Low / High / Avg, ou pastilles des séries + « + » en mode Compare.
+    Styles des nouvelles commandes : Themes/ChartControls.xaml (fusionné dans App.xaml).
     Lié à ChartViewModel par x:Bind compilé (propriété ViewModel). La visibilité de la carte entière
     (ChartViewModel.IsVisible) est gérée par l'hôte (MainView).
 -->
@@ -14,96 +18,99 @@
     xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
     <UserControl.Resources>
-        <!--
-            Bouton de repli : bouton bascule habillé comme AppIconButtonStyle (32×32, survol par calque),
-            sans fond d'accent à l'état coché (l'état est porté par le chevron et par le motif Toggle).
-        -->
-        <Style x:Key="ChartExpandToggleStyle" TargetType="ToggleButton">
-            <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
-            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Width" Value="{StaticResource AppIconButtonSize}" />
-            <Setter Property="Height" Value="{StaticResource AppIconButtonSize}" />
-            <Setter Property="MinWidth" Value="0" />
-            <Setter Property="MinHeight" Value="0" />
-            <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="UseSystemFocusVisuals" Value="True" />
-            <Setter Property="FocusVisualMargin" Value="-3" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Grid
-                            x:Name="Root"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="{TemplateBinding CornerRadius}">
-                            <Border
-                                x:Name="StateOverlay"
-                                Background="Transparent"
-                                CornerRadius="{TemplateBinding CornerRadius}" />
-                            <ContentPresenter
-                                x:Name="ContentPresenter"
-                                Padding="{TemplateBinding Padding}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                AutomationProperties.AccessibilityView="Raw"
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                Foreground="{TemplateBinding Foreground}" />
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup x:Name="CommonStates">
-                                    <VisualState x:Name="Normal" />
-                                    <VisualState x:Name="PointerOver">
-                                        <VisualState.Setters>
-                                            <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Pressed">
-                                        <VisualState.Setters>
-                                            <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Disabled">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Checked" />
-                                    <VisualState x:Name="CheckedPointerOver">
-                                        <VisualState.Setters>
-                                            <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="CheckedPressed">
-                                        <VisualState.Setters>
-                                            <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="CheckedDisabled">
-                                        <VisualState.Setters>
-                                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <ResourceDictionary>
+            <!--
+                Bouton de repli : bouton bascule habillé comme AppIconButtonStyle (32×32, survol par calque),
+                sans fond d'accent à l'état coché (l'état est porté par le chevron et par le motif Toggle).
+            -->
+            <Style x:Key="ChartExpandToggleStyle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Width" Value="{StaticResource AppIconButtonSize}" />
+                <Setter Property="Height" Value="{StaticResource AppIconButtonSize}" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="FocusVisualMargin" Value="-3" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Grid
+                                x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <Border
+                                    x:Name="StateOverlay"
+                                    Background="Transparent"
+                                    CornerRadius="{TemplateBinding CornerRadius}" />
+                                <ContentPresenter
+                                    x:Name="ContentPresenter"
+                                    Padding="{TemplateBinding Padding}"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Checked" />
+                                        <VisualState x:Name="CheckedPointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedPressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="CheckedDisabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <Border Padding="{StaticResource AppChartCardPadding}" Style="{StaticResource CardBorderStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- En-tête (.ch-head) : paire, taux + pastille ; segments ; repli -->
+            <!-- En-tête (.ch-head) : paire, taux + pastille ; bascule Compare ; repli -->
             <Grid Grid.Row="0" ColumnSpacing="4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -133,15 +140,17 @@
                     </controls:WrapRowPanel>
                 </StackPanel>
 
-                <!-- Phase 7b : segment « Custom » (plage libre) si le ViewModel la propose ; éditeur ouvert par le code-behind. -->
-                <controls:RangeSelector
-                    x:Name="Ranges"
+                <!-- Phase 11 (§3.4, .tbtn) : bascule Compare, désactivée avec moins de deux favorites. -->
+                <ToggleButton
+                    x:Name="CompareToggle"
                     Grid.Column="1"
                     VerticalAlignment="Top"
-                    CustomText="{x:Bind ViewModel.CustomRangeText, Mode=OneWay}"
-                    IsCustom="{x:Bind ViewModel.IsCustomRange, Mode=OneWay, FallbackValue=False}"
-                    IsCustomAvailable="{x:Bind ViewModel.IsCustomRangeAvailable, Mode=OneWay, FallbackValue=False}"
-                    SelectedRange="{x:Bind ViewModel.Range, Mode=OneWay}" />
+                    AutomationProperties.AutomationId="ChartCompareToggle"
+                    AutomationProperties.Name="{x:Bind ViewModel.CompareText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.ToggleCompareCommand, Mode=OneWay}"
+                    IsChecked="{x:Bind local:ChartCard.Checked(ViewModel.IsCompare), Mode=OneWay}"
+                    Style="{StaticResource ChartCompareToggleStyle}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.CompareText, Mode=OneWay}" />
 
                 <!-- Textes dynamiques (Show chart / Hide chart) : IAppTexts, pas de x:Uid. Masqué en mode en-tête seul. -->
                 <ToggleButton
@@ -162,9 +171,51 @@
                 </ToggleButton>
             </Grid>
 
-            <!-- Graphe (.plot + .axis), état de chargement et état vide -->
+            <!--
+                Phase 11 (§3.3, .ranges) : plages 1W 1M 3M 1Y 5Y Max Custom à gauche, « Reset zoom » (.resetbtn) à droite,
+                visible seulement quand une fenêtre zoomée est affichée. Reste visible en mode en-tête seul et carte repliée.
+                Phase 7b : segment « Custom » (plage libre) si le ViewModel la propose ; éditeur ouvert par le code-behind.
+            -->
             <Grid
                 Grid.Row="1"
+                Margin="0,10,0,0"
+                ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:RangeSelector
+                    x:Name="Ranges"
+                    Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    CustomText="{x:Bind ViewModel.CustomRangeText, Mode=OneWay}"
+                    IsCustom="{x:Bind ViewModel.IsCustomRange, Mode=OneWay, FallbackValue=False}"
+                    IsCustomAvailable="{x:Bind ViewModel.IsCustomRangeAvailable, Mode=OneWay, FallbackValue=False}"
+                    SelectedRange="{x:Bind ViewModel.Range, Mode=OneWay}" />
+                <Button
+                    x:Name="ResetZoomButton"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ChartResetZoomButton"
+                    AutomationProperties.Name="{x:Bind ViewModel.ResetZoomText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.ResetZoomCommand, Mode=OneWay}"
+                    Style="{StaticResource ChartResetZoomButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.ResetZoomText, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsZoomed, Mode=OneWay, FallbackValue=Collapsed}">
+                    <FontIcon
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="15"
+                        Glyph="&#xE71F;" />
+                </Button>
+            </Grid>
+
+            <!--
+                Graphe (.plot + .axis), état de chargement et état vide. Phase 11 : HistoryChart en mode simple,
+                ComparisonChart (variation en %, jusqu'à 4 séries) en mode Compare ; même surface.
+            -->
+            <Grid
+                Grid.Row="2"
                 Margin="0,8,0,0"
                 Visibility="{x:Bind local:ChartCard.PlotVisibility(ViewModel.IsExpanded, IsHeaderOnly), Mode=OneWay}">
                 <controls:HistoryChart
@@ -175,7 +226,19 @@
                     AxisLabels="{x:Bind ViewModel.AxisLabels, Mode=OneWay}"
                     HoverText="{x:Bind ViewModel.HoverText, Mode=OneWay}"
                     Hover="{x:Bind ViewModel.Hover, Mode=OneWay}"
-                    Layout="{x:Bind ViewModel.Layout, Mode=OneWay}" />
+                    Layout="{x:Bind ViewModel.Layout, Mode=OneWay}"
+                    Visibility="{x:Bind local:ChartCard.CollapsedIf(ViewModel.IsCompare), Mode=OneWay}" />
+
+                <controls:ComparisonChart
+                    x:Name="ComparisonPlot"
+                    AutomationProperties.FullDescription="{x:Bind ViewModel.Comparison.AccessibleSummary, Mode=OneWay}"
+                    AxisLabels="{x:Bind ViewModel.Comparison.AxisLabels, Mode=OneWay}"
+                    HoverText="{x:Bind ViewModel.Comparison.HoverText, Mode=OneWay}"
+                    Hover="{x:Bind ViewModel.Comparison.Hover, Mode=OneWay}"
+                    Layout="{x:Bind ViewModel.Comparison.Layout, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind ViewModel.CompareText, Mode=OneWay}"
+                    ValueLabels="{x:Bind ViewModel.Comparison.ValueLabels, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsCompare, Mode=OneWay, FallbackValue=Collapsed}" />
 
                 <ProgressRing
                     x:Name="LoadingRing"
@@ -185,7 +248,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     AutomationProperties.Name="Loading history"
-                    IsActive="{x:Bind local:ChartCard.ShowLoading(ViewModel.IsLoading, ViewModel.HasData), Mode=OneWay}"
+                    IsActive="{x:Bind local:ChartCard.RingActive(ViewModel.IsCompare, ViewModel.IsLoadingIndicatorVisible, ViewModel.HasData, ViewModel.Comparison.IsLoadingIndicatorVisible, ViewModel.Comparison.HasData), Mode=OneWay}"
                     IsHitTestVisible="False" />
 
                 <TextBlock
@@ -195,7 +258,7 @@
                     IsHitTestVisible="False"
                     Style="{StaticResource StatusTextStyle}"
                     Text="{x:Bind Texts.HistoryUnavailable, Mode=OneWay}"
-                    Visibility="{x:Bind local:ChartCard.EmptyVisibility(ViewModel.IsLoading, ViewModel.Series), Mode=OneWay}" />
+                    Visibility="{x:Bind local:ChartCard.EmptyVisibilityFor(ViewModel.IsCompare, ViewModel.IsLoading, ViewModel.Series, ViewModel.Comparison.IsLoading, ViewModel.Comparison.HasSeries), Mode=OneWay}" />
             </Grid>
 
             <!--
@@ -204,7 +267,7 @@
             -->
             <Grid
                 x:Name="LegendRow"
-                Grid.Row="2"
+                Grid.Row="3"
                 Margin="0,8,0,0"
                 ColumnSpacing="8"
                 Visibility="{x:Bind local:ChartCard.LegendVisibility(ViewModel.IsExpanded, IsHeaderOnly, ViewModel.HasStatistics, ViewModel.IsExportAvailable), Mode=OneWay}">
@@ -278,6 +341,60 @@
                     </Button>
                 </StackPanel>
             </Grid>
+
+            <!--
+                Phase 11 (§3.4, .chips) : en mode Compare, une pastille par série active (couleur du trait) et « + » (.chip.add)
+                qui ouvre la liste des favorites non comparées (menu construit par le code-behind) ; désactivé à 4 séries.
+            -->
+            <controls:WrapRowPanel
+                x:Name="ChipsRow"
+                Grid.Row="3"
+                Margin="0,8,0,0"
+                LineSpacing="6"
+                Spacing="6"
+                Visibility="{x:Bind local:ChartCard.ChipsVisibility(ViewModel.IsExpanded, IsHeaderOnly, ViewModel.IsCompare), Mode=OneWay}">
+                <controls:ComparisonChip
+                    x:Name="Chip1"
+                    Series="{x:Bind ViewModel.Comparison.Series1, Mode=OneWay}"
+                    SeriesBrush="{ThemeResource BrandAccentBrush}"
+                    Visibility="{x:Bind ViewModel.Comparison.Series1.IsActive, Mode=OneWay, FallbackValue=Collapsed}" />
+                <controls:ComparisonChip
+                    x:Name="Chip2"
+                    Series="{x:Bind ViewModel.Comparison.Series2, Mode=OneWay}"
+                    SeriesBrush="{ThemeResource ChartSeries2Brush}"
+                    Visibility="{x:Bind ViewModel.Comparison.Series2.IsActive, Mode=OneWay, FallbackValue=Collapsed}" />
+                <controls:ComparisonChip
+                    x:Name="Chip3"
+                    Series="{x:Bind ViewModel.Comparison.Series3, Mode=OneWay}"
+                    SeriesBrush="{ThemeResource ChartSeries3Brush}"
+                    Visibility="{x:Bind ViewModel.Comparison.Series3.IsActive, Mode=OneWay, FallbackValue=Collapsed}" />
+                <controls:ComparisonChip
+                    x:Name="Chip4"
+                    Series="{x:Bind ViewModel.Comparison.Series4, Mode=OneWay}"
+                    SeriesBrush="{ThemeResource ChartSeries4Brush}"
+                    Visibility="{x:Bind ViewModel.Comparison.Series4.IsActive, Mode=OneWay, FallbackValue=Collapsed}" />
+                <Border
+                    x:Name="AddChip"
+                    Width="26"
+                    Height="26"
+                    Background="{ThemeResource AppCardSecondaryBrush}"
+                    BorderBrush="{ThemeResource AppCardStrokeBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Opacity="{x:Bind local:ChartCard.AddChipOpacity(ViewModel.CanAddToComparison, ViewModel.CompareCandidates), Mode=OneWay, FallbackValue=1}"
+                    ToolTipService.ToolTip="{x:Bind local:ChartCard.AddTooltip(ViewModel.CanAddToComparison, ViewModel.AddToComparisonText, ViewModel.CompareLimitText), Mode=OneWay}">
+                    <Button
+                        x:Name="AddToComparisonButton"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AutomationId="ChartCompareAddButton"
+                        AutomationProperties.Name="{x:Bind ViewModel.AddToComparisonText, Mode=OneWay}"
+                        Click="AddToComparisonButton_Click"
+                        Content="&#xE710;"
+                        IsEnabled="{x:Bind local:ChartCard.CanAdd(ViewModel.CanAddToComparison, ViewModel.CompareCandidates), Mode=OneWay}"
+                        Style="{StaticResource ChartAddChipButtonStyle}" />
+                </Border>
+            </controls:WrapRowPanel>
         </Grid>
     </Border>
 </UserControl>

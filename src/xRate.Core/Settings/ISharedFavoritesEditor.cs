@@ -14,4 +14,11 @@ public interface ISharedFavoritesEditor
 
     /// <summary>Removes <paramref name="code"/> from the favorites (and from <c>SelectedFavorite</c> if selected).</summary>
     Task<SharedFavoriteEditResult> RemoveAsync(string? code, CancellationToken ct = default);
+
+    /// <summary>
+    /// Lot E (E6): moves <paramref name="code"/> by <paramref name="offset"/> places in the favorites (-1 = up, +1 = down).
+    /// <see cref="SharedFavoriteEditResult.Moved"/>, <see cref="SharedFavoriteEditResult.AtEdge"/> (already first or last,
+    /// file untouched) or <see cref="SharedFavoriteEditResult.NotPresent"/>.
+    /// </summary>
+    Task<SharedFavoriteEditResult> MoveAsync(string? code, int offset, CancellationToken ct = default);
 }

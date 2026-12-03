@@ -22,21 +22,34 @@ public static class FavoritesRowComposer
     /// names read from <paramref name="catalog"/> (built-in v1 names when null or unknown). Added by Lot B.
     /// </summary>
     public static IReadOnlyList<PaletteRow> Build(
-        PaletteIntent intent, PaletteFavoritesState favorites, PaletteContext context, PaletteRateLookup rates, ICurrencyCatalog? catalog)
+        PaletteIntent intent, PaletteFavoritesState favorites, PaletteContext context, PaletteRateLookup rates, ICurrencyCatalog? catalog) =>
+        Build(intent, favorites, context, rates, catalog, rates, tagsOf: null);
+
+    /// <summary>
+    /// Core of the favorites rows. <paramref name="rates"/>: market rates (amount of the view, total of a multi-term
+    /// query in the source); <paramref name="valueRates"/>: rates of the favorite rows (fee and custom rates applied by
+    /// <see cref="FavoritesAdjustment"/>); <paramref name="tagsOf"/>: tags of a favorite row (source, favorite), or null.
+    /// <paramref name="acceptDated"/>: the lookups hold the rates of the date of the query (Lot E, E5), which is then shown
+    /// instead of refused.
+    /// </summary>
+    internal static IReadOnlyList<PaletteRow> Build(
+        PaletteIntent intent, PaletteFavoritesState favorites, PaletteContext context, PaletteRateLookup rates, ICurrencyCatalog? catalog,
+        PaletteRateLookup valueRates, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf, bool acceptDated = false)
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(favorites);
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(rates);
+        ArgumentNullException.ThrowIfNull(valueRates);
 
         if (intent.Kind == PaletteIntentKind.Error)
         {
-            return ConversionRowComposer.Error(intent.Error ?? PaletteErrorKind.AmountError, intent.ErrorDetail, context);
+            return ConversionRowComposer.Error(intent, context);
         }
 
         // The page computes from today's cache only: a dated query ("100 on 2024-03-01") is refused, never shown
-        // silently at today's rates.
-        if (intent.Query?.AsOf is not null)
+        // silently at today's rates. Lot E (E5): <paramref name="acceptDated"/> = the lookups hold the dated rates.
+        if (!acceptDated && intent.Query?.AsOf is not null)
         {
             IPaletteTexts errorTexts = context.Texts;
             return
@@ -54,7 +67,7 @@ public static class FavoritesRowComposer
         var rows = new List<PaletteRow> { SourceRow(view, context, catalog) };
 
         List<CurrencyCode> codes = Ordered(view, favorites);
-        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, rates, catalog));
+        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, valueRates, catalog, tagsOf));
 
         if (codes.Count == 0 && favorites.Available)
         {
@@ -108,7 +121,7 @@ public static class FavoritesRowComposer
 
     private static PaletteRow FavoriteRow(
         FavoritesView view, CurrencyCode code, PaletteFavoritesState favorites, PaletteContext context,
-        PaletteRateLookup rates, ICurrencyCatalog? catalog)
+        PaletteRateLookup rates, ICurrencyCatalog? catalog, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf)
     {
         IPaletteTexts texts = context.Texts;
         string? name = PaletteCurrencyNames.NameOf(code, catalog);
@@ -137,6 +150,7 @@ public static class FavoritesRowComposer
         PaletteActions.AddIf(more, PaletteActions.ToggleFavorite(texts, code, favorites));
         PaletteActions.AddV1Menu(more, texts, withRefresh: true);
 
-        return new PaletteRow(PaletteRowKind.Favorite, title, subtitle, code, primary, more, []);
+        IReadOnlyList<string> tags = rate is not null && tagsOf is not null ? tagsOf(view.Source, code) : [];
+        return new PaletteRow(PaletteRowKind.Favorite, title, subtitle, code, primary, more, tags);
     }
 }

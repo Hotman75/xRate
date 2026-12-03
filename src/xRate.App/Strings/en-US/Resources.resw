@@ -67,10 +67,14 @@
   <data name="RangeShortLabel_Month" xml:space="preserve"><value>1M</value><comment>Range segment, 1 month (very short)</comment></data>
   <data name="RangeShortLabel_Year" xml:space="preserve"><value>1Y</value><comment>Range segment, 1 year (very short)</comment></data>
   <data name="RangeShortLabel_FiveYears" xml:space="preserve"><value>5Y</value><comment>Range segment, 5 years (very short)</comment></data>
+  <data name="RangeShortLabel_ThreeMonths" xml:space="preserve"><value>3M</value><comment>Range segment, 3 months (very short)</comment></data>
+  <data name="RangeShortLabel_Max" xml:space="preserve"><value>Max</value><comment>Range segment, all the available history (very short); never a year</comment></data>
   <data name="RangeAccessibleName_Week" xml:space="preserve"><value>1 week</value><comment>Accessible name of a range segment</comment></data>
   <data name="RangeAccessibleName_Month" xml:space="preserve"><value>1 month</value><comment>Accessible name of a range segment</comment></data>
   <data name="RangeAccessibleName_Year" xml:space="preserve"><value>1 year</value><comment>Accessible name of a range segment</comment></data>
   <data name="RangeAccessibleName_FiveYears" xml:space="preserve"><value>5 years</value><comment>Accessible name of a range segment</comment></data>
+  <data name="RangeAccessibleName_ThreeMonths" xml:space="preserve"><value>3 months</value><comment>Accessible name of a range segment</comment></data>
+  <data name="RangeAccessibleName_Max" xml:space="preserve"><value>Maximum</value><comment>Accessible name of a range segment, all the available history; never a year</comment></data>
   <data name="ShowChart" xml:space="preserve"><value>Show chart</value><comment>Chart collapse toggle</comment></data>
   <data name="HideChart" xml:space="preserve"><value>Hide chart</value><comment>Chart collapse toggle</comment></data>
   <data name="HistoryUnavailable" xml:space="preserve"><value>History unavailable</value><comment>Chart empty state</comment></data>
@@ -83,6 +87,16 @@
   <data name="ChartAverage" xml:space="preserve"><value>Avg</value><comment>Chart statistics, average rate (short, followed by the rate)</comment></data>
   <data name="ExportCsv" xml:space="preserve"><value>Export CSV</value><comment>Chart menu; keep "CSV"</comment></data>
   <data name="Saved" xml:space="preserve"><value>Saved</value><comment>Toast after an export</comment></data>
+  <data name="ChartResetZoom" xml:space="preserve"><value>Reset zoom</value><comment>Chart button that resets the zoom (tooltip and accessible name)</comment></data>
+  <data name="ChartZoomShowing" xml:space="preserve"><value>Showing {0} to {1}</value><comment>Announced after a zoom; {0} and {1} = formatted dates</comment></data>
+  <data name="ChartZoomReset" xml:space="preserve"><value>Zoom reset</value><comment>Announced after the zoom is reset</comment></data>
+  <data name="ChartCompare" xml:space="preserve"><value>Compare</value><comment>Chart toggle: compare several favorites in % (tooltip and accessible name)</comment></data>
+  <data name="AddToComparison" xml:space="preserve"><value>Add to comparison</value><comment>Favorite row menu, Compare mode</comment></data>
+  <data name="RemoveFromComparison" xml:space="preserve"><value>Remove from comparison</value><comment>Favorite row menu and legend chip remove button, Compare mode</comment></data>
+  <data name="CompareLimitReached" xml:space="preserve"><value>Up to {0} currencies</value><comment>Compare mode, series limit reached; {0} = maximum number of series (4)</comment></data>
+  <data name="CompareSeriesFrom" xml:space="preserve"><value>from {0}</value><comment>Legend chip of a series that starts later; {0} = month and year (e.g. Mar 2021)</comment></data>
+  <data name="CompareSeriesUnavailable" xml:space="preserve"><value>unavailable</value><comment>Legend chip of a series without data</comment></data>
+  <data name="CompareToggleName" xml:space="preserve"><value>Compare {0}</value><comment>Accessible name of the compare toggle of a favorite row; {0} = currency code</comment></data>
   <!-- Shell: compact window, notification area, shortcut, welcome, rating, widget, Quick convert, backup -->
   <data name="CompactMode" xml:space="preserve"><value>Compact mode</value><comment>Title bar button and tray menu</comment></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>Pin on top</value><comment>Compact window button</comment></data>
@@ -123,6 +137,11 @@
   <data name="BackupExportFailed" xml:space="preserve"><value>The settings couldn't be exported.</value><comment>Export error</comment></data>
   <data name="LanguageSystemDefault" xml:space="preserve"><value>System default</value><comment>Language setting, first choice: follow the Windows display language</comment></data>
   <data name="LanguageRestartRequired" xml:space="preserve"><value>Restart xRate to apply the language.</value><comment>Language setting, shown under the list when the choice differs from the current language; keep "xRate"</comment></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Start with Windows</value><comment>Settings switch</comment></data>
+  <data name="StartupDisabledByUser" xml:space="preserve"><value>Turned off in Windows settings</value><comment>Start with Windows status: turned off by the user in Windows Settings</comment></data>
+  <data name="StartupManagedByPolicy" xml:space="preserve"><value>Managed by your organization</value><comment>Start with Windows status: set by a policy</comment></data>
+  <data name="OpenWindowsSettings" xml:space="preserve"><value>Open Windows settings</value><comment>Link to the Startup apps page of Windows Settings</comment></data>
+  <data name="StartupStayInTrayHint" xml:space="preserve"><value>Turn on "Keep xRate in the notification area" to start in the background.</value><comment>Start with Windows hint when Keep in tray is off; quote the localized name of that setting; keep "xRate"</comment></data>
   <!-- Alerts -->
   <data name="AlertEditorTitle" xml:space="preserve"><value>Alert for {0} to {1}</value><comment>Alert editor title; {0} = base code, {1} = quote code</comment></data>
   <data name="AlertSummaryAbove" xml:space="preserve"><value>{0} above {1}</value><comment>Alert summary; {0} = pair ("EUR/USD"), {1} = threshold rate</comment></data>
@@ -213,6 +232,10 @@
   <data name="RangeSelector_Year.Content" xml:space="preserve"><value>1Y</value></data>
   <data name="RangeSelector_FiveYears.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>5 years</value></data>
   <data name="RangeSelector_FiveYears.Content" xml:space="preserve"><value>5Y</value></data>
+  <data name="RangeSelector_ThreeMonths.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>3 months</value></data>
+  <data name="RangeSelector_ThreeMonths.Content" xml:space="preserve"><value>3M</value></data>
+  <data name="RangeSelector_Max.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Maximum</value></data>
+  <data name="RangeSelector_Max.Content" xml:space="preserve"><value>Max</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Compact mode</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Compact mode</value></data>
   <data name="AlertEditor_DirectionSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Alert direction</value></data>

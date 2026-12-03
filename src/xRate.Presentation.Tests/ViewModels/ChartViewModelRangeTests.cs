@@ -153,6 +153,8 @@ public sealed class ChartViewModelRangeTests : IDisposable
     [Theory]
     [InlineData(7, HistoryRange.Week)]
     [InlineData(31, HistoryRange.Month)]
+    [InlineData(90, HistoryRange.ThreeMonths)]
+    [InlineData(124, HistoryRange.ThreeMonths)]
     [InlineData(365, HistoryRange.Year)]
     [InlineData(2000, HistoryRange.FiveYears)]
     public void TextRangeFor_PicksTheClosestPreset(int days, HistoryRange expected)

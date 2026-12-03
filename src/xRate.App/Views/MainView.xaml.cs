@@ -24,7 +24,8 @@ namespace xRate.App.Views;
 public sealed partial class MainView : UserControl
 {
     // Header-only chart card height (gap above included) until it is measured.
-    private const double DefaultChartCompactHeight = 96;
+    // Phase 11: 96 -> 138, the range selector has its own row under the header.
+    private const double DefaultChartCompactHeight = 138;
 
     private MainViewModel? _viewModel;
     private CurrencyPickerSession? _picker;
@@ -256,7 +257,9 @@ public sealed partial class MainView : UserControl
 
     private void OnChartPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(ChartViewModel.IsVisible) or nameof(ChartViewModel.IsExpanded) or null or "")
+        // Phase 11: Compare mode has its own minimum height (MainLayout.CompareChartMinHeight).
+        if (e.PropertyName is nameof(ChartViewModel.IsVisible) or nameof(ChartViewModel.IsExpanded)
+            or nameof(ChartViewModel.IsCompare) or null or "")
             UpdateLayoutRows();
     }
 
@@ -275,7 +278,8 @@ public sealed partial class MainView : UserControl
             favoriteCount: _viewModel.Favorites.Count,
             chartVisible: _chart?.IsVisible == true,
             chartExpanded: _chart?.IsExpanded == true,
-            chartCompactHeight: _chartCompactHeight);
+            chartCompactHeight: _chartCompactHeight,
+            chartCompare: _chart?.IsCompare == true);
 
         _chartFills = layout.ChartFills;
         if (ChartView.IsHeaderOnly != layout.ChartHeaderOnly) ChartView.IsHeaderOnly = layout.ChartHeaderOnly;

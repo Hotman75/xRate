@@ -59,10 +59,14 @@
   <data name="RangeShortLabel_Month" xml:space="preserve"><value>1か月</value></data>
   <data name="RangeShortLabel_Year" xml:space="preserve"><value>1年</value></data>
   <data name="RangeShortLabel_FiveYears" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeShortLabel_ThreeMonths" xml:space="preserve"><value>3か月</value></data>
+  <data name="RangeShortLabel_Max" xml:space="preserve"><value>最大</value></data>
   <data name="RangeAccessibleName_Week" xml:space="preserve"><value>1 週間</value></data>
   <data name="RangeAccessibleName_Month" xml:space="preserve"><value>1 か月</value></data>
   <data name="RangeAccessibleName_Year" xml:space="preserve"><value>1 年</value></data>
   <data name="RangeAccessibleName_FiveYears" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeAccessibleName_ThreeMonths" xml:space="preserve"><value>3 か月</value></data>
+  <data name="RangeAccessibleName_Max" xml:space="preserve"><value>最大</value></data>
   <data name="ShowChart" xml:space="preserve"><value>グラフを表示</value></data>
   <data name="HideChart" xml:space="preserve"><value>グラフを非表示</value></data>
   <data name="HistoryUnavailable" xml:space="preserve"><value>履歴を利用できません</value></data>
@@ -75,6 +79,16 @@
   <data name="ChartAverage" xml:space="preserve"><value>平均</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>CSV をエクスポート</value></data>
   <data name="Saved" xml:space="preserve"><value>保存しました</value></data>
+  <data name="ChartResetZoom" xml:space="preserve"><value>ズームをリセット</value></data>
+  <data name="ChartZoomShowing" xml:space="preserve"><value>{0} から {1} を表示中</value></data>
+  <data name="ChartZoomReset" xml:space="preserve"><value>ズームをリセットしました</value></data>
+  <data name="ChartCompare" xml:space="preserve"><value>比較</value></data>
+  <data name="AddToComparison" xml:space="preserve"><value>比較に追加</value></data>
+  <data name="RemoveFromComparison" xml:space="preserve"><value>比較から削除</value></data>
+  <data name="CompareLimitReached" xml:space="preserve"><value>最大 {0} 通貨</value></data>
+  <data name="CompareSeriesFrom" xml:space="preserve"><value>{0} から</value></data>
+  <data name="CompareSeriesUnavailable" xml:space="preserve"><value>利用できません</value></data>
+  <data name="CompareToggleName" xml:space="preserve"><value>{0} を比較</value></data>
   <data name="CompactMode" xml:space="preserve"><value>コンパクト モード</value></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>最前面に固定</value></data>
   <data name="CompactUnpin" xml:space="preserve"><value>固定を解除</value></data>
@@ -114,6 +128,11 @@
   <data name="BackupExportFailed" xml:space="preserve"><value>設定をエクスポートできませんでした。</value></data>
   <data name="LanguageSystemDefault" xml:space="preserve"><value>システムの既定</value></data>
   <data name="LanguageRestartRequired" xml:space="preserve"><value>言語を適用するには xRate を再起動してください。</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Windows の起動時に開始</value></data>
+  <data name="StartupDisabledByUser" xml:space="preserve"><value>Windows の設定でオフになっています</value></data>
+  <data name="StartupManagedByPolicy" xml:space="preserve"><value>組織によって管理されています</value></data>
+  <data name="OpenWindowsSettings" xml:space="preserve"><value>Windows の設定を開く</value></data>
+  <data name="StartupStayInTrayHint" xml:space="preserve"><value>バックグラウンドで起動するには「xRate を通知領域に常駐させる」をオンにしてください。</value></data>
   <data name="AlertEditorTitle" xml:space="preserve"><value>{0} から {1} へのアラート</value></data>
   <data name="AlertSummaryAbove" xml:space="preserve"><value>{0} が {1} 以上</value></data>
   <data name="AlertSummaryBelow" xml:space="preserve"><value>{0} が {1} 以下</value></data>
@@ -200,6 +219,10 @@
   <data name="RangeSelector_Year.Content" xml:space="preserve"><value>1年</value></data>
   <data name="RangeSelector_FiveYears.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>5 年</value></data>
   <data name="RangeSelector_FiveYears.Content" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeSelector_ThreeMonths.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>3 か月</value></data>
+  <data name="RangeSelector_ThreeMonths.Content" xml:space="preserve"><value>3か月</value></data>
+  <data name="RangeSelector_Max.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeSelector_Max.Content" xml:space="preserve"><value>最大</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コンパクト モード</value></data>
   <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>コンパクト モード</value></data>
   <data name="AlertEditor_DirectionSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>アラートの方向</value></data>

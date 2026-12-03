@@ -23,7 +23,8 @@ namespace xRate.App.Controls;
 /// <see cref="HoverCleared"/> to ClearHover. Keyboard: ← → move the reading, Home / End jump to the ends,
 /// Esc clears it. Mouse, pen and touch (press and drag). Animations follow <see cref="AnimationPreference"/>.
 /// Split in partials: this file (inputs, geometry, reading, glide), HistoryChart.Input.cs (pointer, keyboard,
-/// focus), HistoryChart.Axis.cs (date axis).
+/// focus), HistoryChart.Selection.cs (phase 11 zoom: band, double-click, Ctrl+wheel, « + » « - » « 0 »),
+/// HistoryChart.Axis.cs (date axis).
 /// </summary>
 /// <remarks>
 /// <see cref="Layout"/>, <see cref="Hover"/> and <see cref="AxisLabels"/> carry .NET objects that are not WinRT
@@ -56,6 +57,7 @@ public sealed partial class HistoryChart : UserControl
         _reveal = new ChartRevealAnimation(CurveLayer, AreaPath, HoverLayer);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        CharacterReceived += OnCharacterReceived;
     }
 
     /// <summary>New size of the plot area (forward to ChartViewModel.Resize): Layout coordinates are relative to it.</summary>
@@ -193,7 +195,7 @@ public sealed partial class HistoryChart : UserControl
 
     private void UpdateHoverVisuals()
     {
-        if (Hover is not { } hit || Layout is not { IsEmpty: false })
+        if (Hover is not { } hit || Layout is not { IsEmpty: false } || IsSelectingRange)
         {
             HoverLayer.Visibility = Visibility.Collapsed;
             return;

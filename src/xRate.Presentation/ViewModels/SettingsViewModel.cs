@@ -84,6 +84,28 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         IAppTexts texts,
         HotkeyController? hotkeys,
         HotkeyController? clipboardHotkeys)
+        : this(preferences, updatePreferences, dispatcher, texts, hotkeys, clipboardHotkeys, startup: null)
+    {
+    }
+
+    /// <param name="preferences">Lecture des préférences et notification des changements.</param>
+    /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
+    /// <param name="dispatcher">Thread UI (les changements de préférences peuvent arriver d'ailleurs).</param>
+    /// <param name="texts">Textes (raccourcis « Ctrl + Alt + X », état de l'enregistrement, démarrage avec Windows).</param>
+    /// <param name="hotkeys">Raccourci du mode compact (non possédé) ; null : écrit sans essai.</param>
+    /// <param name="clipboardHotkeys">Phase 7b : raccourci du presse-papiers (non possédé) ; null : écrit sans essai.</param>
+    /// <param name="startup">
+    /// Phase 11 : « Start with Windows » (<c>SettingsViewModel.Startup.cs</c>, non possédé) ; null (démo, sans identité
+    /// de paquet, tests) : réglage masqué.
+    /// </param>
+    public SettingsViewModel(
+        IPreferencesService preferences,
+        Func<Action<AppPreferences>, Task> updatePreferences,
+        IUiDispatcher dispatcher,
+        IAppTexts texts,
+        HotkeyController? hotkeys,
+        HotkeyController? clipboardHotkeys,
+        IStartupRegistration? startup)
     {
         ArgumentNullException.ThrowIfNull(preferences);
         ArgumentNullException.ThrowIfNull(updatePreferences);
@@ -102,6 +124,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _preferences.Changed += OnPreferencesChanged;
         if (_hotkeys is not null) _hotkeys.PropertyChanged += OnHotkeysPropertyChanged;
         if (_clipboardHotkeys is not null) _clipboardHotkeys.PropertyChanged += OnClipboardHotkeysPropertyChanged;
+        InitializeStartup(startup);
     }
 
     /// <summary>Thèmes proposés, dans l'ordre d'affichage.</summary>
@@ -239,7 +262,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     partial void OnUseWindowsAccentChanged(bool value) => WriteIfUser(p => p.UseWindowsAccent = value);
 
-    partial void OnStayInTrayChanged(bool value) => WriteIfUser(p => p.StayInTray = value);
+    partial void OnStayInTrayChanged(bool value)
+    {
+        WriteIfUser(p => p.StayInTray = value);
+        UpdateStartupTexts(); // phase 11: "Keep in tray" hint of the start with Windows status
+    }
 
     partial void OnHotkeyEnabledChanged(bool value)
     {

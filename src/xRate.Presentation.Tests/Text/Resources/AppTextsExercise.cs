@@ -84,6 +84,17 @@ public static class AppTextsExercise
         Add(nameof(t.ChartAverage), t.ChartAverage);
         Add(nameof(t.ExportCsv), t.ExportCsv);
         Add(nameof(t.Saved), t.Saved);
+        // Phase 11: zoom and Compare mode
+        Add(nameof(t.ChartResetZoom), t.ChartResetZoom);
+        Add(nameof(t.ChartZoomShowing), t.ChartZoomShowing("12 Nov", "3 Dec 2026"));
+        Add(nameof(t.ChartZoomReset), t.ChartZoomReset);
+        Add(nameof(t.ChartCompare), t.ChartCompare);
+        Add(nameof(t.AddToComparison), t.AddToComparison);
+        Add(nameof(t.RemoveFromComparison), t.RemoveFromComparison);
+        foreach (int n in Counts) Add($"{nameof(t.CompareLimitReached)}({n})", t.CompareLimitReached(n));
+        Add(nameof(t.CompareSeriesFrom), t.CompareSeriesFrom("Mar 2021"));
+        Add(nameof(t.CompareSeriesUnavailable), t.CompareSeriesUnavailable);
+        Add(nameof(t.CompareToggleName), t.CompareToggleName("USD"));
 
         // Shell
         Add(nameof(t.CompactMode), t.CompactMode);
@@ -126,6 +137,12 @@ public static class AppTextsExercise
         Add(nameof(t.BackupExportFailed), t.BackupExportFailed);
         Add(nameof(t.LanguageSystemDefault), t.LanguageSystemDefault);
         Add(nameof(t.LanguageRestartRequired), t.LanguageRestartRequired);
+        // Phase 11: start with Windows
+        Add(nameof(t.StartWithWindows), t.StartWithWindows);
+        Add(nameof(t.StartupDisabledByUser), t.StartupDisabledByUser);
+        Add(nameof(t.StartupManagedByPolicy), t.StartupManagedByPolicy);
+        Add(nameof(t.OpenWindowsSettings), t.OpenWindowsSettings);
+        Add(nameof(t.StartupStayInTrayHint), t.StartupStayInTrayHint);
 
         // Alerts
         Add(nameof(t.AlertEditorTitle), t.AlertEditorTitle("EUR", "USD"));

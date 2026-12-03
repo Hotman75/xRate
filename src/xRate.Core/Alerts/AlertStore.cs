@@ -8,7 +8,8 @@ namespace xRate.Core.Alerts;
 /// <list type="bullet">
 /// <item>Atomic writes (<see cref="AtomicFile"/>), source-generated JSON (<see cref="AlertsJsonContext"/>).</item>
 /// <item>Tolerant reads: missing or unreadable file = empty list; corrupted file = empty list and the file is
-/// renamed to <c>alerts.json.bak</c> (never overwritten in place); invalid or duplicate entries are skipped
+/// renamed to <c>alerts.json.bak</c> (never overwritten in place; left in place, without backup, when built with
+/// <c>backUpCorruptFile: false</c>, Command Palette extension); invalid or duplicate entries are skipped
 /// and at most <see cref="AlertValidator.MaxAlerts"/> alerts are kept.</item>
 /// <item><see cref="WithLockAsync{T}"/>: named mutex (<see cref="DefaultLockName"/>) around a
 /// load-evaluate-save cycle. <see cref="LoadAsync"/> and <see cref="SaveAsync"/> do not take it themselves.</item>
@@ -27,13 +28,18 @@ public sealed class AlertStore : IAlertStore
     private readonly string _path;
     private readonly string _lockName;
     private readonly TimeSpan _lockTimeout;
+    private readonly bool _backUpCorruptFile;
 
     public AlertStore() : this(PathHelper.GetAlertsPath())
     {
     }
 
     /// <summary>Explicit file, lock name and timeout (unit tests).</summary>
-    internal AlertStore(string path, string lockName = DefaultLockName, TimeSpan? lockTimeout = null)
+    /// <param name="backUpCorruptFile">
+    /// False: a corrupted file is read as an empty list but left in place, never moved to <see cref="BackupPath"/>
+    /// (Command Palette extension: the backup belongs to the app).
+    /// </param>
+    internal AlertStore(string path, string lockName = DefaultLockName, TimeSpan? lockTimeout = null, bool backUpCorruptFile = true)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentException.ThrowIfNullOrEmpty(lockName);
@@ -41,10 +47,14 @@ public sealed class AlertStore : IAlertStore
         _path = path;
         _lockName = lockName;
         _lockTimeout = lockTimeout ?? DefaultLockTimeout;
+        _backUpCorruptFile = backUpCorruptFile;
     }
 
     /// <summary>Path of the backup of a corrupted file.</summary>
     internal string BackupPath => _path + BackupExtension;
+
+    /// <summary>True when a corrupted file is moved to <see cref="BackupPath"/> (app); false for the extension.</summary>
+    internal bool BacksUpCorruptFile => _backUpCorruptFile;
 
     public Task<IReadOnlyList<RateAlert>> LoadAsync(CancellationToken ct)
     {
@@ -65,7 +75,7 @@ public sealed class AlertStore : IAlertStore
 
         if (file is null)
         {
-            BackupCorruptedFile();
+            if (_backUpCorruptFile) BackupCorruptedFile();
             return Task.FromResult<IReadOnlyList<RateAlert>>([]);
         }
 
@@ -100,7 +110,7 @@ public sealed class AlertStore : IAlertStore
     }
 
     /// <summary>Keeps valid entries only, normalized, without duplicate ids, at most MaxAlerts.</summary>
-    private static IReadOnlyList<RateAlert> Sanitize(List<RateAlert>? loaded)
+    internal static IReadOnlyList<RateAlert> Sanitize(List<RateAlert>? loaded)
     {
         if (loaded is null) return [];
 

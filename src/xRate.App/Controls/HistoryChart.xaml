@@ -4,11 +4,13 @@
     courbe bleu marque 2 px, aire en dégradé (ChartFillBrush), 3 lignes de grille pointillées, lecture au survol
     (ligne verticale, halo, point, bulle « 12 nov. · 1,0942 » au-dessus), axe des dates.
     Sans ViewModel : Layout / Hover / HoverText / AxisLabels en entrée, HoverRequested / HoverStep / HoverCleared en sortie.
+    Phase 11 : zoom (RangeSelected, ZoomRequested, RangeStepRequested), voir HistoryChart.Selection.cs.
 -->
 <UserControl
     x:Class="xRate.App.Controls.HistoryChart"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Controls"
     x:Uid="HistoryChart_Root"
     AutomationProperties.AutomationId="HistoryChart"
     AutomationProperties.Name="Rate history chart"
@@ -41,12 +43,14 @@
             x:Name="Plot"
             AutomationProperties.AccessibilityView="Raw"
             Background="Transparent"
+            DoubleTapped="Plot_DoubleTapped"
             PointerCanceled="Plot_PointerEnded"
             PointerCaptureLost="Plot_PointerEnded"
             PointerExited="Plot_PointerExited"
             PointerMoved="Plot_PointerMoved"
             PointerPressed="Plot_PointerPressed"
             PointerReleased="Plot_PointerReleased"
+            PointerWheelChanged="Plot_PointerWheelChanged"
             SizeChanged="Plot_SizeChanged">
             <Canvas x:Name="GridLayer" IsHitTestVisible="False">
                 <Line x:Name="Grid0" Stroke="{ThemeResource ChartGridBrush}" StrokeDashArray="2 4" StrokeThickness="1" />
@@ -107,6 +111,9 @@
                     </TextBlock>
                 </Border>
             </Canvas>
+
+            <!-- Phase 11 (§3.3) : bande de sélection du zoom (souris, appui-glisser au-delà de 6 px) -->
+            <local:SelectionLayer x:Name="Selection" />
         </Grid>
 
         <!--

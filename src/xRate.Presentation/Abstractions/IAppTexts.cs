@@ -85,10 +85,10 @@ public interface IAppTexts
     /// <summary>"{from} to {to} history chart" (accessible name of the chart).</summary>
     string HistoryChartName(string fromCode, string toCode);
 
-    /// <summary>"1W" / "1M" / "1Y" / "5Y" (range segment label).</summary>
+    /// <summary>"1W" / "1M" / "3M" / "1Y" / "5Y" / "Max" (range segment label).</summary>
     string RangeShortLabel(HistoryRange range);
 
-    /// <summary>"1 week" / "1 month" / "1 year" / "5 years" (accessible name of a range segment).</summary>
+    /// <summary>"1 week" / "1 month" / "3 months" / "1 year" / "5 years" / "Maximum" (accessible name of a range segment).</summary>
     string RangeAccessibleName(HistoryRange range);
 
     /// <summary>"Set as default pair" (source card menu).</summary>
@@ -408,6 +408,38 @@ public interface IAppTexts
     /// <summary>"Saved" (toast after an export).</summary>
     string Saved { get; }
 
+    // ---------- Phase 11: zoom and Compare mode (chart) ----------
+
+    /// <summary>"Reset zoom" (chart reset zoom button: accessible name and tooltip).</summary>
+    string ChartResetZoom { get; }
+
+    /// <summary>"Showing {fromDate} to {toDate}" (announced after each zoom; dates already formatted).</summary>
+    string ChartZoomShowing(string fromDate, string toDate);
+
+    /// <summary>"Zoom reset" (announced after the zoom is reset).</summary>
+    string ChartZoomReset { get; }
+
+    /// <summary>"Compare" (tooltip and accessible name of the chart Compare toggle).</summary>
+    string ChartCompare { get; }
+
+    /// <summary>"Add to comparison" (favorite row menu, Compare mode).</summary>
+    string AddToComparison { get; }
+
+    /// <summary>"Remove from comparison" (favorite row menu and legend chip remove button, Compare mode).</summary>
+    string RemoveFromComparison { get; }
+
+    /// <summary>"Up to {max} currencies" (Compare mode, series limit reached).</summary>
+    string CompareLimitReached(int max);
+
+    /// <summary>"from {startDate}" (legend chip of a series that starts late; date already formatted, e.g. "Mar 2021").</summary>
+    string CompareSeriesFrom(string startDate);
+
+    /// <summary>"unavailable" (legend chip of a series without data).</summary>
+    string CompareSeriesUnavailable { get; }
+
+    /// <summary>"Compare {code}" (accessible name of the compare toggle of a favorite row).</summary>
+    string CompareToggleName(string code);
+
     /// <summary>"Backup" (settings section).</summary>
     string BackupHeader { get; }
 
@@ -435,4 +467,21 @@ public interface IAppTexts
     /// <summary>"Restart xRate to apply the language." (language setting, shown when the choice differs from the
     /// language in use).</summary>
     string LanguageRestartRequired { get; }
+
+    // ---------- Phase 11: start with Windows (settings) ----------
+
+    /// <summary>"Start with Windows" (settings switch).</summary>
+    string StartWithWindows { get; }
+
+    /// <summary>"Turned off in Windows settings" (start with Windows status: disabled by the user in Windows).</summary>
+    string StartupDisabledByUser { get; }
+
+    /// <summary>"Managed by your organization" (start with Windows status: set by a policy).</summary>
+    string StartupManagedByPolicy { get; }
+
+    /// <summary>"Open Windows settings" (link to ms-settings:startupapps).</summary>
+    string OpenWindowsSettings { get; }
+
+    /// <summary>Hint shown when start with Windows is on and "Keep in tray" is off (the window would open at sign-in).</summary>
+    string StartupStayInTrayHint { get; }
 }

@@ -54,8 +54,11 @@ public sealed partial class ChartViewModel
     /// <summary>Earliest date of the date pickers.</summary>
     public static DateOnly MinDate => QueryDateParser.MinDate;
 
-    /// <summary>Today (local), latest date of the date pickers.</summary>
-    public DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+    /// <summary>
+    /// Today (local, <see cref="HistoryCalendar.Today"/>: same date as the history services), latest date of the date
+    /// pickers, bound of the zoom and reference of the Compare window.
+    /// </summary>
+    public DateOnly Today => HistoryCalendar.Today(_time);
 
     /// <summary>« Custom ».</summary>
     public string CustomRangeText => _texts.ChartCustomRange;
@@ -83,12 +86,16 @@ public sealed partial class ChartViewModel
         return null;
     }
 
-    /// <summary>Preset range whose date formats (axis, hover, legend) suit a free range of this length.</summary>
+    /// <summary>
+    /// Preset range whose date formats (axis, hover, legend) suit a free range of this length (phase 11: 3M included;
+    /// Max never, its formats are those of 5Y).
+    /// </summary>
     internal static HistoryRange TextRangeFor(DateOnly from, DateOnly to)
     {
         int days = to.DayNumber - from.DayNumber;
         if (days <= 8) return HistoryRange.Week;
         if (days <= 62) return HistoryRange.Month;
+        if (days <= 124) return HistoryRange.ThreeMonths;
         if (days <= 731) return HistoryRange.Year;
         return HistoryRange.FiveYears;
     }
@@ -98,11 +105,11 @@ public sealed partial class ChartViewModel
     private async Task ApplyCustomRangeAsync()
     {
         if (!CanApplyCustomRange) return;
+        ClearZoom(); // Phase 11 : le flyout Custom efface l'état zoomé.
         _appliedFrom = CustomFrom;
         _appliedTo = CustomTo;
         IsCustomRange = true;
-        OnPropertyChanged(nameof(AppliedFrom));
-        OnPropertyChanged(nameof(AppliedTo));
+        NotifyAppliedRange();
         await EnsureLoadedAsync();
     }
 
@@ -110,11 +117,7 @@ public sealed partial class ChartViewModel
 
     partial void OnCustomToChanged(DateOnly? value) => RevalidateCustomRange();
 
-    partial void OnIsCustomRangeChanged(bool value)
-    {
-        OnPropertyChanged(nameof(AppliedFrom));
-        OnPropertyChanged(nameof(AppliedTo));
-    }
+    partial void OnIsCustomRangeChanged(bool value) => NotifyAppliedRange();
 
     /// <summary>Flyout dates at opening: the preset range shown (From = start, To = today).</summary>
     private void InitCustomRangeDates()

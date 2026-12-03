@@ -23,4 +23,10 @@ internal sealed class UnavailableSharedFavoritesEditor : ISharedFavoritesEditor
         ct.ThrowIfCancellationRequested();
         return Task.FromResult(SharedFavoriteEditResult.Unavailable);
     }
+
+    public Task<SharedFavoriteEditResult> MoveAsync(string? code, int offset, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        return Task.FromResult(SharedFavoriteEditResult.Unavailable);
+    }
 }

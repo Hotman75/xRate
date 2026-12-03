@@ -43,6 +43,7 @@ public class CodeBehindXamlAssignmentsTests
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.MoveUpCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.MoveUpCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.MoveDownCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.MoveDownCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.RemoveCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.RemoveCommand)),
+        [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.ToggleCompareCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.ToggleCompareCommand)),
         // ComboBoxItem.Tag remplis en code (réglages).
         [("src/xRate.App/Views/FeesSection.xaml.cs", "Tag", "preset")] = typeof(FeePreset),
         [("src/xRate.App/Views/LanguageSection.xaml.cs", "Tag", "option")] = typeof(LanguageOption),

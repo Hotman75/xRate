@@ -19,6 +19,7 @@ public sealed partial class FavoriteRowMenu : MenuFlyout
     public FavoriteRowMenu()
     {
         InitializeComponent();
+        Opening += (_, _) => UpdateCompareItem();
     }
 
     /// <summary>Row the menu acts on (set by <see cref="FavoriteRow"/>, follows container recycling).</summary>
@@ -36,7 +37,17 @@ public sealed partial class FavoriteRowMenu : MenuFlyout
             MoveUpItem.Command = value?.MoveUpCommand;
             MoveDownItem.Command = value?.MoveDownCommand;
             RemoveItem.Command = value?.RemoveCommand;
+            CompareItem.Command = value?.ToggleCompareCommand;
+            UpdateCompareItem();
         }
+    }
+
+    // Compare entry: visible in Compare mode only, text follows the state of the row (CompareMenuText).
+    private void UpdateCompareItem()
+    {
+        bool visible = _viewModel is { IsCompareMode: true };
+        CompareItem.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (_viewModel is { } row) CompareItem.Text = row.CompareMenuText;
     }
 
     private void OnCreateAlertClick(object sender, RoutedEventArgs e)
