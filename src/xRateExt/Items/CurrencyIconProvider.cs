@@ -9,8 +9,8 @@ using xRate.Core.Helpers;
 namespace xRateExt.Items;
 
 /// <summary>
-/// Icon of a currency row: the PNG flag when the file is shipped, otherwise the given glyph; metals and
-/// cryptos have an emoji that is prefixed to the title (same logic as the v1 page).
+/// Icon of a currency row: the PNG flag when the file is shipped, the emoji of metals and cryptos, otherwise the given
+/// glyph. One icon per row: the title is never prefixed (the v1 page put the emoji in the title beside a glyph).
 /// </summary>
 /// <remarks>
 /// One dictionary per process (code → emoji or flag path) and one listing of Assets\Flags, built on first
@@ -26,13 +26,15 @@ internal static class CurrencyIconProvider
     private static readonly Lazy<Dictionary<string, Entry>> Entries = new(BuildEntries, LazyThreadSafetyMode.ExecutionAndPublication);
     private static readonly ConcurrentDictionary<string, Entry> Others = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Icon and title of a row for the currency <paramref name="iso"/> (may be empty).</summary>
+    /// <summary>Icon and title (unchanged) of a row for the currency <paramref name="iso"/> (may be empty).</summary>
     public static (IconInfo Icon, string Title) Resolve(string? iso, string title, string fallbackGlyph)
     {
         if (string.IsNullOrEmpty(iso)) return (new IconInfo(fallbackGlyph), title);
         if (!Entries.Value.TryGetValue(iso, out Entry entry)) entry = Others.GetOrAdd(iso, OtherEntry);
 
-        if (entry.Emoji is { } emoji) return (new IconInfo(fallbackGlyph), $"{emoji} {title}");
+        // Metals and cryptos: their emoji is the icon (no image asset for them); the title stays the plain text, so a row
+        // never shows a glyph and an emoji side by side.
+        if (entry.Emoji is { } emoji) return (new IconInfo(emoji), title);
         if (entry.FlagRelativePath is { } path) return (IconHelpers.FromRelativePath(path), title);
         return (new IconInfo(fallbackGlyph), title);
     }

@@ -24,16 +24,35 @@ public class SettingsService
         _settingsFilePath = settingsFilePath;
     }
 
+    /// <summary>
+    /// True when the last read of <see cref="GetSettings"/> came from the file (readable, non-null JSON object; unknown
+    /// codes are still replaced by the defaults); false when the file was missing or unreadable and the EUR / USD
+    /// defaults were returned, and before the first read; true after a successful <see cref="SaveSettingsAsync"/>. Lets a
+    /// caller tell a saved pair from the defaults. Read and written under a lock (the save sets it after its await, on
+    /// another thread).
+    /// </summary>
+    public bool HasStoredSettings
+    {
+        get { lock (_storedLock) return _hasStoredSettings; }
+        private set { lock (_storedLock) _hasStoredSettings = value; }
+    }
+
+    private readonly object _storedLock = new();
+    private bool _hasStoredSettings;
+
     public UserSettings GetSettings(bool forceReload = false)
     {
         if (_currentSettings != null && !forceReload)
             return _currentSettings;
 
+        bool stored = false;
         if (AtomicFile.TryReadAllText(_settingsFilePath, out var json))
         {
             try
             {
-                _currentSettings = Validate(JsonSerializer.Deserialize(json, SettingsJsonContext.Default.UserSettings));
+                UserSettings? loaded = JsonSerializer.Deserialize(json, SettingsJsonContext.Default.UserSettings);
+                _currentSettings = Validate(loaded);
+                stored = loaded != null;
             }
             catch
             {
@@ -45,6 +64,7 @@ public class SettingsService
             _currentSettings = new UserSettings();
         }
 
+        HasStoredSettings = stored;
         return _currentSettings;
     }
 
@@ -86,7 +106,11 @@ public class SettingsService
             string? directory = Path.GetDirectoryName(Path.GetFullPath(_settingsFilePath));
             if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
 
-            if (await AtomicFile.WriteAllTextAsync(_settingsFilePath, json).ConfigureAwait(false) is not null) return true;
+            if (await AtomicFile.WriteAllTextAsync(_settingsFilePath, json).ConfigureAwait(false) is not null)
+            {
+                HasStoredSettings = true;
+                return true;
+            }
 
             System.Diagnostics.Debug.WriteLine($"Error saving settings: unable to replace '{_settingsFilePath}'.");
             return false;

@@ -502,8 +502,10 @@ public sealed partial class BoardController : IBoardController, IDisposable
         if (_disposed) return false;
 
         var p = _preferences.Current;
+        // Source first: the favorites are resolved against it (a favorite equal to the old source must not be dropped).
+        bool sourceChanged = ApplyExternalSource(p.SourceCurrency);
         var favorites = ResolveFavorites(p.Favorites);
-        if (favorites.Select(f => f.Code).SequenceEqual(_favorites.Select(f => f.Code))) return false;
+        if (!sourceChanged && favorites.Select(f => f.Code).SequenceEqual(_favorites.Select(f => f.Code))) return false;
 
         _favorites = favorites;
         // A temporary currency that became a favorite elsewhere leaves the temporaries (still shown).
@@ -518,6 +520,31 @@ public sealed partial class BoardController : IBoardController, IDisposable
         else if (_lastFavoriteSelected is { } last && IndexOfFavorite(last) < 0) _lastFavoriteSelected = ResolveSelected(p.SelectedFavorite);
         Publish();
         StartSparklines();
+        return true;
+    }
+
+    /// <summary>
+    /// Source changed by another process (Command Palette extension, <c>SetDefaultPairAsync</c>): applied like
+    /// <see cref="ChangeSource"/> on the session state (pin dropped, a temporary that became the source leaves its place
+    /// to the old source, the selection follows), but never written back: the file already holds it. False when the
+    /// source is unchanged or unreadable. The caller then resolves the favorites and the selection.
+    /// </summary>
+    private bool ApplyExternalSource(string? raw)
+    {
+        if (!CurrencyCode.TryParse(raw, out var newSource) || newSource == _source) return false;
+
+        DropPin();
+        var oldSource = _source;
+        int temporaryIndex = _temporaries.IndexOf(newSource);
+        if (temporaryIndex >= 0)
+        {
+            _temporaries.ReplaceAt(temporaryIndex, InfoOf(oldSource));
+            if (_provisional?.Code == newSource) _provisional = null;
+        }
+        if (_selected == newSource) _selected = temporaryIndex >= 0 ? oldSource : null;
+        if (_lastFavoriteSelected == newSource) _lastFavoriteSelected = null;
+
+        _source = newSource;
         return true;
     }
 

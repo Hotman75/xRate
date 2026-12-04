@@ -31,5 +31,8 @@ public enum SharedFavoriteEditResult
     Moved,
 
     /// <summary>Move: the favorite is already first (up) or last (down); file untouched.</summary>
-    AtEdge
+    AtEdge,
+
+    /// <summary>Default pair: the source and the first favorite are the requested pair (written, or already so).</summary>
+    DefaultPairSet
 }

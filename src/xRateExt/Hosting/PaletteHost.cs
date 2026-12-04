@@ -26,7 +26,6 @@ namespace xRateExt.Hosting;
 internal sealed class PaletteHost
 {
     private static readonly CurrencyCode DefaultSource = CurrencyCode.Parse("EUR");
-    private static readonly CurrencyCode DefaultTarget = CurrencyCode.Parse("USD");
 
     private readonly Lazy<CoreServices> _services = new(
         // Never writes preferences.json.bak, which belongs to the app.
@@ -43,6 +42,7 @@ internal sealed class PaletteHost
     private readonly SemaphoreSlim _settingsSaveGate = new(1, 1); // one save at a time (async: never held under _settingsLock)
     private FileStamp? _settingsStamp; // stamp of the last read (null: never read); guarded by _settingsLock
     private UserSettings _cachedSettings = new();
+    private bool _cachedSettingsStored; // _cachedSettings came from the file (not the defaults); guarded by _settingsLock
 
     // FavoritesChanged: Preferences.Changed filtered to the fields the pages show.
     private readonly FavoritesChangeFilter _favoritesFilter = new();
@@ -160,39 +160,54 @@ internal sealed class PaletteHost
     }
 
     /// <summary>
-    /// Context of one query: Windows culture, default pair from settings.json (v1 N13). The file is re-read only when
-    /// its date or size changed, so a change made in Settings or by hand is still seen on the next query.
+    /// Context of one query: Windows culture, default pair of <see cref="ResolveDefaultPair"/> (the app's source and first
+    /// favorite). Files are re-read only when their date changed, so a change made in the app, in Settings or by hand is
+    /// still seen on the next query.
     /// </summary>
     public PaletteContext CreateContext()
     {
-        UserSettings settings = ReadSettings();
-
-        return new PaletteContext(
-            CultureInfo.CurrentCulture,
-            ParseOr(settings.DefaultFrom, DefaultSource),
-            ParseOr(settings.DefaultTo, DefaultTarget),
-            Texts);
+        ResolvedDefaultPair pair = ResolveDefaultPair();
+        return new PaletteContext(CultureInfo.CurrentCulture, pair.Source, pair.Target, Texts);
     }
 
     /// <summary>
-    /// settings.json v1 as of now (codes validated by <see cref="SettingsService.GetSettings(bool)"/>), re-read only when
-    /// its date or size changed. Never writes.
+    /// Default pair of every page (home rate line, amount-only queries, fallback item, settings form, "Open in xRate"):
+    /// preferences.json source → first favorite when the file is valid (demo: the demo preferences), otherwise
+    /// settings.json v1, otherwise the Windows region (<see cref="DefaultPairResolver"/>). Never writes.
     /// </summary>
-    public UserSettings ReadSettings()
+    public ResolvedDefaultPair ResolveDefaultPair()
     {
-        // Services first: the catalog backs the validation of 4-5 letter codes in settings.json.
+        // Null when preferences.json is missing or invalid; the demo preferences otherwise count as saved.
+        AppPreferences? stored = Services.Preferences.ReadLatestStored();
+        return DefaultPairResolver.Resolve(stored, ReadStoredSettings(), DefaultPairResolver.CurrentRegionSuggestion());
+    }
+
+    /// <summary>
+    /// settings.json v1 as read from the file (codes validated by <see cref="SettingsService.GetSettings(bool)"/>), null
+    /// when it is missing or unreadable (instead of the EUR / USD defaults of <c>GetSettings</c>). Re-read only when its
+    /// date or size changed. Never writes.
+    /// </summary>
+    public UserSettings? ReadStoredSettings()
+    {
+        // Services first (never under the lock): the catalog backs the validation of 4-5 letter codes in settings.json.
         _ = Services;
 
         lock (_settingsLock)
         {
-            var stamp = FileStamp.Of(PathHelper.GetSettingsPath());
-            if (_settingsStamp is not { } last || last != stamp)
-            {
-                _cachedSettings = _settings.GetSettings(forceReload: true);
-                _settingsStamp = stamp;
-            }
+            RefreshSettingsLocked();
+            return _cachedSettingsStored ? _cachedSettings : null;
+        }
+    }
 
-            return _cachedSettings;
+    /// <summary>Re-reads settings.json when its date or size changed. Caller holds <see cref="_settingsLock"/>.</summary>
+    private void RefreshSettingsLocked()
+    {
+        var stamp = FileStamp.Of(PathHelper.GetSettingsPath());
+        if (_settingsStamp is not { } last || last != stamp)
+        {
+            _cachedSettings = _settings.GetSettings(forceReload: true);
+            _cachedSettingsStored = _settings.HasStoredSettings;
+            _settingsStamp = stamp;
         }
     }
 
@@ -200,7 +215,7 @@ internal sealed class PaletteHost
     /// Saves the default pair to settings.json v1 (two fields, format unchanged, written by
     /// <see cref="SettingsService.SaveSettingsAsync(UserSettings)"/> through AtomicFile): true only when the file was
     /// actually replaced (the result of <c>SaveSettingsAsync</c>). Saves are serialized by an async gate; no lock is
-    /// held across the write. The next <see cref="ReadSettings"/> re-reads the file whatever the outcome. Never throws.
+    /// held across the write. The next <see cref="ReadStoredSettings"/> re-reads the file whatever the outcome. Never throws.
     /// </summary>
     public async Task<bool> SaveDefaultPairAsync(CurrencyCode from, CurrencyCode to)
     {
@@ -214,7 +229,7 @@ internal sealed class PaletteHost
             try
             {
                 Task<bool> save;
-                // Synchronous part of the save (cache of SettingsService) under the read lock: ReadSettings shares it.
+                // Synchronous part of the save (cache of SettingsService) under the read lock: ReadStoredSettings shares it.
                 lock (_settingsLock) save = _settings.SaveSettingsAsync(new UserSettings { DefaultFrom = from.Value, DefaultTo = to.Value });
                 saved = await save.ConfigureAwait(false);
             }

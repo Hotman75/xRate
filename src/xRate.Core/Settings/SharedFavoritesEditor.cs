@@ -11,8 +11,9 @@ namespace xRate.Core.Settings;
 /// file untouched. <b>Never creates preferences.json.</b></item>
 /// <item>Rules of <see cref="FavoritesManager"/> applied on the raw values of the file (no normalization
 /// of the existing list: the app repairs it when reading, with its own catalog).</item>
-/// <item>Only the <c>Favorites</c> and <c>SelectedFavorite</c> nodes are rewritten, at the <see cref="JsonNode"/>
-/// document level: the other fields, known or not, are kept as is. Written through <see cref="AtomicFile"/>.</item>
+/// <item>Only the <c>Favorites</c> and <c>SelectedFavorite</c> nodes are rewritten (plus <c>SourceCurrency</c> for
+/// <see cref="SetDefaultPairAsync"/>), at the <see cref="JsonNode"/> document level: the other fields, known or not,
+/// are kept as is. Written through <see cref="AtomicFile"/>, only when one of those nodes changed.</item>
 /// </list>
 /// No reflection (AOT): <see cref="JsonNode"/> and <see cref="PreferencesJsonContext"/> (source generation).
 /// Read and write through <see cref="SharedPreferencesDocument"/> (lock shared with <see cref="SharedFeeEditor"/>).
@@ -25,6 +26,8 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
 {
     private const string FavoritesNode = nameof(AppPreferences.Favorites);
     private const string SelectedNode = nameof(AppPreferences.SelectedFavorite);
+    private const string SourceNode = nameof(AppPreferences.SourceCurrency);
+    private const string CompareNode = nameof(AppPreferences.CompareSelection);
 
     private readonly string _preferencesPath;
     private readonly string _lockName;
@@ -91,6 +94,37 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
         }, ct);
     }
 
+    public Task<SharedFavoriteEditResult> SetDefaultPairAsync(string? source, string? target, CancellationToken ct = default)
+    {
+        string? from = FavoritesManager.NormalizeCode(source);
+        string? to = FavoritesManager.NormalizeCode(target);
+        if (from is null || to is null) return Task.FromResult(SharedFavoriteEditResult.InvalidCode);
+
+        return EditAsync(manager =>
+        {
+            manager.SetSource(from);
+            if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return SharedFavoriteEditResult.DefaultPairSet;
+
+            int index = IndexOf(manager.Favorites, to);
+            if (index < 0)
+            {
+                switch (manager.Add(to))
+                {
+                    case AddFavoriteResult.Added:
+                        index = manager.Favorites.Count - 1;
+                        break;
+                    case AddFavoriteResult.LimitReached:
+                        return SharedFavoriteEditResult.LimitReached; // nothing written: the source change is dropped too
+                    default:
+                        return SharedFavoriteEditResult.InvalidCode;
+                }
+            }
+
+            manager.Move(index, 0);
+            return SharedFavoriteEditResult.DefaultPairSet;
+        }, ct);
+    }
+
     /// <summary>Index of <paramref name="code"/> in the raw favorites (case-insensitive); -1 when absent.</summary>
     private static int IndexOf(IReadOnlyList<string> favorites, string code)
     {
@@ -115,22 +149,41 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
 
             var before = scratch.Favorites.ToArray();
             string? selectedBefore = scratch.SelectedFavorite;
+            string sourceBefore = scratch.SourceCurrency;
+            string[]? compareBefore = scratch.CompareSelection?.ToArray();
 
             var result = edit(new FavoritesManager(scratch));
-            if (result is not (SharedFavoriteEditResult.Added or SharedFavoriteEditResult.Removed or SharedFavoriteEditResult.Moved))
+            if (result is not (SharedFavoriteEditResult.Added or SharedFavoriteEditResult.Removed or SharedFavoriteEditResult.Moved
+                    or SharedFavoriteEditResult.DefaultPairSet))
                 return result;
 
             ct.ThrowIfCancellationRequested();
 
-            if (!before.SequenceEqual(scratch.Favorites, StringComparer.Ordinal))
+            bool sourceChanged = !string.Equals(sourceBefore, scratch.SourceCurrency, StringComparison.Ordinal);
+            bool favoritesChanged = !before.SequenceEqual(scratch.Favorites, StringComparer.Ordinal);
+            bool selectedChanged = !string.Equals(selectedBefore, scratch.SelectedFavorite, StringComparison.Ordinal);
+            // FavoritesManager carries the Compare choice over (source swap, removal): rewritten only when it changed.
+            bool compareChanged = compareBefore is not null
+                && !compareBefore.SequenceEqual(scratch.CompareSelection ?? [], StringComparer.Ordinal);
+            // Default pair already in place: nothing to write (Add / Remove / Move always change the list).
+            if (!sourceChanged && !favoritesChanged && !selectedChanged && !compareChanged) return result;
+
+            if (sourceChanged) root[SourceNode] = JsonValue.Create(scratch.SourceCurrency);
+            if (favoritesChanged)
             {
                 var array = new JsonArray();
                 foreach (var favorite in scratch.Favorites) array.Add((JsonNode?)JsonValue.Create(favorite)); // non-generic Add: Add<T> is not AOT-safe
                 root[FavoritesNode] = array;
             }
-            if (!string.Equals(selectedBefore, scratch.SelectedFavorite, StringComparison.Ordinal))
+            if (selectedChanged)
             {
                 root[SelectedNode] = scratch.SelectedFavorite is { } selected ? JsonValue.Create(selected) : null;
+            }
+            if (compareChanged)
+            {
+                var compare = new JsonArray();
+                foreach (var code in scratch.CompareSelection!) compare.Add((JsonNode?)JsonValue.Create(code)); // non-generic Add (AOT)
+                root[CompareNode] = compare;
             }
 
             return await SharedPreferencesDocument.TryWriteAsync(_preferencesPath, root, nameof(SharedFavoritesEditor)).ConfigureAwait(false)
@@ -159,6 +212,8 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
             SourceCurrency = typed.SourceCurrency ?? new AppPreferences().SourceCurrency,
             Favorites = typed.Favorites is { } list ? [.. list.Where(f => f is not null)] : [],
             SelectedFavorite = typed.SelectedFavorite,
+            // Raw Compare choice (null node or absent: no explicit choice, never written).
+            CompareSelection = typed.CompareSelection is { } compare ? [.. compare.Where(c => c is not null)] : null,
         };
         return true;
     }
