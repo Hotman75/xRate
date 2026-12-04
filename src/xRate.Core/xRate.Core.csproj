@@ -4,10 +4,17 @@
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Phase 8 : LibraryImport d'icu.dll (noms de devises localisés) ; le code de marshalling généré est unsafe. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="xRate.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Gabarits Adaptive Card du widget (WidgetTemplates). -->
+    <EmbeddedResource Include="Widgets\Templates\*.json" LogicalName="xRate.Core.Widgets.Templates.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

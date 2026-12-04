@@ -1,11 +1,11 @@
 ﻿using System.Globalization;
-using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
+using System.Text.Json.Serialization;
 using System.Threading;
-using Windows.Networking.Connectivity;
+using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Core.Models;
+using xRate.Core.Rates;
 
 namespace xRate.Core.Services;
 
@@ -24,22 +24,28 @@ public class GlobalCache
     public DateOnly? RatesDate { get; set; }
 
     public Dictionary<string, double> Rates { get; set; } = new();
+
+    /// <summary>
+    /// Source des taux (<see cref="RateSourceNames"/>). Null = Frankfurter : absente des anciens
+    /// fichiers, ignorée et non réécrite par les anciennes versions (qui n'utilisent que Frankfurter).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Source { get; set; }
 }
 
-public class CurrencyService
+public class CurrencyService : IRatesService
 {
-    private static readonly HttpClient _defaultHttpClient = new()
-    {
-        BaseAddress = new Uri("https://api.frankfurter.dev/v2/"),
-        Timeout = TimeSpan.FromSeconds(8)
-    };
-
     private static readonly HashSet<string> _knownCodes = new(
         CurrencyMapper.SupportedCurrencies.Select(c => c.IsoCode),
         StringComparer.OrdinalIgnoreCase);
 
+    private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");
+
+    /// <summary>Longueur maximale conservée pour le nom de source lu dans le cache.</summary>
+    private const int MaxSourceLength = 64;
+
     private readonly string _cacheFilePath;
-    private readonly HttpClient _httpClient;
+    private readonly IRateProvider _rateProvider;
     private readonly Func<bool> _isInternetAvailable;
     private readonly TimeProvider _timeProvider;
 
@@ -67,27 +73,67 @@ public class CurrencyService
     /// <summary>Délai minimal entre deux <see cref="ForceRefreshAsync"/> qui interrogent le réseau.</summary>
     internal static readonly TimeSpan ForceRefreshCooldown = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// Budget global d'un appel au fournisseur (conversion ou rafraîchissement), repli compris :
+    /// au-delà, l'appel est annulé et le cache sert de repli (au lieu de cumuler les délais par requête).
+    /// </summary>
+    internal static readonly TimeSpan DefaultNetworkBudget = TimeSpan.FromSeconds(10);
+
+    /// <summary>Budget effectif (modifiable par les tests).</summary>
+    internal TimeSpan NetworkBudget { get; set; } = DefaultNetworkBudget;
+
+    // Mode démo (DemoRateProvider) : taux gardés en mémoire ; le fichier de cache n'est ni lu ni écrit
+    // (un vrai cache plus récent masquerait les taux figés et leur date, et la démo ne doit pas l'écraser).
+    private readonly bool _isDemo;
+
     public CurrencyService() : this(PathHelper.GetCachePath())
     {
     }
 
     /// <summary>
     /// Chemin explicite du fichier de cache et dépendances injectables (tests unitaires).
-    /// Paramètres null : client HTTP partagé, détection réseau Windows, horloge système.
+    /// Paramètres null : Frankfurter avec repli fawazahmed0 (<see cref="FailoverRateProvider"/>),
+    /// détection réseau Windows, horloge système. Un <paramref name="httpClient"/> fourni (pointant sur
+    /// l'API Frankfurter v2) donne Frankfurter seul : le repli interrogerait d'autres hôtes.
     /// </summary>
     internal CurrencyService(
         string cacheFilePath,
         HttpClient? httpClient = null,
         Func<bool>? isInternetAvailable = null,
         TimeProvider? timeProvider = null)
+        : this(cacheFilePath, CreateDefaultProvider(httpClient, isInternetAvailable, timeProvider), isInternetAvailable, timeProvider)
     {
+    }
+
+    /// <summary>
+    /// Fournisseur de taux injecté (tests unitaires, mode démo). Avec <see cref="DemoRateProvider"/>,
+    /// le fichier de cache n'est ni lu ni écrit : taux et dates viennent de la démo, le vrai rates_all.json est intact.
+    /// </summary>
+    internal CurrencyService(
+        string cacheFilePath,
+        IRateProvider rateProvider,
+        Func<bool>? isInternetAvailable = null,
+        TimeProvider? timeProvider = null)
+    {
+        ArgumentNullException.ThrowIfNull(rateProvider);
         _cacheFilePath = cacheFilePath;
-        _httpClient = httpClient ?? _defaultHttpClient;
-        _isInternetAvailable = isInternetAvailable ?? IsInternetAvailable;
+        _rateProvider = rateProvider;
+        _isDemo = rateProvider is DemoRateProvider;
+        _isInternetAvailable = isInternetAvailable ?? NetworkStatus.IsInternetAvailable;
         _timeProvider = timeProvider ?? TimeProvider.System;
         // État initial cohérent : un démarrage hors ligne affiche tout de suite Offline.
         _lastSyncStatus = _isInternetAvailable() ? SyncStatus.Ok : SyncStatus.Offline;
         LoadGlobalCache();
+    }
+
+    private static IRateProvider CreateDefaultProvider(HttpClient? httpClient, Func<bool>? isInternetAvailable, TimeProvider? timeProvider)
+    {
+        if (httpClient != null) return new FrankfurterProvider(httpClient, timeProvider);
+        return new FailoverRateProvider(
+            new FrankfurterProvider(null, timeProvider),
+            new FawazProvider(null, timeProvider),
+            isInternetAvailable,
+            timeProvider);
     }
 
     /// <summary>
@@ -122,18 +168,52 @@ public class CurrencyService
         }
     }
 
+    /// <summary>
+    /// Source des taux du cache partagé (<see cref="RateSourceNames.Frankfurter"/> ou
+    /// <see cref="RateSourceNames.Fawaz"/>) ; Frankfurter pour un cache ancien ou vide.
+    /// </summary>
+    public string RatesSource
+    {
+        get
+        {
+            ReloadCacheIfFileChanged();
+            return _globalCache.Source ?? RateSourceNames.Frankfurter;
+        }
+    }
+
     /// <summary>True pendant un rafraîchissement du cache global.</summary>
     public bool IsSyncing => Volatile.Read(ref _isRefreshingFlag) == 1;
 
-    /// <summary>Code ISO à 3 lettres ASCII présent dans <see cref="CurrencyMapper.SupportedCurrencies"/>.</summary>
+    /// <summary>
+    /// Source optionnelle de codes connus en plus de la liste statique (ex. catalogue chargé depuis l'API :
+    /// <c>CurrencyService.KnownCodesProvider = code => catalog.TryGet(code, out _);</c>).
+    /// Reçoit un code déjà normalisé (3 à 5 lettres ASCII majuscules). Null par défaut ; une exception
+    /// levée par le fournisseur est traitée comme « inconnu ».
+    /// </summary>
+    public static Func<string, bool>? KnownCodesProvider { get; set; }
+
+    /// <summary>
+    /// Code de 3 à 5 lettres ASCII (sans espace, voir <see cref="CurrencyCode"/>) présent dans
+    /// <see cref="CurrencyMapper.SupportedCurrencies"/> ou reconnu par <see cref="KnownCodesProvider"/>.
+    /// </summary>
     public static bool IsValidCurrencyCode(string? code)
     {
-        if (string.IsNullOrEmpty(code) || code.Length != 3) return false;
-        foreach (char c in code)
+        if (!CurrencyCode.TryParse(code, out var parsed)) return false;
+        // TryParse tolère les espaces autour : ici on les refuse (le code part tel quel dans l'URL).
+        if (parsed.Value.Length != code.Length) return false;
+        if (_knownCodes.Contains(parsed.Value)) return true;
+
+        var provider = KnownCodesProvider;
+        if (provider is null) return false;
+        try
         {
-            if (!char.IsAsciiLetter(c)) return false;
+            return provider(parsed.Value);
         }
-        return _knownCodes.Contains(code);
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"KnownCodesProvider failed: {ex.Message}");
+            return false;
+        }
     }
 
     private static bool IsValidRate(double rate) => double.IsFinite(rate) && rate > 0;
@@ -149,19 +229,11 @@ public class CurrencyService
         _ => value == DateTime.MinValue ? DateTime.SpecifyKind(value, DateTimeKind.Utc) : value.ToUniversalTime()
     };
 
-    /// <summary>Date la plus récente des réponses /rates (format yyyy-MM-dd), ou null.</summary>
-    private static DateOnly? LatestRatesDate(IEnumerable<RateResponse> rates)
+    /// <summary>Nom de source lu dans le cache : null si absent, vide ou trop long (traité comme Frankfurter).</summary>
+    private static string? SanitizeSource(string? source)
     {
-        DateOnly? latest = null;
-        foreach (var item in rates)
-        {
-            if (DateOnly.TryParseExact(item.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-                && (latest is null || date > latest))
-            {
-                latest = date;
-            }
-        }
-        return latest;
+        var trimmed = source?.Trim();
+        return string.IsNullOrEmpty(trimmed) || trimmed.Length > MaxSourceLength ? null : trimmed;
     }
 
     private static GlobalCache Sanitize(GlobalCache? raw)
@@ -169,7 +241,8 @@ public class CurrencyService
         var clean = new GlobalCache
         {
             LastUpdate = NormalizeToUtc(raw?.LastUpdate ?? DateTime.MinValue),
-            RatesDate = raw?.RatesDate
+            RatesDate = raw?.RatesDate,
+            Source = SanitizeSource(raw?.Source)
         };
         if (raw?.Rates == null) return clean;
 
@@ -195,6 +268,7 @@ public class CurrencyService
 
     private void LoadGlobalCache()
     {
+        if (_isDemo) return; // démo : taux figés en mémoire uniquement (voir _isDemo)
         lock (_reloadLock)
         {
             long stamp = GetCacheFileStampTicks();
@@ -236,15 +310,21 @@ public class CurrencyService
     /// <summary>
     /// Vérification légère (date de modification du fichier) : relit le cache uniquement
     /// s'il a été modifié par un autre process (app ou extension) depuis le dernier chargement.
+    /// Sans réseau ni écriture ; ne fait rien en mode démo. Déjà appelée par les lectures du cache
+    /// (<see cref="GetCachedConversion"/>, <see cref="GetCachedRates"/>) ; publique pour qu'un lecteur puisse
+    /// la déclencher explicitement, par ex. le résultat hors page de l'extension avant de juger la fraîcheur.
     /// </summary>
-    private void ReloadCacheIfFileChanged()
+    public void ReloadCacheIfFileChanged()
     {
+        if (_isDemo) return;
         if (GetCacheFileStampTicks() == Interlocked.Read(ref _cacheFileStampTicks)) return;
         LoadGlobalCache();
     }
 
     private async Task SaveCacheSafelyAsync(GlobalCache cache)
     {
+        if (_isDemo) return; // taux figés de la démo : jamais sur disque
+
         await _fileLock.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -254,7 +334,8 @@ public class CurrencyService
             {
                 LastUpdate = cache.LastUpdate.ToLocalTime(),
                 RatesDate = cache.RatesDate,
-                Rates = cache.Rates
+                Rates = cache.Rates,
+                Source = cache.Source
             };
             var json = JsonSerializer.Serialize(onDisk, CurrencyContext.Default.GlobalCache);
 
@@ -274,16 +355,6 @@ public class CurrencyService
         {
             _fileLock.Release();
         }
-    }
-
-    private static bool IsInternetAvailable()
-    {
-        try
-        {
-            var profile = NetworkInformation.GetInternetConnectionProfile();
-            return profile != null && profile.GetNetworkConnectivityLevel() == NetworkConnectivityLevel.InternetAccess;
-        }
-        catch { return false; }
     }
 
     private bool IsFresh(GlobalCache cache)
@@ -385,19 +456,36 @@ public class CurrencyService
     {
         if (!_isInternetAvailable()) return SyncStatus.Offline;
 
-        using var response = await _httpClient.GetAsync("rates").ConfigureAwait(false);
-        if (!response.IsSuccessStatusCode) return SyncStatus.Error;
-
-        var data = await response.Content.ReadFromJsonAsync(CurrencyContext.Default.RateResponseArray).ConfigureAwait(false);
-        if (data == null) return SyncStatus.Error;
+        // Tous les taux en base EUR (Frankfurter : « rates », ou le repli fawazahmed0 en cas de panne),
+        // dans le budget global : dépassé, le cache existant est conservé.
+        RateSnapshot? snapshot;
+        using (var budget = new CancellationTokenSource(NetworkBudget))
+        {
+            try
+            {
+                snapshot = await _rateProvider.GetLatestAsync(Eur, null, budget.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (budget.IsCancellationRequested)
+            {
+                System.Diagnostics.Debug.WriteLine("Cache refresh exceeded the network budget.");
+                return SyncStatus.Error;
+            }
+        }
+        if (snapshot == null || snapshot.Base != Eur) return SyncStatus.Error;
 
         // Nouveau dictionnaire construit à part, puis publié atomiquement.
-        var newCache = new GlobalCache { LastUpdate = UtcNow, RatesDate = LatestRatesDate(data) };
-        newCache.Rates["EUR"] = 1.0;
-        foreach (var item in data)
+        var newCache = new GlobalCache
         {
-            if (string.IsNullOrWhiteSpace(item.Quote) || !IsValidRate(item.Rate)) continue;
-            newCache.Rates[item.Quote.Trim().ToUpperInvariant()] = item.Rate;
+            // Démo : heure de récupération figée du fournisseur (« synced 2 min ago » reproductible).
+            LastUpdate = _isDemo ? NormalizeToUtc(snapshot.FetchedAtUtc) : UtcNow,
+            RatesDate = snapshot.RatesDate,
+            Source = SanitizeSource(snapshot.Source)
+        };
+        newCache.Rates["EUR"] = 1.0;
+        foreach (var (quote, rate) in snapshot.Rates)
+        {
+            if (string.IsNullOrWhiteSpace(quote) || !IsValidRate(rate)) continue;
+            newCache.Rates[quote.Trim().ToUpperInvariant()] = rate;
         }
 
         // Réponse vide ou sans taux valide (seul EUR) : on garde le cache existant.
@@ -419,6 +507,22 @@ public class CurrencyService
         ReloadCacheIfFileChanged();
         var task = StartOrJoinRefresh(force: false);
         if (task != null) await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Rafraîchit le cache global seulement s'il est périmé (plus d'une heure, ou daté dans le futur) ;
+    /// relit d'abord le fichier (l'autre process l'a peut-être rafraîchi) et rejoint un rafraîchissement
+    /// en cours (un seul à la fois, même logique que <see cref="GetConversionAsync"/>).
+    /// Cache frais : aucun appel réseau, renvoie <see cref="LastSyncStatus"/>.
+    /// Cache périmé hors ligne : <see cref="SyncStatus.Offline"/> sans appel réseau, cache conservé.
+    /// <paramref name="ct"/> n'annule que l'attente de l'appelant, pas le rafraîchissement partagé.
+    /// </summary>
+    public Task<SyncStatus> RefreshIfStaleAsync(CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        ReloadCacheIfFileChanged();
+        var task = StartOrJoinRefresh(force: false) ?? Task.FromResult(_lastSyncStatus);
+        return ct.CanBeCanceled ? task.WaitAsync(ct) : task;
     }
 
     /// <summary>
@@ -455,7 +559,7 @@ public class CurrencyService
             return CreateIdentityResult(quoteCurrency, isOffline: false);
         }
 
-        // Seuls des codes validés (3 lettres, connus) sont insérés dans l'URL de l'API.
+        // Seuls des codes validés (3 à 5 lettres, connus) sont transmis au fournisseur de taux.
         if (!IsValidCurrencyCode(baseCurrency) || !IsValidCurrencyCode(quoteCurrency))
         {
             return CalculateFromCache(baseCurrency, quoteCurrency, SyncStatus.Ok);
@@ -469,28 +573,36 @@ public class CurrencyService
 
         try
         {
-            var url = $"rates?base={baseCurrency}&quotes={quoteCurrency}";
-            using var response = await _httpClient.GetAsync(url).ConfigureAwait(false);
+            var baseCode = CurrencyCode.Parse(baseCurrency);
+            // Budget global (repli compris) ; dépassé : OperationCanceledException, donc le cache ci-dessous.
+            using var budget = new CancellationTokenSource(NetworkBudget);
+            var snapshot = await _rateProvider
+                .GetLatestAsync(baseCode, [CurrencyCode.Parse(quoteCurrency)], budget.Token)
+                .ConfigureAwait(false);
 
-            if (response.IsSuccessStatusCode)
+            if (snapshot != null && snapshot.Rates.TryGetValue(quoteCurrency, out double rate) && IsValidRate(rate))
             {
-                var data = await response.Content.ReadFromJsonAsync(CurrencyContext.Default.RateResponseArray).ConfigureAwait(false);
-                var validRates = data?.Where(r => IsValidRate(r.Rate)).ToArray();
-
-                if (validRates is { Length: > 0 })
+                if (!IsSyncing) SetStatusOutsideRefresh(SyncStatus.Ok);
+                _ = RefreshGlobalCacheIfNeededAsync();
+                return new ConversionResult
                 {
-                    if (!IsSyncing) SetStatusOutsideRefresh(SyncStatus.Ok);
-                    _ = RefreshGlobalCacheIfNeededAsync();
-                    return new ConversionResult
-                    {
-                        Rates = validRates,
-                        IsOffline = false,
-                        Source = RateSource.Live,
-                        RatesDate = LatestRatesDate(validRates),
-                        FetchedAtUtc = UtcNow,
-                        Status = SyncStatus.Ok
-                    };
-                }
+                    Rates =
+                    [
+                        new RateResponse
+                        {
+                            Date = snapshot.RatesDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+                            Base = baseCurrency,
+                            Quote = quoteCurrency,
+                            Rate = rate
+                        }
+                    ],
+                    IsOffline = false,
+                    Source = RateSource.Live,
+                    SourceName = SanitizeSource(snapshot.Source) ?? SanitizeSource(_rateProvider.Name),
+                    RatesDate = snapshot.RatesDate,
+                    FetchedAtUtc = UtcNow,
+                    Status = SyncStatus.Ok
+                };
             }
 
             if (!IsSyncing) SetStatusOutsideRefresh(SyncStatus.Error);
@@ -522,6 +634,7 @@ public class CurrencyService
                 // Exposé en heure locale : l'App et l'extension comparent avec DateTime.Now.
                 OfflineDate = cache.LastUpdate.ToLocalTime(),
                 Source = RateSource.Cache,
+                SourceName = cache.Source ?? RateSourceNames.Frankfurter,
                 RatesDate = cache.RatesDate,
                 FetchedAtUtc = ToNullableUtc(cache.LastUpdate),
                 Status = status
@@ -545,5 +658,36 @@ public class CurrencyService
         }
 
         return CalculateFromCache(baseCurrency, quoteCurrency, _lastSyncStatus);
+    }
+
+    /// <summary>
+    /// Taux croisés 1 <paramref name="from"/> = taux × devise, calculés depuis le cache partagé
+    /// (liste des favorites : aucun appel réseau). Clés en majuscules (comparaison insensible à la casse).
+    /// Codes de 3 à 5 lettres ASCII uniquement ; les devises invalides ou absentes du cache sont omises ;
+    /// <paramref name="from"/> lui-même vaut 1 ; sans <paramref name="from"/> valide dans le cache, rien d'autre.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> GetCachedRates(string from, IReadOnlyCollection<string> quotes)
+    {
+        var result = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        if (quotes is null || !CurrencyCode.TryParse(from, out var baseCode)) return result;
+
+        ReloadCacheIfFileChanged();
+        var cache = _globalCache;
+        bool hasBase = cache.Rates.TryGetValue(baseCode.Value, out double rateFrom) && IsValidRate(rateFrom);
+
+        foreach (var quote in quotes)
+        {
+            if (!CurrencyCode.TryParse(quote, out var quoteCode)) continue;
+            if (quoteCode == baseCode)
+            {
+                result[quoteCode.Value] = 1.0;
+                continue;
+            }
+            if (!hasBase || !cache.Rates.TryGetValue(quoteCode.Value, out double rateTo)) continue;
+
+            double cross = rateTo / rateFrom;
+            if (IsValidRate(cross)) result[quoteCode.Value] = cross;
+        }
+        return result;
     }
 }

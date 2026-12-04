@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Pastille de variation du graphe (.pill : 12 px, marges 1/6, rayon 4) : ▲ vert (UpBrush sur UpPillBrush),
+    ▼ rouge (DownBrush sur DownPillBrush), stable sans flèche (FlatBrush, sans fond).
+    Le glyphe est masqué aux lecteurs d'écran : le texte (ou AutomationProperties.Name posé par la vue) porte le sens.
+-->
+<UserControl
+    x:Class="xRate.App.Controls.TrendPill"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Border
+        x:Name="PillBorder"
+        Padding="6,1,6,1"
+        VerticalAlignment="Center"
+        Background="Transparent"
+        CornerRadius="{StaticResource AppControlCornerRadius}">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="DirectionStates">
+                <VisualState x:Name="Flat" />
+                <VisualState x:Name="Up">
+                    <VisualState.Setters>
+                        <Setter Target="PillBorder.Background" Value="{ThemeResource UpPillBrush}" />
+                        <Setter Target="GlyphText.Foreground" Value="{ThemeResource UpBrush}" />
+                        <Setter Target="ValueText.Foreground" Value="{ThemeResource UpBrush}" />
+                        <Setter Target="GlyphText.Text" Value="▲" />
+                        <Setter Target="GlyphText.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Down">
+                    <VisualState.Setters>
+                        <Setter Target="PillBorder.Background" Value="{ThemeResource DownPillBrush}" />
+                        <Setter Target="GlyphText.Foreground" Value="{ThemeResource DownBrush}" />
+                        <Setter Target="ValueText.Foreground" Value="{ThemeResource DownBrush}" />
+                        <Setter Target="GlyphText.Text" Value="▼" />
+                        <Setter Target="GlyphText.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <StackPanel Orientation="Horizontal" Spacing="3">
+            <TextBlock
+                x:Name="GlyphText"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                FontSize="8"
+                Foreground="{ThemeResource FlatBrush}"
+                Style="{StaticResource ChangeTextStyle}"
+                Visibility="Collapsed" />
+            <TextBlock
+                x:Name="ValueText"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource FlatBrush}"
+                Style="{StaticResource ChangeTextStyle}"
+                Text="{x:Bind Text, Mode=OneWay}" />
+        </StackPanel>
+    </Border>
+</UserControl>

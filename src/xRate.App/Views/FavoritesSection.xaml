@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Section des favorites (3.3, 3.5) : en-tête (titre, compteur, « Add currency »), carte avec la liste
+    virtualisée (FavoritesList, une FavoriteRow par ligne) ou l'état vide.
+    Lié à FavoritesViewModel par x:Bind compilé ; clavier de la liste et focus dans le code-behind.
+    « Add currency » lève AddRequested (MainView ouvre le sélecteur) ; désactivé quand plus rien ne peut être ajouté (CanOpenPicker).
+    FavoritesNoticeText : message annoncé (limite de temporaires ou de favorites).
+-->
+<UserControl
+    x:Class="xRate.App.Views.FavoritesSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    xmlns:vm="using:xRate.Presentation.ViewModels"
+    IsTabStop="False">
+    <UserControl.Resources>
+        <!--
+            Bouton texte d'action (.addbtn : 30 px, marges 0/10, 13/600, accent). Local faute de style partagé
+            dans Themes/Controls.xaml (à remonter en T19 si d'autres vues en ont besoin).
+        -->
+        <Style
+            x:Key="FavoritesAddButtonStyle"
+            BasedOn="{StaticResource AppIconButtonStyle}"
+            TargetType="Button">
+            <Setter Property="Width" Value="Auto" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="10,0,10,0" />
+            <Setter Property="FontFamily" Value="{StaticResource AppTextFontFamily}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  En-tête  -->
+        <Grid
+            Grid.Row="0"
+            Height="{StaticResource AppSectionHeaderHeight}"
+            Padding="4,8,4,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                x:Uid="FavoritesSection_Title"
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                AutomationProperties.HeadingLevel="Level2"
+                Style="{StaticResource SectionTitleTextStyle}"
+                Text="Currencies" />
+            <TextBlock
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="FavoritesCount"
+                AutomationProperties.Name="{x:Bind CountName(ViewModel.RowCount), Mode=OneWay}"
+                Style="{StaticResource SectionCountTextStyle}"
+                Text="{x:Bind CountText(ViewModel.RowCount), Mode=OneWay}" />
+            <Button
+                x:Name="AddCurrencyButton"
+                x:Uid="FavoritesSection_AddButton"
+                Grid.Column="3"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="AddCurrencyButton"
+                AutomationProperties.HelpText="{x:Bind AddHelpText(ViewModel.CanOpenPicker), Mode=OneWay}"
+                AutomationProperties.Name="Add currency"
+                Click="OnAddClick"
+                IsEnabled="{x:Bind ViewModel.CanOpenPicker, Mode=OneWay, FallbackValue=False}"
+                Style="{StaticResource FavoritesAddButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="12"
+                        Glyph="&#xE710;" />
+                    <TextBlock
+                        x:Uid="FavoritesSection_AddLabel"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource ActionTextStyle}"
+                        Text="Add currency" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!--  Carte : liste ou état vide  -->
+        <Border Grid.Row="1" Style="{StaticResource ListCardBorderStyle}">
+            <Grid>
+                <ListView
+                    x:Name="FavoritesList"
+                    x:Uid="FavoritesSection_List"
+                    AutomationProperties.AutomationId="FavoritesList"
+                    AutomationProperties.Name="Currencies"
+                    CharacterReceived="OnListCharacterReceived"
+                    ContainerContentChanging="OnContainerContentChanging"
+                    IsItemClickEnabled="False"
+                    ItemContainerStyle="{StaticResource FavoriteRowItemStyle}"
+                    ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+                    PreviewKeyDown="OnListPreviewKeyDown"
+                    SelectionChanged="OnListSelectionChanged"
+                    SelectionMode="Single"
+                    Visibility="{x:Bind local:FavoritesSection.ListVisibility(ViewModel.RowCount), Mode=OneWay}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FavoriteRowViewModel">
+                            <local:FavoriteRow ViewModel="{x:Bind}" />
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <StackPanel
+                    x:Name="EmptyState"
+                    MaxWidth="280"
+                    Padding="16,24,16,24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="FavoritesEmptyState"
+                    Spacing="6"
+                    Visibility="{x:Bind local:FavoritesSection.EmptyVisibility(ViewModel.RowCount), Mode=OneWay}">
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="24"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                        Glyph="&#xE734;" />
+                    <TextBlock Style="{StaticResource EmptyStateTitleTextStyle}" Text="{x:Bind Texts.NoFavoritesTitle}" />
+                    <TextBlock Style="{StaticResource EmptyStateBodyTextStyle}" Text="{x:Bind Texts.NoFavoritesHelp}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  Message annoncé : limite de devises temporaires ou de favorites  -->
+        <TextBlock
+            x:Name="FavoritesNoticeText"
+            Grid.Row="2"
+            Margin="4,6,4,0"
+            AutomationProperties.AutomationId="FavoritesNoticeText"
+            AutomationProperties.LiveSetting="Polite"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.NoticeText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind ViewModel.HasNotice, Mode=OneWay}" />
+    </Grid>
+</UserControl>

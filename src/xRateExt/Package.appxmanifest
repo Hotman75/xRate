@@ -11,12 +11,12 @@
 	<Identity
 	  Name="OthmanAMOR.xRate-CommandPaletteExtension"
 	  Publisher="CN=CA938298-1CC2-4C29-B546-D8367F20D6A1"
-	  Version="1.0.2.0" />
+	  Version="2.0.0.0" />
 
 	<mp:PhoneIdentity PhoneProductId="277a8c52-34b3-4323-bb7e-6dcacf6d0863" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
 	<Properties>
-		<DisplayName>xRate - Command Palette Extension</DisplayName>
+		<DisplayName>xRate for Command Palette</DisplayName>
 		<PublisherDisplayName>Othman AMOR</PublisherDisplayName>
 		<Logo>Assets\StoreLogo.png</Logo>
 	</Properties>
@@ -34,8 +34,8 @@
 		  Executable="xRateExt.exe"
 		  EntryPoint="$targetentrypoint$">
 			<uap:VisualElements
-			  DisplayName="xRate - Command Palette Extension"
-			  Description="Command Palette Extension"
+			  DisplayName="xRate for Command Palette"
+			  Description="ms-resource:Manifest_ExtDescription"
 			  BackgroundColor="transparent"
 			  Square150x150Logo="Assets\Square150x150Logo.png"
 			  Square44x44Logo="Assets\Square44x44Logo.png"

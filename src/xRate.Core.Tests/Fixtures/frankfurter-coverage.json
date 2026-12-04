@@ -1,0 +1,12 @@
+{
+  "base": "EUR",
+  "quotes": [
+    "USD",
+    "XAU",
+    "BTC",
+    "USDT"
+  ],
+  "providers": null,
+  "start_date": "1999-01-01",
+  "end_date": "2026-11-30"
+}

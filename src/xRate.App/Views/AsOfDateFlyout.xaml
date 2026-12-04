@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Conversion à une date passée (phase 7b §2, T19), contenu d'un Flyout ouvert depuis « Convert at a past date… »
+    (menu de la carte source) ou la pastille « Rates of … » : titre, CalendarDatePicker du 4 janvier 1999 à
+    aujourd'hui, « Apply ». Les textes viennent d'IAppTexts (propriété Texts).
+-->
+<UserControl
+    x:Class="xRate.App.Views.AsOfDateFlyout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    IsTabStop="False">
+    <StackPanel
+        x:Name="EditorRoot"
+        Width="248"
+        AutomationProperties.AutomationId="AsOfDateFlyout"
+        Spacing="10">
+        <TextBlock
+            x:Name="TitleLabel"
+            AutomationProperties.HeadingLevel="Level2"
+            Style="{StaticResource SectionTitleTextStyle}"
+            Text="{x:Bind local:AsOfDateFlyout.TitleOf(Texts), Mode=OneWay}"
+            TextWrapping="Wrap" />
+
+        <CalendarDatePicker
+            x:Name="DatePicker"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.AutomationId="AsOfDatePicker"
+            AutomationProperties.Name="{x:Bind local:AsOfDateFlyout.PickerName(Texts), Mode=OneWay}"
+            DateChanged="OnDateChanged" />
+
+        <Button
+            x:Name="ApplyButton"
+            HorizontalAlignment="Right"
+            AutomationProperties.AutomationId="AsOfDateApply"
+            Click="OnApplyClick"
+            Content="{x:Bind local:AsOfDateFlyout.ApplyText(Texts), Mode=OneWay}"
+            Style="{StaticResource AccentButtonStyle}" />
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,26 @@
+[
+  {
+    "date": "2026-11-28",
+    "base": "USD",
+    "quote": "BTC",
+    "rate": 0.000016625
+  },
+  {
+    "date": "2026-11-28",
+    "base": "USD",
+    "quote": "ETH",
+    "rate": 0.00059611
+  },
+  {
+    "date": "2026-11-28",
+    "base": "USD",
+    "quote": "USDC",
+    "rate": 1.0002
+  },
+  {
+    "date": "2026-11-28",
+    "base": "USD",
+    "quote": "USDT",
+    "rate": 1.0009
+  }
+]

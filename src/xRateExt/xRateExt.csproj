@@ -4,7 +4,7 @@
 		<AssemblyName>xRateExt</AssemblyName>
 		<RootNamespace>xRateExt</RootNamespace>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<WindowsSdkPackageVersion>10.0.26100.69</WindowsSdkPackageVersion>
+		<!-- WindowsSdkPackageVersion : commun, dans src/Directory.Build.props. -->
 		<TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
 		<TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
 		<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
@@ -21,7 +21,7 @@
 		<WindowsPackageType>MSIX</WindowsPackageType>
 		<AppxPackageIdentityName>OthmanAMOR.xRate-CommandPaletteExtension</AppxPackageIdentityName>
 		<AppxPackagePublisher>CN=CA938298-1CC2-4C29-B546-D8367F20D6A1</AppxPackagePublisher>
-		<AppxPackageVersion>1.0.2.0</AppxPackageVersion>
+		<AppxPackageVersion>2.0.0.0</AppxPackageVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -45,10 +45,16 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\xRate.Core\xRate.Core.csproj" />
+		<ProjectReference Include="..\xRate.Presentation\xRate.Presentation.csproj" />
 	</ItemGroup>
 
+	<!-- Strings\<lang>\Resources.resw are picked up by the MSIX tooling (PRIResource) and compiled into
+	     resources.pri, as in prototypes/LocProto: no extra setting needed. -->
+
+
 	<ItemGroup>
-		<Content Include="Assets\**\*.png" />
+		<!-- Also copied to the build output, so the Debug layout registered by hand (ExtHarness README) has its icons. -->
+		<Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<Target Name="PrepareAssets" BeforeTargets="BeforeBuild">
@@ -70,7 +76,8 @@
 		<CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
 		<WarningsNotAsErrors>IL2081;$(WarningsNotAsErrors)</WarningsNotAsErrors>
 		<ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
-		<DefaultLanguage>en</DefaultLanguage>
+		<!-- en-US: matches Strings/en-US (with "en", makepri reports PRI257 and has no default-language resources). -->
+		<DefaultLanguage>en-US</DefaultLanguage>
 		<GenerateAppInstallerFile>False</GenerateAppInstallerFile>
 		<AppxPackageSigningEnabled>False</AppxPackageSigningEnabled>
 		<AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>

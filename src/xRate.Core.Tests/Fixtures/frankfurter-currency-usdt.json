@@ -1,0 +1,12 @@
+{
+  "iso_code": "USDT",
+  "iso_numeric": null,
+  "name": "Tether",
+  "symbol": "USDT",
+  "type": "crypto",
+  "start_date": "2014-10-06",
+  "end_date": "2026-11-28",
+  "providers": [
+    "CM"
+  ]
+}

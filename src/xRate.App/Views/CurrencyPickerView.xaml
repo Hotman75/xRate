@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Sélecteur de devises (3.7) : recherche, filtres All / Fiat / Metals / Crypto, résultats virtualisés.
+    Conçu pour être hébergé dans un Flyout (MainView). Lié à CurrencyPickerViewModel par x:Bind compilé.
+-->
+<UserControl
+    x:Class="xRate.App.Views.CurrencyPickerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:xRate.App.Controls"
+    xmlns:currencies="using:xRate.Core.Currencies"
+    xmlns:local="using:xRate.App.Views"
+    Loaded="OnLoaded"
+    IsTabStop="False">
+    <Grid
+        Width="320"
+        Height="400"
+        Padding="12"
+        RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBox
+            x:Name="CurrencyPickerSearchBox"
+            x:Uid="CurrencyPickerView_SearchBox"
+            Grid.Row="0"
+            AutomationProperties.AutomationId="CurrencyPickerSearchBox"
+            AutomationProperties.Name="Search currencies"
+            IsSpellCheckEnabled="False"
+            IsTextPredictionEnabled="False"
+            KeyDown="OnSearchKeyDown"
+            PlaceholderText="Search currencies"
+            Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <Border
+            Grid.Row="1"
+            HorizontalAlignment="Left"
+            Style="{StaticResource SegmentGroupBorderStyle}">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton
+                    x:Name="FilterAllButton"
+                    x:Uid="CurrencyPickerView_FilterAll"
+                    Width="Auto"
+                    MinWidth="52"
+                    AutomationProperties.AutomationId="CurrencyPickerFilterAll"
+                    AutomationProperties.Name="All currencies"
+                    Checked="OnFilterChecked"
+                    Content="All"
+                    GroupName="CurrencyPickerFilter"
+                    IsChecked="True"
+                    Style="{StaticResource RangeSegmentStyle}" />
+                <RadioButton
+                    x:Name="FilterFiatButton"
+                    x:Uid="CurrencyPickerView_FilterFiat"
+                    Width="Auto"
+                    MinWidth="52"
+                    AutomationProperties.AutomationId="CurrencyPickerFilterFiat"
+                    AutomationProperties.Name="Fiat currencies"
+                    Checked="OnFilterChecked"
+                    Content="Fiat"
+                    GroupName="CurrencyPickerFilter"
+                    Style="{StaticResource RangeSegmentStyle}" />
+                <RadioButton
+                    x:Name="FilterMetalsButton"
+                    x:Uid="CurrencyPickerView_FilterMetals"
+                    Width="Auto"
+                    MinWidth="60"
+                    AutomationProperties.AutomationId="CurrencyPickerFilterMetals"
+                    AutomationProperties.Name="Metals"
+                    Checked="OnFilterChecked"
+                    Content="Metals"
+                    GroupName="CurrencyPickerFilter"
+                    Style="{StaticResource RangeSegmentStyle}" />
+                <RadioButton
+                    x:Name="FilterCryptoButton"
+                    x:Uid="CurrencyPickerView_FilterCrypto"
+                    Width="Auto"
+                    MinWidth="60"
+                    AutomationProperties.AutomationId="CurrencyPickerFilterCrypto"
+                    AutomationProperties.Name="Cryptocurrencies"
+                    Checked="OnFilterChecked"
+                    Content="Crypto"
+                    GroupName="CurrencyPickerFilter"
+                    Style="{StaticResource RangeSegmentStyle}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <ListView
+                x:Name="CurrencyPickerResults"
+                x:Uid="CurrencyPickerView_Results"
+                AutomationProperties.AutomationId="CurrencyPickerResults"
+                AutomationProperties.Name="Currencies"
+                IsItemClickEnabled="True"
+                ContainerContentChanging="OnContainerContentChanging"
+                ItemClick="OnItemClick"
+                ItemsSource="{x:Bind ViewModel.Results, Mode=OneWay}"
+                SelectionMode="None">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                        <Setter Property="MinHeight" Value="40" />
+                        <Setter Property="Padding" Value="8,0,8,0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="currencies:CurrencyInfo">
+                        <Grid
+                            AutomationProperties.Name="{x:Bind local:CurrencyPickerView.ItemName(Code.Value, Name)}"
+                            ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:RoundFlag
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Code="{x:Bind Code.Value}"
+                                Diameter="24" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource RowCodeTextStyle}"
+                                Text="{x:Bind Code.Value}" />
+                            <TextBlock
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource RowNameTextStyle}"
+                                Text="{x:Bind Name}"
+                                TextTrimming="CharacterEllipsis" />
+                            <!-- Étoile (mode ajout seulement) : ajoute aux favorites ; le clic ne choisit pas la ligne. -->
+                            <Button
+                                x:Name="StarButton"
+                                x:Uid="CurrencyPickerView_StarButton"
+                                Grid.Column="3"
+                                VerticalAlignment="Center"
+                                Click="OnStarClick"
+                                Content="&#xE734;"
+                                Style="{StaticResource RowCopyButtonStyle}"
+                                Tag="{x:Bind}"
+                                ToolTipService.ToolTip="Add to favorites"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <TextBlock
+                x:Name="NoResultsText"
+                x:Uid="CurrencyPickerView_NoResults"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CurrencyPickerNoResults"
+                Style="{StaticResource EmptyStateBodyTextStyle}"
+                Text="No currency found"
+                Visibility="{x:Bind local:CurrencyPickerView.NoResultsVisibility(ViewModel.HasResults), Mode=OneWay}" />
+        </Grid>
+    </Grid>
+</UserControl>

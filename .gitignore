@@ -416,3 +416,12 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Captures Store brutes automatiques
+docs/store/screenshots/_raw/
+
+# Scripts de publication (exception à [Rr]elease/)
+!tools/release/
+
+# Code source des sauvegardes (exception à Backup*/ : dossiers Backup de tout projet sous src/)
+!src/**/Backup/

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using xRate.Core.Currencies;
 
 namespace xRate.Core.Helpers;
 
@@ -12,27 +13,24 @@ public class CurrencyItem
     public string Symbol { get; set; } = string.Empty;
     public string Emoji { get; set; } = string.Empty;
 
+    /// <summary>Fiat, metal or crypto (Fiat by default).</summary>
+    public CurrencyKind Kind { get; set; } = CurrencyKind.Fiat;
+
     public bool IsEmoji => !string.IsNullOrEmpty(Emoji);
+
+    /// <summary>
+    /// Flag file name without extension ("eu", "us"), from <see cref="CurrencyMapper.GetFlagCode"/>.
+    /// Null when the asset has no country flag (metals, cryptos, unknown codes): the UI then shows
+    /// <see cref="Emoji"/> (always set for metals and cryptos) or the neutral "xx" flag.
+    /// </summary>
+    public string? FlagCode => CurrencyMapper.GetFlagCode(IsoCode);
 
     public string FlagPath
     {
         get
         {
             if (IsEmoji) return "ms-appx:///Assets/Flags/xx.png";
-
-            string iso = IsoCode.ToLowerInvariant();
-            string countryCode = iso switch
-            {
-                "eur" => "eu",
-                "gbp" => "gb",
-                "ang" => "cw",
-                "aed" => "ae",
-                "xaf" or "xof" => "un",
-                "xcd" => "un",
-                "xpf" => "un",
-                _ => iso.Length >= 2 ? iso.Substring(0, 2) : "xx"
-            };
-            return $"ms-appx:///Assets/Flags/{countryCode}.png";
+            return $"ms-appx:///Assets/Flags/{FlagCode ?? "xx"}.png";
         }
     }
     public override string ToString() => IsoCode;
@@ -117,7 +115,7 @@ public static class CurrencyMapper
         "QAR - Qatari Rial", "RON - Romanian Leu", "RSD - Serbian Dinar",
         "RUB - Russian Ruble", "RWF - Rwandan Franc", "SAR - Saudi Riyal",
         "SBD - Solomon Islands Dollar", "SCR - Seychellois Rupee", "SDG - Sudanese Pound",
-        "SEK - Swedish Krone", "SGD - Singapore Dollar", "SHP - St. Helena Pound",
+        "SEK - Swedish Krona", "SGD - Singapore Dollar", "SHP - St. Helena Pound",
         "SLE - Sierra Leonean Leone", "SOS - Somali Shilling", "SRD - Surinamese Dollar",
         "SSP - South Sudanese Pound", "STN - São Tomé and Príncipe Dobra",
         "SVC - Salvadoran Colón", "SYP - Syrian Pound", "SZL - Swazi Lilangeni",
@@ -133,7 +131,47 @@ public static class CurrencyMapper
         "ZWG - Zimbabwean Gold"
     };
 
+    /// <summary>Precious metals (troy ounce), in addition to XAU and XAG listed above.</summary>
+    private static readonly string[] RawMetals =
+    {
+        "XPD - Palladium Ounce", "XPT - Platinum Ounce"
+    };
+
+    /// <summary>Crypto assets served by Frankfurter /currencies (names from the API).</summary>
+    private static readonly string[] RawCryptos =
+    {
+        "AAVE - Aave", "ADA - Cardano", "ALGO - Algorand", "APT - Aptos", "ARB - Arbitrum",
+        "ATOM - Cosmos", "AVAX - Avalanche", "AXS - Axie Infinity", "BCH - Bitcoin Cash",
+        "BTC - Bitcoin", "CHZ - Chiliz", "CRV - Curve DAO", "DOT - Polkadot", "ENA - Ethena",
+        "ETC - Ethereum Classic", "ETH - Ethereum", "FIL - Filecoin", "HBAR - Hedera",
+        "ICP - Internet Computer", "LINK - Chainlink", "LTC - Litecoin", "MANA - Decentraland",
+        "NEAR - NEAR Protocol", "ONDO - Ondo", "POL - Polygon", "SNX - Synthetix", "SOL - Solana",
+        "SUI - Sui", "UNI - Uniswap", "USDC - USD Coin", "USDT - Tether", "XLM - Stellar",
+        "XRP - XRP", "XTZ - Tezos", "ZEC - Zcash"
+    };
+
+    private static readonly HashSet<string> MetalCodes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "XAU", "XAG", "XPT", "XPD"
+    };
+
+    /// <summary>
+    /// Emoji shown instead of a flag. Every metal and crypto gets one (fallback: 🪙),
+    /// since they have no country flag (see <see cref="GetFlagCode"/>).
+    /// </summary>
+    private static readonly Dictionary<string, string> EmojiMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "XAU", "🥇" },
+        { "XAG", "🥈" },
+        { "BTC", "₿" },
+        { "ETH", "Ξ" }
+    };
+
+    private const string DefaultAssetEmoji = "🪙";
+
     public static readonly List<CurrencyItem> SupportedCurrencies;
+
+    private static readonly HashSet<string> _knownCodes;
 
     static CurrencyMapper()
     {
@@ -144,30 +182,57 @@ public static class CurrencyMapper
                 g => string.Join(", ", g.Select(kvp => kvp.Key).Distinct())
             );
 
-        SupportedCurrencies = RawCurrencies.Select(c =>
+        var fiatAndMetals = RawCurrencies.Concat(RawMetals)
+            .Select(c => (Raw: c, IsCrypto: false));
+        var cryptos = RawCryptos.Select(c => (Raw: c, IsCrypto: true));
+
+        SupportedCurrencies = fiatAndMetals.Concat(cryptos).Select(entry =>
         {
-            string iso = c.Substring(0, 3);
-            string name = c.Substring(6);
+            int separator = entry.Raw.IndexOf(" - ", StringComparison.Ordinal);
+            string iso = entry.Raw.Substring(0, separator);
+            string name = entry.Raw.Substring(separator + 3);
             string symbol = reverseSymbolMap.TryGetValue(iso, out var symbols) ? symbols : "";
 
-            string emoji = iso switch
-            {
-                "XAU" => "🥇",
-                "XAG" => "🥈",
-                "BTC" => "₿",
-                _ => ""
-            };
+            CurrencyKind kind = entry.IsCrypto ? CurrencyKind.Crypto
+                : MetalCodes.Contains(iso) ? CurrencyKind.Metal
+                : CurrencyKind.Fiat;
+
+            string emoji = EmojiMap.TryGetValue(iso, out var e) ? e
+                : kind == CurrencyKind.Fiat ? ""
+                : DefaultAssetEmoji;
 
             return new CurrencyItem
             {
                 IsoCode = iso,
                 Name = name,
                 Symbol = symbol,
-                Emoji = emoji
+                Emoji = emoji,
+                Kind = kind
             };
-        }).ToList();
+        })
+        .OrderBy(c => c.IsoCode, StringComparer.Ordinal)
+        .ToList();
+
+        _knownCodes = new HashSet<string>(
+            SupportedCurrencies.Select(c => c.IsoCode), StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>True when <paramref name="code"/> (case-insensitive) is in <see cref="SupportedCurrencies"/>.</summary>
+    public static bool IsKnownCode(string? code) =>
+        !string.IsNullOrEmpty(code) && _knownCodes.Contains(code);
+
+    /// <summary>
+    /// Flag file name (without extension) for a currency code, from an explicit table
+    /// (e.g. "EUR" → "eu", "USD" → "us"). Returns null for assets without a country flag:
+    /// metals, cryptos, unknown codes. See <see cref="CurrencyItem.FlagCode"/>.
+    /// </summary>
+    public static string? GetFlagCode(string? code) => CurrencyFlagTable.Get(code);
+
+    /// <summary>
+    /// Turns a user input into a currency code: known symbol ("€" → "EUR"), known code of 3 to 5
+    /// letters kept whole ("usdt" → "USDT"), longest known code at the start of the input
+    /// ("EURO" → "EUR", "USDT - Tether" → "USDT"), otherwise the first 3 characters in uppercase.
+    /// </summary>
     public static string Normalize(string input)
     {
         if (string.IsNullOrWhiteSpace(input)) return string.Empty;
@@ -176,8 +241,24 @@ public static class CurrencyMapper
         if (_symbolMap.TryGetValue(cleanInput, out var code))
             return code;
 
-        if (cleanInput.Length >= 3)
+        if (cleanInput.Length >= CurrencyCode.MinLength)
+        {
+            // Codes longer than 3 letters (USDT, AAVE...): longest known prefix of ASCII letters.
+            int letters = 0;
+            while (letters < cleanInput.Length && letters < CurrencyCode.MaxLength
+                   && char.IsAsciiLetter(cleanInput[letters]))
+            {
+                letters++;
+            }
+
+            for (int length = letters; length > CurrencyCode.MinLength; length--)
+            {
+                string candidate = cleanInput.Substring(0, length);
+                if (_knownCodes.Contains(candidate)) return candidate.ToUpperInvariant();
+            }
+
             return cleanInput.Substring(0, 3).ToUpper();
+        }
 
         return cleanInput.ToUpper();
     }

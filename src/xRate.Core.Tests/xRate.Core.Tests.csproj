@@ -22,6 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Réponses API réelles (docs/v2/api-notes.md §4), lues par les tests depuis le dossier de sortie. -->
+    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\xRate.Core\xRate.Core.csproj" />
   </ItemGroup>
 

@@ -8,6 +8,14 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <!-- v2 design tokens and type ramp (keyed resources only: the v1.1 Ubuntu implicit styles below still apply) -->
+                <ResourceDictionary Source="ms-appx:///Themes/Tokens.xaml" />
+                <ResourceDictionary Source="ms-appx:///Themes/Typography.xaml" />
+                <ResourceDictionary Source="ms-appx:///Themes/Controls.xaml" />
+                <!-- Phase 11: chart card commands (Compare toggle, Reset zoom, add chip) -->
+                <ResourceDictionary Source="ms-appx:///Themes/ChartControls.xaml" />
+                <!-- Brand accent last (overrides SystemAccentColor*); AppearanceService removes it when the Windows accent is chosen -->
+                <ResourceDictionary Source="ms-appx:///Themes/BrandAccent.xaml" />
                 <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
             <!-- Other app resources here -->

@@ -1,626 +1,232 @@
-using Microsoft.UI.Dispatching;
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using System;
-using System.Globalization;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
-using xRate.App.Helpers;
-using xRate.Core.Helpers;
-using xRate.Core.Models;
-using xRate.Core.Services;
+using Windows.Foundation;
+using Windows.Graphics;
+using xRate.App.Hosting;
+using xRate.App.Services;
+using xRate.App.Windowing;
+using xRate.Presentation.Abstractions;
+using xRate.Presentation.Rating;
+using xRate.Presentation.ViewModels;
+using xRate.Presentation.Windowing;
 
 namespace xRate.App;
 
+/// <summary>
+/// Main window shell (phase 3): sizing and saved placement, custom title bar, Mica, theme (<see cref="AppearanceBinder"/>),
+/// hosting of the v2 screen (<see cref="Views.MainView"/>), activation refresh and "synced N min ago" timer.
+/// Phases 4-5: "Compact mode" button in the title bar (outside the drag area: Passthrough region), rating prompt.
+/// RETOURS-TESTS §7 R1-R2: height fitted to the content (<see cref="ContentHeightFitter"/>), except after <see cref="ResizeTo"/>.
+/// The window lifecycle (hide on X, exit, preferences flush) belongs to <see cref="WindowCoordinator"/>.
+/// The v1.1 interface is kept unchanged in <see cref="Views.Legacy.V1MainView"/> (compiled, not displayed).
+/// </summary>
 public sealed partial class MainWindow : Window
 {
-    private readonly CurrencyService _currencyService;
-    private readonly SettingsService _settingsService;
-    private UserSettings _settings;
-
-    private string _currentRawFrom = string.Empty;
-    private string _currentRawTo = string.Empty;
-    private string _currentRawRate = string.Empty;
-
-    private bool _isSwapping = false;
-    private bool _isInitializing = true;
-    private bool _isUpdatingCombos = false;
-    private bool _isUpdating = false;
-    private bool _isFromActive = true;
-
-    private CancellationTokenSource? _debounceTimer;
-
-    // "Last sync" row state
-    private static readonly TimeSpan SyncTextRefreshInterval = TimeSpan.FromSeconds(30);
-    private readonly DispatcherQueue _dispatcherQueue;
-    private readonly DispatcherQueueTimer _syncTextTimer;
-    private ConversionResult? _currentResult;
-    private bool _hasNoRates;
-    private bool _isManualRefreshing;
-    private DateTime? _lastKnownSyncUtc;
+    private readonly AppHost _host;
+    private readonly MainViewModel _viewModel;
+    private readonly SyncRefreshTimer _syncTimer;
+    private readonly AppearanceBinder? _appearanceBinder;
+    private WindowSizer? _windowSizer;
+    private WindowPlacementTracker? _placementTracker;
+    private ContentHeightFitter? _contentFitter;
+    private XamlRoot? _titleBarXamlRoot;
     private bool _isClosed;
-    private string _lastAnnouncedSyncState = string.Empty;
 
+    /// <summary>Main window with the user's default pair store, the settings and no rating prompt of the main ViewModel.</summary>
     public MainWindow()
+        : this(new DefaultPairStore(), settings: null, ratingPrompt: null)
     {
+    }
+
+    /// <param name="defaultPairs">Default pair store (<see cref="DemoDefaultPairStore"/> in demo).</param>
+    /// <param name="settings">Settings panel ViewModel (with the shortcut controller), handed to the main ViewModel (single
+    /// instance, disposed with it); null: built by the main ViewModel.</param>
+    /// <param name="ratingPrompt">Rating prompt shown at the top of the screen; null: none.</param>
+    public MainWindow(IDefaultPairStore defaultPairs, SettingsViewModel? settings, RatingPromptViewModel? ratingPrompt)
+    {
+        ArgumentNullException.ThrowIfNull(defaultPairs);
+        _host = AppHost.Current ?? throw new InvalidOperationException("AppHost.Create must run before MainWindow.");
+
         this.InitializeComponent();
         SetupWindow();
 
-        UIHelper.SetHandCursor(SwapButton);
-        UIHelper.SetHandCursor(CopyFromButton);
-        UIHelper.SetHandCursor(CopyToButton);
-        UIHelper.SetHandCursor(CopyRateButton);
-        UIHelper.SetHandCursor(SetDefaultButton);
-        UIHelper.SetHandCursor(ResetDefaultButton);
-        UIHelper.SetHandCursor(RefreshButton);
+        // Phase 7b: file dialogs owned by this window (CSV export of the chart, settings backup).
+        FileDialogs = new FileDialogs(() => WinRT.Interop.WindowNative.GetWindowHandle(this));
+        _viewModel = MainViewModelFactory.Create(_host, defaultPairs, settings, FileDialogs);
+        Settings = _viewModel.Settings;
+        MainScreen.Initialize(_viewModel, _host.Texts, _host.Announcer, Settings, ratingPrompt);
+        // RETOURS-TESTS §7 R1-R2: window height fitted to the content (rows, chart state), from the first layout on.
+        if (_windowSizer is not null) _contentFitter = new ContentHeightFitter(this, MainScreen, AppTitleBar, _windowSizer);
+        // No saved placement (fresh install): the hidden window takes an estimated fitted height before it is first shown,
+        // so it does not appear at the 744 px default and then shrink. A saved placement keeps its (previously fitted)
+        // height; demo --size (ResizeTo, after this constructor) still wins.
+        if (_host.Core.Preferences.Current.MainPlacement is null) _contentFitter?.ApplyInitialEstimate(MainScreen.EstimateContent());
+        SetupCompactModeButton(_host.Texts);
 
-        _currencyService = new CurrencyService();
-        _settingsService = new SettingsService();
-        _settings = _settingsService.GetSettings(true);
+        // Theme + accent (caption buttons included) from the settings, followed on every change.
+        if (Settings is { } effectiveSettings)
+        {
+            _appearanceBinder = new AppearanceBinder(_host.Appearance, effectiveSettings, this);
+        }
+        else
+        {
+            var prefs = _host.Core.Preferences.Current;
+            _host.Appearance.Register(this);
+            _host.Appearance.Apply(prefs.Theme, prefs.UseWindowsAccent);
+        }
 
-        _dispatcherQueue = DispatcherQueue;
-        _syncTextTimer = _dispatcherQueue.CreateTimer();
-        _syncTextTimer.Interval = SyncTextRefreshInterval;
-        _syncTextTimer.Tick += SyncTextTimer_Tick;
-        _lastKnownSyncUtc = _currencyService.LastSyncUtc;
+        _syncTimer = new SyncRefreshTimer(DispatcherQueue, _viewModel.Sync.Update);
+        _syncTimer.Start();
+        UpdateSyncTimer();
 
-        LoadCurrencies();
-        _isInitializing = false;
-
-        TriggerConversion();
         this.Activated += MainWindow_Activated;
-        _currencyService.SyncStateChanged += CurrencyService_SyncStateChanged;
         AppWindow.Changed += AppWindow_Changed;
         this.Closed += MainWindow_Closed;
     }
 
-    private void MainWindow_Closed(object sender, WindowEventArgs args)
+    /// <summary>"Compact mode" button of the title bar.</summary>
+    public event EventHandler? CompactModeRequested;
+
+    /// <summary>Main screen ViewModel.</summary>
+    public MainViewModel ViewModel => _viewModel;
+
+    /// <summary>Settings shown in the panel (the one given to the constructor, otherwise the main ViewModel's).</summary>
+    public SettingsViewModel? Settings { get; }
+
+    /// <summary>Phase 7b: open / save dialogs owned by this window (chart CSV export, settings backup).</summary>
+    public IFileDialogs FileDialogs { get; }
+
+    /// <summary>The v2 screen (live region, XamlRoot for dialogs).</summary>
+    public Views.MainView Screen => MainScreen;
+
+    /// <summary>A favorite row is being edited (the rating prompt waits).</summary>
+    public bool IsEditing => !_isClosed && _viewModel.Favorites.IsEditing;
+
+    /// <summary>Saves the pending placement now (before hiding / the preferences flush).</summary>
+    public Task FlushPlacementAsync() => _placementTracker?.FlushAsync() ?? Task.CompletedTask;
+
+    /// <summary>
+    /// Resizes to <paramref name="width"/> × <paramref name="height"/> logical pixels, centered on the primary screen
+    /// (demo <c>--size</c>; the minimum size of <see cref="WindowSizeSpec.Main"/> still applies). The height is no longer
+    /// fitted to the content afterwards (RETOURS-TESTS §7 R1: fixed size Store captures).
+    /// </summary>
+    public void ResizeTo(int width, int height)
     {
-        _isClosed = true;
-        _syncTextTimer.Stop();
-        _syncTextTimer.Tick -= SyncTextTimer_Tick;
-        _currencyService.SyncStateChanged -= CurrencyService_SyncStateChanged;
-        AppWindow.Changed -= AppWindow_Changed;
-        _debounceTimer?.Cancel();
+        if (_isClosed || width <= 0 || height <= 0) return;
+        if (_contentFitter is not null) _contentFitter.IsEnabled = false;
+        double scale = _windowSizer?.Scale ?? 1.0;
+        var workArea = DisplayArea.Primary is { } primary
+            ? new ScreenRect(primary.WorkArea.X, primary.WorkArea.Y, primary.WorkArea.Width, primary.WorkArea.Height)
+            : default;
+        var rect = PlacementCalculator.CenteredDefault(workArea, scale, new WindowSizeSpec(width, height, width, height));
+        AppWindow.MoveAndResize(new RectInt32(rect.X, rect.Y, rect.Width, rect.Height));
     }
 
     private void SetupWindow()
     {
-        WindowHelper.SetupWindow(this, 420, 540, 380, 500);
+        var prefs = _host.Core.Preferences.Current;
+
+        // Minimum size + saved placement (or default size centered), then placement saved through the shared updater.
+        _windowSizer = new WindowSizer(this, WindowSizeSpec.Main);
+        _windowSizer.ApplyInitialPlacement(prefs.MainPlacement);
+
+        var updater = _host.PreferencesUpdater;
+        _placementTracker = new WindowPlacementTracker(this, placement => updater.UpdateAsync(p => p.MainPlacement = placement));
+        _placementTracker.SetKnownPlacement(prefs.MainPlacement);
 
         this.ExtendsContentIntoTitleBar = true;
         this.SetTitleBar(AppTitleBar);
     }
 
-    private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
+    private void SetupCompactModeButton(IAppTexts texts)
     {
-        _settings = _settingsService.GetSettings(true);
-        CheckDefaultStatus();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CompactModeButton, texts.CompactMode);
+        Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(CompactModeButton, texts.CompactMode);
 
-        string cFrom = CurrencyMapper.Normalize(FromComboBox.SelectedItem?.ToString() ?? _settings.DefaultFrom);
-        string cTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
-
-        var cache = _currencyService.GetCachedConversion(cFrom, cTo);
-        bool isStale = cache == null || cache.IsStale;
-
-        if (isStale)
-        {
-            FetchLatestRate(cFrom, cTo);
-        }
+        AppTitleBar.Loaded += OnTitleBarLayoutChanged;
+        AppTitleBar.SizeChanged += OnTitleBarLayoutChanged;
+        CompactModeButton.SizeChanged += OnTitleBarLayoutChanged;
     }
 
-    private void LoadCurrencies()
-    {
-        FromComboBox.ItemsSource = CurrencyMapper.SupportedCurrencies;
-        ToComboBox.ItemsSource = CurrencyMapper.SupportedCurrencies;
-        SelectCurrencyInCombo(FromComboBox, _settings.DefaultFrom);
-        SelectCurrencyInCombo(ToComboBox, _settings.DefaultTo);
-    }
+    private void OnCompactModeClick(object sender, RoutedEventArgs e) => CompactModeRequested?.Invoke(this, EventArgs.Empty);
 
-    private void SelectCurrencyInCombo(ComboBox comboBox, string isoCode)
-    {
-        var item = CurrencyMapper.SupportedCurrencies.FirstOrDefault(c => c.IsoCode == isoCode);
-        if (item != null) comboBox.SelectedItem = item;
-        else comboBox.SelectedIndex = 0;
-    }
+    private void OnTitleBarLayoutChanged(object sender, RoutedEventArgs e) => UpdateTitleBarRegions();
 
-    private void UpdateVisualOverlays()
-    {
-        if (FromComboBox?.SelectedItem is CurrencyItem fromItem)
-        {
-            FromClosedIso.Text = fromItem.IsoCode;
-            if (fromItem.IsEmoji)
-            {
-                FromClosedFlag.Visibility = Visibility.Collapsed;
-                FromClosedEmoji.Visibility = Visibility.Visible;
-                FromClosedEmoji.Text = fromItem.Emoji;
-                FromClosedFlag.Source = null;
-            }
-            else
-            {
-                FromClosedFlag.Visibility = Visibility.Visible;
-                FromClosedEmoji.Visibility = Visibility.Collapsed;
-                FromClosedEmoji.Text = string.Empty;
-                FromClosedFlag.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(fromItem.FlagPath));
-            }
-        }
-
-        if (ToComboBox?.SelectedItem is CurrencyItem toItem)
-        {
-            ToClosedIso.Text = toItem.IsoCode;
-            if (toItem.IsEmoji)
-            {
-                ToClosedFlag.Visibility = Visibility.Collapsed;
-                ToClosedEmoji.Visibility = Visibility.Visible;
-                ToClosedEmoji.Text = toItem.Emoji;
-                ToClosedFlag.Source = null;
-            }
-            else
-            {
-                ToClosedFlag.Visibility = Visibility.Visible;
-                ToClosedEmoji.Visibility = Visibility.Collapsed;
-                ToClosedEmoji.Text = string.Empty;
-                ToClosedFlag.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(toItem.FlagPath));
-            }
-        }
-    }
-
-    private void FromAmountTextBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (_isUpdating || _isInitializing) return;
-
-        if (FromAmountTextBox.FocusState == FocusState.Unfocused) return;
-
-        _isFromActive = true;
-        TriggerConversion();
-    }
-
-    private void ToAmountTextBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (_isUpdating || _isInitializing) return;
-
-        if (ToAmountTextBox.FocusState == FocusState.Unfocused) return;
-
-        _isFromActive = false;
-        TriggerConversion();
-    }
-
-    private void OnCurrencySelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        UpdateVisualOverlays();
-
-        if (_isUpdatingCombos || _isInitializing) return;
-
-        _isFromActive = true;
-
-        CheckDefaultStatus();
-        TriggerConversion();
-    }
-
-    private void SwapButton_Click(object sender, RoutedEventArgs e)
-    {
-        _isSwapping = true;
-
-        var tempCombo = FromComboBox.SelectedItem;
-        FromComboBox.SelectedItem = ToComboBox.SelectedItem;
-        ToComboBox.SelectedItem = tempCombo;
-
-        _isFromActive = true;
-        _isSwapping = false;
-
-        UpdateVisualOverlays();
-        CheckDefaultStatus();
-        TriggerConversion();
-    }
-
-    private void TriggerConversion()
-    {
-        if (_isInitializing || _isSwapping || _isUpdating) return;
-
-        TextBox activeBox = _isFromActive ? FromAmountTextBox : ToAmountTextBox;
-        ComboBox activeCombo = _isFromActive ? FromComboBox : ToComboBox;
-
-        string input = activeBox.Text;
-        var parseStatus = InputParser.TryParse(input, out double amount, out string fromRaw, out string toRaw);
-
-        if (parseStatus == ParseResult.InvalidAmount)
-        {
-            ShowErrorState("Amount too high");
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(input) || parseStatus == ParseResult.Incomplete)
-        {
-            ShowEmptyState();
-            string cFrom = CurrencyMapper.Normalize(FromComboBox.SelectedItem?.ToString() ?? _settings.DefaultFrom);
-            string cTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
-
-            var cacheEmpty = _currencyService.GetCachedConversion(cFrom, cTo);
-            if (cacheEmpty?.Rates is { Length: > 0 } emptyRates)
-            {
-                SetCurrentResult(cacheEmpty);
-                UpdateRateUI(cFrom, cTo, emptyRates[0].Rate);
-            }
-            else
-            {
-                SetCurrentResult(null);
-                FetchLatestRate(cFrom, cTo);
-            }
-            return;
-        }
-
-        string foundCurrency = !string.IsNullOrEmpty(fromRaw) ? fromRaw : toRaw;
-        if (!string.IsNullOrEmpty(foundCurrency))
-        {
-            string currentComboCur = CurrencyMapper.Normalize(activeCombo.SelectedItem?.ToString() ?? string.Empty);
-            if (currentComboCur != foundCurrency)
-            {
-                _isUpdatingCombos = true;
-                SelectCurrencyInCombo(activeCombo, foundCurrency);
-                _isUpdatingCombos = false;
-                CheckDefaultStatus();
-            }
-        }
-
-        string finalFrom = CurrencyMapper.Normalize(FromComboBox.SelectedItem?.ToString() ?? _settings.DefaultFrom);
-        string finalTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
-
-        var cache = _currencyService.GetCachedConversion(finalFrom, finalTo);
-        double? cachedRate = cache?.Rates is { Length: > 0 } cachedRates ? cachedRates[0].Rate : null;
-        if (cachedRate == null) cache = null;
-        bool isCacheFresh = cache is { IsStale: false };
-
-        SetCurrentResult(cache);
-
-        if (cachedRate is { } displayedRate)
-        {
-            UpdateRateUI(finalFrom, finalTo, displayedRate);
-        }
-        else
-        {
-            RateTextBlock.Text = "...";
-        }
-
-        if (isCacheFresh && cachedRate is { } freshRate)
-        {
-            _debounceTimer?.Cancel();
-            DisplayFinalConversion(amount, finalFrom, finalTo, freshRate);
-        }
-        else
-        {
-            if (cache == null) SetResultText("...", isError: false);
-            FetchLatestRate(finalFrom, finalTo, amount);
-        }
-    }
-
-    private void UpdateRateUI(string from, string to, double rate)
-    {
-        if (rate <= 0) return;
-        var displayFormat = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
-        displayFormat.NumberGroupSeparator = " ";
-
-        double reverseRate = rate > 0 ? 1.0 / rate : 0;
-        _currentRawRate = RateFormatter.FormatRawTrimmed(rate, 4);
-
-        RateTextBlock.Text = $"1 {from} = {RateFormatter.Format(rate, 4, displayFormat)} {to}";
-        if (rate > 0)
-        {
-            RateSubtitleTextBlock.Text = $"1 {to} = {RateFormatter.Format(reverseRate, 4, displayFormat)} {from}";
-            RateSubtitleTextBlock.Visibility = Visibility.Visible;
-        }
-        else RateSubtitleTextBlock.Visibility = Visibility.Collapsed;
-
-        CopyRateButton.Visibility = Visibility.Visible;
-    }
-
-    private void DisplayFinalConversion(double inputAmount, string from, string to, double rate)
-    {
-        double fromAmount, toAmount;
-
-        if (_isFromActive)
-        {
-            fromAmount = inputAmount;
-            toAmount = inputAmount * rate;
-        }
-        else
-        {
-            toAmount = inputAmount;
-            fromAmount = rate > 0 ? inputAmount / rate : 0;
-        }
-
-        var displayFormat = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
-        displayFormat.NumberGroupSeparator = " ";
-
-        string formattedFrom = RateFormatter.Format(fromAmount, 2, displayFormat);
-        string formattedTo = RateFormatter.Format(toAmount, 2, displayFormat);
-
-        _currentRawFrom = RateFormatter.FormatRaw(fromAmount, 2);
-        _currentRawTo = RateFormatter.FormatRaw(toAmount, 2);
-
-        _isUpdating = true;
-
-        if (_isFromActive)
-        {
-            ToAmountTextBox.Text = RateFormatter.FormatRawTrimmed(toAmount, 4);
-        }
-        else
-        {
-            FromAmountTextBox.Text = RateFormatter.FormatRawTrimmed(fromAmount, 4);
-        }
-
-        _isUpdating = false;
-
-        SetResultText($"{formattedFrom} {from} = {formattedTo} {to}", isError: false);
-
-        EmptyStatePanel.Visibility = Visibility.Collapsed;
-        CopyFromButton.IsEnabled = true;
-        CopyToButton.IsEnabled = true;
-    }
-
-    private void SetResultText(string text, bool isError)
-    {
-        ResultTextBlock.Style = (Style)RootGrid.Resources[isError ? "ResultErrorTextStyle" : "ResultTextStyle"];
-        bool hasChanged = ResultTextBlock.Text != text || ResultTextBlock.Visibility != Visibility.Visible;
-        ResultTextBlock.Text = text;
-        ResultTextBlock.Visibility = Visibility.Visible;
-        if (hasChanged) AccessibilityHelper.AnnounceLiveRegion(ResultTextBlock);
-    }
-
-    private void FetchLatestRate(string from, string to, double? amount = null)
-    {
-        _debounceTimer?.Cancel();
-        _debounceTimer = new CancellationTokenSource();
-        var token = _debounceTimer.Token;
-
-        _ = Task.Run(async () => {
-            try
-            {
-                await Task.Delay(400, token);
-                if (!token.IsCancellationRequested)
-                {
-                    var result = await _currencyService.GetConversionAsync(from, to);
-                    _dispatcherQueue.TryEnqueue(() =>
-                    {
-                        if (token.IsCancellationRequested || _isClosed) return;
-
-                        if (result?.Rates is { Length: > 0 } rates)
-                        {
-                            double rate = rates[0].Rate;
-                            SetCurrentResult(result);
-                            UpdateRateUI(from, to, rate);
-                            // Never call TriggerConversion here: with a stale/missing cache it would
-                            // fetch again, and again every ~400 ms.
-                            if (amount.HasValue) DisplayFinalConversion(amount.Value, from, to, rate);
-                            else ApplyRateToCurrentInput(from, to, rate);
-                        }
-                        else
-                        {
-                            SetCurrentResult(null, hasNoRates: true);
-                        }
-                    });
-                }
-            }
-            catch (OperationCanceledException) { }
-        }, token);
-    }
+    private void OnTitleBarXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => UpdateTitleBarRegions();
 
     /// <summary>
-    /// Applies a freshly received rate to the amount currently typed (if any) without fetching again.
-    /// Empty / incomplete input: the rate card is already updated, nothing else to do.
+    /// Reserves the caption buttons width and makes the "Compact mode" button clickable (Passthrough region in
+    /// physical pixels, recomputed on size and DPI changes).
     /// </summary>
-    private void ApplyRateToCurrentInput(string from, string to, double rate)
+    private void UpdateTitleBarRegions()
     {
-        string currentFrom = CurrencyMapper.Normalize(FromComboBox.SelectedItem?.ToString() ?? _settings.DefaultFrom);
-        string currentTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem?.ToString() ?? _settings.DefaultTo);
-        if (currentFrom != from || currentTo != to) return;
-
-        string input = (_isFromActive ? FromAmountTextBox : ToAmountTextBox).Text;
-        if (string.IsNullOrWhiteSpace(input)) return;
-
-        var parseStatus = InputParser.TryParse(input, out double amount, out _, out _);
-        if (parseStatus is ParseResult.AmountOnly or ParseResult.Success)
+        if (_isClosed || AppTitleBar.XamlRoot is not { } xamlRoot) return;
+        if (!ReferenceEquals(_titleBarXamlRoot, xamlRoot))
         {
-            DisplayFinalConversion(amount, from, to, rate);
-        }
-    }
-
-    private void CheckDefaultStatus()
-    {
-        if (FromComboBox?.SelectedItem == null || ToComboBox?.SelectedItem == null) return;
-        string currentFrom = CurrencyMapper.Normalize(FromComboBox.SelectedItem.ToString());
-        string currentTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem.ToString());
-        bool isNotDefault = (currentFrom != _settings.DefaultFrom || currentTo != _settings.DefaultTo);
-
-        ResetDefaultButton.Visibility = isNotDefault ? Visibility.Visible : Visibility.Collapsed;
-        SetDefaultButton.Visibility = isNotDefault ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private async void SetDefaultButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (FromComboBox.SelectedItem == null || ToComboBox.SelectedItem == null) return;
-        _settings.DefaultFrom = CurrencyMapper.Normalize(FromComboBox.SelectedItem.ToString());
-        _settings.DefaultTo = CurrencyMapper.Normalize(ToComboBox.SelectedItem.ToString());
-        await _settingsService.SaveSettingsAsync(_settings);
-        CheckDefaultStatus();
-    }
-
-    private void ResetDefaultButton_Click(object sender, RoutedEventArgs e)
-    {
-        _isUpdatingCombos = true;
-        SelectCurrencyInCombo(FromComboBox, _settings.DefaultFrom);
-        SelectCurrencyInCombo(ToComboBox, _settings.DefaultTo);
-        _isUpdatingCombos = false;
-
-        _isFromActive = true;
-        CheckDefaultStatus();
-        TriggerConversion();
-    }
-
-    private void CopyFromButton_Click(object sender, RoutedEventArgs e) => ClipboardHelper.Copy(_currentRawFrom);
-    private void CopyToButton_Click(object sender, RoutedEventArgs e) => ClipboardHelper.Copy(_currentRawTo);
-    private void CopyRateButton_Click(object sender, RoutedEventArgs e) => ClipboardHelper.Copy(_currentRawRate);
-
-    private void ShowEmptyState()
-    {
-        EmptyStatePanel.Visibility = Visibility.Visible;
-        ResultTextBlock.Visibility = Visibility.Collapsed;
-        CopyFromButton.IsEnabled = false;
-        CopyToButton.IsEnabled = false;
-
-        _isUpdating = true;
-        if (_isFromActive) ToAmountTextBox.Text = string.Empty;
-        else FromAmountTextBox.Text = string.Empty;
-        _isUpdating = false;
-
-        _currentRawFrom = string.Empty;
-        _currentRawTo = string.Empty;
-    }
-
-    private void ShowErrorState(string message)
-    {
-        EmptyStatePanel.Visibility = Visibility.Collapsed;
-        SetResultText(message, isError: true);
-        CopyFromButton.IsEnabled = false;
-        CopyToButton.IsEnabled = false;
-    }
-
-    // ----- "Last sync" row -----
-
-    private void SetCurrentResult(ConversionResult? result, bool hasNoRates = false)
-    {
-        _currentResult = result;
-        _hasNoRates = result == null && hasNoRates;
-        UpdateSyncStatusUI();
-    }
-
-    private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await RefreshRatesAsync();
-
-    // F5 / Ctrl+R live on RootGrid so they work even when the sync row is hidden.
-    private async void RefreshAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender,
-        Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
-    {
-        args.Handled = true;
-        await RefreshRatesAsync();
-    }
-
-    private async Task RefreshRatesAsync()
-    {
-        if (_isManualRefreshing || _isClosed) return;
-
-        _isManualRefreshing = true;
-        UpdateSyncStatusUI();
-        try
-        {
-            await _currencyService.ForceRefreshAsync();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Manual refresh failed: {ex.Message}");
-        }
-        finally
-        {
-            _isManualRefreshing = false;
+            if (_titleBarXamlRoot is not null) _titleBarXamlRoot.Changed -= OnTitleBarXamlRootChanged;
+            _titleBarXamlRoot = xamlRoot;
+            _titleBarXamlRoot.Changed += OnTitleBarXamlRootChanged;
         }
 
-        if (_isClosed) return;
-        TriggerConversion();
-        UpdateSyncStatusUI();
+        double scale = xamlRoot.RasterizationScale;
+        if (scale <= 0) scale = 1.0;
+
+        var inset = new GridLength(Math.Max(0, AppWindow.TitleBar.RightInset / scale));
+        if (CaptionButtonsColumn.Width != inset) CaptionButtonsColumn.Width = inset;
+
+        if (CompactModeButton.ActualWidth <= 0 || CompactModeButton.ActualHeight <= 0) return;
+        var bounds = CompactModeButton.TransformToVisual(null)
+            .TransformBounds(new Rect(0, 0, CompactModeButton.ActualWidth, CompactModeButton.ActualHeight));
+        var rect = new RectInt32(
+            (int)Math.Round(bounds.X * scale),
+            (int)Math.Round(bounds.Y * scale),
+            (int)Math.Round(bounds.Width * scale),
+            (int)Math.Round(bounds.Height * scale));
+        InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, [rect]);
     }
 
-    private void CurrencyService_SyncStateChanged(object? sender, EventArgs e)
-    {
-        // Raised from any thread (often the thread pool).
-        _dispatcherQueue.TryEnqueue(OnSyncStateChanged);
-    }
-
-    private void OnSyncStateChanged()
+    private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
     {
         if (_isClosed) return;
-
-        // A new LastSyncUtc means a refresh published newer rates (IsSyncing may already have
-        // changed again by the time this runs, so it is not used to detect the end of a sync).
-        DateTime? lastSyncUtc = _currencyService.LastSyncUtc;
-        bool hasNewSync = lastSyncUtc != null && lastSyncUtc != _lastKnownSyncUtc;
-        _lastKnownSyncUtc = lastSyncUtc;
-
-        // The displayed cached rate is older than the shared cache: recompute from the (now fresh) cache.
-        if (hasNewSync && !_isManualRefreshing && _currentResult?.Source == RateSource.Cache)
-        {
-            TriggerConversion();
-        }
-
-        UpdateSyncStatusUI();
+        // Inactive window: dimmed wordmark (phase 11, T28).
+        var deactivated = args.WindowActivationState == WindowActivationState.Deactivated;
+        AppTitleText.Style = deactivated
+            ? (Style)RootGrid.Resources["BrandWordmarkInactiveStyle"]
+            : (Style)Application.Current.Resources["BrandWordmarkStyle"];
+        if (deactivated) return;
+        // Re-reads settings.json (the extension may have rewritten it), refreshes if stale; never throws.
+        _ = _viewModel.OnActivatedAsync();
     }
-
-    private void SyncTextTimer_Tick(DispatcherQueueTimer sender, object args) => UpdateSyncStatusUI();
 
     private void AppWindow_Changed(AppWindow sender, AppWindowChangedEventArgs args)
     {
-        bool wasRunning = _syncTextTimer.IsRunning;
-        UpdateSyncTimerState();
-        if (!wasRunning && _syncTextTimer.IsRunning) UpdateSyncStatusUI();
+        UpdateSyncTimer();
+        if (args.DidSizeChange || args.DidPresenterChange) UpdateTitleBarRegions();
     }
 
-    private void UpdateSyncStatusUI()
+    /// <summary>"synced N min ago" ticks only while the window is shown and not minimized.</summary>
+    private void UpdateSyncTimer()
     {
         if (_isClosed) return;
-
-        bool isVisible = _hasNoRates || _currentResult is { Source: not RateSource.Identity };
-        SyncStatusRow.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
-
-        if (isVisible)
-        {
-            bool isSyncing = _isManualRefreshing || _currencyService.IsSyncing;
-
-            // A live result is fresh by definition; cached results follow the latest sync attempt.
-            SyncStatus status = _currentResult is { Source: RateSource.Live } live
-                ? live.Status
-                : _currencyService.LastSyncStatus;
-
-            var view = SyncStatusPresenter.Build(
-                hasRates: _currentResult != null,
-                isSyncing,
-                status,
-                _currentResult?.RatesDate,
-                _currentResult?.FetchedAtUtc,
-                DateTime.UtcNow,
-                CultureInfo.CurrentCulture);
-
-            SyncStatusText.Text = view.Text;
-            SyncStatusText.Style = (Style)RootGrid.Resources[view.IsVeryStale ? "SyncStatusStaleTextStyle" : "SyncStatusTextStyle"];
-
-            OfflineBadgePanel.Visibility = view.Badge == SyncBadgeKind.None ? Visibility.Collapsed : Visibility.Visible;
-            OfflineInfoBadge.Visibility = view.Badge == SyncBadgeKind.Offline ? Visibility.Visible : Visibility.Collapsed;
-            ErrorInfoBadge.Visibility = view.Badge == SyncBadgeKind.UpdateFailed ? Visibility.Visible : Visibility.Collapsed;
-            OfflineBadgeText.Text = view.Badge == SyncBadgeKind.UpdateFailed ? "Update failed" : "Offline";
-
-            RefreshButton.IsEnabled = !isSyncing;
-            SyncProgressRing.Visibility = isSyncing ? Visibility.Visible : Visibility.Collapsed;
-            SyncProgressRing.IsActive = isSyncing;
-
-            // Announce state changes only, not the relative time ticking every 30 s.
-            string announcedState = $"{isSyncing}|{view.Badge}|{_currentResult != null}";
-            if (announcedState != _lastAnnouncedSyncState)
-            {
-                _lastAnnouncedSyncState = announcedState;
-                AccessibilityHelper.AnnounceLiveRegion(SyncStatusText);
-            }
-        }
-
-        UpdateSyncTimerState();
+        bool isMinimized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized };
+        _syncTimer.SetVisible(AppWindow.IsVisible && !isMinimized);
     }
 
-    private void UpdateSyncTimerState()
+    private void MainWindow_Closed(object sender, WindowEventArgs args)
     {
-        bool isMinimized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized };
-        bool shouldRun = !_isClosed
-            && SyncStatusRow.Visibility == Visibility.Visible
-            && AppWindow.IsVisible
-            && !isMinimized;
-
-        if (shouldRun && !_syncTextTimer.IsRunning) _syncTextTimer.Start();
-        else if (!shouldRun && _syncTextTimer.IsRunning) _syncTextTimer.Stop();
+        _isClosed = true;
+        _contentFitter?.Dispose();
+        this.Activated -= MainWindow_Activated;
+        AppWindow.Changed -= AppWindow_Changed;
+        AppTitleBar.Loaded -= OnTitleBarLayoutChanged;
+        AppTitleBar.SizeChanged -= OnTitleBarLayoutChanged;
+        CompactModeButton.SizeChanged -= OnTitleBarLayoutChanged;
+        if (_titleBarXamlRoot is not null) _titleBarXamlRoot.Changed -= OnTitleBarXamlRootChanged;
+        _syncTimer.Dispose();
+        _appearanceBinder?.Dispose();
+        _viewModel.Dispose();
     }
 }

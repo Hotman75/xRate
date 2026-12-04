@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EnterAmount" xml:space="preserve"><value>金額を入力…</value></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>金額が大きすぎます</value></data>
+  <data name="AmountError" xml:space="preserve"><value>金額エラー</value></data>
+  <data name="CopyResult" xml:space="preserve"><value>結果をコピー</value></data>
+  <data name="CopyRate" xml:space="preserve"><value>レートをコピー</value></data>
+  <data name="CopyIsoCode" xml:space="preserve"><value>ISO コードをコピー</value></data>
+  <data name="SupportedCurrencies" xml:space="preserve"><value>対応通貨</value></data>
+  <data name="CurrenciesHeaderTitle" xml:space="preserve"><value>コード</value></data>
+  <data name="CurrenciesHeaderSubtitle" xml:space="preserve"><value>名前 · 記号</value></data>
+  <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="SettingsDefaultFrom" xml:space="preserve"><value>既定の「変換元」通貨</value></data>
+  <data name="SettingsDefaultTo" xml:space="preserve"><value>既定の「変換先」通貨</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>設定を保存</value></data>
+  <data name="DesktopApp" xml:space="preserve"><value>デスクトップ アプリ</value></data>
+  <data name="RefreshRates" xml:space="preserve"><value>レートを更新</value></data>
+  <data name="SyncJustNow" xml:space="preserve"><value>たった今</value></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>{0} 分前</value></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>{0} 時間前</value></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>{0} 時点のレート</value></data>
+  <data name="SyncSynced" xml:space="preserve"><value>同期済み ({0})</value></data>
+  <data name="SyncOffline" xml:space="preserve"><value>オフライン</value></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>更新に失敗しました</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>同期済み ({0})</value></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>最終同期: {0}</value></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>最終同期: {0}</value></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>最終同期日時は不明です</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>同期中…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>オフラインで利用できるレートはありません</value></data>
+  <data name="Placeholder" xml:space="preserve"><value>金額と通貨 (例: 100 usd to eur、1 btc)</value></data>
+  <data name="Favorites" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="FavoritesTopLevelTitle" xml:space="preserve"><value>xRate のお気に入り</value></data>
+  <data name="FavoritesPlaceholder" xml:space="preserve"><value>金額と、必要に応じて通貨 (例: 250 gbp)</value></data>
+  <data name="FavoritesEmpty" xml:space="preserve"><value>お気に入りはまだありません</value></data>
+  <data name="FavoritesOpenAppHint" xml:space="preserve"><value>お気に入りを管理するには xRate を開いてください</value></data>
+  <data name="FavoriteSourceSubtitle" xml:space="preserve"><value>お気に入りの変換元の通貨</value></data>
+  <data name="CopyWithCode" xml:space="preserve"><value>コードと一緒にコピー</value></data>
+  <data name="CopyRawValue" xml:space="preserve"><value>生の値をコピー</value></data>
+  <data name="CopyName" xml:space="preserve"><value>名前をコピー</value></data>
+  <data name="OpenInXRate" xml:space="preserve"><value>xRate で開く</value></data>
+  <data name="AddToFavorites" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="RemoveFromFavorites" xml:space="preserve"><value>お気に入りから削除</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} をお気に入りに追加しました</value></data>
+  <data name="FavoriteRemoved" xml:space="preserve"><value>{0} をお気に入りから削除しました</value></data>
+  <data name="FavoritesFull" xml:space="preserve"><value>お気に入りがいっぱいです ({0})</value></data>
+  <data name="FavoritesUnavailable" xml:space="preserve"><value>お気に入りを利用できません。先に xRate を開いてください</value></data>
+  <data name="UnknownCurrency" xml:space="preserve"><value>不明な通貨「{0}」</value></data>
+  <data name="AmbiguousCurrency" xml:space="preserve"><value>「{0}」は特定できません。通貨コードを使用してください</value></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>0 で割ることはできません</value></data>
+  <data name="MissingRate" xml:space="preserve"><value>{0} のレートを利用できません</value></data>
+  <data name="MissingTarget" xml:space="preserve"><value>変換先の通貨を追加してください (例: to eur)</value></data>
+  <data name="TotalSubtitle" xml:space="preserve"><value>合計</value></data>
+  <data name="SectionFiat" xml:space="preserve"><value>法定通貨</value></data>
+  <data name="SectionMetals" xml:space="preserve"><value>金属</value></data>
+  <data name="SectionCrypto" xml:space="preserve"><value>暗号資産</value></data>
+  <data name="TagFavorite" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="TagSource" xml:space="preserve"><value>変換元</value></data>
+  <data name="FallbackSubtitle" xml:space="preserve"><value>xRate による換算</value></data>
+  <data name="PendingConversion" xml:space="preserve"><value>{0} {1} から {2}</value></data>
+  <data name="TagFee" xml:space="preserve"><value>手数料 {0}% 込み</value></data>
+  <data name="TagCustomRate" xml:space="preserve"><value>カスタム レート</value></data>
+  <data name="TagRateOf" xml:space="preserve"><value>{0} のレート</value></data>
+  <data name="RatesOf" xml:space="preserve"><value>{0} のレート</value></data>
+  <data name="DateInFuture" xml:space="preserve"><value>未来の日付です</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>{0} より前のレートはありません</value></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>{1} の {0} のレートはありません</value></data>
+  <data name="InvalidDate" xml:space="preserve"><value>日付が正しくありません</value></data>
+  <data name="PastDatesNotSupported" xml:space="preserve"><value>ここでは過去の日付はサポートされていません</value></data>
+  <data name="Manifest_ExtDescription" xml:space="preserve"><value>Windows のコマンド パレットから、通貨、金属、暗号資産を xRate のお気に入りと共に換算できます。</value></data>
+  <!-- Phase 11: top-level subtitles, settings, app absent, favorite refused, refresh, ambiguity -->
+  <data name="MainCommandSubtitle" xml:space="preserve"><value>通貨、金属、暗号資産を換算します</value><comment>Subtitle of the top-level "xRate" command in the Command Palette</comment></data>
+  <data name="FavoritesCommandSubtitle" xml:space="preserve"><value>金額をすべてのお気に入りに換算します</value><comment>Subtitle of the top-level "xRate favorites" command in the Command Palette</comment></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>設定を保存しました</value><comment>Toast after the extension settings (default currencies) were saved</comment></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>設定を保存できませんでした</value><comment>Toast when the extension settings could not be saved</comment></data>
+  <data name="AppNotInstalled" xml:space="preserve"><value>xRate がインストールされていません。Microsoft Store を開いています…</value><comment>Toast when the xRate app is not installed, shown just before its Microsoft Store page opens. Keep "xRate" and "Microsoft Store"</comment></data>
+  <data name="FavoriteIsSource" xml:space="preserve"><value>{0} はお気に入りの変換元の通貨です</value><comment>Toast when adding a favorite is refused because it is the favorites source currency. {0} = currency code</comment></data>
+  <data name="FavoriteInvalidCode" xml:space="preserve"><value>「{0}」は有効な通貨コードではありません</value><comment>Toast when a currency code is refused as invalid. {0} = code as received</comment></data>
+  <data name="RefreshFailed" xml:space="preserve"><value>レートを更新できませんでした</value><comment>Toast when "Refresh rates" failed</comment></data>
+  <data name="DidYouMean" xml:space="preserve"><value>{0} のことですか？</value><comment>Subtitle of the error shown for an ambiguous currency word (e.g. "peso"). {0} = currency codes, already joined (e.g. MXN, ARS, CLP)</comment></data>
+  <data name="CommandFailed" xml:space="preserve"><value>問題が発生しました。もう一度お試しください。</value><comment>Toast when a palette command failed unexpectedly</comment></data>
+  <!-- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees -->
+  <data name="TagWeekChange" xml:space="preserve"><value>7日 {0}%</value></data>
+  <data name="ChangePercent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="History" xml:space="preserve"><value>履歴</value></data>
+  <data name="RangeWeek" xml:space="preserve"><value>1 週間</value></data>
+  <data name="RangeMonth" xml:space="preserve"><value>1 か月</value></data>
+  <data name="RangeThreeMonths" xml:space="preserve"><value>3 か月</value></data>
+  <data name="RangeYear" xml:space="preserve"><value>1 年</value></data>
+  <data name="RangeFiveYears" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeMax" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeSince" xml:space="preserve"><value>{0} 以降</value></data>
+  <data name="HistoryStats" xml:space="preserve"><value>安値 {0} · 高値 {1} · 平均 {2}</value></data>
+  <data name="CopyAsCsv" xml:space="preserve"><value>CSV としてコピー</value></data>
+  <data name="HistoryLoading" xml:space="preserve"><value>履歴を読み込み中…</value></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>履歴を利用できません</value></data>
+  <data name="LoadingRates" xml:space="preserve"><value>レートを読み込み中…</value></data>
+  <data name="SwapCurrencies" xml:space="preserve"><value>通貨を入れ替え</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>
+  <data name="RecentConversions" xml:space="preserve"><value>最近の換算</value></data>
+  <data name="NoConversionsYet" xml:space="preserve"><value>換算履歴はまだありません</value></data>
+  <data name="RateAlerts" xml:space="preserve"><value>レート アラート</value></data>
+  <data name="NoAlerts" xml:space="preserve"><value>アラートはまだありません</value></data>
+  <data name="AlertAbove" xml:space="preserve"><value>{0} が {1} 以上</value></data>
+  <data name="AlertBelow" xml:space="preserve"><value>{0} が {1} 以下</value></data>
+  <data name="AlertActive" xml:space="preserve"><value>有効</value></data>
+  <data name="AlertOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="AlertReachedOn" xml:space="preserve"><value>{0} に到達</value></data>
+  <data name="AlertCurrentRate" xml:space="preserve"><value>現在のレート：{0}</value></data>
+  <data name="CreateAlertInXRate" xml:space="preserve"><value>xRate でアラートを作成</value></data>
+  <data name="ConvertClipboard" xml:space="preserve"><value>クリップボードを換算</value></data>
+  <data name="NothingToConvert" xml:space="preserve"><value>変換するものがありません</value></data>
+  <data name="ClipboardNoAmount" xml:space="preserve"><value>クリップボードに金額が含まれていません。</value></data>
+  <data name="Fees" xml:space="preserve"><value>手数料</value></data>
+  <data name="FeePreset" xml:space="preserve"><value>プリセット</value></data>
+  <data name="FeePresetNone" xml:space="preserve"><value>なし</value></data>
+  <data name="FeePresetBank" xml:space="preserve"><value>銀行</value></data>
+  <data name="FeePresetCustom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="FeePresetOption" xml:space="preserve"><value>{0}（{1}%）</value></data>
+  <data name="FeeCustomPercent" xml:space="preserve"><value>カスタム手数料（%）</value></data>
+  <data name="SaveFee" xml:space="preserve"><value>手数料を保存</value></data>
+  <data name="FeeSaved" xml:space="preserve"><value>手数料を保存しました</value></data>
+  <data name="FeeSaveFailed" xml:space="preserve"><value>手数料を保存できませんでした</value></data>
+  <data name="FeeInvalid" xml:space="preserve"><value>{0}%～{1}% の手数料を入力してください</value></data>
+  <data name="FeeUnavailable" xml:space="preserve"><value>手数料を利用できません。先に xRate を開いてください。</value></data>
+</root>

@@ -1,0 +1,299 @@
+using xRate.Core.Text;
+
+namespace xRate.Presentation.Palette;
+
+/// <summary>
+/// Texts of the Command Palette extension. One member per resw key of <c>xRateExt/Strings/en-US/Resources.resw</c>
+/// (same name; methods take the <c>{0}</c> argument of the key). English: <see cref="EnglishPaletteTexts"/>;
+/// localized: implemented in the extension over MRT (<c>Loc</c>), Lot C.
+/// </summary>
+public interface IPaletteTexts
+{
+    /// <summary>Sync texts (keys <c>Sync*</c>).</summary>
+    ISyncTexts Sync { get; }
+
+    // Existing v1 texts.
+
+    /// <summary>Home row title ("Enter Amount...").</summary>
+    string EnterAmount { get; }
+
+    string AmountTooHigh { get; }
+
+    string AmountError { get; }
+
+    string CopyResult { get; }
+
+    string CopyRate { get; }
+
+    string CopyIsoCode { get; }
+
+    string SupportedCurrencies { get; }
+
+    /// <summary>Catalog header title ("Code").</summary>
+    string CurrenciesHeaderTitle { get; }
+
+    /// <summary>Catalog header subtitle ("Name · Symbol").</summary>
+    string CurrenciesHeaderSubtitle { get; }
+
+    string Settings { get; }
+
+    string SettingsDefaultFrom { get; }
+
+    string SettingsDefaultTo { get; }
+
+    string SaveSettings { get; }
+
+    string DesktopApp { get; }
+
+    string RefreshRates { get; }
+
+    // New phase 7 texts.
+
+    /// <summary>Search box hint of the main page.</summary>
+    string Placeholder { get; }
+
+    string Favorites { get; }
+
+    /// <summary>Top-level command title of the favorites page ("xRate favorites").</summary>
+    string FavoritesTopLevelTitle { get; }
+
+    string FavoritesPlaceholder { get; }
+
+    string FavoritesEmpty { get; }
+
+    /// <summary>"Open xRate to manage favorites" (preferences.json absent).</summary>
+    string FavoritesOpenAppHint { get; }
+
+    /// <summary>Subtitle of the source row of the favorites page.</summary>
+    string FavoriteSourceSubtitle { get; }
+
+    string CopyWithCode { get; }
+
+    string CopyRawValue { get; }
+
+    string CopyName { get; }
+
+    string OpenInXRate { get; }
+
+    string AddToFavorites { get; }
+
+    string RemoveFromFavorites { get; }
+
+    /// <summary>Toast after adding <paramref name="code"/>.</summary>
+    string FavoriteAdded(string code);
+
+    /// <summary>Toast after removing <paramref name="code"/>.</summary>
+    string FavoriteRemoved(string code);
+
+    /// <summary>Toast when the list already holds <paramref name="max"/> favorites.</summary>
+    string FavoritesFull(int max);
+
+    /// <summary>Toast when preferences.json cannot be edited.</summary>
+    string FavoritesUnavailable { get; }
+
+    string UnknownCurrency(string word);
+
+    string AmbiguousCurrency(string word);
+
+    string DivisionByZero { get; }
+
+    string MissingRate(string code);
+
+    string MissingTarget { get; }
+
+    /// <summary>Subtitle of the total row of a multi-term query.</summary>
+    string TotalSubtitle { get; }
+
+    string SectionFiat { get; }
+
+    string SectionMetals { get; }
+
+    string SectionCrypto { get; }
+
+    string TagFavorite { get; }
+
+    string TagSource { get; }
+
+    /// <summary>Subtitle of the conversion shown outside the page (fallback item).</summary>
+    string FallbackSubtitle { get; }
+
+    /// <summary>
+    /// Title of the pending row while rates load, v1 "{amount} {from} to {to}" ("100 USD to EUR").
+    /// Added by Lot B with an English default so that existing implementations keep compiling;
+    /// resw key to add: <c>PendingConversion</c> ("{0} {1} to {2}").
+    /// </summary>
+    string PendingConversion(string amount, string source, string target) => $"{amount} {source} to {target}";
+
+    // ---------- Phase 7b (English defaults so that existing implementations keep compiling; resw keys: Lot E) ----------
+
+    /// <summary>"incl. {0}% fee" (tag of a result with a fee; <paramref name="percent"/> already formatted).</summary>
+    string TagFee(string percent) => $"incl. {percent}% fee";
+
+    /// <summary>"custom rate" (tag of a result using a custom rate).</summary>
+    string TagCustomRate => "custom rate";
+
+    /// <summary>"rate of {0}" (tag when the effective date differs from the date asked for).</summary>
+    string TagRateOf(string date) => $"rate of {date}";
+
+    /// <summary>"Rates of {0}" (subtitle of a dated conversion).</summary>
+    string RatesOf(string date) => $"Rates of {date}";
+
+    string DateInFuture => "Date is in the future";
+
+    string NoRatesBefore => "No rates before Jan 4, 1999";
+
+    /// <summary>"No rate for {0} on {1}" (code, date already formatted).</summary>
+    string NoRateForOn(string code, string date) => $"No rate for {code} on {date}";
+
+    string InvalidDate => "Invalid date";
+
+    /// <summary>"Past dates aren't supported here" (favorites page: a dated query is refused, never shown at today's rates).</summary>
+    string PastDatesNotSupported => "Past dates aren't supported here";
+
+    // ---------- Phase 11 (docs/v2/PHASE11-EXT.md, Lot B; English defaults so that other implementations keep compiling) ----------
+
+    /// <summary>Subtitle of the top-level "xRate" command (V13).</summary>
+    string MainCommandSubtitle => "Convert currencies, metals and crypto";
+
+    /// <summary>Subtitle of the top-level "xRate favorites" command (V13).</summary>
+    string FavoritesCommandSubtitle => "Convert an amount into all your favorites";
+
+    /// <summary>Toast after the settings form was saved (V1).</summary>
+    string SettingsSaved => "Settings saved";
+
+    /// <summary>Toast when the settings form could not be saved or its inputs were unreadable (V1).</summary>
+    string SettingsSaveFailed => "Couldn't save settings";
+
+    /// <summary>Toast when the app is absent, just before its Store listing opens (V5, Q6).</summary>
+    string AppNotInstalled => "xRate isn't installed. Opening the Microsoft Store…";
+
+    /// <summary>Toast when <paramref name="code"/> is the favorites source and cannot be added (V6, <c>IsSource</c>).</summary>
+    string FavoriteIsSource(string code) => $"{code} is the favorites source currency";
+
+    /// <summary>Toast when <paramref name="code"/> is not a valid currency code (V6, <c>InvalidCode</c>; settings form, V1).</summary>
+    string FavoriteInvalidCode(string code) => $"“{code}” isn't a valid currency code";
+
+    /// <summary>Toast when "Refresh rates" failed (V7).</summary>
+    string RefreshFailed => "Couldn't refresh rates";
+
+    /// <summary>
+    /// "Did you mean {0}?" (subtitle of an ambiguous-currency error, V11); <paramref name="candidates"/> already
+    /// joined ("MXN, ARS, CLP").
+    /// </summary>
+    string DidYouMean(string candidates) => $"Did you mean {candidates}?";
+
+    /// <summary>Toast when a palette command failed unexpectedly (phase 11, C2: <c>SafeInvoke</c>).</summary>
+    string CommandFailed => "Something went wrong. Please try again.";
+
+    // ---------- Lot E (docs/v2/PHASE11-EXT.md; English defaults so that other implementations keep compiling) ----------
+
+    /// <summary>"{0}% 7d": tag of a favorite with its 7-day change (E1); <paramref name="change"/> already signed and formatted.</summary>
+    string TagWeekChange(string change) => $"{change}% 7d";
+
+    /// <summary>"{0}%": change of a history row (E2); <paramref name="change"/> already signed and formatted.</summary>
+    string ChangePercent(string change) => $"{change}%";
+
+    /// <summary>"History": action and page title (E2).</summary>
+    string History => "History";
+
+    string RangeWeek => "1 week";
+
+    string RangeMonth => "1 month";
+
+    string RangeThreeMonths => "3 months";
+
+    string RangeYear => "1 year";
+
+    string RangeFiveYears => "5 years";
+
+    string RangeMax => "Maximum";
+
+    /// <summary>"Since {0}": label of a range unknown to this version (E2, versions out of step); date already formatted.</summary>
+    string RangeSince(string date) => $"Since {date}";
+
+    /// <summary>"Low {0} · High {1} · Avg {2}": subtitle of a history row (rates already formatted).</summary>
+    string HistoryStats(string low, string high, string average) => $"Low {low} · High {high} · Avg {average}";
+
+    string CopyAsCsv => "Copy as CSV";
+
+    string HistoryLoading => "Loading history…";
+
+    string HistoryUnavailable => "History unavailable";
+
+    /// <summary>"Loading rates…": rows of a dated favorites query while its rates load (E5).</summary>
+    string LoadingRates => "Loading rates…";
+
+    /// <summary>"Swap currencies": action of a result (E4).</summary>
+    string SwapCurrencies => "Swap currencies";
+
+    string MoveUp => "Move up";
+
+    string MoveDown => "Move down";
+
+    /// <summary>"Recent conversions": page title and home link (E3).</summary>
+    string RecentConversions => "Recent conversions";
+
+    string NoConversionsYet => "No conversions yet";
+
+    /// <summary>"Rate alerts": page title and home link (E7).</summary>
+    string RateAlerts => "Rate alerts";
+
+    string NoAlerts => "No alerts yet";
+
+    /// <summary>"{0} above {1}": alert title; <paramref name="pair"/> "EUR/USD", <paramref name="threshold"/> formatted.</summary>
+    string AlertAbove(string pair, string threshold) => $"{pair} above {threshold}";
+
+    /// <summary>"{0} below {1}": alert title; <paramref name="pair"/> "EUR/USD", <paramref name="threshold"/> formatted.</summary>
+    string AlertBelow(string pair, string threshold) => $"{pair} below {threshold}";
+
+    /// <summary>Status tag of an enabled alert.</summary>
+    string AlertActive => "active";
+
+    /// <summary>Status tag of a disabled alert.</summary>
+    string AlertOff => "off";
+
+    /// <summary>"reached on {0}": status tag of a one-shot alert turned off by its trigger (local date and time).</summary>
+    string AlertReachedOn(string date) => $"reached on {date}";
+
+    /// <summary>"Current rate: {0}": subtitle of an alert (rate already formatted).</summary>
+    string AlertCurrentRate(string rate) => $"Current rate: {rate}";
+
+    string CreateAlertInXRate => "Create an alert in xRate";
+
+    /// <summary>"Convert clipboard": page title and home link (E8).</summary>
+    string ConvertClipboard => "Convert clipboard";
+
+    string NothingToConvert => "Nothing to convert";
+
+    string ClipboardNoAmount => "The clipboard doesn't contain an amount.";
+
+    /// <summary>"Fees": page title and home link (E9).</summary>
+    string Fees => "Fees";
+
+    /// <summary>"Preset": label of the fee preset choice.</summary>
+    string FeePreset => "Preset";
+
+    string FeePresetNone => "None";
+
+    string FeePresetBank => "Bank";
+
+    string FeePresetCustom => "Custom";
+
+    /// <summary>"{0} ({1}%)": a fee preset with its percentage ("Visa (0.4%)"); <paramref name="percent"/> already formatted.</summary>
+    string FeePresetOption(string name, string percent) => $"{name} ({percent}%)";
+
+    /// <summary>"Custom fee (%)": label of the custom percentage input.</summary>
+    string FeeCustomPercent => "Custom fee (%)";
+
+    string SaveFee => "Save fee";
+
+    string FeeSaved => "Fee saved";
+
+    string FeeSaveFailed => "Couldn't save the fee";
+
+    /// <summary>"Enter a fee between {0}% and {1}%" (bounds already formatted).</summary>
+    string FeeInvalid(string min, string max) => $"Enter a fee between {min}% and {max}%";
+
+    /// <summary>Toast when preferences.json cannot be edited (fee form).</summary>
+    string FeeUnavailable => "Fees unavailable — open xRate first";
+}

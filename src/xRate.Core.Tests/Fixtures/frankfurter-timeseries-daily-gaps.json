@@ -1,0 +1,152 @@
+[
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000017774
+  },
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0978
+  },
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.0992
+  },
+  {
+    "date": "2026-11-23",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00030456
+  },
+  {
+    "date": "2026-11-24",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000018289
+  },
+  {
+    "date": "2026-11-24",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0949
+  },
+  {
+    "date": "2026-11-24",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.0966
+  },
+  {
+    "date": "2026-11-24",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00030308
+  },
+  {
+    "date": "2026-11-25",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000018516
+  },
+  {
+    "date": "2026-11-25",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0951
+  },
+  {
+    "date": "2026-11-25",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.0967
+  },
+  {
+    "date": "2026-11-25",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00030614
+  },
+  {
+    "date": "2026-11-26",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000018119
+  },
+  {
+    "date": "2026-11-26",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0967
+  },
+  {
+    "date": "2026-11-26",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.0982
+  },
+  {
+    "date": "2026-11-26",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00030807
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000018187
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0969
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.0981
+  },
+  {
+    "date": "2026-11-27",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.0003056
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000018236
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0969
+  },
+  {
+    "date": "2026-11-28",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.0979
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.0969
+  },
+  {
+    "date": "2026-11-29",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00030539
+  }
+]

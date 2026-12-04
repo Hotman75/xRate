@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CustomRateFlyout_Save.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>重置</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + C</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + C</value></data>
+  <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多选项</value></data>
+  <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>更多选项</value></data>
+  <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制</value></data>
+  <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>复制</value></data>
+  <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>手续费和自定义汇率…</value></data>
+  <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>按过去日期换算…</value></data>
+  <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>设置自定义汇率…</value></data>
+  <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>历史记录</value></data>
+  <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>历史记录</value></data>
+  <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>保留换算历史记录</value></data>
+  <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保留换算历史记录</value></data>
+  <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>语言</value></data>
+  <data name="HistoryRate" xml:space="preserve"><value>汇率 {0}</value></data>
+  <data name="Copied" xml:space="preserve"><value>已复制</value></data>
+  <data name="AmountIn" xml:space="preserve"><value>{0} 金额</value></data>
+  <data name="AmountEquals" xml:space="preserve"><value>{0} {1} 等于 {2} {3}</value></data>
+  <data name="InvalidAmount" xml:space="preserve"><value>金额无效</value></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>除数不能为零</value></data>
+  <data name="InvalidExpression" xml:space="preserve"><value>表达式无效</value></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>金额过大</value></data>
+  <data name="EditAmount" xml:space="preserve"><value>编辑金额</value></data>
+  <data name="CopyAmount" xml:space="preserve"><value>复制金额</value></data>
+  <data name="CopyAmountWithCode" xml:space="preserve"><value>复制金额和代码</value></data>
+  <data name="CopyRate" xml:space="preserve"><value>复制汇率</value></data>
+  <data name="FromCode" xml:space="preserve"><value>来自 {0}</value></data>
+  <data name="ClickToEditAmount" xml:space="preserve"><value>单击以编辑金额</value></data>
+  <data name="SetDefaultPair" xml:space="preserve"><value>设为默认货币对</value></data>
+  <data name="ResetDefaultPair" xml:space="preserve"><value>重置为默认货币对</value></data>
+  <data name="DefaultPairSaved" xml:space="preserve"><value>已将 {0} 兑 {1} 保存为默认货币对</value></data>
+  <data name="DefaultPairRestored" xml:space="preserve"><value>已恢复默认货币对，{0} 兑 {1}</value></data>
+  <data name="DefaultPairFavoritesFull" xml:space="preserve"><value>无法恢复默认货币对：收藏夹已满</value></data>
+  <data name="FavoritesHeader" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} 种货币</value></data>
+  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} 种货币</value></data>
+  <data name="NoFavoritesTitle" xml:space="preserve"><value>还没有收藏</value></data>
+  <data name="NoFavoritesHelp" xml:space="preserve"><value>添加货币，即可同时换算为多种货币。</value></data>
+  <data name="FavoritesLimitReached" xml:space="preserve"><value>最多可以有 {0} 个收藏</value></data>
+  <data name="FavoriteRowAccessibleName" xml:space="preserve"><value>{0}，{1}，{2}，{3}</value></data>
+  <data name="FavoriteRowAccessibleName_NoChange" xml:space="preserve"><value>{0}，{1}，{2}</value></data>
+  <data name="ChangeAccessible_Up" xml:space="preserve"><value>上涨 {0}</value></data>
+  <data name="ChangeAccessible_Down" xml:space="preserve"><value>下跌 {0}</value></data>
+  <data name="ChangeAccessible_Flat" xml:space="preserve"><value>无变化</value></data>
+  <data name="CopyAmountIn" xml:space="preserve"><value>复制 {0} 金额</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="HistoryChartName" xml:space="preserve"><value>{0} 兑 {1} 历史图表</value></data>
+  <data name="RangeShortLabel_Week" xml:space="preserve"><value>1周</value></data>
+  <data name="RangeShortLabel_Month" xml:space="preserve"><value>1个月</value></data>
+  <data name="RangeShortLabel_Year" xml:space="preserve"><value>1年</value></data>
+  <data name="RangeShortLabel_FiveYears" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeShortLabel_ThreeMonths" xml:space="preserve"><value>3个月</value></data>
+  <data name="RangeShortLabel_Max" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeAccessibleName_Week" xml:space="preserve"><value>1 周</value></data>
+  <data name="RangeAccessibleName_Month" xml:space="preserve"><value>1 个月</value></data>
+  <data name="RangeAccessibleName_Year" xml:space="preserve"><value>1 年</value></data>
+  <data name="RangeAccessibleName_FiveYears" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeAccessibleName_ThreeMonths" xml:space="preserve"><value>3 个月</value></data>
+  <data name="RangeAccessibleName_Max" xml:space="preserve"><value>最大</value></data>
+  <data name="ShowChart" xml:space="preserve"><value>显示图表</value></data>
+  <data name="HideChart" xml:space="preserve"><value>隐藏图表</value></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>历史记录不可用</value></data>
+  <data name="ChartCustomRange" xml:space="preserve"><value>自定义</value></data>
+  <data name="ChartFrom" xml:space="preserve"><value>从</value></data>
+  <data name="ChartTo" xml:space="preserve"><value>到</value></data>
+  <data name="ChartApply" xml:space="preserve"><value>应用</value></data>
+  <data name="ChartLow" xml:space="preserve"><value>最低</value></data>
+  <data name="ChartHigh" xml:space="preserve"><value>最高</value></data>
+  <data name="ChartAverage" xml:space="preserve"><value>平均</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>导出 CSV</value></data>
+  <data name="Saved" xml:space="preserve"><value>已保存</value></data>
+  <data name="ChartResetZoom" xml:space="preserve"><value>重置缩放</value></data>
+  <data name="ChartZoomShowing" xml:space="preserve"><value>显示 {0} 至 {1}</value></data>
+  <data name="ChartZoomReset" xml:space="preserve"><value>缩放已重置</value></data>
+  <data name="ChartCompare" xml:space="preserve"><value>比较</value></data>
+  <data name="TemporaryLimitReached" xml:space="preserve"><value>最多可以显示 {0} 种临时货币。请移除一种,或将其添加到收藏夹。</value></data>
+  <data name="AddToFavoritesNamed" xml:space="preserve"><value>将 {0} 添加到收藏夹</value></data>
+  <data name="RemoveTemporaryNamed" xml:space="preserve"><value>从列表中移除 {0}</value></data>
+  <data name="NotInFavorites" xml:space="preserve"><value>未收藏</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>已将 {0} 添加到收藏夹</value></data>
+  <data name="CompareLimitHint" xml:space="preserve"><value>最多同时显示 {0} 条曲线。关闭一条即可显示另一条。</value></data>
+  <data name="CompareLastCurveHint" xml:space="preserve"><value>至少保留一条曲线。</value></data>
+  <data name="CompareSeriesFrom" xml:space="preserve"><value>自 {0} 起</value></data>
+  <data name="CompareSeriesUnavailable" xml:space="preserve"><value>不可用</value></data>
+  <data name="CompactMode" xml:space="preserve"><value>紧凑模式</value></data>
+  <data name="CompactPinOnTop" xml:space="preserve"><value>置顶</value></data>
+  <data name="CompactUnpin" xml:space="preserve"><value>取消置顶</value></data>
+  <data name="CompactExpand" xml:space="preserve"><value>展开</value></data>
+  <data name="CompactClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>打开 xRate</value></data>
+  <data name="TrayQuit" xml:space="preserve"><value>退出 xRate</value></data>
+  <data name="HotkeyStatusRegistered" xml:space="preserve"><value>快捷键已启用</value></data>
+  <data name="HotkeyStatusConflict" xml:space="preserve"><value>快捷键已被其他应用占用</value></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>与另一个 xRate 快捷键相同</value></data>
+  <data name="HotkeyStatusFailed" xml:space="preserve"><value>无法注册快捷键</value></data>
+  <data name="HotkeyStatusOff" xml:space="preserve"><value>关</value></data>
+  <data name="ModifierKeyName_Control" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="ModifierKeyName_Alt" xml:space="preserve"><value>Alt</value></data>
+  <data name="ModifierKeyName_Shift" xml:space="preserve"><value>Shift</value></data>
+  <data name="ModifierKeyName_Win" xml:space="preserve"><value>Win</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>欢迎使用 xRate</value></data>
+  <data name="WelcomeMessage" xml:space="preserve"><value>选择你的货币和几种收藏货币，即可同时换算为多种货币。</value></data>
+  <data name="WelcomeStayInTray" xml:space="preserve"><value>让 xRate 保留在通知区域</value></data>
+  <data name="WelcomeGetStarted" xml:space="preserve"><value>开始使用</value></data>
+  <data name="WelcomeSkip" xml:space="preserve"><value>跳过</value></data>
+  <data name="RatingTitle" xml:space="preserve"><value>喜欢 xRate 吗？</value></data>
+  <data name="RatingMessage" xml:space="preserve"><value>在 Microsoft Store 中评分有助于其他人发现它。</value></data>
+  <data name="RatingRateNow" xml:space="preserve"><value>立即评分</value></data>
+  <data name="RatingLater" xml:space="preserve"><value>以后再说</value></data>
+  <data name="WidgetEquals" xml:space="preserve"><value>等于</value></data>
+  <data name="WidgetEmpty" xml:space="preserve"><value>在 xRate 中添加收藏</value></data>
+  <data name="WidgetRefresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="QuickConvert" xml:space="preserve"><value>快速转换</value></data>
+  <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>脱机 · {0} 的汇率</value></data>
+  <data name="BackupHeader" xml:space="preserve"><value>备份</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>导出设置…</value></data>
+  <data name="ImportSettings" xml:space="preserve"><value>导入设置…</value></data>
+  <data name="SettingsImported" xml:space="preserve"><value>设置已导入</value></data>
+  <data name="BackupImportFailed" xml:space="preserve"><value>无法导入此文件。</value></data>
+  <data name="BackupImportPartial" xml:space="preserve"><value>设置已导入，但部分警报无法添加。</value></data>
+  <data name="BackupExportFailed" xml:space="preserve"><value>无法导出设置。</value></data>
+  <data name="LanguageSystemDefault" xml:space="preserve"><value>系统默认</value></data>
+  <data name="LanguageRestartRequired" xml:space="preserve"><value>重启 xRate 以应用语言。</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>随 Windows 启动</value></data>
+  <data name="StartupDisabledByUser" xml:space="preserve"><value>已在 Windows 设置中关闭</value></data>
+  <data name="StartupManagedByPolicy" xml:space="preserve"><value>由你的组织管理</value></data>
+  <data name="OpenWindowsSettings" xml:space="preserve"><value>打开 Windows 设置</value></data>
+  <data name="StartupStayInTrayHint" xml:space="preserve"><value>若要在后台启动，请开启“让 xRate 保留在通知区域”。</value></data>
+  <data name="AlertEditorTitle" xml:space="preserve"><value>{0} 兑 {1} 的警报</value></data>
+  <data name="AlertSummaryAbove" xml:space="preserve"><value>{0} 高于 {1}</value></data>
+  <data name="AlertSummaryBelow" xml:space="preserve"><value>{0} 低于 {1}</value></data>
+  <data name="AlertCurrentRate" xml:space="preserve"><value>当前汇率：1 {0} = {1} {2}</value></data>
+  <data name="AlertHintAlreadyAbove" xml:space="preserve"><value>汇率已高于此阈值。下次再次越过阈值时将通知你。</value></data>
+  <data name="AlertHintAlreadyBelow" xml:space="preserve"><value>汇率已低于此阈值。下次再次越过阈值时将通知你。</value></data>
+  <data name="AlertStatusActive" xml:space="preserve"><value>已启用</value></data>
+  <data name="AlertStatusOff" xml:space="preserve"><value>已关闭</value></data>
+  <data name="AlertStatusReached" xml:space="preserve"><value>已于 {0} 触发</value></data>
+  <data name="AlertErrorThreshold" xml:space="preserve"><value>请输入大于 0 的汇率</value></data>
+  <data name="AlertErrorTooMany" xml:space="preserve"><value>最多可以有 {0} 个警报</value></data>
+  <data name="AlertErrorSameCurrency" xml:space="preserve"><value>请选择两种不同的货币</value></data>
+  <data name="AlertErrorSaveFailed" xml:space="preserve"><value>无法保存警报</value></data>
+  <data name="AlertSaved" xml:space="preserve"><value>警报已保存</value></data>
+  <data name="AlertDeleted" xml:space="preserve"><value>警报已删除</value></data>
+  <data name="AlertsBackgroundOff" xml:space="preserve"><value>后台检查已关闭。仅在 xRate 打开时检查警报。</value></data>
+  <data name="AlertsNotificationsOff" xml:space="preserve"><value>xRate 的通知已关闭。请在 Windows 设置中打开。</value></data>
+  <data name="AlertItemName" xml:space="preserve"><value>{0}，{1}</value></data>
+  <data name="AlertEditName" xml:space="preserve"><value>编辑警报 {0}</value></data>
+  <data name="AlertDeleteName" xml:space="preserve"><value>删除警报 {0}</value></data>
+  <data name="AlertToggleName" xml:space="preserve"><value>启用警报 {0}</value></data>
+  <data name="AlertToastTitleAbove" xml:space="preserve"><value>{0} 已高于 {1}</value></data>
+  <data name="AlertToastTitleBelow" xml:space="preserve"><value>{0} 已低于 {1}</value></data>
+  <data name="AlertToastBody" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="AlertToastSummary_One" xml:space="preserve"><value>已触发 {0} 个汇率警报</value></data>
+  <data name="AlertToastSummary_Other" xml:space="preserve"><value>已触发 {0} 个汇率警报</value></data>
+  <data name="FeesAndCustomRates" xml:space="preserve"><value>手续费和自定义汇率…</value></data>
+  <data name="FeesHeader" xml:space="preserve"><value>手续费</value></data>
+  <data name="Fee" xml:space="preserve"><value>手续费</value></data>
+  <data name="FeePresetLabel" xml:space="preserve"><value>预设</value></data>
+  <data name="FeePresetName_None" xml:space="preserve"><value>无</value></data>
+  <data name="FeePresetName_Bank" xml:space="preserve"><value>银行</value></data>
+  <data name="FeePresetName_Custom" xml:space="preserve"><value>自定义</value></data>
+  <data name="FeeHint" xml:space="preserve"><value>常见数值。请查看你的银行条款。</value></data>
+  <data name="FeePill" xml:space="preserve"><value>手续费 {0}%</value></data>
+  <data name="IncludingFee" xml:space="preserve"><value>含 {0}% 手续费</value></data>
+  <data name="SetCustomRate" xml:space="preserve"><value>设置自定义汇率…</value></data>
+  <data name="UseMarketRate" xml:space="preserve"><value>使用市场汇率</value></data>
+  <data name="CustomRateTag" xml:space="preserve"><value>自定义汇率</value></data>
+  <data name="ConvertAtPastDate" xml:space="preserve"><value>按过去日期换算…</value></data>
+  <data name="RatesOf" xml:space="preserve"><value>{0} 的汇率</value></data>
+  <data name="RateOf" xml:space="preserve"><value>{0} 的汇率</value></data>
+  <data name="DateInFuture" xml:space="preserve"><value>日期在未来</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>{0} 之前没有汇率</value></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>{1} 没有 {0} 的汇率</value></data>
+  <data name="InvalidDate" xml:space="preserve"><value>日期无效</value></data>
+  <data name="ClipboardShortcut" xml:space="preserve"><value>转换剪贴板快捷键</value></data>
+  <data name="ClipboardCopyResult" xml:space="preserve"><value>将结果复制到剪贴板</value></data>
+  <data name="ClipboardUseSelection" xml:space="preserve"><value>转换所选文本</value></data>
+  <data name="NothingToConvert" xml:space="preserve"><value>没有可转换的内容</value></data>
+  <data name="ClipboardNoAmount" xml:space="preserve"><value>剪贴板中不包含金额。</value></data>
+  <data name="RateOnDate" xml:space="preserve"><value>汇率 {0} · {1}</value></data>
+  <data name="HistoryHeader" xml:space="preserve"><value>历史记录</value></data>
+  <data name="NoConversionsYet" xml:space="preserve"><value>还没有换算记录</value></data>
+  <data name="CopyResult" xml:space="preserve"><value>复制结果</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>清除历史记录</value></data>
+  <data name="KeepConversionHistory" xml:space="preserve"><value>保留换算历史记录</value></data>
+  <data name="SyncJustNow" xml:space="preserve"><value>刚刚</value></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>{0} 分钟前</value></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>{0} 小时前</value></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>{0} 的汇率</value></data>
+  <data name="SyncSynced" xml:space="preserve"><value>{0}同步</value></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>{0}同步</value></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>上次同步：{0}</value></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>上次同步：{0}</value></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>上次同步时间未知</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>正在同步…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>脱机状态下没有可用汇率</value></data>
+  <data name="SyncOffline" xml:space="preserve"><value>脱机</value></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>更新失败</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>快速货币转换器</value></data>
+  <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>xRate 汇率</value></data>
+  <data name="Manifest_WidgetDescription" xml:space="preserve"><value>你收藏的汇率，附带 7 天走势</value></data>
+  <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>xRate 汇率小组件</value></data>
+  <data name="HistoryChart_Root.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>汇率历史图表</value></data>
+  <data name="RangeSelector_Group.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>图表时间范围</value></data>
+  <data name="RangeSelector_Week.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 周</value></data>
+  <data name="RangeSelector_Week.Content" xml:space="preserve"><value>1周</value></data>
+  <data name="RangeSelector_Month.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 个月</value></data>
+  <data name="RangeSelector_Month.Content" xml:space="preserve"><value>1个月</value></data>
+  <data name="RangeSelector_Year.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 年</value></data>
+  <data name="RangeSelector_Year.Content" xml:space="preserve"><value>1年</value></data>
+  <data name="RangeSelector_FiveYears.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeSelector_FiveYears.Content" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeSelector_ThreeMonths.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>3 个月</value></data>
+  <data name="RangeSelector_ThreeMonths.Content" xml:space="preserve"><value>3个月</value></data>
+  <data name="RangeSelector_Max.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeSelector_Max.Content" xml:space="preserve"><value>最大</value></data>
+  <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>紧凑模式</value></data>
+  <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>紧凑模式</value></data>
+  <data name="AlertEditor_DirectionSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>警报方向</value></data>
+  <data name="AlertEditor_Above.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>汇率高于阈值时通知</value></data>
+  <data name="AlertEditor_Above.Content" xml:space="preserve"><value>高于</value></data>
+  <data name="AlertEditor_Below.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>汇率低于阈值时通知</value></data>
+  <data name="AlertEditor_Below.Content" xml:space="preserve"><value>低于</value></data>
+  <data name="AlertEditor_Threshold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>汇率阈值</value></data>
+  <data name="AlertEditor_Threshold.Header" xml:space="preserve"><value>汇率</value></data>
+  <data name="AlertEditor_Rearm.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>每次都通知我</value></data>
+  <data name="AlertEditor_Rearm.Content" xml:space="preserve"><value>每次都通知我</value></data>
+  <data name="AlertEditor_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除此警报</value></data>
+  <data name="AlertEditor_Delete.Content" xml:space="preserve"><value>删除</value></data>
+  <data name="AlertEditor_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>取消</value></data>
+  <data name="AlertEditor_Cancel.Content" xml:space="preserve"><value>取消</value></data>
+  <data name="AlertEditor_Save.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存警报</value></data>
+  <data name="AlertEditor_Save.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="AlertsSection_Header.Text" xml:space="preserve"><value>汇率警报</value></data>
+  <data name="AlertsSection_Empty.Text" xml:space="preserve"><value>还没有警报。可从收藏的“…”菜单中创建。</value></data>
+  <data name="AlertsSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>汇率警报</value></data>
+  <data name="AlertsSection_EditButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>编辑</value></data>
+  <data name="AlertsSection_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>删除</value></data>
+  <data name="AlertsSection_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>新建警报</value></data>
+  <data name="AlertsSection_New.Content" xml:space="preserve"><value>新建警报</value></data>
+  <data name="ChartCard_LoadingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>正在加载历史记录</value></data>
+  <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>复制金额</value></data>
+  <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>复制金额</value></data>
+  <data name="CurrencyPickerView_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>搜索货币</value></data>
+  <data name="CurrencyPickerView_SearchBox.PlaceholderText" xml:space="preserve"><value>搜索货币</value></data>
+  <data name="CurrencyPickerView_FilterAll.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>所有货币</value></data>
+  <data name="CurrencyPickerView_FilterAll.Content" xml:space="preserve"><value>全部</value></data>
+  <data name="CurrencyPickerView_FilterFiat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>法定货币</value></data>
+  <data name="CurrencyPickerView_FilterFiat.Content" xml:space="preserve"><value>法定货币</value></data>
+  <data name="CurrencyPickerView_FilterMetals.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>金属</value></data>
+  <data name="CurrencyPickerView_FilterMetals.Content" xml:space="preserve"><value>金属</value></data>
+  <data name="CurrencyPickerView_FilterCrypto.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>加密货币</value></data>
+  <data name="CurrencyPickerView_FilterCrypto.Content" xml:space="preserve"><value>加密货币</value></data>
+  <data name="CurrencyPickerView_Results.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>货币</value></data>
+  <data name="CurrencyPickerView_NoResults.Text" xml:space="preserve"><value>未找到货币</value></data>
+  <data name="FavoriteRow_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制金额</value></data>
+  <data name="FavoriteRow_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>复制金额</value></data>
+  <data name="FavoriteRowMenu_EditAmount.Text" xml:space="preserve"><value>编辑金额</value></data>
+  <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>复制金额</value></data>
+  <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>复制金额和代码</value></data>
+  <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>复制汇率</value></data>
+  <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>上移</value></data>
+  <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>下移</value></data>
+  <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>创建警报…</value></data>
+  <data name="FavoriteRowMenu_Remove.Text" xml:space="preserve"><value>移除</value></data>
+  <data name="FavoriteRowMenu_AddToFavorites.Text" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>移除</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>移除</value></data>
+  <data name="CurrencyPickerView_StarButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>货币</value></data>
+  <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>添加货币</value></data>
+  <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>添加货币</value></data>
+  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>货币</value></data>
+  <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>全局快捷键</value></data>
+  <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>转换剪贴板快捷键</value></data>
+  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>单击，然后按下新的快捷键</value></data>
+  <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>请按下快捷键…</value></data>
+  <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>显示迷你走势图</value></data>
+  <data name="SettingsPanel_ShowSparklines.Header" xml:space="preserve"><value>显示迷你走势图</value></data>
+  <data name="SettingsPanel_ShowHistoryChart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>显示历史图表</value></data>
+  <data name="SettingsPanel_ShowHistoryChart.Header" xml:space="preserve"><value>显示历史图表</value></data>
+  <data name="SettingsPanel_ThemeHeader.Text" xml:space="preserve"><value>主题</value></data>
+  <data name="SettingsPanel_ThemeSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>主题</value></data>
+  <data name="SettingsPanel_ThemeSystem.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>系统主题</value></data>
+  <data name="SettingsPanel_ThemeSystem.Content" xml:space="preserve"><value>系统</value></data>
+  <data name="SettingsPanel_ThemeLight.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>浅色主题</value></data>
+  <data name="SettingsPanel_ThemeLight.Content" xml:space="preserve"><value>浅色</value></data>
+  <data name="SettingsPanel_ThemeDark.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>深色主题</value></data>
+  <data name="SettingsPanel_ThemeDark.Content" xml:space="preserve"><value>深色</value></data>
+  <data name="SettingsPanel_AccentHeader.Text" xml:space="preserve"><value>强调色</value></data>
+  <data name="SettingsPanel_AccentSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>强调色</value></data>
+  <data name="SettingsPanel_AccentBrand.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>品牌蓝强调色</value></data>
+  <data name="SettingsPanel_AccentBrand.Content" xml:space="preserve"><value>品牌蓝</value></data>
+  <data name="SettingsPanel_AccentWindows.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Windows 强调色</value></data>
+  <data name="SettingsPanel_AccentWindows.Content" xml:space="preserve"><value>Windows 强调色</value></data>
+  <data name="SettingsPanel_HotkeyHeader.Text" xml:space="preserve"><value>全局快捷键</value></data>
+  <data name="SettingsPanel_HotkeyToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>启用全局快捷键</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + X</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.Content" xml:space="preserve"><value>重置</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + X</value></data>
+  <data name="SettingsPanel_StayInTray.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>让 xRate 保留在通知区域</value></data>
+  <data name="SettingsPanel_StayInTray.Header" xml:space="preserve"><value>让 xRate 保留在通知区域</value></data>
+  <data name="SourceCard_CurrencyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>更改源货币</value></data>
+  <data name="SourceCard_CurrencyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>更改源货币</value></data>
+  <data name="SourceCard_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多选项</value></data>
+  <data name="SourceCard_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>更多选项</value></data>
+  <data name="SourceCard_CopyAmountItem.Text" xml:space="preserve"><value>复制金额</value></data>
+  <data name="SourceCard_CopyAmountWithCodeItem.Text" xml:space="preserve"><value>复制金额和代码</value></data>
+  <data name="SourceCard_CopyRateItem.Text" xml:space="preserve"><value>复制汇率</value></data>
+  <data name="SourceCard_SetDefaultItem.Text" xml:space="preserve"><value>设为默认货币对</value></data>
+  <data name="SourceCard_ResetDefaultItem.Text" xml:space="preserve"><value>重置为默认货币对</value></data>
+  <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>交换货币</value></data>
+  <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>交换货币</value></data>
+  <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>设置</value></data>
+  <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>设置</value></data>
+  <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新</value></data>
+  <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>刷新 (F5)</value></data>
+  <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>源货币</value></data>
+  <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更改源货币</value></data>
+  <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>更改</value></data>
+  <data name="WelcomeView_FavoritesHeader.Text" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="WelcomeView_AddFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>添加收藏货币</value></data>
+  <data name="WelcomeView_AddFavoriteButton.Content" xml:space="preserve"><value>添加</value></data>
+  <data name="WelcomeView_FavoritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>移除收藏</value></data>
+  <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>移除</value></data>
+</root>

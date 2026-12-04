@@ -16,6 +16,13 @@ public class ConversionResult
     /// <summary>Origin of the rate (API, local cache, or same currency).</summary>
     public RateSource Source { get; set; }
 
+    /// <summary>
+    /// Provider that produced the rate (<c>RateSourceNames</c>: "Frankfurter", or "fawazahmed0" after a fallback).
+    /// Live: source of the response; cache: source stored in the cache (Frankfurter for an old cache);
+    /// null for <see cref="RateSource.Identity"/>.
+    /// </summary>
+    public string? SourceName { get; set; }
+
     /// <summary>Publication date of the rates (live: date returned by the API; cache: date stored in the cache).</summary>
     public DateOnly? RatesDate { get; set; }
 

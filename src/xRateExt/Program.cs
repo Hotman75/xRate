@@ -5,6 +5,7 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using xRate.Core.Helpers;
+using xRateExt.Helpers;
 
 namespace xRateExt;
 
@@ -14,6 +15,7 @@ public class Program
     public static void Main(string[] args)
     {
         PathHelper.Initialize();
+        ExtensionLanguage.Initialize(); // phase 11 V10: language chosen in the app (read only)
 
         if (args.Length > 0 && args[0] == "-RegisterProcessAsComServer")
         {

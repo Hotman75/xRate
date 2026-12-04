@@ -5,18 +5,20 @@
   xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 rescap">
+  IgnorableNamespaces="uap uap3 com desktop rescap">
 
 	<Identity
 	  Name="OthmanAMOR.55979B0A02F44"
 	  Publisher="CN=CA938298-1CC2-4C29-B546-D8367F20D6A1"
-	  Version="1.2.0.0" />
+	  Version="2.0.0.0" />
 
 	<mp:PhoneIdentity PhoneProductId="de75ec5b-3717-4df6-8085-9b0eac5f5105" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
 	<Properties>
-		<DisplayName>xRate - Quick Currency Converter</DisplayName>
+		<DisplayName>xRate: Currency Converter</DisplayName>
 		<PublisherDisplayName>Othman AMOR</PublisherDisplayName>
 		<Logo>Assets\StoreLogo.png</Logo>
 	</Properties>
@@ -38,7 +40,7 @@
 		<Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
 			<uap:VisualElements
 			  DisplayName="xRate"
-			  Description="Quick Currency Converter"
+			  Description="ms-resource:Manifest_AppDescription"
 			  BackgroundColor="transparent"
 			  Square150x150Logo="Assets\Square150x150Logo.png"
 			  Square44x44Logo="Assets\Square44x44Logo.png">
@@ -51,6 +53,88 @@
 						<uap:DisplayName>xRate Protocol</uap:DisplayName>
 					</uap:Protocol>
 				</uap:Extension>
+
+				<!-- Phase 6. Serveurs COM hors processus : le même exe, aiguillé par ses arguments (Program.Main, ComClassIds) -->
+				<com:Extension Category="windows.comServer">
+					<com:ComServer>
+						<!-- Fournisseur de widgets (IWidgetProvider) -->
+						<com:ExeServer Executable="xRate.App.exe" Arguments="-RegisterProcessAsComServer" DisplayName="xRate Widget Provider">
+							<com:Class Id="4B25B0EF-E57B-4824-A48D-75E67BDC608E" DisplayName="xRate Widget Provider" />
+						</com:ExeServer>
+						<!-- Tâche de fond (IBackgroundTask) : backgroundtaskhost.exe doit avoir le droit de l'activer -->
+						<com:ExeServer Executable="xRate.App.exe" Arguments="-RegisterBackgroundTaskServer" DisplayName="xRate Rate Check Task"
+									   LaunchAndActivationPermission="O:PSG:BUD:(A;;11;;;IU)(A;;11;;;S-1-15-2-1)S:(ML;;NX;;;LW)">
+							<com:Class Id="E6FAA4AE-D5D5-4020-A4C8-E5CC23756A29" DisplayName="xRate Rate Check Task" />
+						</com:ExeServer>
+						<!-- Clic sur une notification d'alerte (AppNotificationManager) -->
+						<com:ExeServer Executable="xRate.App.exe" Arguments="----AppNotificationActivated:" DisplayName="xRate Notification Activator">
+							<com:Class Id="F699F28E-B5EA-4E11-91D2-25C3294752E1" />
+						</com:ExeServer>
+					</com:ComServer>
+				</com:Extension>
+
+				<!-- Notifications : CLSID activé au clic -->
+				<desktop:Extension Category="windows.toastNotificationActivation">
+					<desktop:ToastNotificationActivation ToastActivatorCLSID="F699F28E-B5EA-4E11-91D2-25C3294752E1" />
+				</desktop:Extension>
+
+				<!-- Phase 11. Démarrage avec Windows : désactivé par défaut, activé seulement par l'utilisateur (Réglages).
+				     TaskId = StartupTaskId.Value (xRate.Presentation) ; état système seule source de vérité. -->
+				<desktop:Extension Category="windows.startupTask" Executable="xRate.App.exe" EntryPoint="Windows.FullTrustApplication">
+					<desktop:StartupTask TaskId="xRateStartup" Enabled="false" DisplayName="xRate" />
+				</desktop:Extension>
+
+				<!-- Tâche de fond Windows App SDK (point d'entrée universel, obligatoire en C#) -->
+				<Extension Category="windows.backgroundTasks" EntryPoint="Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.Task">
+					<BackgroundTasks>
+						<Task Type="general" />
+						<Task Type="timer" />
+						<Task Type="systemEvent" />
+					</BackgroundTasks>
+				</Extension>
+
+				<!-- Fournisseur de widgets Windows 11 (ignoré sous Windows 10) -->
+				<uap3:Extension Category="windows.appExtension">
+					<uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="xRate" Id="xRateWidgets" PublicFolder="Public">
+						<uap3:Properties>
+							<WidgetProvider>
+								<ProviderIcons>
+									<Icon Path="Assets\StoreLogo.png" />
+								</ProviderIcons>
+								<Activation>
+									<CreateInstance ClassId="4B25B0EF-E57B-4824-A48D-75E67BDC608E" />
+								</Activation>
+								<Definitions>
+									<Definition Id="xRate_Rates"
+										DisplayName="ms-resource:Manifest_WidgetDisplayName"
+										Description="ms-resource:Manifest_WidgetDescription">
+										<Capabilities>
+											<Capability>
+												<Size Name="small" />
+											</Capability>
+											<Capability>
+												<Size Name="medium" />
+											</Capability>
+											<Capability>
+												<Size Name="large" />
+											</Capability>
+										</Capabilities>
+										<ThemeResources>
+											<Icons>
+												<Icon Path="Assets\Widget\Rates_Icon.png" />
+											</Icons>
+											<Screenshots>
+												<Screenshot Path="Assets\Widget\Rates_Screenshot.png" DisplayAltText="ms-resource:Manifest_WidgetDisplayAltText" />
+											</Screenshots>
+											<DarkMode />
+											<LightMode />
+										</ThemeResources>
+									</Definition>
+								</Definitions>
+							</WidgetProvider>
+						</uap3:Properties>
+					</uap3:AppExtension>
+				</uap3:Extension>
 			</Extensions>
 		</Application>
 	</Applications>
@@ -60,6 +144,13 @@
 			<PublisherCacheFolders>
 				<Folder Name="xrate" />
 			</PublisherCacheFolders>
+		</Extension>
+		<!-- Phase 6. Obligatoire en Windows App SDK autonome : backgroundtaskhost.exe charge UniversalBGTask.Task depuis le paquet (sinon 0x80080204 au déploiement) -->
+		<Extension Category="windows.activatableClass.inProcessServer">
+			<InProcessServer>
+				<Path>Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll</Path>
+				<ActivatableClass ActivatableClassId="Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.Task" ThreadingModel="both" />
+			</InProcessServer>
 		</Extension>
 	</Extensions>
 

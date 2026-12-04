@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="CustomRateFlyout_Save.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>リセット</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ショートカットを Ctrl + Alt + C にリセット</value></data>
+  <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>ショートカットを Ctrl + Alt + C にリセット</value></data>
+  <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>その他のオプション</value></data>
+  <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>その他のオプション</value></data>
+  <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コピー</value></data>
+  <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>コピー</value></data>
+  <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>手数料とカスタム レート…</value></data>
+  <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>過去の日付で換算…</value></data>
+  <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>カスタム レートを設定…</value></data>
+  <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>履歴</value></data>
+  <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>履歴</value></data>
+  <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>換算履歴を保存する</value></data>
+  <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>換算履歴を保存する</value></data>
+  <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>言語</value></data>
+  <data name="HistoryRate" xml:space="preserve"><value>レート {0}</value></data>
+  <data name="Copied" xml:space="preserve"><value>コピーしました</value></data>
+  <data name="AmountIn" xml:space="preserve"><value>{0} の金額</value></data>
+  <data name="AmountEquals" xml:space="preserve"><value>{0} {1} は {2} {3} に相当します</value></data>
+  <data name="InvalidAmount" xml:space="preserve"><value>金額が正しくありません</value></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>0 で割ることはできません</value></data>
+  <data name="InvalidExpression" xml:space="preserve"><value>式が正しくありません</value></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>金額が大きすぎます</value></data>
+  <data name="EditAmount" xml:space="preserve"><value>金額を編集</value></data>
+  <data name="CopyAmount" xml:space="preserve"><value>金額をコピー</value></data>
+  <data name="CopyAmountWithCode" xml:space="preserve"><value>金額とコードをコピー</value></data>
+  <data name="CopyRate" xml:space="preserve"><value>レートをコピー</value></data>
+  <data name="FromCode" xml:space="preserve"><value>{0} から</value></data>
+  <data name="ClickToEditAmount" xml:space="preserve"><value>クリックして金額を編集</value></data>
+  <data name="SetDefaultPair" xml:space="preserve"><value>既定のペアに設定</value></data>
+  <data name="ResetDefaultPair" xml:space="preserve"><value>既定のペアに戻す</value></data>
+  <data name="DefaultPairSaved" xml:space="preserve"><value>{0} から {1} を既定のペアとして保存しました</value></data>
+  <data name="DefaultPairRestored" xml:space="preserve"><value>既定のペア ({0} から {1}) に戻しました</value></data>
+  <data name="DefaultPairFavoritesFull" xml:space="preserve"><value>お気に入りがいっぱいのため、既定のペアに戻せません</value></data>
+  <data name="FavoritesHeader" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>通貨 {0} 件</value></data>
+  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>通貨 {0} 件</value></data>
+  <data name="NoFavoritesTitle" xml:space="preserve"><value>お気に入りはまだありません</value></data>
+  <data name="NoFavoritesHelp" xml:space="preserve"><value>通貨を追加すると、複数の通貨に一度に換算できます。</value></data>
+  <data name="FavoritesLimitReached" xml:space="preserve"><value>お気に入りは最大 {0} 件までです</value></data>
+  <data name="FavoriteRowAccessibleName" xml:space="preserve"><value>{0}、{1}、{2}、{3}</value></data>
+  <data name="FavoriteRowAccessibleName_NoChange" xml:space="preserve"><value>{0}、{1}、{2}</value></data>
+  <data name="ChangeAccessible_Up" xml:space="preserve"><value>{0} 上昇</value></data>
+  <data name="ChangeAccessible_Down" xml:space="preserve"><value>{0} 下落</value></data>
+  <data name="ChangeAccessible_Flat" xml:space="preserve"><value>変動なし</value></data>
+  <data name="CopyAmountIn" xml:space="preserve"><value>{0} の金額をコピー</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>
+  <data name="Remove" xml:space="preserve"><value>削除</value></data>
+  <data name="HistoryChartName" xml:space="preserve"><value>{0} から {1} への履歴グラフ</value></data>
+  <data name="RangeShortLabel_Week" xml:space="preserve"><value>1週</value></data>
+  <data name="RangeShortLabel_Month" xml:space="preserve"><value>1か月</value></data>
+  <data name="RangeShortLabel_Year" xml:space="preserve"><value>1年</value></data>
+  <data name="RangeShortLabel_FiveYears" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeShortLabel_ThreeMonths" xml:space="preserve"><value>3か月</value></data>
+  <data name="RangeShortLabel_Max" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeAccessibleName_Week" xml:space="preserve"><value>1 週間</value></data>
+  <data name="RangeAccessibleName_Month" xml:space="preserve"><value>1 か月</value></data>
+  <data name="RangeAccessibleName_Year" xml:space="preserve"><value>1 年</value></data>
+  <data name="RangeAccessibleName_FiveYears" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeAccessibleName_ThreeMonths" xml:space="preserve"><value>3 か月</value></data>
+  <data name="RangeAccessibleName_Max" xml:space="preserve"><value>最大</value></data>
+  <data name="ShowChart" xml:space="preserve"><value>グラフを表示</value></data>
+  <data name="HideChart" xml:space="preserve"><value>グラフを非表示</value></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>履歴を利用できません</value></data>
+  <data name="ChartCustomRange" xml:space="preserve"><value>カスタム</value></data>
+  <data name="ChartFrom" xml:space="preserve"><value>開始</value></data>
+  <data name="ChartTo" xml:space="preserve"><value>終了</value></data>
+  <data name="ChartApply" xml:space="preserve"><value>適用</value></data>
+  <data name="ChartLow" xml:space="preserve"><value>安値</value></data>
+  <data name="ChartHigh" xml:space="preserve"><value>高値</value></data>
+  <data name="ChartAverage" xml:space="preserve"><value>平均</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>CSV をエクスポート</value></data>
+  <data name="Saved" xml:space="preserve"><value>保存しました</value></data>
+  <data name="ChartResetZoom" xml:space="preserve"><value>ズームをリセット</value></data>
+  <data name="ChartZoomShowing" xml:space="preserve"><value>{0} から {1} を表示中</value></data>
+  <data name="ChartZoomReset" xml:space="preserve"><value>ズームをリセットしました</value></data>
+  <data name="ChartCompare" xml:space="preserve"><value>比較</value></data>
+  <data name="TemporaryLimitReached" xml:space="preserve"><value>一時的な通貨は最大 {0} 件まで表示できます。1 件削除するか、お気に入りに追加してください。</value></data>
+  <data name="AddToFavoritesNamed" xml:space="preserve"><value>{0} をお気に入りに追加</value></data>
+  <data name="RemoveTemporaryNamed" xml:space="preserve"><value>{0} をリストから削除</value></data>
+  <data name="NotInFavorites" xml:space="preserve"><value>お気に入りに未登録</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} をお気に入りに追加しました</value></data>
+  <data name="CompareLimitHint" xml:space="preserve"><value>曲線は同時に最大 {0} 本までです。別の曲線を表示するには 1 本オフにしてください。</value></data>
+  <data name="CompareLastCurveHint" xml:space="preserve"><value>曲線は少なくとも 1 本表示されます。</value></data>
+  <data name="CompareSeriesFrom" xml:space="preserve"><value>{0} から</value></data>
+  <data name="CompareSeriesUnavailable" xml:space="preserve"><value>利用できません</value></data>
+  <data name="CompactMode" xml:space="preserve"><value>コンパクト モード</value></data>
+  <data name="CompactPinOnTop" xml:space="preserve"><value>最前面に固定</value></data>
+  <data name="CompactUnpin" xml:space="preserve"><value>固定を解除</value></data>
+  <data name="CompactExpand" xml:space="preserve"><value>展開</value></data>
+  <data name="CompactClose" xml:space="preserve"><value>閉じる</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>xRate を開く</value></data>
+  <data name="TrayQuit" xml:space="preserve"><value>xRate を終了</value></data>
+  <data name="HotkeyStatusRegistered" xml:space="preserve"><value>ショートカットは有効です</value></data>
+  <data name="HotkeyStatusConflict" xml:space="preserve"><value>ショートカットは別のアプリで使用されています</value></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>もう 1 つの xRate ショートカットと同じです</value></data>
+  <data name="HotkeyStatusFailed" xml:space="preserve"><value>ショートカットを登録できませんでした</value></data>
+  <data name="HotkeyStatusOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="ModifierKeyName_Control" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="ModifierKeyName_Alt" xml:space="preserve"><value>Alt</value></data>
+  <data name="ModifierKeyName_Shift" xml:space="preserve"><value>Shift</value></data>
+  <data name="ModifierKeyName_Win" xml:space="preserve"><value>Win</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>xRate へようこそ</value></data>
+  <data name="WelcomeMessage" xml:space="preserve"><value>通貨とお気に入りをいくつか選ぶと、複数の通貨に一度に換算できます。</value></data>
+  <data name="WelcomeStayInTray" xml:space="preserve"><value>xRate を通知領域に常駐させる</value></data>
+  <data name="WelcomeGetStarted" xml:space="preserve"><value>開始</value></data>
+  <data name="WelcomeSkip" xml:space="preserve"><value>スキップ</value></data>
+  <data name="RatingTitle" xml:space="preserve"><value>xRate を気に入っていただけましたか?</value></data>
+  <data name="RatingMessage" xml:space="preserve"><value>Microsoft Store で評価していただくと、他の方が見つけやすくなります。</value></data>
+  <data name="RatingRateNow" xml:space="preserve"><value>今すぐ評価</value></data>
+  <data name="RatingLater" xml:space="preserve"><value>後で</value></data>
+  <data name="WidgetEquals" xml:space="preserve"><value>は</value></data>
+  <data name="WidgetEmpty" xml:space="preserve"><value>xRate でお気に入りを追加</value></data>
+  <data name="WidgetRefresh" xml:space="preserve"><value>更新</value></data>
+  <data name="QuickConvert" xml:space="preserve"><value>クイック変換</value></data>
+  <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>オフライン · {0} 時点のレート</value></data>
+  <data name="BackupHeader" xml:space="preserve"><value>バックアップ</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>設定をエクスポート…</value></data>
+  <data name="ImportSettings" xml:space="preserve"><value>設定をインポート…</value></data>
+  <data name="SettingsImported" xml:space="preserve"><value>設定をインポートしました</value></data>
+  <data name="BackupImportFailed" xml:space="preserve"><value>このファイルはインポートできません。</value></data>
+  <data name="BackupImportPartial" xml:space="preserve"><value>設定をインポートしましたが、追加できなかったアラートがあります。</value></data>
+  <data name="BackupExportFailed" xml:space="preserve"><value>設定をエクスポートできませんでした。</value></data>
+  <data name="LanguageSystemDefault" xml:space="preserve"><value>システムの既定</value></data>
+  <data name="LanguageRestartRequired" xml:space="preserve"><value>言語を適用するには xRate を再起動してください。</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Windows の起動時に開始</value></data>
+  <data name="StartupDisabledByUser" xml:space="preserve"><value>Windows の設定でオフになっています</value></data>
+  <data name="StartupManagedByPolicy" xml:space="preserve"><value>組織によって管理されています</value></data>
+  <data name="OpenWindowsSettings" xml:space="preserve"><value>Windows の設定を開く</value></data>
+  <data name="StartupStayInTrayHint" xml:space="preserve"><value>バックグラウンドで起動するには「xRate を通知領域に常駐させる」をオンにしてください。</value></data>
+  <data name="AlertEditorTitle" xml:space="preserve"><value>{0} から {1} へのアラート</value></data>
+  <data name="AlertSummaryAbove" xml:space="preserve"><value>{0} が {1} 以上</value></data>
+  <data name="AlertSummaryBelow" xml:space="preserve"><value>{0} が {1} 以下</value></data>
+  <data name="AlertCurrentRate" xml:space="preserve"><value>現在のレート: 1 {0} = {1} {2}</value></data>
+  <data name="AlertHintAlreadyAbove" xml:space="preserve"><value>レートはすでにこのしきい値以上です。次にしきい値を超えたときに通知されます。</value></data>
+  <data name="AlertHintAlreadyBelow" xml:space="preserve"><value>レートはすでにこのしきい値以下です。次にしきい値を下回ったときに通知されます。</value></data>
+  <data name="AlertStatusActive" xml:space="preserve"><value>有効</value></data>
+  <data name="AlertStatusOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="AlertStatusReached" xml:space="preserve"><value>{0} に到達</value></data>
+  <data name="AlertErrorThreshold" xml:space="preserve"><value>0 より大きいレートを入力してください</value></data>
+  <data name="AlertErrorTooMany" xml:space="preserve"><value>アラートは最大 {0} 件までです</value></data>
+  <data name="AlertErrorSameCurrency" xml:space="preserve"><value>異なる 2 つの通貨を選択してください</value></data>
+  <data name="AlertErrorSaveFailed" xml:space="preserve"><value>アラートを保存できませんでした</value></data>
+  <data name="AlertSaved" xml:space="preserve"><value>アラートを保存しました</value></data>
+  <data name="AlertDeleted" xml:space="preserve"><value>アラートを削除しました</value></data>
+  <data name="AlertsBackgroundOff" xml:space="preserve"><value>バックグラウンドでの確認はオフです。アラートは xRate を開いている間だけ確認されます。</value></data>
+  <data name="AlertsNotificationsOff" xml:space="preserve"><value>xRate の通知はオフです。Windows の設定でオンにしてください。</value></data>
+  <data name="AlertItemName" xml:space="preserve"><value>{0}、{1}</value></data>
+  <data name="AlertEditName" xml:space="preserve"><value>アラート {0} を編集</value></data>
+  <data name="AlertDeleteName" xml:space="preserve"><value>アラート {0} を削除</value></data>
+  <data name="AlertToggleName" xml:space="preserve"><value>アラート {0} をオンにする</value></data>
+  <data name="AlertToastTitleAbove" xml:space="preserve"><value>{0} が {1} 以上になりました</value></data>
+  <data name="AlertToastTitleBelow" xml:space="preserve"><value>{0} が {1} 以下になりました</value></data>
+  <data name="AlertToastBody" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="AlertToastSummary_One" xml:space="preserve"><value>{0} 件のレート アラートに到達しました</value></data>
+  <data name="AlertToastSummary_Other" xml:space="preserve"><value>{0} 件のレート アラートに到達しました</value></data>
+  <data name="FeesAndCustomRates" xml:space="preserve"><value>手数料とカスタム レート…</value></data>
+  <data name="FeesHeader" xml:space="preserve"><value>手数料</value></data>
+  <data name="Fee" xml:space="preserve"><value>手数料</value></data>
+  <data name="FeePresetLabel" xml:space="preserve"><value>プリセット</value></data>
+  <data name="FeePresetName_None" xml:space="preserve"><value>なし</value></data>
+  <data name="FeePresetName_Bank" xml:space="preserve"><value>銀行</value></data>
+  <data name="FeePresetName_Custom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="FeeHint" xml:space="preserve"><value>一般的な値です。銀行の規約をご確認ください。</value></data>
+  <data name="FeePill" xml:space="preserve"><value>手数料 {0}%</value></data>
+  <data name="IncludingFee" xml:space="preserve"><value>手数料 {0}% 込み</value></data>
+  <data name="SetCustomRate" xml:space="preserve"><value>カスタム レートを設定…</value></data>
+  <data name="UseMarketRate" xml:space="preserve"><value>市場レートを使用</value></data>
+  <data name="CustomRateTag" xml:space="preserve"><value>カスタム レート</value></data>
+  <data name="ConvertAtPastDate" xml:space="preserve"><value>過去の日付で換算…</value></data>
+  <data name="RatesOf" xml:space="preserve"><value>{0} のレート</value></data>
+  <data name="RateOf" xml:space="preserve"><value>{0} のレート</value></data>
+  <data name="DateInFuture" xml:space="preserve"><value>未来の日付です</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>{0} より前のレートはありません</value></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>{1} の {0} のレートはありません</value></data>
+  <data name="InvalidDate" xml:space="preserve"><value>日付が正しくありません</value></data>
+  <data name="ClipboardShortcut" xml:space="preserve"><value>クリップボードを変換するショートカット</value></data>
+  <data name="ClipboardCopyResult" xml:space="preserve"><value>結果をクリップボードにコピーする</value></data>
+  <data name="ClipboardUseSelection" xml:space="preserve"><value>選択したテキストを変換する</value></data>
+  <data name="NothingToConvert" xml:space="preserve"><value>変換するものがありません</value></data>
+  <data name="ClipboardNoAmount" xml:space="preserve"><value>クリップボードに金額が含まれていません。</value></data>
+  <data name="RateOnDate" xml:space="preserve"><value>レート {0} · {1}</value></data>
+  <data name="HistoryHeader" xml:space="preserve"><value>履歴</value></data>
+  <data name="NoConversionsYet" xml:space="preserve"><value>換算履歴はまだありません</value></data>
+  <data name="CopyResult" xml:space="preserve"><value>結果をコピー</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>履歴を消去</value></data>
+  <data name="KeepConversionHistory" xml:space="preserve"><value>換算履歴を保存する</value></data>
+  <data name="SyncJustNow" xml:space="preserve"><value>たった今</value></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>{0} 分前</value></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>{0} 時間前</value></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>{0} 時点のレート</value></data>
+  <data name="SyncSynced" xml:space="preserve"><value>同期済み ({0})</value></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>同期済み ({0})</value></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>最終同期: {0}</value></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>最終同期: {0}</value></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>最終同期日時は不明です</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>同期中…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>オフラインで利用できるレートはありません</value></data>
+  <data name="SyncOffline" xml:space="preserve"><value>オフライン</value></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>更新に失敗しました</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>クイック通貨コンバーター</value></data>
+  <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>xRate レート</value></data>
+  <data name="Manifest_WidgetDescription" xml:space="preserve"><value>お気に入りの為替レートと 7 日間の推移を表示します</value></data>
+  <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>xRate レート ウィジェット</value></data>
+  <data name="HistoryChart_Root.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>レート履歴グラフ</value></data>
+  <data name="RangeSelector_Group.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>グラフの期間</value></data>
+  <data name="RangeSelector_Week.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 週間</value></data>
+  <data name="RangeSelector_Week.Content" xml:space="preserve"><value>1週</value></data>
+  <data name="RangeSelector_Month.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 か月</value></data>
+  <data name="RangeSelector_Month.Content" xml:space="preserve"><value>1か月</value></data>
+  <data name="RangeSelector_Year.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>1 年</value></data>
+  <data name="RangeSelector_Year.Content" xml:space="preserve"><value>1年</value></data>
+  <data name="RangeSelector_FiveYears.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeSelector_FiveYears.Content" xml:space="preserve"><value>5年</value></data>
+  <data name="RangeSelector_ThreeMonths.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>3 か月</value></data>
+  <data name="RangeSelector_ThreeMonths.Content" xml:space="preserve"><value>3か月</value></data>
+  <data name="RangeSelector_Max.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeSelector_Max.Content" xml:space="preserve"><value>最大</value></data>
+  <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コンパクト モード</value></data>
+  <data name="MainWindow_CompactModeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>コンパクト モード</value></data>
+  <data name="AlertEditor_DirectionSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>アラートの方向</value></data>
+  <data name="AlertEditor_Above.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>レートがしきい値以上になったときに通知する</value></data>
+  <data name="AlertEditor_Above.Content" xml:space="preserve"><value>以上</value></data>
+  <data name="AlertEditor_Below.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>レートがしきい値以下になったときに通知する</value></data>
+  <data name="AlertEditor_Below.Content" xml:space="preserve"><value>以下</value></data>
+  <data name="AlertEditor_Threshold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>レートのしきい値</value></data>
+  <data name="AlertEditor_Threshold.Header" xml:space="preserve"><value>レート</value></data>
+  <data name="AlertEditor_Rearm.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>毎回通知する</value></data>
+  <data name="AlertEditor_Rearm.Content" xml:space="preserve"><value>毎回通知する</value></data>
+  <data name="AlertEditor_Delete.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>このアラートを削除</value></data>
+  <data name="AlertEditor_Delete.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="AlertEditor_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="AlertEditor_Cancel.Content" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="AlertEditor_Save.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>アラートを保存</value></data>
+  <data name="AlertEditor_Save.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="AlertsSection_Header.Text" xml:space="preserve"><value>レート アラート</value></data>
+  <data name="AlertsSection_Empty.Text" xml:space="preserve"><value>アラートはまだありません。お気に入りの「…」メニューから作成できます。</value></data>
+  <data name="AlertsSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>レート アラート</value></data>
+  <data name="AlertsSection_EditButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>編集</value></data>
+  <data name="AlertsSection_DeleteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>削除</value></data>
+  <data name="AlertsSection_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>新しいアラート</value></data>
+  <data name="AlertsSection_New.Content" xml:space="preserve"><value>新しいアラート</value></data>
+  <data name="ChartCard_LoadingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>履歴を読み込み中</value></data>
+  <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>金額をコピー</value></data>
+  <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>金額をコピー</value></data>
+  <data name="CurrencyPickerView_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨を検索</value></data>
+  <data name="CurrencyPickerView_SearchBox.PlaceholderText" xml:space="preserve"><value>通貨を検索</value></data>
+  <data name="CurrencyPickerView_FilterAll.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>すべての通貨</value></data>
+  <data name="CurrencyPickerView_FilterAll.Content" xml:space="preserve"><value>すべて</value></data>
+  <data name="CurrencyPickerView_FilterFiat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>法定通貨</value></data>
+  <data name="CurrencyPickerView_FilterFiat.Content" xml:space="preserve"><value>法定通貨</value></data>
+  <data name="CurrencyPickerView_FilterMetals.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>金属</value></data>
+  <data name="CurrencyPickerView_FilterMetals.Content" xml:space="preserve"><value>金属</value></data>
+  <data name="CurrencyPickerView_FilterCrypto.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>暗号資産</value></data>
+  <data name="CurrencyPickerView_FilterCrypto.Content" xml:space="preserve"><value>暗号資産</value></data>
+  <data name="CurrencyPickerView_Results.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨</value></data>
+  <data name="CurrencyPickerView_NoResults.Text" xml:space="preserve"><value>通貨が見つかりません</value></data>
+  <data name="FavoriteRow_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>金額をコピー</value></data>
+  <data name="FavoriteRow_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>金額をコピー</value></data>
+  <data name="FavoriteRowMenu_EditAmount.Text" xml:space="preserve"><value>金額を編集</value></data>
+  <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>金額をコピー</value></data>
+  <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>金額とコードをコピー</value></data>
+  <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>レートをコピー</value></data>
+  <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>上へ移動</value></data>
+  <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>下へ移動</value></data>
+  <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>アラートを作成…</value></data>
+  <data name="FavoriteRowMenu_Remove.Text" xml:space="preserve"><value>削除</value></data>
+  <data name="FavoriteRowMenu_AddToFavorites.Text" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>削除</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>削除</value></data>
+  <data name="CurrencyPickerView_StarButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>通貨</value></data>
+  <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨を追加</value></data>
+  <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>通貨を追加</value></data>
+  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨</value></data>
+  <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>グローバル ショートカット</value></data>
+  <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>クリップボードを変換するショートカット</value></data>
+  <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>クリックしてから新しいショートカットを押してください</value></data>
+  <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>ショートカットを押してください…</value></data>
+  <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>スパークラインを表示</value></data>
+  <data name="SettingsPanel_ShowSparklines.Header" xml:space="preserve"><value>スパークラインを表示</value></data>
+  <data name="SettingsPanel_ShowHistoryChart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>履歴グラフを表示</value></data>
+  <data name="SettingsPanel_ShowHistoryChart.Header" xml:space="preserve"><value>履歴グラフを表示</value></data>
+  <data name="SettingsPanel_ThemeHeader.Text" xml:space="preserve"><value>テーマ</value></data>
+  <data name="SettingsPanel_ThemeSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>テーマ</value></data>
+  <data name="SettingsPanel_ThemeSystem.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>システム テーマ</value></data>
+  <data name="SettingsPanel_ThemeSystem.Content" xml:space="preserve"><value>システム</value></data>
+  <data name="SettingsPanel_ThemeLight.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ライト テーマ</value></data>
+  <data name="SettingsPanel_ThemeLight.Content" xml:space="preserve"><value>ライト</value></data>
+  <data name="SettingsPanel_ThemeDark.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ダーク テーマ</value></data>
+  <data name="SettingsPanel_ThemeDark.Content" xml:space="preserve"><value>ダーク</value></data>
+  <data name="SettingsPanel_AccentHeader.Text" xml:space="preserve"><value>アクセント</value></data>
+  <data name="SettingsPanel_AccentSegments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>アクセント</value></data>
+  <data name="SettingsPanel_AccentBrand.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ブランドの青のアクセント</value></data>
+  <data name="SettingsPanel_AccentBrand.Content" xml:space="preserve"><value>ブランドの青</value></data>
+  <data name="SettingsPanel_AccentWindows.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Windows のアクセント</value></data>
+  <data name="SettingsPanel_AccentWindows.Content" xml:space="preserve"><value>Windows</value></data>
+  <data name="SettingsPanel_HotkeyHeader.Text" xml:space="preserve"><value>グローバル ショートカット</value></data>
+  <data name="SettingsPanel_HotkeyToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>グローバル ショートカットを有効にする</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ショートカットを Ctrl + Alt + X にリセット</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.Content" xml:space="preserve"><value>リセット</value></data>
+  <data name="SettingsPanel_HotkeyResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>ショートカットを Ctrl + Alt + X にリセット</value></data>
+  <data name="SettingsPanel_StayInTray.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>xRate を通知領域に常駐させる</value></data>
+  <data name="SettingsPanel_StayInTray.Header" xml:space="preserve"><value>xRate を通知領域に常駐させる</value></data>
+  <data name="SourceCard_CurrencyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>変換元の通貨を変更</value></data>
+  <data name="SourceCard_CurrencyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>変換元の通貨を変更</value></data>
+  <data name="SourceCard_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>その他のオプション</value></data>
+  <data name="SourceCard_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>その他のオプション</value></data>
+  <data name="SourceCard_CopyAmountItem.Text" xml:space="preserve"><value>金額をコピー</value></data>
+  <data name="SourceCard_CopyAmountWithCodeItem.Text" xml:space="preserve"><value>金額とコードをコピー</value></data>
+  <data name="SourceCard_CopyRateItem.Text" xml:space="preserve"><value>レートをコピー</value></data>
+  <data name="SourceCard_SetDefaultItem.Text" xml:space="preserve"><value>既定のペアに設定</value></data>
+  <data name="SourceCard_ResetDefaultItem.Text" xml:space="preserve"><value>既定のペアに戻す</value></data>
+  <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨を入れ替え</value></data>
+  <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>通貨を入れ替え</value></data>
+  <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>設定</value></data>
+  <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>設定</value></data>
+  <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更新</value></data>
+  <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>更新 (F5)</value></data>
+  <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>変換元の通貨</value></data>
+  <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>変換元の通貨を変更</value></data>
+  <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>変更</value></data>
+  <data name="WelcomeView_FavoritesHeader.Text" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="WelcomeView_AddFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入りの通貨を追加</value></data>
+  <data name="WelcomeView_AddFavoriteButton.Content" xml:space="preserve"><value>追加</value></data>
+  <data name="WelcomeView_FavoritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入りを削除</value></data>
+  <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>削除</value></data>
+</root>

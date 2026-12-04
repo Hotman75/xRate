@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Plage libre du graphe (phase 7b §2.6, T21) : « Custom », From / To (CalendarDatePicker, 1999-01-04 → aujourd'hui),
+    erreur de validation, « Apply ». Contenu du Flyout ouvert par ChartCard sous le segment « Custom » du RangeSelector.
+    Lié à ChartViewModel par x:Bind compilé ; les dates passent par le code-behind (DateOnly ↔ DateTimeOffset).
+-->
+<UserControl
+    x:Class="xRate.App.Views.CustomRangeFlyout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    IsTabStop="False">
+    <StackPanel
+        x:Name="EditorRoot"
+        Width="248"
+        AutomationProperties.AutomationId="CustomRangeEditor"
+        Spacing="12">
+        <TextBlock
+            x:Name="HeaderLabel"
+            AutomationProperties.HeadingLevel="Level3"
+            Style="{StaticResource SectionTitleTextStyle}"
+            Text="{x:Bind ViewModel.CustomRangeText, Mode=OneWay}" />
+
+        <CalendarDatePicker
+            x:Name="FromPicker"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.AutomationId="CustomRangeFrom"
+            AutomationProperties.Name="{x:Bind ViewModel.CustomFromText, Mode=OneWay}"
+            DateChanged="OnFromDateChanged"
+            Header="{x:Bind ViewModel.CustomFromText, Mode=OneWay}" />
+
+        <CalendarDatePicker
+            x:Name="ToPicker"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.AutomationId="CustomRangeTo"
+            AutomationProperties.Name="{x:Bind ViewModel.CustomToText, Mode=OneWay}"
+            DateChanged="OnToDateChanged"
+            Header="{x:Bind ViewModel.CustomToText, Mode=OneWay}" />
+
+        <TextBlock
+            x:Name="ErrorLabel"
+            AutomationProperties.AutomationId="CustomRangeError"
+            AutomationProperties.LiveSetting="Assertive"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.CustomRangeError, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind local:CustomRangeFlyout.VisibleIfText(ViewModel.CustomRangeError), Mode=OneWay}" />
+
+        <Button
+            x:Name="ApplyButton"
+            HorizontalAlignment="Right"
+            AutomationProperties.AutomationId="CustomRangeApply"
+            Click="OnApplyClick"
+            Content="{x:Bind ViewModel.ApplyText, Mode=OneWay}"
+            IsEnabled="{x:Bind ViewModel.CanApplyCustomRange, Mode=OneWay, FallbackValue=False}"
+            Style="{StaticResource AccentButtonStyle}" />
+    </StackPanel>
+</UserControl>

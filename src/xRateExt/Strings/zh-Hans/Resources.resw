@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EnterAmount" xml:space="preserve"><value>输入金额…</value></data>
+  <data name="AmountTooHigh" xml:space="preserve"><value>金额过大</value></data>
+  <data name="AmountError" xml:space="preserve"><value>金额错误</value></data>
+  <data name="CopyResult" xml:space="preserve"><value>复制结果</value></data>
+  <data name="CopyRate" xml:space="preserve"><value>复制汇率</value></data>
+  <data name="CopyIsoCode" xml:space="preserve"><value>复制 ISO 代码</value></data>
+  <data name="SupportedCurrencies" xml:space="preserve"><value>支持的货币</value></data>
+  <data name="CurrenciesHeaderTitle" xml:space="preserve"><value>代码</value></data>
+  <data name="CurrenciesHeaderSubtitle" xml:space="preserve"><value>名称 · 符号</value></data>
+  <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="SettingsDefaultFrom" xml:space="preserve"><value>默认“源”货币</value></data>
+  <data name="SettingsDefaultTo" xml:space="preserve"><value>默认“目标”货币</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>保存设置</value></data>
+  <data name="DesktopApp" xml:space="preserve"><value>桌面应用</value></data>
+  <data name="RefreshRates" xml:space="preserve"><value>刷新汇率</value></data>
+  <data name="Placeholder" xml:space="preserve"><value>金额和货币（例如 100 usd to eur、1 btc）</value></data>
+  <data name="Favorites" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="FavoritesTopLevelTitle" xml:space="preserve"><value>xRate 收藏夹</value></data>
+  <data name="FavoritesPlaceholder" xml:space="preserve"><value>金额，可附带货币（例如 250 gbp）</value></data>
+  <data name="FavoritesEmpty" xml:space="preserve"><value>还没有收藏</value></data>
+  <data name="FavoritesOpenAppHint" xml:space="preserve"><value>打开 xRate 以管理收藏</value></data>
+  <data name="FavoriteSourceSubtitle" xml:space="preserve"><value>收藏夹源货币</value></data>
+  <data name="CopyWithCode" xml:space="preserve"><value>复制并附带代码</value></data>
+  <data name="CopyRawValue" xml:space="preserve"><value>复制原始值</value></data>
+  <data name="CopyName" xml:space="preserve"><value>复制名称</value></data>
+  <data name="OpenInXRate" xml:space="preserve"><value>在 xRate 中打开</value></data>
+  <data name="AddToFavorites" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="RemoveFromFavorites" xml:space="preserve"><value>从收藏夹中移除</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>已将 {0} 添加到收藏夹</value></data>
+  <data name="FavoriteRemoved" xml:space="preserve"><value>已将 {0} 从收藏夹中移除</value></data>
+  <data name="FavoritesFull" xml:space="preserve"><value>收藏夹已满（{0}）</value></data>
+  <data name="FavoritesUnavailable" xml:space="preserve"><value>收藏夹不可用，请先打开 xRate</value></data>
+  <data name="UnknownCurrency" xml:space="preserve"><value>未知货币“{0}”</value></data>
+  <data name="AmbiguousCurrency" xml:space="preserve"><value>“{0}”有歧义，请使用货币代码</value></data>
+  <data name="DivisionByZero" xml:space="preserve"><value>除数不能为零</value></data>
+  <data name="MissingRate" xml:space="preserve"><value>没有 {0} 的可用汇率</value></data>
+  <data name="MissingTarget" xml:space="preserve"><value>请添加目标货币（例如 to eur）</value></data>
+  <data name="TotalSubtitle" xml:space="preserve"><value>总计</value></data>
+  <data name="SectionFiat" xml:space="preserve"><value>法定货币</value></data>
+  <data name="SectionMetals" xml:space="preserve"><value>金属</value></data>
+  <data name="SectionCrypto" xml:space="preserve"><value>加密货币</value></data>
+  <data name="TagFavorite" xml:space="preserve"><value>收藏</value></data>
+  <data name="TagSource" xml:space="preserve"><value>源货币</value></data>
+  <data name="FallbackSubtitle" xml:space="preserve"><value>xRate 换算</value></data>
+  <data name="PendingConversion" xml:space="preserve"><value>{0} {1} 兑 {2}</value></data>
+  <data name="TagFee" xml:space="preserve"><value>含 {0}% 手续费</value></data>
+  <data name="TagCustomRate" xml:space="preserve"><value>自定义汇率</value></data>
+  <data name="TagRateOf" xml:space="preserve"><value>{0} 的汇率</value></data>
+  <data name="RatesOf" xml:space="preserve"><value>{0} 的汇率</value></data>
+  <data name="DateInFuture" xml:space="preserve"><value>日期在未来</value></data>
+  <data name="NoRatesBefore" xml:space="preserve"><value>{0} 之前没有汇率</value></data>
+  <data name="NoRateForOn" xml:space="preserve"><value>{1} 没有 {0} 的汇率</value></data>
+  <data name="InvalidDate" xml:space="preserve"><value>日期无效</value></data>
+  <data name="PastDatesNotSupported" xml:space="preserve"><value>此处不支持过去日期</value></data>
+  <data name="Manifest_ExtDescription" xml:space="preserve"><value>在 Windows 命令面板（Command Palette）中转换货币、金属和加密货币，并使用你在 xRate 中的收藏。</value></data>
+  <data name="SyncJustNow" xml:space="preserve"><value>刚刚</value></data>
+  <data name="SyncMinutesAgo" xml:space="preserve"><value>{0} 分钟前</value></data>
+  <data name="SyncHoursAgo" xml:space="preserve"><value>{0} 小时前</value></data>
+  <data name="SyncOnDateAt" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="SyncRatesFrom" xml:space="preserve"><value>{0} 的汇率</value></data>
+  <data name="SyncSynced" xml:space="preserve"><value>{0}同步</value></data>
+  <data name="SyncOffline" xml:space="preserve"><value>脱机</value></data>
+  <data name="SyncUpdateFailed" xml:space="preserve"><value>更新失败</value></data>
+  <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
+  <data name="SyncSyncedCapitalized" xml:space="preserve"><value>{0}同步</value></data>
+  <data name="SyncLastSync" xml:space="preserve"><value>上次同步：{0}</value></data>
+  <data name="SyncLastSyncCapitalized" xml:space="preserve"><value>上次同步：{0}</value></data>
+  <data name="SyncLastSyncUnknown" xml:space="preserve"><value>上次同步时间未知</value></data>
+  <data name="SyncSyncing" xml:space="preserve"><value>正在同步…</value></data>
+  <data name="SyncNoRatesOffline" xml:space="preserve"><value>脱机状态下没有可用汇率</value></data>
+  <!-- Phase 11: top-level subtitles, settings, app absent, favorite refused, refresh, ambiguity -->
+  <data name="MainCommandSubtitle" xml:space="preserve"><value>转换货币、金属和加密货币</value><comment>Subtitle of the top-level "xRate" command in the Command Palette</comment></data>
+  <data name="FavoritesCommandSubtitle" xml:space="preserve"><value>将金额换算为所有收藏的货币</value><comment>Subtitle of the top-level "xRate favorites" command in the Command Palette</comment></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>设置已保存</value><comment>Toast after the extension settings (default currencies) were saved</comment></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>无法保存设置</value><comment>Toast when the extension settings could not be saved</comment></data>
+  <data name="AppNotInstalled" xml:space="preserve"><value>未安装 xRate。正在打开 Microsoft Store…</value><comment>Toast when the xRate app is not installed, shown just before its Microsoft Store page opens. Keep "xRate" and "Microsoft Store"</comment></data>
+  <data name="FavoriteIsSource" xml:space="preserve"><value>{0} 是收藏夹的源货币</value><comment>Toast when adding a favorite is refused because it is the favorites source currency. {0} = currency code</comment></data>
+  <data name="FavoriteInvalidCode" xml:space="preserve"><value>“{0}”不是有效的货币代码</value><comment>Toast when a currency code is refused as invalid. {0} = code as received</comment></data>
+  <data name="RefreshFailed" xml:space="preserve"><value>无法刷新汇率</value><comment>Toast when "Refresh rates" failed</comment></data>
+  <data name="DidYouMean" xml:space="preserve"><value>是否指 {0}？</value><comment>Subtitle of the error shown for an ambiguous currency word (e.g. "peso"). {0} = currency codes, already joined (e.g. MXN, ARS, CLP)</comment></data>
+  <data name="CommandFailed" xml:space="preserve"><value>出现问题，请重试。</value><comment>Toast when a palette command failed unexpectedly</comment></data>
+  <!-- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees -->
+  <data name="TagWeekChange" xml:space="preserve"><value>7天 {0}%</value></data>
+  <data name="ChangePercent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="History" xml:space="preserve"><value>历史记录</value></data>
+  <data name="RangeWeek" xml:space="preserve"><value>1 周</value></data>
+  <data name="RangeMonth" xml:space="preserve"><value>1 个月</value></data>
+  <data name="RangeThreeMonths" xml:space="preserve"><value>3 个月</value></data>
+  <data name="RangeYear" xml:space="preserve"><value>1 年</value></data>
+  <data name="RangeFiveYears" xml:space="preserve"><value>5 年</value></data>
+  <data name="RangeMax" xml:space="preserve"><value>最大</value></data>
+  <data name="RangeSince" xml:space="preserve"><value>自 {0} 起</value></data>
+  <data name="HistoryStats" xml:space="preserve"><value>最低 {0} · 最高 {1} · 平均 {2}</value></data>
+  <data name="CopyAsCsv" xml:space="preserve"><value>复制为 CSV</value></data>
+  <data name="HistoryLoading" xml:space="preserve"><value>正在加载历史记录…</value></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>历史记录不可用</value></data>
+  <data name="LoadingRates" xml:space="preserve"><value>正在加载汇率…</value></data>
+  <data name="SwapCurrencies" xml:space="preserve"><value>交换货币</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="RecentConversions" xml:space="preserve"><value>最近的换算</value></data>
+  <data name="NoConversionsYet" xml:space="preserve"><value>还没有换算记录</value></data>
+  <data name="RateAlerts" xml:space="preserve"><value>汇率警报</value></data>
+  <data name="NoAlerts" xml:space="preserve"><value>还没有警报</value></data>
+  <data name="AlertAbove" xml:space="preserve"><value>{0} 高于 {1}</value></data>
+  <data name="AlertBelow" xml:space="preserve"><value>{0} 低于 {1}</value></data>
+  <data name="AlertActive" xml:space="preserve"><value>已启用</value></data>
+  <data name="AlertOff" xml:space="preserve"><value>已关闭</value></data>
+  <data name="AlertReachedOn" xml:space="preserve"><value>已于 {0} 触发</value></data>
+  <data name="AlertCurrentRate" xml:space="preserve"><value>当前汇率：{0}</value></data>
+  <data name="CreateAlertInXRate" xml:space="preserve"><value>在 xRate 中创建警报</value></data>
+  <data name="ConvertClipboard" xml:space="preserve"><value>换算剪贴板</value></data>
+  <data name="NothingToConvert" xml:space="preserve"><value>没有可转换的内容</value></data>
+  <data name="ClipboardNoAmount" xml:space="preserve"><value>剪贴板中不包含金额。</value></data>
+  <data name="Fees" xml:space="preserve"><value>手续费</value></data>
+  <data name="FeePreset" xml:space="preserve"><value>预设</value></data>
+  <data name="FeePresetNone" xml:space="preserve"><value>无</value></data>
+  <data name="FeePresetBank" xml:space="preserve"><value>银行</value></data>
+  <data name="FeePresetCustom" xml:space="preserve"><value>自定义</value></data>
+  <data name="FeePresetOption" xml:space="preserve"><value>{0}（{1}%）</value></data>
+  <data name="FeeCustomPercent" xml:space="preserve"><value>自定义手续费（%）</value></data>
+  <data name="SaveFee" xml:space="preserve"><value>保存手续费</value></data>
+  <data name="FeeSaved" xml:space="preserve"><value>已保存手续费</value></data>
+  <data name="FeeSaveFailed" xml:space="preserve"><value>无法保存手续费</value></data>
+  <data name="FeeInvalid" xml:space="preserve"><value>请输入 {0}% 到 {1}% 之间的手续费</value></data>
+  <data name="FeeUnavailable" xml:space="preserve"><value>手续费不可用，请先打开 xRate。</value></data>
+</root>

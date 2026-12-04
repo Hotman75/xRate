@@ -1,0 +1,146 @@
+[
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "AUD",
+    "rate": 1.5905
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "BRL",
+    "rate": 6.3691
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000020522
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "CAD",
+    "rate": 1.4455
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "CHF",
+    "rate": 1.0438
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "CNY",
+    "rate": 7.211
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.84991
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "INR",
+    "rate": 84.9
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 128.2
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1311
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.1301
+  },
+  {
+    "date": "2021-11-29",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00063322
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "AUD",
+    "rate": 1.5895
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "BRL",
+    "rate": 6.3394
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "BTC",
+    "rate": 0.000022872
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "CAD",
+    "rate": 1.4355
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "CHF",
+    "rate": 1.0431
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "CNY",
+    "rate": 7.1878
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "GBP",
+    "rate": 0.85358
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "INR",
+    "rate": 85.25
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "JPY",
+    "rate": 128.25
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "USD",
+    "rate": 1.1292
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "USDT",
+    "rate": 1.1284
+  },
+  {
+    "date": "2021-12-06",
+    "base": "EUR",
+    "quote": "XAU",
+    "rate": 0.00063404
+  }
+]

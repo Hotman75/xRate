@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Fenêtre compacte (T13 ; prototype VisualProto/CompactWindow) : largeur 300, hauteur selon le nombre de lignes
+    (R5, CompactLayout), sans barre de titre système, non
+    redimensionnable, absente d'Alt+Tab, acrylique qui reste actif (AlwaysActiveAcrylicBackdrop, posé dans le
+    code-behind avec repli sur un fond uni). Le X ne ferme jamais : il lève CloseRequested (l'intégrateur masque).
+-->
+<Window
+    x:Class="xRate.App.CompactWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:xRate.App.Views"
+    Title="xRate">
+
+    <Grid x:Name="WindowRoot">
+        <!-- Repli quand l'acrylique n'est pas pris en charge (affiché par le code-behind). -->
+        <Border
+            x:Name="FallbackBackground"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            Visibility="Collapsed" />
+        <views:CompactView x:Name="ContentView" />
+    </Grid>
+</Window>

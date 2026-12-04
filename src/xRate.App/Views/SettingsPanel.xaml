@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Réglages (3.8) : Show sparklines, Show history chart, Theme, Accent. Lié à SettingsViewModel par x:Bind compilé.
+    Phase 4 (T14) : Global shortcut (activation, HotkeyRecorder, Reset, état) et Keep xRate in the notification area.
+    Phase 6 (T18) : section Rate alerts (AlertsSection), panneau défilant.
+    Phase 7b (T25) : Convert clipboard shortcut, Keep conversion history, Fees, Backup.
+    Phase 8 (T11) : Language (LanguageSection), après Theme et Accent.
+-->
+<UserControl
+    x:Class="xRate.App.Views.SettingsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    IsTabStop="False">
+    <!-- Phase 6 : défilement vertical (la section des alertes peut dépasser la hauteur du Flyout, 640 max) -->
+    <ScrollViewer
+        x:Name="PanelScroller"
+        MaxHeight="640"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalScrollMode="Disabled"
+        IsTabStop="False"
+        VerticalScrollBarVisibility="Auto"
+        VerticalScrollMode="Auto">
+    <StackPanel Width="300" Padding="16" Spacing="16">
+        <ToggleSwitch
+            x:Name="ShowSparklinesToggle"
+            x:Uid="SettingsPanel_ShowSparklines"
+            AutomationProperties.AutomationId="ShowSparklinesToggle"
+            AutomationProperties.Name="Show sparklines"
+            Header="Show sparklines"
+            IsOn="{x:Bind ViewModel.ShowSparklines, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+        <ToggleSwitch
+            x:Name="ShowHistoryChartToggle"
+            x:Uid="SettingsPanel_ShowHistoryChart"
+            AutomationProperties.AutomationId="ShowHistoryChartToggle"
+            AutomationProperties.Name="Show history chart"
+            Header="Show history chart"
+            IsOn="{x:Bind ViewModel.ShowHistoryChart, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+
+        <StackPanel Spacing="6">
+            <TextBlock
+                x:Uid="SettingsPanel_ThemeHeader"
+                Style="{StaticResource StatusTextStyle}"
+                Text="Theme" />
+            <Border HorizontalAlignment="Left" Style="{StaticResource SegmentGroupBorderStyle}">
+                <StackPanel
+                    x:Uid="SettingsPanel_ThemeSegments"
+                    AutomationProperties.AutomationId="ThemeSegments"
+                    AutomationProperties.Name="Theme"
+                    Orientation="Horizontal">
+                    <RadioButton
+                        x:Name="ThemeSystemButton"
+                        x:Uid="SettingsPanel_ThemeSystem"
+                        Width="Auto"
+                        MinWidth="70"
+                        AutomationProperties.AutomationId="ThemeSystemButton"
+                        AutomationProperties.Name="System theme"
+                        Checked="OnThemeChecked"
+                        Content="System"
+                        GroupName="SettingsTheme"
+                        Style="{StaticResource RangeSegmentStyle}" />
+                    <RadioButton
+                        x:Name="ThemeLightButton"
+                        x:Uid="SettingsPanel_ThemeLight"
+                        Width="Auto"
+                        MinWidth="70"
+                        AutomationProperties.AutomationId="ThemeLightButton"
+                        AutomationProperties.Name="Light theme"
+                        Checked="OnThemeChecked"
+                        Content="Light"
+                        GroupName="SettingsTheme"
+                        Style="{StaticResource RangeSegmentStyle}" />
+                    <RadioButton
+                        x:Name="ThemeDarkButton"
+                        x:Uid="SettingsPanel_ThemeDark"
+                        Width="Auto"
+                        MinWidth="70"
+                        AutomationProperties.AutomationId="ThemeDarkButton"
+                        AutomationProperties.Name="Dark theme"
+                        Checked="OnThemeChecked"
+                        Content="Dark"
+                        GroupName="SettingsTheme"
+                        Style="{StaticResource RangeSegmentStyle}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock
+                x:Uid="SettingsPanel_AccentHeader"
+                Style="{StaticResource StatusTextStyle}"
+                Text="Accent" />
+            <Border HorizontalAlignment="Left" Style="{StaticResource SegmentGroupBorderStyle}">
+                <StackPanel
+                    x:Uid="SettingsPanel_AccentSegments"
+                    AutomationProperties.AutomationId="AccentSegments"
+                    AutomationProperties.Name="Accent"
+                    Orientation="Horizontal">
+                    <RadioButton
+                        x:Name="AccentBrandButton"
+                        x:Uid="SettingsPanel_AccentBrand"
+                        Width="Auto"
+                        MinWidth="104"
+                        AutomationProperties.AutomationId="AccentBrandButton"
+                        AutomationProperties.Name="Brand blue accent"
+                        Checked="OnAccentChecked"
+                        Content="Brand blue"
+                        GroupName="SettingsAccent"
+                        Style="{StaticResource RangeSegmentStyle}" />
+                    <RadioButton
+                        x:Name="AccentWindowsButton"
+                        x:Uid="SettingsPanel_AccentWindows"
+                        Width="Auto"
+                        MinWidth="104"
+                        AutomationProperties.AutomationId="AccentWindowsButton"
+                        AutomationProperties.Name="Windows accent"
+                        Checked="OnAccentChecked"
+                        Content="Windows accent"
+                        GroupName="SettingsAccent"
+                        Style="{StaticResource RangeSegmentStyle}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Langue (phase 8, T9) : LanguageViewModel posé par MainView.AttachLanguage (masquée sans ViewModel) -->
+        <local:LanguageSection x:Name="LanguageSectionView" Visibility="Collapsed" />
+
+        <!-- Raccourci global (phase 4) : activation, enregistreur, Reset, état (conflit, échec) -->
+        <StackPanel Spacing="6">
+            <TextBlock
+                x:Uid="SettingsPanel_HotkeyHeader"
+                Style="{StaticResource StatusTextStyle}"
+                Text="Global shortcut" />
+            <ToggleSwitch
+                x:Name="HotkeyToggle"
+                x:Uid="SettingsPanel_HotkeyToggle"
+                AutomationProperties.AutomationId="HotkeyToggle"
+                AutomationProperties.Name="Enable global shortcut"
+                IsOn="{x:Bind ViewModel.HotkeyEnabled, Mode=TwoWay}"
+                OffContent=""
+                OnContent="" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <local:HotkeyRecorder
+                    x:Name="HotkeyRecorderControl"
+                    x:Uid="SettingsPanel_HotkeyRecorder"
+                    AccessibleName="Global shortcut"
+                    Grid.Column="0"
+                    HasError="{x:Bind ViewModel.HasHotkeyProblem, Mode=OneWay, FallbackValue=False}"
+                    HotkeyRecorded="OnHotkeyRecorded"
+                    IsEnabled="{x:Bind ViewModel.HotkeyEnabled, Mode=OneWay, FallbackValue=False}"
+                    Text="{x:Bind ViewModel.HotkeyText, Mode=OneWay}" />
+                <Button
+                    x:Name="HotkeyResetButton"
+                    x:Uid="SettingsPanel_HotkeyResetButton"
+                    Grid.Column="1"
+                    Height="32"
+                    AutomationProperties.AutomationId="HotkeyResetButton"
+                    AutomationProperties.Name="Reset shortcut to Ctrl + Alt + X"
+                    Click="OnHotkeyResetClick"
+                    Content="Reset"
+                    IsEnabled="{x:Bind local:SettingsPanel.ResetEnabled(ViewModel.HotkeyEnabled, ViewModel.IsDefaultHotkey), Mode=OneWay}"
+                    ToolTipService.ToolTip="Reset shortcut to Ctrl + Alt + X" />
+            </Grid>
+            <TextBlock
+                x:Name="HotkeyStatusText"
+                AutomationProperties.AutomationId="HotkeyStatusText"
+                AutomationProperties.LiveSetting="Polite"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.HotkeyStatusText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind local:SettingsPanel.CollapsedIf(ViewModel.HasHotkeyProblem), Mode=OneWay}" />
+            <TextBlock
+                x:Name="HotkeyErrorText"
+                AutomationProperties.AutomationId="HotkeyErrorText"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.HotkeyStatusText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.HasHotkeyProblem, Mode=OneWay, FallbackValue=Collapsed}" />
+        </StackPanel>
+
+        <!-- Raccourci presse-papiers (phase 7b, id 2 : Ctrl+Alt+C, désactivé par défaut) : SettingsViewModel et textes posés par le code -->
+        <local:ClipboardShortcutSection x:Name="ClipboardShortcutView" />
+
+        <!-- Zone de notification (phase 4) -->
+        <ToggleSwitch
+            x:Name="StayInTrayToggle"
+            x:Uid="SettingsPanel_StayInTray"
+            AutomationProperties.AutomationId="StayInTrayToggle"
+            AutomationProperties.Name="Keep xRate in the notification area"
+            Header="Keep xRate in the notification area"
+            IsOn="{x:Bind ViewModel.StayInTray, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+
+        <!-- Démarrage avec Windows (phase 11) : état système relu à chaque ouverture ; masqué sans tâche (démo, sans identité) -->
+        <StackPanel
+            x:Name="StartWithWindowsSection"
+            Spacing="4"
+            Visibility="{x:Bind ViewModel.IsStartupAvailable, Mode=OneWay, FallbackValue=Collapsed}">
+            <ToggleSwitch
+                x:Name="StartWithWindowsToggle"
+                AutomationProperties.AutomationId="StartWithWindowsToggle"
+                AutomationProperties.Name="{x:Bind ViewModel.StartWithWindowsLabel, Mode=OneWay}"
+                Header="{x:Bind ViewModel.StartWithWindowsLabel, Mode=OneWay}"
+                IsEnabled="{x:Bind ViewModel.IsStartupToggleEnabled, Mode=OneWay, FallbackValue=False}"
+                IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}"
+                OffContent=""
+                OnContent="" />
+            <TextBlock
+                x:Name="StartupStatusTextBlock"
+                AutomationProperties.AutomationId="StartupStatusText"
+                AutomationProperties.LiveSetting="Polite"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.StartupStatusText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.HasStartupStatus, Mode=OneWay, FallbackValue=Collapsed}" />
+            <HyperlinkButton
+                x:Name="StartupSettingsLink"
+                Padding="0"
+                AutomationProperties.AutomationId="StartupSettingsLink"
+                Content="{x:Bind ViewModel.OpenWindowsSettingsLabel, Mode=OneWay}"
+                NavigateUri="ms-settings:startupapps"
+                Visibility="{x:Bind ViewModel.ShowStartupSettingsLink, Mode=OneWay, FallbackValue=Collapsed}" />
+        </StackPanel>
+
+        <!-- Historique des conversions (phase 7b) -->
+        <ToggleSwitch
+            x:Name="KeepHistoryToggle"
+            x:Uid="SettingsPanel_KeepHistory"
+            AutomationProperties.AutomationId="KeepHistoryToggle"
+            AutomationProperties.Name="Keep conversion history"
+            Header="Keep conversion history"
+            IsOn="{x:Bind ViewModel.KeepConversionHistory, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+
+        <!-- Frais (phase 7b) : FeesViewModel posé par MainView (masquée sans ViewModel) -->
+        <local:FeesSection x:Name="FeesSectionView" Visibility="Collapsed" />
+
+        <!-- Alertes de taux (phase 6) : AlertsViewModel posé par MainView (masquée sans ViewModel) -->
+        <local:AlertsSection x:Name="AlertsSectionView" Visibility="Collapsed" />
+
+        <!-- Sauvegarde (phase 7b) : BackupViewModel posé par MainView (masquée sans ViewModel ; la section se masque en démo) -->
+        <local:BackupSection x:Name="BackupSectionView" Visibility="Collapsed" />
+    </StackPanel>
+    </ScrollViewer>
+</UserControl>

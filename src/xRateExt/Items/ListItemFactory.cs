@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using Microsoft.CommandPalette.Extensions;
+using Microsoft.CommandPalette.Extensions.Toolkit;
+using xRate.Core.Models;
+using xRate.Core.Text;
+using xRate.Presentation.Palette;
+using xRateExt.Commands;
+using xRateExt.Helpers;
+
+namespace xRateExt.Items;
+
+/// <summary>Maps a <see cref="PaletteRow"/> to a Command Palette <see cref="ListItem"/>.</summary>
+internal sealed class ListItemFactory
+{
+    private readonly PaletteCommandFactory _commands;
+    private readonly ISyncTexts _syncTexts;
+    private readonly ICommand? _refreshCommand;
+
+    /// <param name="commands">Converts the row actions to commands.</param>
+    /// <param name="syncTexts">Texts of the sync suffix and badges.</param>
+    /// <param name="refreshCommand">"Refresh rates" command appended to the menu of the rate rows (null: none).</param>
+    public ListItemFactory(PaletteCommandFactory commands, ISyncTexts syncTexts, ICommand? refreshCommand = null)
+    {
+        _commands = commands;
+        _syncTexts = syncTexts;
+        _refreshCommand = refreshCommand;
+    }
+
+    /// <summary>
+    /// Builds the item of <paramref name="row"/>. <paramref name="sync"/>: conversion whose sync state is shown
+    /// (suffix of the subtitle, Offline / Update failed badges) when <see cref="PaletteRow.WithSyncInfo"/> is set.
+    /// </summary>
+    public ListItem Create(PaletteRow row, ConversionResult? sync = null)
+    {
+        var (icon, title) = CurrencyIconProvider.Resolve(row.Icon?.Value, row.Title, GlyphFor(row));
+
+        string subtitle = row.Subtitle;
+        var tags = new List<ITag>();
+        foreach (string tag in row.Tags) tags.Add(new Tag(tag));
+
+        if (row.WithSyncInfo && sync is not null)
+        {
+            subtitle = SyncInfoPresenter.AppendSuffix(subtitle, SyncInfoPresenter.BuildSuffix(sync, _syncTexts), _syncTexts.Separator);
+            tags.AddRange(SyncInfoPresenter.BuildTags(sync, _syncTexts));
+        }
+
+        var more = new List<IContextItem>();
+        foreach (var action in row.More)
+        {
+            more.Add(new CommandContextItem(_commands.Create(action)));
+        }
+
+        if (_refreshCommand is not null && ShowsRefresh(row.Kind))
+        {
+            more.Add(new CommandContextItem(_refreshCommand));
+        }
+
+        return new ListItem(_commands.Create(row.Primary))
+        {
+            Title = title,
+            Subtitle = subtitle,
+            Icon = icon,
+            Tags = tags.ToArray(),
+            Section = row.Section ?? string.Empty,
+            MoreCommands = more.ToArray()
+        };
+    }
+
+    private static bool ShowsRefresh(PaletteRowKind kind) =>
+        kind is PaletteRowKind.Result or PaletteRowKind.Rate or PaletteRowKind.Term
+            or PaletteRowKind.Source or PaletteRowKind.Favorite;
+
+    /// <summary>
+    /// Fallback glyph of a row without a currency icon, as in v1: E8EF hint, E825 rate with a value and catalog
+    /// currency, E94E pending rate ("1 EUR = ... USD"), result and informative rows, E946 catalog header, E783 error.
+    /// Lot E: E9D2 history range, E81C recent conversion, EA8F alert, links by destination.
+    /// </summary>
+    private static string GlyphFor(PaletteRow row) => row.Kind switch
+    {
+        PaletteRowKind.Hint => "\uE8EF",
+        PaletteRowKind.Rate when row.Primary.Kind == PaletteActionKind.CopyText => "\uE825",
+        PaletteRowKind.Currency => "\uE825",
+        PaletteRowKind.Header => "\uE946",
+        PaletteRowKind.Error => "\uE783",
+        PaletteRowKind.History => "\uE9D2",
+        PaletteRowKind.Conversion => "\uE81C",
+        PaletteRowKind.Alert => "\uEA8F",
+        PaletteRowKind.Link => LinkGlyph(row.Primary.Kind),
+        _ => "\uE94E" // Info, pending, Rate without value, Result, Term, Source, Favorite
+    };
+
+    /// <summary>Glyph of a Lot E link row, by the page it opens.</summary>
+    private static string LinkGlyph(PaletteActionKind kind) => kind switch
+    {
+        PaletteActionKind.OpenClipboard => "\uE77F",
+        PaletteActionKind.OpenRecentConversions => "\uE81C",
+        PaletteActionKind.OpenAlerts => "\uEA8F",
+        PaletteActionKind.OpenFees => "\uE8C7",
+        PaletteActionKind.LaunchApp => "\uE710",
+        _ => "\uE94E",
+    };
+}

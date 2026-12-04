@@ -35,4 +35,13 @@ public static class PathHelper
 
     public static string GetSettingsPath() => Path.Combine(GetAppDataFolder(), "settings.json");
     public static string GetCachePath() => Path.Combine(GetAppDataFolder(), "rates_all.json");
+
+    // v2 (fichiers partagés app + extension, écrits via AtomicFile).
+    public static string GetPreferencesPath() => Path.Combine(GetAppDataFolder(), "preferences.json");
+    public static string GetCurrenciesPath() => Path.Combine(GetAppDataFolder(), "currencies.json");
+
+    /// <summary>Dossier des séries en cache (history/*.json). Non créé ici : au module History de le créer.</summary>
+    public static string GetHistoryDirectory() => Path.Combine(GetAppDataFolder(), "history");
+    public static string GetAlertsPath() => Path.Combine(GetAppDataFolder(), "alerts.json");
+    public static string GetWidgetsPath() => Path.Combine(GetAppDataFolder(), "widgets.json");
 }

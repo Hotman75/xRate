@@ -92,6 +92,45 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public async Task SaveSettingsAsync_ReturnsTrue_AndKeepsTheTwoFieldV1Format()
+    {
+        using var temp = new TempDirectory();
+        string path = temp.File("settings.json");
+
+        bool saved = await new SettingsService(path).SaveSettingsAsync(new UserSettings { DefaultFrom = "GBP", DefaultTo = "JPY" });
+
+        Assert.True(saved);
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        var names = document.RootElement.EnumerateObject().Select(p => p.Name).ToArray();
+        Assert.Equal(["DefaultFrom", "DefaultTo"], names);
+    }
+
+    [Fact]
+    public async Task SaveSettingsAsync_CreatesTheMissingParentFolder()
+    {
+        using var temp = new TempDirectory();
+        string path = Path.Combine(temp.Path, "missing", "settings.json");
+
+        bool saved = await new SettingsService(path).SaveSettingsAsync(new UserSettings { DefaultFrom = "CHF", DefaultTo = "CAD" });
+
+        Assert.True(saved);
+        Assert.Equal("CHF", new SettingsService(path).GetSettings(forceReload: true).DefaultFrom);
+    }
+
+    [Fact]
+    public async Task SaveSettingsAsync_ReturnsFalse_WhenTheFileCannotBeReplaced()
+    {
+        using var temp = new TempDirectory();
+        // A folder where the file should be: AtomicFile cannot replace it (no exception reaches the caller).
+        string path = temp.File("settings.json");
+        Directory.CreateDirectory(path);
+
+        bool saved = await new SettingsService(path).SaveSettingsAsync(new UserSettings { DefaultFrom = "CHF", DefaultTo = "CAD" });
+
+        Assert.False(saved);
+    }
+
+    [Fact]
     public void SourceGeneratedContext_SerializesIndentedWithExistingPropertyNames()
     {
         // Génération de source (compatible PublishTrimmed) : même format que l'ancien fichier.

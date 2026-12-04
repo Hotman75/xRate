@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Phase 11 (maquettes a-chart-zoom.html / a-chart-compare.html, a-chart.css) : commandes de la carte graphe.
+    - ChartCompareToggleStyle (.tbtn) : bascule 28×28, deux courbes croisées ; cochée = fond accent doux, couleur
+      accent, soulignement 2 px (bas 3, gauche / droite 9) ; contraste élevé = fond surbrillance, sans soulignement.
+    - ChartResetZoomButtonStyle (.resetbtn) : 28×28, loupe « moins » accent sur fond accent doux ; contraste élevé =
+      fond surbrillance, glyphe texte de surbrillance (ChartResetZoom*Brush de Tokens.xaml).
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="ChartCompareToggleStyle" TargetType="ToggleButton">
+        <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="-3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid
+                        x:Name="Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border
+                            x:Name="StateOverlay"
+                            Background="Transparent"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Canvas
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw">
+                            <Path
+                                x:Name="CurveA"
+                                Data="M2,13 C5,13 5.5,6 9,7.5 S13,9 16,4"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1.5" />
+                            <Path
+                                x:Name="CurveB"
+                                Data="M2,6 C5,6 6,11.5 9,11 S13,14 16,10"
+                                Opacity="0.6"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1.5" />
+                        </Canvas>
+                        <Border
+                            x:Name="Underline"
+                            Height="2"
+                            Margin="9,0,9,3"
+                            VerticalAlignment="Bottom"
+                            Background="{ThemeResource ChartToggleUnderlineBrush}"
+                            CornerRadius="1"
+                            Visibility="Collapsed" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.38" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource ChartToggleOnBackgroundBrush}" />
+                                        <Setter Target="CurveA.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="CurveB.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="Underline.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource ChartToggleOnBackgroundBrush}" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                        <Setter Target="CurveA.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="CurveB.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="Underline.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource ChartToggleOnBackgroundBrush}" />
+                                        <Setter Target="StateOverlay.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                        <Setter Target="CurveA.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="CurveB.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="Underline.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.38" />
+                                        <Setter Target="Root.Background" Value="{ThemeResource ChartToggleOnBackgroundBrush}" />
+                                        <Setter Target="CurveA.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="CurveB.Stroke" Value="{ThemeResource ChartToggleOnForegroundBrush}" />
+                                        <Setter Target="Underline.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style
+        x:Key="ChartResetZoomButtonStyle"
+        BasedOn="{StaticResource AppIconButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Background" Value="{ThemeResource ChartResetZoomBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource ChartResetZoomForegroundBrush}" />
+    </Style>
+</ResourceDictionary>

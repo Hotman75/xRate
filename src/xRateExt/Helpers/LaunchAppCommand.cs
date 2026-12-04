@@ -1,40 +1,31 @@
-﻿using System;
-using System.Diagnostics;
-using Microsoft.CommandPalette.Extensions;
+﻿using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
-using Windows.System;
+using xRate.Presentation.Palette;
+using xRateExt.Commands;
+using xRateExt.Text;
 
 namespace xRateExt.Helpers;
 
-internal sealed class LaunchAppCommand : InvokableCommand
+/// <summary>"Desktop App": opens xRate, or announces it is missing and opens its Store page (phase 11, V7).</summary>
+internal sealed partial class LaunchAppCommand : InvokableCommand
 {
+    private readonly IPaletteTexts _texts;
+
     public LaunchAppCommand()
+        : this(null)
     {
-        this.Name = "Desktop App";
-        this.Icon = new IconInfo("\uE8A7");
     }
 
-    public override ICommandResult Invoke()
+    /// <param name="texts">Texts of the toasts; null: the extension resources.</param>
+    public LaunchAppCommand(IPaletteTexts? texts)
     {
-        var xrateUri = new Uri("xrate://");
-
-        var supportStatus = Launcher
-            .QueryUriSupportAsync(xrateUri, LaunchQuerySupportType.Uri)
-            .GetAwaiter()
-            .GetResult();
-
-        try
-        {
-            if (supportStatus == LaunchQuerySupportStatus.Available)
-                Launcher.LaunchUriAsync(xrateUri);
-            else
-                Launcher.LaunchUriAsync(new Uri("ms-windows-store://pdp/?ProductId=9NM38WVXBCRQ"));
-        }
-        catch
-        {
-            Process.Start(new ProcessStartInfo("https://apps.microsoft.com/detail/9NM38WVXBCRQ") { UseShellExecute = true });
-        }
-
-        return CommandResult.Dismiss();
+        _texts = texts ?? ResourcePaletteTexts.Instance;
+        this.Id = ExtensionIdentity.LaunchAppCommandId;
+        this.Name = Loc.Get("DesktopApp", "Desktop App");
+        this.Icon = new IconInfo("");
+        AppPresence.Prime(); // known before the invoke: no wait on the COM thread
     }
+
+    public override ICommandResult Invoke() =>
+        SafeInvoke.Run(() => AppLauncher.Open(AppLauncher.AppUri, _texts), _texts, "Launch app");
 }

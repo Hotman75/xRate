@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Demande de note (T15) : InfoBar non bloquante, montée une seule fois. Bouton d'action « Rate now » ;
+    la fermeture (croix) équivaut à « Later ». Textes : RatingPromptViewModel.Texts (IAppTexts).
+    Lié à RatingPromptViewModel par x:Bind compilé.
+-->
+<UserControl
+    x:Class="xRate.App.Views.RatingPrompt"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <InfoBar
+        x:Name="RatingInfoBar"
+        AutomationProperties.AutomationId="RatingPrompt"
+        AutomationProperties.Name="{x:Bind ViewModel.Texts.RatingTitle}"
+        Closed="OnClosed"
+        IsClosable="True"
+        IsOpen="{x:Bind ViewModel.IsOpen, Mode=OneWay}"
+        Message="{x:Bind ViewModel.Texts.RatingMessage}"
+        Severity="Informational"
+        Title="{x:Bind ViewModel.Texts.RatingTitle}">
+        <InfoBar.ActionButton>
+            <Button
+                x:Name="RatingRateNowButton"
+                AutomationProperties.AutomationId="RatingRateNowButton"
+                AutomationProperties.Name="{x:Bind ViewModel.Texts.RatingRateNow}"
+                Command="{x:Bind ViewModel.RateNowCommand, Mode=OneWay}"
+                Content="{x:Bind ViewModel.Texts.RatingRateNow}" />
+        </InfoBar.ActionButton>
+    </InfoBar>
+</UserControl>
