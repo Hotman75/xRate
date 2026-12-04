@@ -2,9 +2,12 @@
 
 Currency converter for Windows. Free, no ads, open source (MIT). Available as a standalone desktop app and as an extension for the PowerToys Command Palette.
 
-<img width="404" height="531" alt="desktop" src="https://github.com/user-attachments/assets/b28db84d-52e6-40cf-b088-329704e412b1" />
-<br><br>
-<img width="784" height="473" alt="cmdpal" src="https://github.com/user-attachments/assets/af713db9-0417-4c00-8dd6-3bd441f5a339" />
+<p>
+  <img width="320" alt="xRate desktop app" src="docs/images/app-main.png" />
+  &nbsp;
+  <img width="320" alt="xRate desktop app, dark theme with the history chart" src="docs/images/app-chart-dark.png" />
+</p>
+<img width="640" alt="xRate in the Command Palette" src="docs/images/cmdpal-convert.png" />
 
 ## 🖥 Desktop Application
 
@@ -26,7 +29,13 @@ Currency converter for Windows. Free, no ads, open source (MIT). Available as a 
 * **7 languages**: English, French, German, Spanish, Portuguese (Brazil), Japanese, Simplified Chinese. Numbers follow the language format.
 * **Themes**: light, dark or system, with an optional Windows accent color.
 
-<img width="404" height="531" alt="desktop2" src="https://github.com/user-attachments/assets/5d87caf3-45d2-43fa-8883-3a7951a4d7c6" />
+<p>
+  <img width="320" alt="Compare mode: up to 4 currencies as a percentage change" src="docs/images/app-compare.png" />
+  &nbsp;
+  <img width="300" alt="Compact mode" src="docs/images/app-compact.png" />
+  &nbsp;
+  <img width="300" alt="Windows 11 widget" src="docs/images/widget.png" />
+</p>
 
 
 ## ⚡ Command Palette
@@ -36,10 +45,18 @@ xRate integrates into the PowerToys Command Palette for near-instant access.
 * **Flexible syntax & math**: queries like (100+20)*1.1 USD to EUR, 100$, 100 EUR GBP, or just 100 to use your default currencies. Natural language is complete in English and French; other languages support connectors, codes and symbols.
 * **Smart recognition**: currency symbols ($, €, £, ¥, ...), ISO codes, mixed currencies, cryptocurrencies.
 * **Past dates and fees** in the query.
-* **xRate favorites** page shared with the app.
-* **Supported currencies**: browse the full catalog.
-* **Direct result** without opening a page.
-<img width="784" height="473" alt="cmdpal2" src="https://github.com/user-attachments/assets/28f156c2-92d9-4189-9769-0273f07cec5f" />
+* **xRate favorites** page shared with the app, with the 7-day change of each currency; add, remove and reorder favorites from the palette.
+* **Actions** on every result: copy the result, the value with its code or the raw value, swap the pair, open it in the app.
+* **History**: rate history of a pair (copy as CSV), plus your recent conversions and rate alerts from the app (read-only).
+* **Supported currencies**: browse the full catalog of currencies, metals and crypto.
+* **Direct result** without opening a page: conversions also show up in the main palette results.
+* **Settings** in the palette: default pair, fee, language.
+
+<p>
+  <img width="640" alt="xRate favorites in the Command Palette" src="docs/images/cmdpal-favorites.png" />
+  <br>
+  <img width="640" alt="Mixed-currency total" src="docs/images/cmdpal-mixed.png" />
+</p>
 
 
 ## 🔄 Shared Settings
@@ -48,7 +65,7 @@ The app and the extension share the same configuration (favorites, default pair)
 * A change made in the desktop app is applied to the Command Palette.
 * Conversely, updating your favorites or defaults in the Command Palette updates the app.
 
-<img width="784" height="473" alt="cmdpal_settings" src="https://github.com/user-attachments/assets/4b3aa56a-9666-4622-a255-24e80c565d28" />
+<img width="640" alt="Actions on a favorite in the Command Palette" src="docs/images/cmdpal-actions.png" />
 
 
 ## 📊 Data Source
@@ -57,10 +74,17 @@ Daily exchange rates come from the [Frankfurter API](https://frankfurter.dev/) (
 
 ## 📥 Installation
 
-1. **Download xRate Desktop App**: available on the Microsoft Store for automatic updates.  
-   [**xRate - Quic Currency Converter**](https://apps.microsoft.com/detail/9nm38wvxbcrq)
-2. **PowerToys**: to use the Command Palette extension, Microsoft PowerToys must be installed on your system.  
-   [Download PowerToys here](https://learn.microsoft.com/windows/powertoys/install)
+1. **Desktop app**: on the Microsoft Store, with automatic updates.  
+   [**xRate: Currency Converter**](https://apps.microsoft.com/detail/9nm38wvxbcrq), or from a terminal:
+   ```powershell
+   winget install 9NM38WVXBCRQ -s msstore
+   ```
+2. **Command Palette extension**: requires [Microsoft PowerToys](https://learn.microsoft.com/windows/powertoys/install) (Command Palette).  
+   [**xRate for Command Palette**](https://apps.microsoft.com/detail/9pfkdjxlfwsh), or:
+   ```powershell
+   winget install 9PFKDJXLFWSH -s msstore
+   ```
+   The extension works on its own; with the desktop app installed, both share their favorites and settings.
 
 Requires Windows 10 (version 2004) or Windows 11, x64 or ARM64. The widget requires Windows 11.
 
