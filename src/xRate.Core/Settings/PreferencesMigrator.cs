@@ -12,8 +12,8 @@ public static class PreferencesMigrator
 {
     /// <summary>
     /// First v2 launch: SourceCurrency = v1 DefaultFrom, Favorites = [v1 DefaultTo] + regional
-    /// suggestions (deduplicated, without the source). Without v1 settings, the regional
-    /// source and suggestions are used.
+    /// suggestions (deduplicated, without the source). Without v1 settings (fresh install), the regional
+    /// source and the first <see cref="RegionDefaults.FreshInstallFavoriteCount"/> suggestions are used.
     /// </summary>
     public static AppPreferences FromLegacy(UserSettings? v1, RegionInfo region)
     {
@@ -33,7 +33,11 @@ public static class PreferencesMigrator
 
         var favorites = new FavoritesManager(prefs);
         if (v1 != null) favorites.Add(v1.DefaultTo);
-        foreach (var code in suggestion.Favorites) favorites.Add(code);
+        foreach (var code in suggestion.Favorites)
+        {
+            if (v1 == null && prefs.Favorites.Count >= RegionDefaults.FreshInstallFavoriteCount) break;
+            favorites.Add(code);
+        }
 
         return prefs;
     }

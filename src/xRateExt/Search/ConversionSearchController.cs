@@ -37,6 +37,9 @@ internal sealed partial class ConversionSearchController : IDisposable
     private volatile PaletteContext? _lastContext;
     private int _started;
 
+    // Depth of this controller's Search calls on the current thread (reentrant FavoritesChanged, see OnFavoritesChanged).
+    private readonly ThreadLocal<int> _searchDepth = new();
+
     /// <param name="setItems">Stores the items of the page (called under the session lock, must not call back).</param>
     /// <param name="raiseItemsChanged">Notifies the host (called outside the lock).</param>
     /// <param name="setLoading">Sets the page <c>IsLoading</c>.</param>
@@ -69,7 +72,7 @@ internal sealed partial class ConversionSearchController : IDisposable
 
         // The page and the services share the process lifetime: these subscriptions cannot outlive the page.
         _host.Rates.SyncStateChanged += OnExternalChange;
-        _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
+        _host.FavoritesChanged += OnFavoritesChanged; // favorites, source, selection only (not every app write)
         _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app
         Search(string.Empty);
     }
@@ -77,9 +80,13 @@ internal sealed partial class ConversionSearchController : IDisposable
     /// <summary>New search text (v1 <c>UpdateSearchText</c>).</summary>
     public void Search(string? text)
     {
+        // Reading the preferences below may raise FavoritesChanged on this thread (OnFavoritesChanged): this search
+        // publishes its own rows, the handler then only refreshes the context.
+        _searchDepth.Value++;
         try
         {
-            PaletteContext context = _host.CreateContext(); // settings.json re-read at each query (v1 N13)
+            // Default pair re-resolved at each query (preferences.json, then settings.json v1, then the region).
+            PaletteContext context = _host.CreateContext();
             _lastContext = context;
             PaletteSearchTicket ticket = _session.Begin(text);
             PaletteIntent intent = PaletteInterpreter.Interpret(text, context, _host.Today);
@@ -117,11 +124,15 @@ internal sealed partial class ConversionSearchController : IDisposable
             _loading.SetFetching(false); // no fetch left running: hide the progress indicator
             System.Diagnostics.Debug.WriteLine($"Search failed: {ex.Message}");
         }
+        finally
+        {
+            _searchDepth.Value--;
+        }
     }
 
     /// <summary>
-    /// Redraws the current view from the latest known data, without network nor settings re-read
-    /// (sync state change, favorites change, manual refresh, favorite edit).
+    /// Redraws the current view from the latest known data and the last context, without network (sync state change,
+    /// manual refresh, favorite edit; a favorites change refreshes the context first, <see cref="OnFavoritesChanged"/>).
     /// </summary>
     public void Redraw()
     {
@@ -157,13 +168,50 @@ internal sealed partial class ConversionSearchController : IDisposable
         if (Volatile.Read(ref _started) == 1)
         {
             _host.Rates.SyncStateChanged -= OnExternalChange;
-            _host.FavoritesChanged -= OnExternalChange;
+            _host.FavoritesChanged -= OnFavoritesChanged;
             _host.AdjustmentChanged -= OnExternalChange;
         }
         _session.Dispose();
     }
 
     private void OnExternalChange(object? sender, EventArgs e) => Redraw();
+
+    /// <summary>
+    /// Favorites or source changed in preferences.json: the default pair is resolved again (source → first favorite). On
+    /// the home view a new pair is shown at once and its rate fetched when not cached; otherwise a plain redraw.
+    /// </summary>
+    private void OnFavoritesChanged(object? sender, EventArgs e)
+    {
+        try
+        {
+            PaletteContext context = _host.CreateContext();
+            PaletteContext? previous = _lastContext;
+            _lastContext = context;
+
+            // Raised from inside Search (its own preferences read): the search publishes and fetches for itself.
+            if (_searchDepth.Value > 0) return;
+
+            bool pairChanged = previous is null
+                || previous.DefaultSource != context.DefaultSource
+                || previous.DefaultTarget != context.DefaultTarget;
+            if (pairChanged
+                && _emptyView is null
+                && PaletteInterpreter.Interpret(_session.CurrentText, context, _host.Today).Kind == PaletteIntentKind.Empty)
+            {
+                ShowHome(_session.Current(), context, allowFetch: true);
+                _loading.Update();
+                return;
+            }
+        }
+#pragma warning disable CA1031 // Raised on a thread-pool thread: logged, then the plain redraw.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Default pair refresh failed: {ex.Message}");
+        }
+
+        Redraw();
+    }
 
     private async Task FetchAsync(PaletteSearchTicket ticket, PaletteIntent intent, PaletteContext context)
     {

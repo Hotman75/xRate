@@ -486,7 +486,7 @@ public sealed partial class WindowCoordinator : IShellWindows
         var onboarding = ShellViewModelsFactory.CreateOnboarding(_host);
         try
         {
-            await WelcomeDialog.ShowAsync(xamlRoot, onboarding);
+            await WelcomeDialog.ShowAsync(xamlRoot, onboarding, _main);
         }
         catch (Exception ex)
         {

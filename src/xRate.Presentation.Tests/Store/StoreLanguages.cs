@@ -19,7 +19,7 @@ internal static class StoreLanguages
     private static readonly IReadOnlyList<string> AppListings = Planned;
     private static readonly IReadOnlyList<string> ExtListings = Planned;
     private static readonly IReadOnlyList<string> AppScreenshots = Planned; // 7 series in screenshots/app/<tag>/
-    private static readonly IReadOnlyList<string> ExtScreenshots = []; // extension screenshots: done by hand
+    private static readonly IReadOnlyList<string> ExtScreenshots = ["en-US", "fr-FR"]; // captured by hand (Windows in that language)
 
     /// <summary>Delivered listings of a product (+ <see cref="ListingsExtraVariable"/>).</summary>
     public static IReadOnlyList<string> Listings(StoreProduct product) =>

@@ -5,6 +5,8 @@
     The picker (CurrencyPickerView) replaces the content in place while OnboardingViewModel.IsPickerOpen.
     Texts come from OnboardingViewModel.Texts (IAppTexts, localized on the application side); labels
     specific to the view (Source, Favorites, Add, Change, Remove) go through x:Uid. Bound by compiled x:Bind.
+    RootGrid MaxHeight (600) is the design maximum (WelcomeView.DesignMaxHeight); WelcomeDialogSizer lowers it when the
+    window cannot be grown enough, so the body scrolls while the header and the buttons stay visible.
 -->
 <UserControl
     x:Class="xRate.App.Views.WelcomeView"
@@ -18,182 +20,206 @@
         x:Name="RootGrid"
         MinWidth="280"
         MaxWidth="320"
-        MaxHeight="520">
+        MaxHeight="600">
 
-        <!-- Main welcome screen. -->
-        <ScrollViewer
+        <!--
+            Main welcome screen: header and buttons always visible, the body (source, favorites, option) scrolls when
+            the dialog is shorter than its content (small window or work area).
+        -->
+        <Grid
             x:Name="MainPanel"
-            HorizontalScrollMode="Disabled"
-            VerticalScrollBarVisibility="Auto"
+            RowSpacing="14"
             Visibility="{x:Bind local:WelcomeView.MainPanelVisibility(ViewModel.IsPickerOpen), Mode=OneWay}">
-            <StackPanel Spacing="14">
-                <StackPanel Spacing="6">
-                    <!-- Brand line (decorative, outside the UIA tree). -->
-                    <StackPanel
-                        AutomationProperties.AccessibilityView="Raw"
-                        Orientation="Horizontal"
-                        Spacing="8">
-                        <Image
-                            Width="20"
-                            Height="20"
-                            AutomationProperties.AccessibilityView="Raw"
-                            Source="ms-appx:///Assets/Square44x44Logo.targetsize-32.png" />
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            AutomationProperties.AccessibilityView="Raw"
-                            Style="{StaticResource BrandWordmarkStyle}"
-                            Text="xRate" />
-                    </StackPanel>
-                    <TextBlock
-                        x:Name="WelcomeTitleText"
-                        AutomationProperties.AutomationId="WelcomeTitle"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource AppTextPrimaryBrush}"
-                        Text="{x:Bind ViewModel.Texts.WelcomeTitle}"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        AutomationProperties.AutomationId="WelcomeMessage"
-                        Foreground="{ThemeResource AppTextSecondaryBrush}"
-                        Text="{x:Bind ViewModel.Texts.WelcomeMessage}"
-                        TextWrapping="Wrap" />
-                </StackPanel>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-                <!-- Source -->
-                <StackPanel Spacing="6">
-                    <TextBlock
-                        x:Uid="WelcomeView_SourceHeader"
-                        Style="{StaticResource StatusTextStyle}"
-                        Text="Source currency" />
-                    <Border Padding="12,8,8,8" Style="{StaticResource CardBorderStyle}">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <controls:RoundFlag
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Code="{x:Bind ViewModel.Source.Code.Value, Mode=OneWay}"
-                                Diameter="32" />
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource RowCodeTextStyle}" Text="{x:Bind ViewModel.Source.Code.Value, Mode=OneWay}" />
-                                <TextBlock
-                                    MaxLines="1"
-                                    Style="{StaticResource RowNameTextStyle}"
-                                    Text="{x:Bind ViewModel.Source.Name, Mode=OneWay}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                            <Button
-                                x:Name="WelcomeSourceButton"
-                                x:Uid="WelcomeView_ChangeSourceButton"
-                                Grid.Column="2"
-                                VerticalAlignment="Center"
-                                AutomationProperties.AutomationId="WelcomeSourceButton"
-                                AutomationProperties.Name="Change source currency"
-                                Command="{x:Bind ViewModel.OpenSourcePickerCommand, Mode=OneWay}"
-                                Content="Change" />
-                        </Grid>
-                    </Border>
-                </StackPanel>
-
-                <!-- Favorites -->
-                <StackPanel Spacing="6">
-                    <Grid>
-                        <TextBlock
-                            x:Uid="WelcomeView_FavoritesHeader"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource StatusTextStyle}"
-                            Text="Favorites" />
-                        <Button
-                            x:Name="WelcomeAddFavoriteButton"
-                            x:Uid="WelcomeView_AddFavoriteButton"
-                            HorizontalAlignment="Right"
-                            AutomationProperties.AutomationId="WelcomeAddFavoriteButton"
-                            AutomationProperties.Name="Add a favorite currency"
-                            Command="{x:Bind ViewModel.OpenAddFavoritePickerCommand, Mode=OneWay}"
-                            Content="Add"
-                            IsEnabled="{x:Bind ViewModel.CanAddFavorite, Mode=OneWay}" />
-                    </Grid>
-                    <Border Padding="4" Style="{StaticResource ListCardBorderStyle}">
-                        <ItemsControl
-                            x:Name="WelcomeFavoritesList"
-                            x:Uid="WelcomeView_FavoritesList"
-                            AutomationProperties.AutomationId="WelcomeFavoritesList"
-                            AutomationProperties.Name="Favorites"
-                            ItemsSource="{x:Bind ViewModel.Favorites, Mode=OneWay}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="currencies:CurrencyInfo">
-                                    <Grid
-                                        MinHeight="44"
-                                        Padding="8,0,0,0"
-                                        AutomationProperties.Name="{x:Bind local:WelcomeView.ItemName(Code.Value, Name)}"
-                                        ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <controls:RoundFlag
-                                            Grid.Column="0"
-                                            VerticalAlignment="Center"
-                                            Code="{x:Bind Code.Value}"
-                                            Diameter="24" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Style="{StaticResource RowCodeTextStyle}" Text="{x:Bind Code.Value}" />
-                                            <TextBlock
-                                                MaxLines="1"
-                                                Style="{StaticResource RowNameTextStyle}"
-                                                Text="{x:Bind Name}"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <Button
-                                            x:Uid="WelcomeView_RemoveFavoriteButton"
-                                            Grid.Column="2"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AutomationId="WelcomeRemoveFavoriteButton"
-                                            AutomationProperties.Name="Remove favorite"
-                                            Click="OnRemoveFavoriteClick"
-                                            Content="&#xE711;"
-                                            FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                            Style="{StaticResource AppSubtleIconButtonStyle}"
-                                            Tag="{x:Bind}"
-                                            ToolTipService.ToolTip="Remove" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
-                </StackPanel>
-
-                <CheckBox
-                    x:Name="WelcomeStayInTrayCheckBox"
-                    AutomationProperties.AutomationId="WelcomeStayInTrayCheckBox"
-                    AutomationProperties.Name="{x:Bind ViewModel.Texts.WelcomeStayInTray}"
-                    Content="{x:Bind ViewModel.Texts.WelcomeStayInTray}"
-                    IsChecked="{x:Bind ViewModel.StayInTray, Mode=TwoWay}" />
-
+            <StackPanel
+                x:Name="HeaderPanel"
+                Grid.Row="0"
+                SizeChanged="OnSectionSizeChanged"
+                Spacing="6">
+                <!-- Brand line (decorative, outside the UIA tree). -->
                 <StackPanel
-                    HorizontalAlignment="Right"
+                    AutomationProperties.AccessibilityView="Raw"
                     Orientation="Horizontal"
                     Spacing="8">
-                    <Button
-                        x:Name="WelcomeSkipButton"
-                        AutomationProperties.AutomationId="WelcomeSkipButton"
-                        AutomationProperties.Name="{x:Bind ViewModel.Texts.WelcomeSkip}"
-                        Command="{x:Bind ViewModel.SkipCommand, Mode=OneWay}"
-                        Content="{x:Bind ViewModel.Texts.WelcomeSkip}" />
-                    <Button
-                        x:Name="WelcomeGetStartedButton"
-                        AutomationProperties.AutomationId="WelcomeGetStartedButton"
-                        AutomationProperties.Name="{x:Bind ViewModel.Texts.WelcomeGetStarted}"
-                        Command="{x:Bind ViewModel.CompleteCommand, Mode=OneWay}"
-                        Content="{x:Bind ViewModel.Texts.WelcomeGetStarted}"
-                        Style="{StaticResource AccentButtonStyle}" />
+                    <Image
+                        Width="20"
+                        Height="20"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Source="ms-appx:///Assets/Square44x44Logo.targetsize-32.png" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Style="{StaticResource BrandWordmarkStyle}"
+                        Text="xRate" />
                 </StackPanel>
+                <TextBlock
+                    x:Name="WelcomeTitleText"
+                    AutomationProperties.AutomationId="WelcomeTitle"
+                    FontSize="20"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource AppTextPrimaryBrush}"
+                    Text="{x:Bind ViewModel.Texts.WelcomeTitle}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    AutomationProperties.AutomationId="WelcomeMessage"
+                    Foreground="{ThemeResource AppTextSecondaryBrush}"
+                    Text="{x:Bind ViewModel.Texts.WelcomeMessage}"
+                    TextWrapping="Wrap" />
             </StackPanel>
-        </ScrollViewer>
+
+            <ScrollViewer
+                x:Name="BodyScrollViewer"
+                Grid.Row="1"
+                HorizontalScrollMode="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <StackPanel
+                    x:Name="BodyPanel"
+                    SizeChanged="OnSectionSizeChanged"
+                    Spacing="14">
+                    <!-- Source -->
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            x:Uid="WelcomeView_SourceHeader"
+                            Style="{StaticResource StatusTextStyle}"
+                            Text="Source currency" />
+                        <Border Padding="12,8,8,8" Style="{StaticResource CardBorderStyle}">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <controls:RoundFlag
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    Code="{x:Bind ViewModel.Source.Code.Value, Mode=OneWay}"
+                                    Diameter="32" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource RowCodeTextStyle}" Text="{x:Bind ViewModel.Source.Code.Value, Mode=OneWay}" />
+                                    <TextBlock
+                                        MaxLines="1"
+                                        Style="{StaticResource RowNameTextStyle}"
+                                        Text="{x:Bind ViewModel.Source.Name, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Button
+                                    x:Name="WelcomeSourceButton"
+                                    x:Uid="WelcomeView_ChangeSourceButton"
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="WelcomeSourceButton"
+                                    AutomationProperties.Name="Change source currency"
+                                    Command="{x:Bind ViewModel.OpenSourcePickerCommand, Mode=OneWay}"
+                                    Content="Change" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Favorites -->
+                    <StackPanel Spacing="6">
+                        <Grid>
+                            <TextBlock
+                                x:Uid="WelcomeView_FavoritesHeader"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource StatusTextStyle}"
+                                Text="Favorites" />
+                            <Button
+                                x:Name="WelcomeAddFavoriteButton"
+                                x:Uid="WelcomeView_AddFavoriteButton"
+                                HorizontalAlignment="Right"
+                                AutomationProperties.AutomationId="WelcomeAddFavoriteButton"
+                                AutomationProperties.Name="Add a favorite currency"
+                                Command="{x:Bind ViewModel.OpenAddFavoritePickerCommand, Mode=OneWay}"
+                                Content="Add"
+                                IsEnabled="{x:Bind ViewModel.CanAddFavorite, Mode=OneWay}" />
+                        </Grid>
+                        <Border Padding="4" Style="{StaticResource ListCardBorderStyle}">
+                            <ItemsControl
+                                x:Name="WelcomeFavoritesList"
+                                x:Uid="WelcomeView_FavoritesList"
+                                AutomationProperties.AutomationId="WelcomeFavoritesList"
+                                AutomationProperties.Name="Favorites"
+                                ItemsSource="{x:Bind ViewModel.Favorites, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="currencies:CurrencyInfo">
+                                        <Grid
+                                            MinHeight="44"
+                                            Padding="8,0,0,0"
+                                            AutomationProperties.Name="{x:Bind local:WelcomeView.ItemName(Code.Value, Name)}"
+                                            ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:RoundFlag
+                                                Grid.Column="0"
+                                                VerticalAlignment="Center"
+                                                Code="{x:Bind Code.Value}"
+                                                Diameter="24" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource RowCodeTextStyle}" Text="{x:Bind Code.Value}" />
+                                                <TextBlock
+                                                    MaxLines="1"
+                                                    Style="{StaticResource RowNameTextStyle}"
+                                                    Text="{x:Bind Name}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Button
+                                                x:Uid="WelcomeView_RemoveFavoriteButton"
+                                                Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.AutomationId="WelcomeRemoveFavoriteButton"
+                                                AutomationProperties.Name="Remove favorite"
+                                                Click="OnRemoveFavoriteClick"
+                                                Content="&#xE711;"
+                                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                                Style="{StaticResource AppSubtleIconButtonStyle}"
+                                                Tag="{x:Bind}"
+                                                ToolTipService.ToolTip="Remove" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </StackPanel>
+
+                    <CheckBox
+                        x:Name="WelcomeStayInTrayCheckBox"
+                        AutomationProperties.AutomationId="WelcomeStayInTrayCheckBox"
+                        AutomationProperties.Name="{x:Bind ViewModel.Texts.WelcomeStayInTray}"
+                        Content="{x:Bind ViewModel.Texts.WelcomeStayInTray}"
+                        IsChecked="{x:Bind ViewModel.StayInTray, Mode=TwoWay}" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel
+                x:Name="FooterPanel"
+                Grid.Row="2"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                SizeChanged="OnSectionSizeChanged"
+                Spacing="8">
+                <Button
+                    x:Name="WelcomeSkipButton"
+                    AutomationProperties.AutomationId="WelcomeSkipButton"
+                    AutomationProperties.Name="{x:Bind ViewModel.Texts.WelcomeSkip}"
+                    Command="{x:Bind ViewModel.SkipCommand, Mode=OneWay}"
+                    Content="{x:Bind ViewModel.Texts.WelcomeSkip}" />
+                <Button
+                    x:Name="WelcomeGetStartedButton"
+                    AutomationProperties.AutomationId="WelcomeGetStartedButton"
+                    AutomationProperties.Name="{x:Bind ViewModel.Texts.WelcomeGetStarted}"
+                    Command="{x:Bind ViewModel.CompleteCommand, Mode=OneWay}"
+                    Content="{x:Bind ViewModel.Texts.WelcomeGetStarted}"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+        </Grid>
 
         <!-- Picker, in place. -->
         <Grid

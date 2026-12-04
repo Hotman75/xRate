@@ -20,6 +20,13 @@ public interface IPreferencesService
     AppPreferences ReadLatest() => Current;
 
     /// <summary>
+    /// <see cref="ReadLatest"/> when the preferences are the user's saved ones; null when the shared file is missing or
+    /// invalid and <see cref="Current"/> only holds initial preferences built in memory. Default: <see cref="ReadLatest"/>
+    /// (services without a shared file, demo: their preferences are authoritative).
+    /// </summary>
+    AppPreferences? ReadLatestStored() => ReadLatest();
+
+    /// <summary>
     /// Cross-process lock of the shared file, to hold around a read-modify-write cycle
     /// (<see cref="ReadLatest"/>, then <see cref="SaveAsync"/>) so that the other process (Command Palette extension)
     /// never edits the file in between. Null when the service has no shared file (default) or the lock could not be

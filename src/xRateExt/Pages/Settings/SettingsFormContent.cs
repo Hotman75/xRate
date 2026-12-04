@@ -4,6 +4,7 @@ using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Core.Currencies;
 using xRate.Core.Services;
+using xRate.Core.Settings;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Settings;
 using xRateExt.Commands;
@@ -12,7 +13,8 @@ using xRateExt.Hosting;
 namespace xRateExt.Pages.Settings;
 
 /// <summary>
-/// Settings form (default pair of settings.json v1, format unchanged). Choices from the localized
+/// Settings form (default pair of the palette: shown as resolved by <see cref="PaletteHost.ResolveDefaultPair"/>, saved
+/// by <see cref="DefaultPairWriter"/> to preferences.json and settings.json v1, format unchanged). Choices from the localized
 /// catalog (<see cref="SettingsChoices"/>), submission validated (<see cref="SettingsSubmission"/>). The save runs in the
 /// background (<see cref="SafeInvoke.RunInBackground"/>, the COM thread is never blocked) and its outcome is announced by
 /// a toast (<see cref="StatusToast"/>); the form stays open (no navigation is possible from the background).
@@ -20,6 +22,7 @@ namespace xRateExt.Pages.Settings;
 internal sealed partial class SettingsFormContent : FormContent
 {
     private readonly PaletteHost _host;
+    private readonly DefaultPairWriter _writer;
 
     // Choices offered by the last card, used to validate the submission (a code outside them is refused).
     private volatile IReadOnlyList<SettingsChoice> _choices = [];
@@ -28,21 +31,26 @@ internal sealed partial class SettingsFormContent : FormContent
     {
         // No Reload here: it builds the Core services; the page reloads the card each time it opens (GetContent).
         _host = host;
+        _writer = new DefaultPairWriter(host);
     }
 
-    /// <summary>Rebuilds the card from the current settings.json and catalog. Never throws (v1 list as a last resort).</summary>
+    /// <summary>
+    /// Rebuilds the card from the default pair the palette uses (<see cref="PaletteHost.ResolveDefaultPair"/>: source and
+    /// first favorite of preferences.json, otherwise settings.json, otherwise the region) and the catalog. Never throws
+    /// (v1 list as a last resort).
+    /// </summary>
     public void Reload()
     {
         IPaletteTexts texts = _host.Texts;
         try
         {
-            UserSettings settings = _host.ReadSettings();
-            CurrencyCode from = ParseOrEmpty(settings.DefaultFrom);
-            CurrencyCode to = ParseOrEmpty(settings.DefaultTo);
+            ResolvedDefaultPair pair = _host.ResolveDefaultPair();
+            CurrencyCode from = pair.Source;
+            CurrencyCode to = pair.Target;
             IReadOnlyList<SettingsChoice> choices = SettingsChoices.Build(_host.Catalog, from, to);
 
             _choices = choices;
-            TemplateJson = SettingsCardBuilder.Build(texts, choices, settings.DefaultFrom, settings.DefaultTo);
+            TemplateJson = SettingsCardBuilder.Build(texts, choices, from.Value, to.Value);
         }
 #pragma warning disable CA1031 // Unreadable catalog or settings: built-in v1 list with the v1 defaults.
         catch (Exception ex)
@@ -72,7 +80,7 @@ internal sealed partial class SettingsFormContent : FormContent
         CurrencyCode from = submission.DefaultFrom;
         CurrencyCode to = submission.DefaultTo;
         return SafeInvoke.RunInBackground(
-            async () => await _host.SaveDefaultPairAsync(from, to).ConfigureAwait(false) ? texts.SettingsSaved : texts.SettingsSaveFailed,
+            async () => await _writer.SaveAsync(from, to).ConfigureAwait(false),
             texts,
             "Save settings");
     }

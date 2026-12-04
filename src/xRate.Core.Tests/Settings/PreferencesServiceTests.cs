@@ -47,7 +47,7 @@ public class PreferencesServiceTests
         var current = Create(temp, region: "JP").Current;
 
         Assert.Equal("JPY", current.SourceCurrency);
-        Assert.Equal(["USD", "EUR", "CNY"], current.Favorites);
+        Assert.Equal(["USD", "EUR"], current.Favorites);
         Assert.False(File.Exists(temp.File("settings.json")));
     }
 
@@ -151,7 +151,7 @@ public class PreferencesServiceTests
         var current = service.Current;
 
         Assert.Equal("USD", current.SourceCurrency);
-        Assert.Equal(["EUR", "GBP", "CAD"], current.Favorites);
+        Assert.Equal(["EUR", "GBP"], current.Favorites);
         Assert.Equal(garbage, File.ReadAllText(service.BackupPath));
     }
 
@@ -168,7 +168,7 @@ public class PreferencesServiceTests
         var current = Create(temp).Current;
 
         Assert.Equal("EUR", current.SourceCurrency);
-        Assert.Equal(["USD", "GBP", "CHF"], current.Favorites);
+        Assert.Equal(["USD", "GBP"], current.Favorites);
         Assert.True(File.Exists(temp.File("preferences.json.bak")));
     }
 

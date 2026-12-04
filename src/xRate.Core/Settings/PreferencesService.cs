@@ -46,6 +46,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
     private readonly SemaphoreSlim _saveLock = new(1, 1);
 
     private AppPreferences? _current;
+    private bool _currentIsStored; // _current was read from (or written to) preferences.json, not the initial preferences
     private long _fileStampTicks;
     private DateTimeOffset _nextCheckUtc;
     private PreferencesFileWatcher? _watcher;
@@ -101,6 +102,27 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
     /// raises <see cref="Changed"/> when the other process wrote the file.
     /// </summary>
     public AppPreferences ReadLatest() => Read(force: true);
+
+    /// <summary>
+    /// <see cref="ReadLatest"/> when the preferences come from a valid preferences.json (read or written by this
+    /// service); null when the file is missing or invalid and <see cref="Current"/> holds the initial preferences
+    /// built in memory (settings.json v1 and region). Never writes.
+    /// </summary>
+    public AppPreferences? ReadLatestStored()
+    {
+        AppPreferences result;
+        bool reloaded;
+        bool stored;
+        lock (_gate)
+        {
+            reloaded = RefreshIfNeeded(force: true);
+            result = _current!;
+            stored = _currentIsStored;
+        }
+
+        if (reloaded) Changed?.Invoke(this, EventArgs.Empty);
+        return stored ? result : null;
+    }
 
     /// <summary>True while the file is watched (<see cref="StartWatching()"/>).</summary>
     public bool IsWatching
@@ -183,6 +205,8 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
                 _current = p;
                 // Write failed: keep the old date so as not to re-read a file that is not ours.
                 if (stampUtc is { } stamp) _fileStampTicks = stamp.Ticks;
+                // _current is now p: stored only when the file really holds it.
+                _currentIsStored = stampUtc is not null;
                 _nextCheckUtc = _timeProvider.GetUtcNow() + ReloadCheckInterval;
             }
         }
@@ -238,6 +262,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
             if (loaded == null && _backUpCorruptFile) BackUpCorruptFile(json);
         }
 
+        _currentIsStored = loaded != null;
         if (loaded == null)
         {
             loaded = CreateInitialPreferences();

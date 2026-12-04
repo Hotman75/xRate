@@ -12,6 +12,12 @@ public static class RegionDefaults
     /// <summary>Number of suggested favorites per region.</summary>
     public const int SuggestionCount = 3;
 
+    /// <summary>
+    /// Favorites kept on a fresh install (no v1 settings): the first suggestions only, so the welcome and the fitted
+    /// window stay short. A v1 upgrade keeps its v1 favorite plus all <see cref="SuggestionCount"/> suggestions.
+    /// </summary>
+    public const int FreshInstallFavoriteCount = 2;
+
     private static readonly string[] EuroFavorites = ["USD", "GBP", "CHF"];
 
     private static readonly string[] FallbackFavorites = ["USD", "EUR", "GBP", "JPY"];
