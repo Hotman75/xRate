@@ -2,13 +2,13 @@ using xRate.Core.Currencies;
 
 namespace xRate.Core.Tests.Currencies;
 
-/// <summary>Vue localisée du catalogue, à la lecture seulement (PHASE8 T10).</summary>
+/// <summary>Localized view of the catalog, at read time only.</summary>
 public class LocalizedCurrencyCatalogTests
 {
     private static CurrencyInfo Info(string code, string name, CurrencyKind kind = CurrencyKind.Fiat) =>
         new(CurrencyCode.Parse(code), name, kind, null);
 
-    /// <summary>Catalogue en mémoire ; <see cref="All"/> remplaçable (rafraîchissement).</summary>
+    /// <summary>In-memory catalog; <see cref="All"/> can be replaced (refresh).</summary>
     private sealed class MemoryCatalog(IReadOnlyList<CurrencyInfo> all) : ICurrencyCatalog
     {
         public IReadOnlyList<CurrencyInfo> All { get; set; } = all;

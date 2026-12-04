@@ -1,19 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Même TFM que xRate.Presentation. -->
+    <!-- Same TFM as xRate.Presentation. -->
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- Noms de tests en Methode_Condition_Resultat : les underscores sont voulus. -->
+    <!-- Test names in Method_Condition_Result form: the underscores are intentional. -->
     <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- xunit.v3 utilise Microsoft.Testing.Platform (voir global.json à la racine). -->
+    <!-- xunit.v3 uses Microsoft.Testing.Platform (see global.json at the repository root). -->
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Horloge de test partagée avec xRate.Core.Tests (fichier lié). -->
+    <!-- Test clock shared with xRate.Core.Tests (linked file). -->
     <Compile Include="..\xRate.Core.Tests\TestUtilities\ManualTimeProvider.cs" Link="Fakes\ManualTimeProvider.cs" />
   </ItemGroup>
 

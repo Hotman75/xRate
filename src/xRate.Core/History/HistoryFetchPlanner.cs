@@ -7,7 +7,7 @@ namespace xRate.Core.History;
 /// <list type="bullet">
 /// <item>Head: the requested start is earlier than the covered range → download it (past data is immutable).</item>
 /// <item>Tail: a new day began or the last refresh is older than the refresh interval → download from the
-/// day after the last known point. Series stop the day before (api-notes §1.5.3) and some currencies are
+/// day after the last known point. Series stop the day before  and some currencies are
 /// published a day late, so the tail starts after the last point, but never more than
 /// <see cref="MaxTailRecheckDays"/> days before the end of the covered range (a currency that stopped
 /// publishing, or a weekend gap, does not trigger long downloads).</item>

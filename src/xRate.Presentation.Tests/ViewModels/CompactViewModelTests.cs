@@ -10,7 +10,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Compact window: shared board, vertical list (R5) with highlighted target, pin, copy, Expand / Close.</summary>
+/// <summary>Compact window: shared board, vertical list with highlighted target, pin, copy, Expand / Close.</summary>
 public sealed class CompactViewModelTests : IDisposable
 {
     private readonly IDisposable _culture = UserCulture.Override(CultureInfo.GetCultureInfo("fr-FR"));

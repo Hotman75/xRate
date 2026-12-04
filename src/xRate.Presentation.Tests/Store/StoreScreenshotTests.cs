@@ -4,10 +4,10 @@ using xRate.Presentation.Tests.Localization;
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Planches Store (PHASE9 §2.2, §6) : format de tout PNG présent sous <c>docs/store/screenshots/{app,ext}/&lt;tag&gt;</c>
-/// (nom <c>NN-scene.png</c> d'une scène connue, PNG valide, dimensions et poids), complétude des séries livrées
-/// (<see cref="StoreLanguages.Screenshots"/> : 1 à 10, scènes obligatoires). Les dossiers <c>_manual</c> et <c>_raw</c>
-/// (sous <c>docs/store/screenshots</c>) ne sont pas contrôlés. Verts sans aucune capture.
+/// Store screenshot sheets: format of every PNG present under <c>screenshots/{app,ext}/&lt;tag&gt;</c>
+/// (name <c>NN-scene.png</c> of a known scene, valid PNG, dimensions and size), completeness of the delivered series
+/// (<see cref="StoreLanguages.Screenshots"/>: 1 to 10, required scenes). The <c>_manual</c> and <c>_raw</c> folders
+/// (under <c>screenshots</c>) are not checked. Green without any screenshot.
 /// </summary>
 [Trait("Store", "true")]
 public partial class StoreScreenshotTests
@@ -18,6 +18,7 @@ public partial class StoreScreenshotTests
     [Fact]
     public void ExistingScreenshots_ValidNamesAndFormat()
     {
+        StoreDocsGuard.RequireStoreDocs();
         var problems = new List<string>();
         foreach (var product in StoreProducts.All)
         {
@@ -29,7 +30,7 @@ public partial class StoreScreenshotTests
                 string tag = Path.GetFileName(dir);
                 if (!StoreLanguages.Planned.Contains(tag, StringComparer.Ordinal))
                 {
-                    problems.Add($"{RepoPaths.Relative(dir)} : dossier attendu parmi {string.Join(", ", StoreLanguages.Planned)}");
+                    problems.Add($"{RepoPaths.Relative(dir)}: expected folder among {string.Join(", ", StoreLanguages.Planned)}");
                     continue;
                 }
 
@@ -41,7 +42,7 @@ public partial class StoreScreenshotTests
 
             foreach (string stray in Directory.EnumerateFiles(root))
             {
-                problems.Add($"{RepoPaths.Relative(stray)} : fichier hors dossier de langue");
+                problems.Add($"{RepoPaths.Relative(stray)}: file outside a language folder");
             }
         }
 
@@ -51,6 +52,7 @@ public partial class StoreScreenshotTests
     [Fact]
     public void DeliveredScreenshots_CountAndRequiredScenes()
     {
+        StoreDocsGuard.RequireStoreDocs();
         var problems = new List<string>();
         foreach (var (product, tag) in StoreLanguages.AllScreenshots())
         {
@@ -61,12 +63,12 @@ public partial class StoreScreenshotTests
 
             if (names.Count is < StoreListingLimits.ScreenshotCountMin or > StoreListingLimits.ScreenshotCountMax)
             {
-                problems.Add($"{RepoPaths.Relative(dir)} : {names.Count} captures (attendu {StoreListingLimits.ScreenshotCountMin} à {StoreListingLimits.ScreenshotCountMax})");
+                problems.Add($"{RepoPaths.Relative(dir)} : {names.Count} screenshots (expected {StoreListingLimits.ScreenshotCountMin} to {StoreListingLimits.ScreenshotCountMax})");
             }
 
             foreach (var scene in StoreScenes.Of(product).Where(s => s.Required && !names.Contains(s.FileName)))
             {
-                problems.Add($"{RepoPaths.Relative(dir)} : scène obligatoire {scene.FileName} absente");
+                problems.Add($"{RepoPaths.Relative(dir)} : required scene {scene.FileName} missing");
             }
         }
 
@@ -119,8 +121,8 @@ public partial class StoreScreenshotTests
             var scenes = StoreScenes.Of(product);
             Assert.Equal(scenes.Count, scenes.Select(s => s.Number).Distinct().Count());
             Assert.Equal(scenes.Count, scenes.Select(s => s.Id).Distinct().Count());
-            // Catalogue de scènes (11 en app) : la limite Store (10 captures livrées) vaut pour les scènes obligatoires
-            // et pour chaque dossier livré (Screenshots_*), pas pour le catalogue.
+            // Scene catalog (11 in app): the Store limit (10 delivered screenshots) applies to the required scenes
+            // and to each delivered folder (Screenshots_*), not to the catalog.
             Assert.True(scenes.Count(s => s.Required) <= StoreListingLimits.ScreenshotCountMax);
             Assert.All(scenes, s => Assert.Matches(FileNamePattern(), s.FileName));
         }
@@ -132,26 +134,26 @@ public partial class StoreScreenshotTests
         var match = FileNamePattern().Match(name);
         if (!match.Success)
         {
-            yield return "nom attendu NN-scene.png (minuscules)";
+            yield return "expected name NN-scene.png (lowercase)";
             yield break;
         }
 
         var scene = StoreScenes.Of(product).FirstOrDefault(s => s.FileName == name);
-        if (scene is null) yield return $"scène inconnue pour {product.Folder()} (voir StoreScenes)";
+        if (scene is null) yield return $"unknown scene for {product.Folder()} (see StoreScenes)";
 
         long size = new FileInfo(file).Length;
         if (size > StoreListingLimits.ScreenshotMaxBytes) yield return $"{size} octets (max {StoreListingLimits.ScreenshotMaxBytes})";
 
         if (!PngHeader.TryRead(file, out int width, out int height))
         {
-            yield return "en-tête PNG invalide";
+            yield return "invalid PNG header";
             yield break;
         }
 
         if (width is < StoreListingLimits.ScreenshotMinWidth or > StoreListingLimits.ScreenshotMaxWidth
             || height is < StoreListingLimits.ScreenshotMinHeight or > StoreListingLimits.ScreenshotMaxHeight)
         {
-            yield return $"{width}×{height} hors de {StoreListingLimits.ScreenshotMinWidth}×{StoreListingLimits.ScreenshotMinHeight} à {StoreListingLimits.ScreenshotMaxWidth}×{StoreListingLimits.ScreenshotMaxHeight}";
+            yield return $"{width}×{height} outside {StoreListingLimits.ScreenshotMinWidth}×{StoreListingLimits.ScreenshotMinHeight} to {StoreListingLimits.ScreenshotMaxWidth}×{StoreListingLimits.ScreenshotMaxHeight}";
         }
     }
 }

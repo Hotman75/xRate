@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Historique des conversions (phase 7b §2, T20), contenu d'un Flyout de 300 px ouvert depuis le pied de page :
-    en-tête, état vide « No conversions yet », liste (titre « 100 USD → 92.41 EUR », détails « Mar 1, 2024 · 14:02 »),
-    clic = recharger sur le tableau, « … » / clic droit = Copy result, Remove ; « Clear history » en bas.
-    Lié à ConversionHistoryViewModel par x:Bind compilé ; menus construits par le code (aucune réflexion).
-    Aucun x:Name ne porte le nom d'une propriété de ConversionHistoryItemViewModel (Title, Details, ResultText, Record).
+    Conversion history, content of a 300 px Flyout opened from the footer:
+    header, empty state "No conversions yet", list (title "100 USD → 92.41 EUR", details "Mar 1, 2024 · 14:02"),
+    click = reload on the board, "…" / right click = Copy result, Remove; "Clear history" at the bottom.
+    Bound to ConversionHistoryViewModel by compiled x:Bind; menus built by code (no reflection).
+    No x:Name bears the name of a ConversionHistoryItemViewModel property (Title, Details, ResultText, Record).
 -->
 <UserControl
     x:Class="xRate.App.Views.HistoryPanel"
@@ -84,7 +84,7 @@
                                             FontWeight="SemiBold"
                                             Text="{x:Bind Title}"
                                             TextTrimming="CharacterEllipsis" />
-                                        <!-- Détails sur 2 lignes au plus (« taux du 29 mai 2026 », frais) avant « … ». -->
+                                        <!-- Details on at most 2 lines ("rate of May 29, 2026", fees) before "…". -->
                                         <TextBlock
                                             MaxLines="2"
                                             Style="{StaticResource StatusTextStyle}"

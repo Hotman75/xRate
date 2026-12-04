@@ -4,20 +4,20 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Preferences;
 
 /// <summary>
-/// Seul point d'écriture de preferences.json côté app. Les modifications sont mises en file puis
-/// écrites ensemble après <see cref="SaveDelay"/> (sauvegarde regroupée) : au moment d'écrire, les
-/// préférences sont relues (<see cref="IPreferencesService.ReadLatest"/>, qui revérifie le fichier sans délai et
-/// tient compte d'une écriture par l'extension), copiées, mutées dans l'ordre d'appel, puis sauvegardées en une fois.
-/// Écriture externe pendant une écriture regroupée en attente : <b>fusion</b>. Les modifications en file sont des
-/// mutations (deltas), jamais un instantané ; rejouées sur l'état relu au moment d'écrire, elles s'ajoutent à la
-/// modification externe au lieu de l'écraser (ex. favorite ajoutée par l'extension + texte saisi dans l'app).
-/// Revue phase 11 : le cycle relecture → mutations → écriture est tenu sous le verrou inter-process du fichier
-/// (<see cref="IPreferencesService.AcquireEditLockAsync"/>), partagé avec les éditeurs ciblés de l'extension.
+/// Only write point of preferences.json on the app side. Changes are queued then
+/// written together after <see cref="SaveDelay"/> (batched save): when writing, the
+/// preferences are reread (<see cref="IPreferencesService.ReadLatest"/>, which rechecks the file without delay and
+/// accounts for a write by the extension), copied, mutated in call order, then saved at once.
+/// External write while a batched write is pending: <b>merge</b>. Queued changes are
+/// mutations (deltas), never a snapshot; replayed on the state reread when writing, they add to the
+/// external change instead of overwriting it (e.g. favorite added by the extension + text typed in the app).
+/// The reread -> mutations -> write cycle is held under the file's inter-process lock
+/// (<see cref="IPreferencesService.AcquireEditLockAsync"/>), shared with the extension's targeted editors.
 /// Thread-safe.
 /// </summary>
 public sealed class PreferencesUpdater : IAsyncDisposable
 {
-    /// <summary>Délai de regroupement par défaut.</summary>
+    /// <summary>Default batching delay.</summary>
     public static readonly TimeSpan DefaultSaveDelay = TimeSpan.FromMilliseconds(500);
 
     private readonly IPreferencesService _preferences;
@@ -30,9 +30,9 @@ public sealed class PreferencesUpdater : IAsyncDisposable
     private CancellationTokenSource? _delayCts;
     private bool _disposed;
 
-    /// <param name="preferences">Service de préférences.</param>
-    /// <param name="timeProvider">Horloge du délai de regroupement.</param>
-    /// <param name="saveDelay">Délai de regroupement ; null = <see cref="DefaultSaveDelay"/>, zéro = écriture dès que possible.</param>
+    /// <param name="preferences">Preferences service.</param>
+    /// <param name="timeProvider">Clock of the batching delay.</param>
+    /// <param name="saveDelay">Batching delay; null = <see cref="DefaultSaveDelay"/>, zero = write as soon as possible.</param>
     public PreferencesUpdater(IPreferencesService preferences, TimeProvider timeProvider, TimeSpan? saveDelay = null)
     {
         ArgumentNullException.ThrowIfNull(preferences);
@@ -44,20 +44,20 @@ public sealed class PreferencesUpdater : IAsyncDisposable
         SaveDelay = saveDelay ?? DefaultSaveDelay;
     }
 
-    /// <summary>Délai de regroupement des écritures.</summary>
+    /// <summary>Write batching delay.</summary>
     public TimeSpan SaveDelay { get; }
 
-    /// <summary>True tant que des modifications attendent d'être écrites.</summary>
+    /// <summary>True while changes are waiting to be written.</summary>
     public bool HasPendingChanges
     {
         get { lock (_gate) return _pending.Count > 0; }
     }
 
     /// <summary>
-    /// Met <paramref name="mutate"/> en file. La tâche se termine quand l'écriture qui l'inclut est faite.
-    /// <paramref name="ct"/> n'annule que l'attente : la modification reste en file.
-    /// Une exception levée par <paramref name="mutate"/> n'empêche pas les autres modifications d'être écrites ;
-    /// elle est relancée par la tâche.
+    /// Queues <paramref name="mutate"/>. The task completes when the write that includes it is done.
+    /// <paramref name="ct"/> only cancels the wait: the change stays queued.
+    /// An exception thrown by <paramref name="mutate"/> does not prevent the other changes from being written;
+    /// it is rethrown by the task.
     /// </summary>
     public Task UpdateAsync(Action<AppPreferences> mutate, CancellationToken ct = default)
     {
@@ -80,7 +80,7 @@ public sealed class PreferencesUpdater : IAsyncDisposable
         return ct.CanBeCanceled ? scheduled.WaitAsync(ct) : scheduled;
     }
 
-    /// <summary>Écrit immédiatement les modifications en attente et attend la fin de toute écriture en cours.</summary>
+    /// <summary>Writes the pending changes immediately and waits for any write in progress to finish.</summary>
     public async Task FlushAsync()
     {
         Task? scheduled;
@@ -98,7 +98,7 @@ public sealed class PreferencesUpdater : IAsyncDisposable
             }
             catch (Exception ex)
             {
-                // Déjà remontée à l'appelant d'UpdateAsync ; le flush ne doit pas échouer pour autant.
+                // Already reported to the caller of UpdateAsync; the flush must not fail because of it.
                 System.Diagnostics.Debug.WriteLine($"PreferencesUpdater: update failed: {ex.Message}");
             }
         }
@@ -107,7 +107,7 @@ public sealed class PreferencesUpdater : IAsyncDisposable
         _writeLock.Release();
     }
 
-    /// <summary>Écrit les modifications en attente puis refuse les suivantes.</summary>
+    /// <summary>Writes the pending changes then refuses the following ones.</summary>
     public async ValueTask DisposeAsync()
     {
         await FlushAsync().ConfigureAwait(false);
@@ -124,7 +124,7 @@ public sealed class PreferencesUpdater : IAsyncDisposable
             }
             catch (OperationCanceledException)
             {
-                // FlushAsync : écriture immédiate.
+                // FlushAsync: immediate write.
             }
         }
 
@@ -149,12 +149,12 @@ public sealed class PreferencesUpdater : IAsyncDisposable
         await _writeLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            // Revue phase 11 : verrou inter-process de preferences.json (partagé avec l'extension) autour de la
-            // relecture, des mutations et de l'écriture. Non obtenu à temps (null) : on écrit quand même.
+            // Inter-process lock of preferences.json (shared with the extension) around the
+            // reread, the mutations and the write. Not obtained in time (null): we write anyway.
             using IDisposable? crossProcess = await _preferences.AcquireEditLockAsync().ConfigureAwait(false);
 
-            // ReadLatest et non Current : Current ne revérifie le fichier qu'une fois par seconde et pourrait rendre
-            // un état antérieur à une écriture de l'extension, que cette sauvegarde écraserait.
+            // ReadLatest and not Current: Current only rechecks the file once per second and could return
+            // a state older than a write by the extension, which this save would overwrite.
             var fresh = PreferencesCopier.Copy(_preferences.ReadLatest());
             foreach (var mutate in batch)
             {

@@ -4,14 +4,14 @@ using xRate.Core.Rates;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Fournisseur de taux scripté pour CurrencyService : renvoie <see cref="Latest"/> et note les appels.</summary>
+/// <summary>Scripted rate provider for CurrencyService: returns <see cref="Latest"/> and records the calls.</summary>
 internal sealed class FakeRateProvider(string name = RateSourceNames.Frankfurter) : IRateProvider
 {
     private readonly List<(CurrencyCode Base, IReadOnlyCollection<CurrencyCode>? Quotes)> _calls = [];
 
     public string Name => name;
 
-    /// <summary>Réponse de <see cref="GetLatestAsync"/> (null = échec).</summary>
+    /// <summary>Response of <see cref="GetLatestAsync"/> (null = failure).</summary>
     public Func<CurrencyCode, IReadOnlyCollection<CurrencyCode>?, RateSnapshot?> Latest { get; set; } = (_, _) => null;
 
     public IReadOnlyList<(CurrencyCode Base, IReadOnlyCollection<CurrencyCode>? Quotes)> Calls
@@ -19,7 +19,7 @@ internal sealed class FakeRateProvider(string name = RateSourceNames.Frankfurter
         get { lock (_calls) return [.. _calls]; }
     }
 
-    /// <summary>Vrai : <see cref="GetLatestAsync"/> ne répond jamais et attend l'annulation du jeton (source bloquée).</summary>
+    /// <summary>True: <see cref="GetLatestAsync"/> never answers and waits for the token cancellation (blocked source).</summary>
     public bool HangUntilCancelled { get; set; }
 
     public async Task<RateSnapshot?> GetLatestAsync(CurrencyCode @base, IReadOnlyCollection<CurrencyCode>? quotes, CancellationToken ct)

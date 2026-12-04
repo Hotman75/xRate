@@ -5,7 +5,7 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Rows of the rate alerts page (Lot E, E7), read only: the alerts of the app (alerts.json), in their order, then
+/// Rows of the rate alerts page, read only: the alerts of the app (alerts.json), in their order, then
 /// "Create an alert in xRate". Same summary and status as the app alerts list. Pure, no I/O.
 /// </summary>
 /// <remarks>

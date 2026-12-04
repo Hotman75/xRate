@@ -6,7 +6,7 @@ using xRate.Presentation.Palette.Fees;
 namespace xRateExt.Pages.Fees;
 
 /// <summary>
-/// Adaptive Card 1.5 of the Fees form (Lot E, E9): title, preset list (<see cref="FeeSubmission.PresetInputId"/>),
+/// Adaptive Card 1.5 of the Fees form: title, preset list (<see cref="FeeSubmission.PresetInputId"/>),
 /// custom percentage (<see cref="FeeSubmission.CustomPercentInputId"/>, used with the Custom preset), "Save fee" button.
 /// Built with <see cref="JsonObject"/> (escaping handled by the serializer, no reflection, AOT-compatible).
 /// </summary>

@@ -3,8 +3,8 @@ using xRate.Presentation.Shell;
 namespace xRate.Presentation.Tests.Packaging;
 
 /// <summary>
-/// Phase 11 (T31) : démarrage avec Windows déclaré dans le manifeste de l'app, désactivé par défaut (activé seulement
-/// par l'utilisateur), identifiant aligné sur <see cref="StartupTaskId"/> (sinon StartupTask.GetAsync échoue).
+/// Start with Windows declared in the app manifest, off by default (turned on only
+/// by the user), identifier aligned with <see cref="StartupTaskId"/> (otherwise StartupTask.GetAsync fails).
 /// </summary>
 [Trait("Packaging", "true")]
 public class PackageStartupTaskTests

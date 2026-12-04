@@ -5,7 +5,7 @@ using xRate.Core.Services;
 namespace xRate.Core.Rates;
 
 /// <summary>
-/// Grouped series (phase 11, <see cref="IMultiSeriesProvider"/>): <c>rates?from=&amp;to=&amp;base=&amp;quotes=A,B,C[&amp;group=month]</c>,
+/// Grouped series (<see cref="IMultiSeriesProvider"/>): <c>rates?from=&amp;to=&amp;base=&amp;quotes=A,B,C[&amp;group=month]</c>,
 /// quotes validated, deduplicated and sorted (stable URL for the CDN cache).
 /// <list type="bullet">
 /// <item>No retry after a 422: the whole request fails (null) and <see cref="HistoryService"/> falls back to one request

@@ -4,7 +4,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Source de repli fawazahmed0 (jsDelivr puis miroir). Aucun accès réseau : <see cref="RoutingHttpHandler"/>.</summary>
+/// <summary>fawazahmed0 fallback source (jsDelivr then mirror). No network access: <see cref="RoutingHttpHandler"/>.</summary>
 public class FawazProviderTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -97,7 +97,7 @@ public class FawazProviderTests
     [Fact]
     public async Task Latest_CallerCancelled_Throws()
     {
-        // Le vrai handler HTTP lève OperationCanceledException quand le jeton est annulé.
+        // The real HTTP handler throws OperationCanceledException when the token is cancelled.
         var handler = new RoutingHttpHandler().On(_ => true, _ => throw new TaskCanceledException());
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();

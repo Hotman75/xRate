@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Carte source (3.1, 3.10 ; maquette a-main.html .card.src, A-edition-active.png) : drapeau, code, nom,
-    menu « … » (copies, paire par défaut), Swap, montant 40 px éditable, symbole, erreur, « from USD »
-    et montant grisé quand une ligne pilote, soulignement d'accent (inactif pendant l'édition d'une ligne).
-    Lié à SourceCardViewModel (ViewModel) et DefaultPairViewModel (DefaultPair, optionnel) par x:Bind compilé.
+    Source card: flag, code, name,
+    "…" menu (copies, default pair), Swap, editable 40 px amount, symbol, error, "from USD"
+    and grayed amount when a row drives, accent underline (inactive while a row is edited).
+    Bound to SourceCardViewModel (ViewModel) and DefaultPairViewModel (DefaultPair, optional) by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.SourceCard"
@@ -13,7 +13,7 @@
     xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
     <UserControl.Resources>
-        <!-- Bouton devise (.picker : 32 px, marges 4/10, rayon 4) : habillage du bouton icône, largeur libre. -->
+        <!-- Currency button (32 px, margins 4/10, radius 4): icon button look, free width. -->
         <Style
             x:Key="SourcePickerButtonStyle"
             BasedOn="{StaticResource AppIconButtonStyle}"
@@ -24,13 +24,13 @@
         </Style>
     </UserControl.Resources>
 
-    <!-- Racine de la vue : porte les états visuels (GoToState les cherche sur la racine du contenu). -->
+    <!-- View root: carries the visual states (GoToState looks them up on the content root). -->
     <Border
         x:Name="CardRoot"
         Padding="{StaticResource AppSourceCardPadding}"
         Style="{StaticResource CardBorderStyle}">
         <VisualStateManager.VisualStateGroups>
-            <!-- Pilote du montant : la source (soulignement d'accent) ou une ligne éditée (montant grisé). -->
+            <!-- Amount driver: the source (accent underline) or an edited row (grayed amount). -->
             <VisualStateGroup x:Name="DriverStates">
                 <VisualState x:Name="SourceDriving" />
                 <VisualState x:Name="RowDriving">
@@ -51,7 +51,7 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- En-tête : devise, menu « … », Swap -->
+            <!-- Header: currency, "…" menu, Swap -->
             <Grid Grid.Row="0" ColumnSpacing="4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -122,7 +122,7 @@
                                 AutomationProperties.AutomationId="SourceCopyAmountWithCodeItem"
                                 Command="{x:Bind ViewModel.CopyAmountWithCodeCommand, Mode=OneWay}"
                                 Text="Copy amount and code" />
-                            <!-- Favorite sélectionnée : montant converti et taux (absents sans sélection). -->
+                            <!-- Selected favorite: converted amount and rate (absent without a selection). -->
                             <MenuFlyoutItem
                                 AutomationProperties.AutomationId="SourceCopyConvertedItem"
                                 Command="{x:Bind ViewModel.CopyConvertedCommand, Mode=OneWay}"
@@ -134,7 +134,7 @@
                                 Command="{x:Bind ViewModel.CopyRateCommand, Mode=OneWay}"
                                 Text="Copy rate"
                                 Visibility="{x:Bind ViewModel.HasSelectedQuote, Mode=OneWay}" />
-                            <!-- Phase 7b : frais (pastille de la barre de contexte) et conversion à une date passée -->
+                            <!-- Fees (context bar pill) and conversion at a past date -->
                             <MenuFlyoutSeparator />
                             <MenuFlyoutItem
                                 x:Uid="SourceCard_FeesItem"
@@ -195,7 +195,7 @@
                 </Button>
             </Grid>
 
-            <!-- Montant (.amount : 64 px, 40/600), « from USD », symbole à droite -->
+            <!-- Amount (64 px, 40/600), "from USD", symbol on the right -->
             <Grid
                 x:Name="AmountRow"
                 Grid.Row="1"
@@ -228,7 +228,7 @@
                     Style="{StaticResource AmountTextBoxStyle}"
                     Text="{x:Bind ViewModel.Text, Mode=OneWay}"
                     TextChanged="OnAmountTextChanged">
-                    <!-- Champ sans cadre dans tous les états : la carte et le soulignement font office de contour. -->
+                    <!-- Frameless field in all states: the card and the underline act as the outline. -->
                     <TextBox.Resources>
                         <StaticResource x:Key="TextControlBackground" ResourceKey="SubtleFillColorTransparentBrush" />
                         <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
@@ -251,7 +251,7 @@
                     Text="{x:Bind ViewModel.DriverText, Mode=OneWay}"
                     Visibility="{x:Bind ViewModel.IsDrivenByRow, Mode=OneWay}" />
 
-                <!-- Espace libre : un clic donne le focus au montant -->
+                <!-- Free space: a click gives focus to the amount -->
                 <Border
                     Grid.Column="2"
                     Background="Transparent"
@@ -268,7 +268,7 @@
                     Text="{x:Bind local:SourceCard.SymbolOf(ViewModel.Currency), Mode=OneWay}" />
             </Grid>
 
-            <!-- Erreur de saisie (« Amount too high », « Can't divide by zero »…) -->
+            <!-- Input error ("Amount too high", "Can't divide by zero"…) -->
             <TextBlock
                 x:Name="ErrorTextBlock"
                 Grid.Row="2"
@@ -278,14 +278,14 @@
                 Text="{x:Bind ViewModel.ErrorText, Mode=OneWay}"
                 Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}" />
 
-            <!-- Phase 7b : détail d'un total multidevise (« 100 USD + 50 GBP = 151.20 EUR »), masqué sinon -->
+            <!-- Multi-currency total detail ("100 USD + 50 GBP = 151.20 EUR"), hidden otherwise -->
             <local:TotalBreakdown
                 x:Name="BreakdownView"
                 Grid.Row="3"
                 Margin="0,-4,0,8"
                 Query="{x:Bind ViewModel.Query, Mode=OneWay}" />
 
-            <!-- Soulignement d'accent (.underline : 2 px, pleine largeur, coins bas arrondis) -->
+            <!-- Accent underline (2 px, full width, rounded bottom corners) -->
             <Border
                 x:Name="Underline"
                 Grid.Row="4"

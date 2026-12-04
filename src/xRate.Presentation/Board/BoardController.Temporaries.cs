@@ -4,12 +4,12 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Temporary currencies (docs/v2/RETOURS-TESTS.md §1.3): shown at the head of the list for a spontaneous look-up,
+/// Temporary currencies: shown at the head of the list for a spontaneous look-up,
 /// kept until the app closes, never written to the preferences.
 /// <list type="bullet">
 /// <item>Rows = temporary currencies (most recent first), then favorites; both feed the rates and the 7-day curves.</item>
 /// <item>Invariant restored by <see cref="PruneTemporaries"/>: a temporary currency is never the source nor a favorite.</item>
-/// <item>Typed target (D3, D4): a target typed in the source text selects the row, or adds a provisional temporary
+/// <item>Typed target: a target typed in the source text selects the row, or adds a provisional temporary
 /// currency, replaced while the text keeps extending (<see cref="TypedTargetRule"/>).</item>
 /// <item>Only a favorite selection is persisted; <see cref="_lastFavoriteSelected"/> keeps the last one.</item>
 /// </list>
@@ -19,9 +19,9 @@ public sealed partial class BoardController
     private readonly TemporaryList _temporaries = new();
     // Last favorite selected (persisted selection); the selection falls back to it when a temporary currency closes.
     private CurrencyCode? _lastFavoriteSelected;
-    // Target typed in the previous source text (D3): a target acts only when it changes.
+    // Target typed in the previous source text: a target acts only when it changes.
     private CurrencyCode? _typedTarget;
-    // Temporary currency created by typing, still provisional while the text extends its creation text (D4).
+    // Temporary currency created by typing, still provisional while the text extends its creation text.
     private ProvisionalTemporary? _provisional;
     // A typed target could not be shown: temporary currencies full.
     private bool _temporaryLimitReached;
@@ -44,7 +44,7 @@ public sealed partial class BoardController
             result = ShowCurrencyResult.Shown;
         }
 
-        // Shown again explicitly: a provisional temporary is adopted and no longer replaced by typing (D4).
+        // Shown again explicitly: a provisional temporary is adopted and no longer replaced by typing.
         if (result == ShowCurrencyResult.AlreadyTemporary) ConfirmProvisional(parsed);
         if (_selected != parsed) SelectRow(parsed);
         Publish();
@@ -133,11 +133,11 @@ public sealed partial class BoardController
 
     // ---- Typed target ----
 
-    /// <summary>Startup: the target of the remembered text only initializes <see cref="_typedTarget"/> (D3).</summary>
+    /// <summary>Startup: the target of the remembered text only initializes <see cref="_typedTarget"/>.</summary>
     private void InitializeTypedTarget(CurrencyCode? target) => _typedTarget = target;
 
     /// <summary>
-    /// Target typed in the source text (§1.3 "Saisie"), after the source change of the same text. True when a temporary
+    /// Target typed in the source text, after the source change of the same text. True when a temporary
     /// currency was added (curves to load).
     /// <list type="number">
     /// <item>A text that no longer extends the provisional temporary's text confirms it.</item>
@@ -181,7 +181,7 @@ public sealed partial class BoardController
 
     /// <summary>
     /// The user adopted <paramref name="code"/> (selection, amount edit, shown again): if it is the provisional temporary,
-    /// it is confirmed and the next typed target no longer replaces it (D4).
+    /// it is confirmed and the next typed target no longer replaces it.
     /// </summary>
     private void ConfirmProvisional(CurrencyCode code)
     {

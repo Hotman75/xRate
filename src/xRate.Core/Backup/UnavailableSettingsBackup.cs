@@ -5,7 +5,7 @@ namespace xRate.Core.Backup;
 
 /// <summary>
 /// Neutral <see cref="ISettingsBackup"/>: exports nothing (empty text) and imports nothing (null).
-/// Lot 0 placeholder, replaced by <c>SettingsBackup</c> (Lot A, T8).
+/// Placeholder, replaced by <c>SettingsBackup</c>.
 /// </summary>
 internal sealed class UnavailableSettingsBackup : ISettingsBackup
 {

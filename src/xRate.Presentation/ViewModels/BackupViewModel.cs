@@ -8,11 +8,11 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// « Backup » section of the settings (phase 7b §2.9): « Export settings… » / « Import settings… »
+/// "Backup" section of the settings: "Export settings..." / "Import settings..."
 /// (xrate-backup.json: favorites, source, appearance, fees, custom rates, alerts; never placement, shortcuts nor
 /// settings.json). Import: <see cref="ISettingsBackup.Import"/> (sanitized by Core) → preferences updater for the
-/// backed-up fields + <see cref="IAlertManager"/> for the alerts not already present; « Settings imported »,
-/// « This file can't be imported. » or a partial import; no failure is ever thrown to the UI. Unavailable in demo mode.
+/// backed-up fields + <see cref="IAlertManager"/> for the alerts not already present; "Settings imported",
+/// "This file can't be imported." or a partial import; no failure is ever thrown to the UI. Unavailable in demo mode.
 /// </summary>
 public sealed partial class BackupViewModel : ObservableObject
 {
@@ -69,7 +69,7 @@ public sealed partial class BackupViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ExportCommand), nameof(ImportCommand))]
     public partial bool IsBusy { get; private set; }
 
-    /// <summary>Result of the last operation (« Saved », « Settings imported », « This file can't be imported. »); empty otherwise.</summary>
+    /// <summary>Result of the last operation ("Saved", "Settings imported", "This file can't be imported."); empty otherwise.</summary>
     [ObservableProperty]
     public partial string StatusText { get; private set; } = string.Empty;
 
@@ -80,13 +80,13 @@ public sealed partial class BackupViewModel : ObservableObject
     /// <summary>Buttons enabled.</summary>
     public bool CanRun => IsAvailable && !IsBusy;
 
-    /// <summary>« Backup ».</summary>
+    /// <summary>"Backup".</summary>
     public string HeaderText => _texts.BackupHeader;
 
-    /// <summary>« Export settings… ».</summary>
+    /// <summary>"Export settings...".</summary>
     public string ExportText => _texts.ExportSettings;
 
-    /// <summary>« Import settings… ».</summary>
+    /// <summary>"Import settings...".</summary>
     public string ImportText => _texts.ImportSettings;
 
     /// <summary>Saves xrate-backup.json; false when cancelled or failed (any failure is shown, never thrown).</summary>
@@ -117,7 +117,7 @@ public sealed partial class BackupViewModel : ObservableObject
 
     /// <summary>
     /// Asks for a backup and imports it; false when cancelled, invalid or not written. The document is validated in
-    /// full before any write; preferences written but alerts not all added: « partial import » (any failure is shown,
+    /// full before any write; preferences written but alerts not all added: "partial import" (any failure is shown,
     /// never thrown).
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanRun))]

@@ -6,7 +6,7 @@ using xRate.Presentation.Localization;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// "Language" setting (docs/v2/PHASE8.md T9, §2.1 and §2.3): "System default" followed by the 7 languages under their
+/// "Language" setting: "System default" followed by the 7 languages under their
 /// native name (<see cref="LanguageCatalog"/>). A choice writes <see cref="AppPreferences.LanguageOverride"/> through
 /// the single preferences write point (nothing in demo); it applies at the next launch, hence
 /// <see cref="IsRestartRequired"/> while the choice differs from the language in use. A change made elsewhere

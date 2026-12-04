@@ -7,7 +7,7 @@ namespace xRateExt.Search;
 
 /// <summary>
 /// Result of a convert intent over acquired rates, with the fee and custom rates of preferences.json applied
-/// (phase 7b §2.1) and their tags ("incl. 2.5% fee", "custom rate", "rate of Mar 1, 2024"). Shared by the main page
+/// and their tags ("incl. 2.5% fee", "custom rate", "rate of Mar 1, 2024"). Shared by the main page
 /// and the result shown outside the page, so that both compute the same amounts.
 /// </summary>
 internal sealed record AdjustedResult(PaletteComputation Computation, IReadOnlyList<PaletteRow> Rows)

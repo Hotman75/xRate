@@ -2,12 +2,12 @@ using System.Buffers.Binary;
 
 namespace xRate.Presentation.Tests.Store;
 
-/// <summary>Lecture des dimensions d'un PNG depuis son en-tête (signature + chunk IHDR), sans décoder l'image.</summary>
+/// <summary>Reads the dimensions of a PNG from its header (signature + IHDR chunk), without decoding the image.</summary>
 internal static class PngHeader
 {
     private static readonly byte[] Signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
-    /// <summary>False si les 24 premiers octets ne sont pas ceux d'un PNG valide (signature, IHDR en tête).</summary>
+    /// <summary>False if the first 24 bytes are not those of a valid PNG (signature, IHDR first).</summary>
     public static bool TryRead(ReadOnlySpan<byte> header, out int width, out int height)
     {
         width = height = 0;
@@ -22,7 +22,7 @@ internal static class PngHeader
         return true;
     }
 
-    /// <summary>Lit les 24 premiers octets de <paramref name="path"/>.</summary>
+    /// <summary>Reads the first 24 bytes of <paramref name="path"/>.</summary>
     public static bool TryRead(string path, out int width, out int height)
     {
         Span<byte> buffer = stackalloc byte[24];

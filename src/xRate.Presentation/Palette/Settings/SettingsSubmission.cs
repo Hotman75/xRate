@@ -4,7 +4,7 @@ using xRate.Core.Currencies;
 namespace xRate.Presentation.Palette.Settings;
 
 /// <summary>
-/// Typed reading of the inputs submitted by the extension settings form (docs/v2/PHASE11-EXT.md V1): JSON object
+/// Typed reading of the inputs submitted by the extension settings form: JSON object
 /// <c>{"DefaultFrom":"EUR","DefaultTo":"USD"}</c> (ids of the two <c>Input.ChoiceSet</c>). Never throws: unreadable
 /// inputs give a non-valid <see cref="Status"/>. Reads with <see cref="JsonDocument"/> (no reflection, AOT-compatible).
 /// </summary>

@@ -3,7 +3,7 @@ using xRate.Presentation.Tray;
 
 namespace xRate.Presentation.Tests.Tray;
 
-/// <summary>Phase 7b §2.4 : position de la fenêtre Quick convert pour les 4 bords de la barre des tâches.</summary>
+/// <summary>Position of the Quick convert window for the 4 taskbar edges.</summary>
 public class TrayPopupPlacementTests
 {
     private static readonly ScreenRect Monitor = new(0, 0, 1920, 1080);

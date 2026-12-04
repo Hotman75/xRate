@@ -3,7 +3,7 @@ using xRate.Core.Parsing;
 namespace xRate.Core.History;
 
 /// <summary>
-/// Date window of a zoomed chart (phase 11 §3.3), pure logic: every window built here lasts at least
+/// Date window of a zoomed chart, pure logic: every window built here lasts at least
 /// <see cref="MinDays"/> days and stays within [<see cref="QueryDateParser.MinDate"/>, today]. The zoom reloads the
 /// window through the Custom range (<see cref="IHistoryRangeService"/>), never by scaling the drawn geometry.
 /// </summary>

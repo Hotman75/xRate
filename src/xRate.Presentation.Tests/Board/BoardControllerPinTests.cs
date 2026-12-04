@@ -5,10 +5,10 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Épingle (saisie dans une ligne) : valeur exacte, survie au rafraîchissement, les 5 cas de chute.</summary>
+/// <summary>Pin (input in a row): exact value, survival across refresh, the 5 drop cases.</summary>
 public class BoardControllerPinTests
 {
-    /// <summary>Format aller-retour : le texte source relu redonne exactement le montant calculé.</summary>
+    /// <summary>Round-trip format: the reread source text gives back exactly the computed amount.</summary>
     private static readonly BoardControllerOptions RoundTrip = new()
     {
         FormatAmount = v => v.ToString("R", CultureInfo.InvariantCulture),
@@ -121,7 +121,7 @@ public class BoardControllerPinTests
         Assert.True(state.Driver.IsSource);
         Assert.Equal(Jpy, state.Source);
         Assert.Equal(text, state.SourceText);
-        // Montant relu depuis le texte affiché, par le même évaluateur que le contrôleur.
+        // Amount reread from the displayed text, by the same evaluator as the controller.
         double expected = AmountInputEvaluator.EvaluateSource(text, CultureInfo.InvariantCulture).Amount!.Value;
         Assert.Equal(expected, state.Amount!.Value, Tolerance);
     }

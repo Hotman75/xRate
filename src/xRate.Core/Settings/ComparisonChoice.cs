@@ -1,11 +1,11 @@
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Choices of the Compare chart (docs/v2/RETOURS-TESTS.md §1.2), read by <see cref="ComparisonSelection"/>.
+/// Choices of the Compare chart, read by <see cref="ComparisonSelection"/>.
 /// Immutable: the rules return a new instance.
 /// </summary>
 /// <param name="Favorites">
-/// Favorites left on (<see cref="AppPreferences.CompareSelection"/>); null = no explicit choice (« the first four »).
+/// Favorites left on (<see cref="AppPreferences.CompareSelection"/>); null = no explicit choice ("the first four").
 /// </param>
 /// <param name="TemporariesOff">Temporary currencies turned off during the session (never persisted).</param>
 public sealed record ComparisonChoice(IReadOnlyList<string>? Favorites, IReadOnlyCollection<string> TemporariesOff)

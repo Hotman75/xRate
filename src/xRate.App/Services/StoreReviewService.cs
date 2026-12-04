@@ -9,16 +9,16 @@ using xRate.Presentation.Abstractions;
 namespace xRate.App.Services;
 
 /// <summary>
-/// <see cref="IStoreReview"/> : boîte de notation du Store (StoreContext.RequestRateAndReviewAppAsync, rattachée à la
-/// fenêtre fournie) ; en cas d'erreur, repli sur la page d'avis du Store (ms-windows-store://review/?PFN=…).
-/// Une annulation par l'utilisateur renvoie false sans repli. À appeler sur le thread UI.
-/// Note : la boîte de notation ne fonctionne réellement que pour une app installée depuis le Store.
+/// <see cref="IStoreReview"/>: Store rating dialog (StoreContext.RequestRateAndReviewAppAsync, attached to the
+/// provided window); on error, falls back to the Store review page (ms-windows-store://review/?PFN=…).
+/// A cancellation by the user returns false without fallback. Call on the UI thread.
+/// Note: the rating dialog only really works for an app installed from the Store.
 /// </summary>
 public sealed class StoreReviewService : IStoreReview
 {
     private readonly Func<nint> _windowHandle;
 
-    /// <param name="windowHandle">HWND de la fenêtre propriétaire (lu au moment de la demande).</param>
+    /// <param name="windowHandle">HWND of the owner window (read when the request is made).</param>
     public StoreReviewService(Func<nint> windowHandle)
     {
         _windowHandle = windowHandle ?? throw new ArgumentNullException(nameof(windowHandle));
@@ -62,7 +62,7 @@ public sealed class StoreReviewService : IStoreReview
         }
         catch (Exception ex)
         {
-            // Package.Current lève hors empaquetage ; LaunchUriAsync peut échouer sans Store.
+            // Package.Current throws when unpackaged; LaunchUriAsync can fail without the Store.
             Debug.WriteLine($"StoreReviewService: review page fallback failed: {ex.Message}");
             return false;
         }

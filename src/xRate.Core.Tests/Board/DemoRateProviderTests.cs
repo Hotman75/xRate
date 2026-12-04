@@ -36,7 +36,7 @@ public class DemoRateProviderTests
         Assert.Equal(0.8350 / 1.0969, snapshot.Rates["GBP"], Tolerance);
     }
 
-    /// <summary>PHASE9 T0.4 : profils de démo ja/pt-BR/zh (source JPY, BRL, CNY) servis par taux croisés via l'euro.</summary>
+    /// <summary>Demo profiles ja/pt-BR/zh (source JPY, BRL, CNY) served through cross rates via the euro.</summary>
     [Theory]
     [InlineData("JPY", 164.2496)]
     [InlineData("BRL", 6.1450)]
@@ -75,10 +75,10 @@ public class DemoRateProviderTests
         var quotes = BoardBuilder.Build(Eur, 1250, Favorites,
             (from, q) => snapshot.Rates.TryGetValue(q, out var r) ? r : null, sparklines);
 
-        Assert.Equal(1371.125, quotes[0].Amount!.Value, Tolerance);       // maquette : 1 371,13
-        Assert.Equal(205312.0, quotes[2].Amount!.Value, Tolerance);       // maquette : 205 312
-        Assert.Equal(1162.5, quotes[3].Amount!.Value, Tolerance);         // maquette : 1 162,50
-        Assert.Equal(0.4821, quotes[4].Amount!.Value, Tolerance);         // maquette : 0,4821 oz
+        Assert.Equal(1371.125, quotes[0].Amount!.Value, Tolerance);       // reference design: 1,371.13
+        Assert.Equal(205312.0, quotes[2].Amount!.Value, Tolerance);       // reference design: 205,312
+        Assert.Equal(1162.5, quotes[3].Amount!.Value, Tolerance);         // reference design: 1,162.50
+        Assert.Equal(0.4821, quotes[4].Amount!.Value, Tolerance);         // reference design: 0.4821 oz
         Assert.Equal([0.4, -0.2, 0.6, -0.1, 1.8], quotes.Select(q => Math.Round(q.ChangePercent7d!.Value, 6)));
         Assert.All(quotes, q => Assert.Equal(8, q.Sparkline!.Points.Count));
     }

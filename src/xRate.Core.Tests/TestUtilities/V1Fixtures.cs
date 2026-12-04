@@ -1,15 +1,15 @@
 namespace xRate.Core.Tests.TestUtilities;
 
 /// <summary>
-/// Fichiers v1 reconstitués (lot 0, T0.3) copiés à côté de l'assembly de tests (Fixtures/v1/).
-/// Jamais modifiés : les tests travaillent sur des copies dans un <see cref="TempDirectory"/>.
+/// Reconstructed v1 files copied next to the test assembly (Fixtures/v1/).
+/// Never modified: the tests work on copies in a <see cref="TempDirectory"/>.
 /// </summary>
 internal static class V1Fixtures
 {
-    /// <summary>settings.json écrit par l'extension 1.0.2 (GBP → JPY).</summary>
+    /// <summary>settings.json written by the 1.0.2 extension (GBP → JPY).</summary>
     public const string Settings = "settings.v1_2.json";
 
-    /// <summary>settings.json au même format, avec un code de 4 lettres (USDT → EUR).</summary>
+    /// <summary>settings.json in the same format, with a 4-letter code (USDT → EUR).</summary>
     public const string SettingsUsdt = "settings.usdt.json";
 
     public const string SettingsEmpty = "settings.empty.json";
@@ -17,13 +17,13 @@ internal static class V1Fixtures
     public const string SettingsTruncated = "settings.truncated.json";
     public const string SettingsWrongTypes = "settings.wrongtypes.json";
 
-    /// <summary>rates_all.json v1.1 / 1.2 (avec RatesDate, sans Source).</summary>
+    /// <summary>rates_all.json v1.1 / 1.2 (with RatesDate, without Source).</summary>
     public const string RatesV12 = "rates_all.v1_2.json";
 
-    /// <summary>rates_all.json de l'extension 1.0.2 (ni RatesDate ni Source).</summary>
+    /// <summary>rates_all.json of the 1.0.2 extension (neither RatesDate nor Source).</summary>
     public const string RatesLegacyExt = "rates_all.legacy-ext.json";
 
-    /// <summary>Les quatre settings.json illisibles (vide, null, tronqué, mal typé).</summary>
+    /// <summary>The four unreadable settings.json files (empty, null, truncated, mistyped).</summary>
     public static TheoryData<string> UnreadableSettings => new()
     {
         SettingsEmpty,
@@ -36,7 +36,7 @@ internal static class V1Fixtures
 
     public static byte[] Bytes(string name) => File.ReadAllBytes(PathOf(name));
 
-    /// <summary>Copie la fixture vers <paramref name="destination"/> et renvoie ce chemin.</summary>
+    /// <summary>Copies the fixture to <paramref name="destination"/> and returns that path.</summary>
     public static string CopyTo(string name, string destination)
     {
         File.Copy(PathOf(name), destination, overwrite: true);

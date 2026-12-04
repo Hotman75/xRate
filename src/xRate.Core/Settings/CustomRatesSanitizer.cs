@@ -3,7 +3,7 @@ using xRate.Core.Currencies;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Repairs <see cref="AppPreferences.CustomRates"/> (phase 7b): null list or entries, codes that are not 3 to 5 letters
+/// Repairs <see cref="AppPreferences.CustomRates"/>: null list or entries, codes that are not 3 to 5 letters
 /// (uppercased otherwise; the catalog is not consulted, like the removal of a favorite), same base and quote,
 /// rate not finite or ≤ 0, second entry of a pair (in either direction: the inverse uses 1 / rate), beyond
 /// <see cref="AppPreferences.MaxCustomRates"/>. The first valid entry of a pair wins.

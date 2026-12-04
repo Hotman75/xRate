@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Board;
 
-/// <summary>Outcome of <see cref="IBoardController.ShowTemporary"/> (docs/v2/RETOURS-TESTS.md §1.3).</summary>
+/// <summary>Outcome of <see cref="IBoardController.ShowTemporary"/>.</summary>
 public enum ShowCurrencyResult
 {
     /// <summary>Added at the head of the list as a temporary currency, and selected.</summary>

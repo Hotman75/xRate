@@ -9,7 +9,7 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.Tray;
 
 /// <summary>
-/// Tooltip of the tray icon (phase 7b §2.8): "xRate", up to <see cref="MaxRateLines"/> lines "1 EUR = 1.0842 USD"
+/// Tooltip of the tray icon: "xRate", up to <see cref="MaxRateLines"/> lines "1 EUR = 1.0842 USD"
 /// (rates of the board, fee included), then "Rates from Dec 1" / "Offline · rates from Nov 30" / "Rates of Mar 1, 2024".
 /// At most <see cref="MaxLength"/> characters (Win32 limit): rate lines are dropped from the last one when longer. Pure.
 /// </summary>

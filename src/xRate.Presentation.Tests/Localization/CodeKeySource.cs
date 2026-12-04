@@ -3,25 +3,25 @@ using System.Text.RegularExpressions;
 namespace xRate.Presentation.Tests.Localization;
 
 /// <summary>
-/// Source des clés de resw consommées par le code (point d'injection du test d'orphelins).
-/// T1 pourra fournir sa propre implémentation (clés réellement demandées par ResourceAppTexts) via <see cref="CodeKeySources.Current"/>.
+/// Source of the resw keys consumed by the code (injection point of the orphan test).
+/// An implementation may provide its own (keys actually requested by ResourceAppTexts) via <see cref="CodeKeySources.Current"/>.
 /// </summary>
 internal interface ICodeKeySource
 {
-    /// <summary>Vrai si le code consomme cette clé de resw.</summary>
+    /// <summary>True if the code consumes this resw key.</summary>
     bool Consumes(string key);
 }
 
-/// <summary>Point d'injection ; par défaut, le balayage simple <see cref="SourceScanCodeKeySource"/>.</summary>
+/// <summary>Injection point; by default, the simple scan <see cref="SourceScanCodeKeySource"/>.</summary>
 internal static class CodeKeySources
 {
     public static ICodeKeySource Current { get; set; } = new SourceScanCodeKeySource();
 }
 
 /// <summary>
-/// Balayage simple : littéraux de chaîne, <c>nameof(X)</c>, préfixes de chaînes interpolées
-/// et membres <c>string X</c> des interfaces <c>I*Texts</c>, dans les sources hors projets de test.
-/// Une clé <c>X_One</c> / <c>X_Other</c> compte comme consommée si <c>X</c> l'est.
+/// Simple scan: string literals, <c>nameof(X)</c>, prefixes of interpolated strings
+/// and <c>string X</c> members of the <c>I*Texts</c> interfaces, in the sources outside test projects.
+/// A key <c>X_One</c> / <c>X_Other</c> counts as consumed if <c>X</c> is.
 /// </summary>
 internal sealed partial class SourceScanCodeKeySource : ICodeKeySource
 {

@@ -3,7 +3,7 @@ using xRate.Core.History;
 namespace xRate.Core.Charting;
 
 /// <summary>
-/// Turns a rate series into a change in percent from its first point of the window (Compare mode, phase 11 §3.4), so
+/// Turns a rate series into a change in percent from its first point of the window (Compare mode), so
 /// pairs of very different scales share one Y axis. Pure code.
 /// </summary>
 public static class SeriesNormalizer

@@ -9,45 +9,45 @@ public class NumberParserTests
         NumberParser.Instance.TryParse(text, CultureInfo.GetCultureInfo(culture), out value);
 
     [Theory]
-    // en-US : ',' milliers, '.' décimal.
+    // en-US: ',' thousands, '.' decimal.
     [InlineData("en-US", "1234.5", 1234.5)]
     [InlineData("en-US", "1,234.5", 1234.5)]
     [InlineData("en-US", "1,234", 1234)]
     [InlineData("en-US", "1,234,567", 1234567)]
-    [InlineData("en-US", "1,5", 1.5)]          // groupe invalide → décimal (repli)
+    [InlineData("en-US", "1,5", 1.5)]          // invalid group → decimal (fallback)
     [InlineData("en-US", "1.234", 1.234)]
-    [InlineData("en-US", "1 000", 1000)]       // espace : toujours un séparateur de milliers
-    [InlineData("en-US", "1.234,56", 1234.56)] // les deux présents : le dernier est décimal
-    // fr-FR : espace fine insécable (U+202F) ou insécable (U+00A0) en milliers, ',' décimal.
+    [InlineData("en-US", "1 000", 1000)]       // space: always a thousands separator
+    [InlineData("en-US", "1.234,56", 1234.56)] // both present: the last one is decimal
+    // fr-FR: narrow no-break space (U+202F) or no-break space (U+00A0) as thousands, ',' decimal.
     [InlineData("fr-FR", "1 234,5", 1234.5)]
     [InlineData("fr-FR", "1 234,5", 1234.5)]
     [InlineData("fr-FR", "1 234,5", 1234.5)]
     [InlineData("fr-FR", "1,234", 1.234)]
     [InlineData("fr-FR", "1,5", 1.5)]
-    [InlineData("fr-FR", "1.5", 1.5)]          // '.' étranger à la culture, une fois → décimal
+    [InlineData("fr-FR", "1.5", 1.5)]          // '.' foreign to the culture, once → decimal
     [InlineData("fr-FR", "1.234.567", 1234567)]
     [InlineData("fr-FR", "1.234,5", 1234.5)]
-    // de-DE : '.' milliers, ',' décimal.
+    // de-DE: '.' thousands, ',' decimal.
     [InlineData("de-DE", "1.234,5", 1234.5)]
     [InlineData("de-DE", "1.234", 1234)]
-    [InlineData("de-DE", "1.5", 1.5)]          // groupe invalide → décimal (repli)
+    [InlineData("de-DE", "1.5", 1.5)]          // invalid group → decimal (fallback)
     [InlineData("de-DE", "1,234", 1.234)]
     [InlineData("de-DE", "1.234.567,89", 1234567.89)]
-    // de-CH : apostrophe (’ ou ') en milliers, '.' décimal.
+    // de-CH: apostrophe (’ or ') as thousands, '.' decimal.
     [InlineData("de-CH", "1’234.5", 1234.5)]
     [InlineData("de-CH", "1'234.5", 1234.5)]
     [InlineData("de-CH", "1'234'567", 1234567)]
     [InlineData("de-CH", "1.234", 1.234)]
     [InlineData("de-CH", "1,5", 1.5)]
-    // pt-BR : '.' milliers, ',' décimal.
+    // pt-BR: '.' thousands, ',' decimal.
     [InlineData("pt-BR", "1.234,56", 1234.56)]
     [InlineData("pt-BR", "1.234", 1234)]
     [InlineData("pt-BR", "0,99", 0.99)]
-    // ja-JP : comme en-US, chiffres et ponctuation pleine chasse.
+    // ja-JP: like en-US, fullwidth digits and punctuation.
     [InlineData("ja-JP", "1,234.5", 1234.5)]
     [InlineData("ja-JP", "１２３４", 1234)]
     [InlineData("ja-JP", "１，２３４．５", 1234.5)]
-    // hi-IN : groupement indien (3 puis 2), chiffres devanagari.
+    // hi-IN: Indian grouping (3 then 2), Devanagari digits.
     [InlineData("hi-IN", "1,00,000", 100000)]
     [InlineData("hi-IN", "12,34,567.5", 1234567.5)]
     [InlineData("hi-IN", "1,234", 1234)]
@@ -59,9 +59,9 @@ public class NumberParserTests
     }
 
     [Theory]
-    [InlineData("١٢٣٫٥", 123.5)]   // arabe-indien + séparateur décimal arabe
-    [InlineData("١٬٢٣٤", 1234)]    // séparateur de milliers arabe
-    [InlineData("۱۲۳", 123)]                 // arabe-indien étendu (persan)
+    [InlineData("١٢٣٫٥", 123.5)]   // Arabic-Indic + Arabic decimal separator
+    [InlineData("١٬٢٣٤", 1234)]    // Arabic thousands separator
+    [InlineData("۱۲۳", 123)]                 // extended Arabic-Indic (Persian)
     public void ArabicIndicDigits_AreParsed(string text, double expected)
     {
         Assert.True(Parse(text, "en-US", out double value));
@@ -88,9 +88,9 @@ public class NumberParserTests
     [InlineData("Infinity", "en-US")]
     [InlineData("∞", "en-US")]
     [InlineData("1e5", "en-US")]
-    [InlineData("1,2,3", "en-US")]      // groupes invalides
-    [InlineData("1.234,5.6", "de-DE")]  // décimal répété
-    [InlineData("1,23,456", "en-US")]   // groupement indien hors culture indienne
+    [InlineData("1,2,3", "en-US")]      // invalid groups
+    [InlineData("1.234,5.6", "de-DE")]  // repeated decimal
+    [InlineData("1,23,456", "en-US")]   // Indian grouping outside an Indian culture
     [InlineData("-", "en-US")]
     [InlineData("12 34", "fr-FR")]
     public void Invalid_IsRejected(string text, string culture)

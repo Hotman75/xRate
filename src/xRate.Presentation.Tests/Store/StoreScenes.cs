@@ -1,17 +1,17 @@
 namespace xRate.Presentation.Tests.Store;
 
-/// <summary>Scène de capture : numéro (01–11), identifiant, nom de fichier <c>NN-id.png</c>.</summary>
+/// <summary>Screenshot scene: number (01-11), identifier, file name <c>NN-id.png</c>.</summary>
 internal sealed record StoreScene(int Number, string Id, bool Required)
 {
-    /// <summary><c>01-main</c> : préfixe des légendes et nom de fichier sans extension.</summary>
+    /// <summary><c>01-main</c>: caption prefix and file name without extension.</summary>
     public string FileStem => $"{Number:00}-{Id}";
 
     public string FileName => FileStem + ".png";
 }
 
 /// <summary>
-/// Identifiants de scène gelés au lot 0 (PHASE9 « Contrat gelé »). Les scènes <see cref="StoreScene.Required"/>
-/// doivent exister dans chaque série livrée (<see cref="StoreLanguages.Screenshots"/>).
+/// Scene identifiers, frozen. The <see cref="StoreScene.Required"/> scenes
+/// must exist in each delivered series (<see cref="StoreLanguages.Screenshots"/>).
 /// </summary>
 internal static class StoreScenes
 {
@@ -30,7 +30,7 @@ internal static class StoreScenes
         new(11, "compare", Required: false),
     ];
 
-    /// <summary>Scènes de l'extension (alias du plan : e1 à e6), toutes manuelles, donc facultatives.</summary>
+    /// <summary>Extension scenes (aliases e1 to e6), all manual, hence optional.</summary>
     public static readonly IReadOnlyList<StoreScene> Ext =
     [
         new(1, "convert", Required: false),

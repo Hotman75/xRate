@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace xRate.Core.Rates;
 
-/// <summary>Frankfurter error body: <c>{"status": 422, "message": "invalid currency: ZZZ"}</c> (docs/v2/api-notes.md §1.6).</summary>
+/// <summary>Frankfurter error body: <c>{"status": 422, "message": "invalid currency: ZZZ"}</c>.</summary>
 internal sealed class FrankfurterErrorDto
 {
     [JsonPropertyName("status")]

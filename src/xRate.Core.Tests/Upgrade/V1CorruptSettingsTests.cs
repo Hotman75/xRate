@@ -10,10 +10,10 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Upgrade;
 
 /// <summary>
-/// Phase 10.4, risque (1) du lot 0 : settings.json illisible au premier lancement v2 (vide, tronqué, null, mal typé,
-/// souvent une écriture non atomique de l'ancienne extension en cours). La migration relit brièvement puis prend les
-/// défauts régionaux, au lieu de graver EUR → [USD] comme s'il s'agissait du choix de l'utilisateur.
-/// <see cref="SettingsService"/> garde son comportement (EUR / USD) pour ses autres appelants.
+/// Unreadable settings.json at the first v2 launch (empty, truncated, null, mistyped,
+/// often a non-atomic write by the old extension in progress). The migration briefly re-reads then takes the
+/// regional defaults, instead of engraving EUR → [USD] as if it were the user's choice.
+/// <see cref="SettingsService"/> keeps its behavior (EUR / USD) for its other callers.
 /// </summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class V1CorruptSettingsTests : IDisposable
@@ -218,8 +218,8 @@ public sealed class V1CorruptSettingsTests : IDisposable
             LegacySettingsReader.DefaultRetryBudget, waits.Add, new SteppedTimestampProvider());
 
     /// <summary>
-    /// Horloge du budget de <see cref="LegacySettingsReader"/> : horodatage figé, avancé à la main (ManualTimeProvider
-    /// ne surcharge pas <see cref="TimeProvider.GetTimestamp"/>).
+    /// Budget clock of <see cref="LegacySettingsReader"/>: frozen timestamp, advanced by hand (ManualTimeProvider
+    /// does not override <see cref="TimeProvider.GetTimestamp"/>).
     /// </summary>
     private sealed class SteppedTimestampProvider : TimeProvider
     {

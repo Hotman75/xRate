@@ -6,8 +6,8 @@ using xRate.Presentation.Abstractions;
 namespace xRate.App.Services;
 
 /// <summary>
-/// <see cref="IDefaultPairStore"/> en mémoire pour le mode démo : même contrat que <see cref="DefaultPairStore"/>
-/// (EUR → USD par défaut), mais settings.json n'est ni lu ni écrit.
+/// In-memory <see cref="IDefaultPairStore"/> for demo mode: same contract as <see cref="DefaultPairStore"/>
+/// (EUR → USD by default), but settings.json is neither read nor written.
 /// </summary>
 public sealed class DemoDefaultPairStore : IDefaultPairStore
 {

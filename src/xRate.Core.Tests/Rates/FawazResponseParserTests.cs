@@ -3,7 +3,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Lecture des réponses fawazahmed0 (clés en minuscules, racine dynamique).</summary>
+/// <summary>Reading of fawazahmed0 responses (lowercase keys, dynamic root).</summary>
 public class FawazResponseParserTests
 {
     [Fact]
@@ -26,8 +26,8 @@ public class FawazResponseParserTests
     {
         var (rates, _) = FawazResponseParser.Parse(Fixture("fawaz-eur-latest.json"), Code("EUR"), null)!.Value;
 
-        Assert.False(rates.ContainsKey("1INCH")); // pas un code valide (chiffre)
-        Assert.False(rates.ContainsKey("EURC"));  // inconnu de l'app
+        Assert.False(rates.ContainsKey("1INCH")); // not a valid code (digit)
+        Assert.False(rates.ContainsKey("EURC"));  // unknown to the app
     }
 
     [Fact]
@@ -46,11 +46,11 @@ public class FawazResponseParserTests
         var (rates, _) = FawazResponseParser.Parse(json, Code("USD"), null)!.Value;
 
         Assert.Equal(0.91, rates["EUR"]);
-        Assert.Equal(159.4, rates["jpy"]); // dictionnaire insensible à la casse
+        Assert.Equal(159.4, rates["jpy"]); // case-insensitive dictionary
     }
 
     [Theory]
-    [InlineData("""{ "date": "2026-11-29", "usd": { "eur": 0.91 } }""")] // racine d'une autre base
+    [InlineData("""{ "date": "2026-11-29", "usd": { "eur": 0.91 } }""")] // root of another base
     [InlineData("""{ "date": "2026-11-29", "eur": [1, 2] }""")]
     [InlineData("[]")]
     [InlineData("not json")]

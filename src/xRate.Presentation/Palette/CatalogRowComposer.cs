@@ -7,9 +7,9 @@ namespace xRate.Presentation.Palette;
 /// </summary>
 /// <remarks>
 /// v1 header kept ("Code" / "Name · Symbol"), v1 rows kept (title = code, subtitle "Name · Symbol" or "Name",
-/// "Copy ISO Code"). Phase 7: sections, Favorite / Source tags, Copy name, Add/Remove favorite, Open in xRate
-/// (default source → currency; phase 11: source of the app when given). Input order kept inside each section.
-/// Phase 11: the header carries the first section.
+/// "Copy ISO Code"). Sections, Favorite / Source tags, Copy name, Add/Remove favorite, Open in xRate
+/// (default source -> currency; or the source of the app when given). Input order kept inside each section.
+/// The header carries the first section.
 /// </remarks>
 public static class CatalogRowComposer
 {
@@ -21,7 +21,7 @@ public static class CatalogRowComposer
         Build(currencies, favorites, context, openFrom: null);
 
     /// <summary>
-    /// Catalog rows whose "Open in xRate" opens <paramref name="openFrom"/> → currency (phase 11, Q5/V9: source of the
+    /// Catalog rows whose "Open in xRate" opens <paramref name="openFrom"/> -> currency (source of the
     /// app); null or empty keeps the default source of settings.json (<see cref="PaletteContext.DefaultSource"/>).
     /// </summary>
     public static IReadOnlyList<PaletteRow> Build(
@@ -51,7 +51,7 @@ public static class CatalogRowComposer
     }
 
     /// <summary>
-    /// Section of the header (phase 11, V9): that of the first currency row, so the header stays at the top of the first
+    /// Section of the header: that of the first currency row, so the header stays at the top of the first
     /// group instead of forming an untitled group of its own; null for an empty catalog.
     /// </summary>
     private static string? FirstSection(IReadOnlyList<CurrencyInfo> currencies, IPaletteTexts texts)

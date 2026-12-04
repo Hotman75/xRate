@@ -6,7 +6,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.Search;
 
-/// <summary>Phase 7b §2.2 : requêtes datées de la palette ; jamais le taux du jour, jamais remplacé par le cache.</summary>
+/// <summary>Dated palette queries; never today's rate, never replaced by the cache.</summary>
 public class PaletteRateAcquirerDatedTests
 {
     private static readonly DateTime Now = new(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);

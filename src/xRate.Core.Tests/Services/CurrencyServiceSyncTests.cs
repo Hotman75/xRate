@@ -5,7 +5,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Services;
 
-/// <summary>Données de « dernière synchro » exposées pour l'UI. Aucun appel réseau réel.</summary>
+/// <summary>"Last sync" data exposed for the UI. No real network call.</summary>
 public class CurrencyServiceSyncTests
 {
     private const string RatesBody = """

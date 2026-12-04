@@ -6,17 +6,17 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.Interop;
 
 /// <summary>
-/// Toute commande publique d'un ViewModel de xRate.Presentation peut finir dans <c>Command</c> (x:Bind ou code-behind) :
-/// son type d'exécution réel doit avoir sa vtable CsWinRT générée (<c>Interop/XamlExposedTypes.cs</c>), sinon la
-/// Release trimée plante à l'affectation (repli par réflexion). Les générateurs [RelayCommand] du Toolkit exposent une
-/// interface et instancient toujours le type concret correspondant : <c>IRelayCommand&lt;T&gt;</c> -&gt;
+/// Every public command of a xRate.Presentation view model can end up in <c>Command</c> (x:Bind or code-behind):
+/// its actual runtime type must have its CsWinRT vtable generated (<c>Interop/XamlExposedTypes.cs</c>), otherwise the
+/// trimmed Release crashes on assignment (reflection fallback). The Toolkit's [RelayCommand] generators expose an
+/// interface and always instantiate the matching concrete type: <c>IRelayCommand&lt;T&gt;</c> -&gt;
 /// <c>RelayCommand&lt;T&gt;</c>, <c>IAsyncRelayCommand&lt;T&gt;</c> -&gt; <c>AsyncRelayCommand&lt;T&gt;</c>, etc.
 /// </summary>
 public class ViewModelCommandsExposedTests
 {
     private static readonly Assembly Presentation = typeof(FavoritesViewModel).Assembly;
 
-    /// <summary>Type d'exécution d'une propriété de commande, ou null si on ne sait pas le déduire.</summary>
+    /// <summary>Runtime type of a command property, or null if it cannot be deduced.</summary>
     internal static Type? RuntimeCommandType(Type declared)
     {
         if (!declared.IsInterface) return declared;
@@ -60,7 +60,7 @@ public class ViewModelCommandsExposedTests
     [Fact]
     public void GenericCommands_AreCovered()
     {
-        // Garde-fou du test lui-même : il doit voir les commandes paramétrées passées à XAML par le code-behind.
+        // Safeguard of the test itself: it must see the parameterized commands passed to XAML by the code-behind.
         var runtimes = CommandProperties().Select(p => RuntimeCommandType(p.PropertyType)).ToHashSet();
         Assert.Contains(typeof(RelayCommand<ConversionHistoryItemViewModel>), runtimes);
         Assert.Contains(typeof(AsyncRelayCommand<ConversionHistoryItemViewModel>), runtimes);

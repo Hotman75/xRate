@@ -1,6 +1,6 @@
 namespace xRate.Core.Conversions;
 
-/// <summary>Where a <see cref="ConversionRecord"/> comes from (phase 7b §2.5).</summary>
+/// <summary>Where a <see cref="ConversionRecord"/> comes from.</summary>
 public enum ConversionOrigin
 {
     /// <summary>Main window or compact mode (amount stable for 2 s).</summary>

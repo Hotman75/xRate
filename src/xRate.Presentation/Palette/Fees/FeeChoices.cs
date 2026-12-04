@@ -5,7 +5,7 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Palette.Fees;
 
 /// <summary>
-/// Preset list of the extension fee form (Lot E, E9), in the order of the app's fee panel: None, Visa (0.4%),
+/// Preset list of the extension fee form, in the order of the app's fee panel: None, Visa (0.4%),
 /// Mastercard (0.3%), Bank (2.5%), Custom. Every <see cref="FeePreset"/> value is listed (<see cref="Enum.GetValues{TEnum}"/>,
 /// no exhaustive switch), so a new preset appears without change here. Pure.
 /// </summary>

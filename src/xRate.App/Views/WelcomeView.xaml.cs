@@ -7,8 +7,8 @@ using xRate.Presentation.Onboarding;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Contenu du dialogue d'accueil (voir <see cref="WelcomeDialog"/>). Le ViewModel est posé par l'hôte ;
-/// le sélecteur de devises s'affiche sur place quand <see cref="OnboardingViewModel.IsPickerOpen"/>.
+/// Content of the welcome dialog (see <see cref="WelcomeDialog"/>). The ViewModel is set by the host;
+/// the currency picker is shown in place when <see cref="OnboardingViewModel.IsPickerOpen"/>.
 /// </summary>
 public sealed partial class WelcomeView : UserControl
 {
@@ -19,7 +19,7 @@ public sealed partial class WelcomeView : UserControl
         InitializeComponent();
     }
 
-    /// <summary>ViewModel lié par x:Bind compilé.</summary>
+    /// <summary>ViewModel bound by compiled x:Bind.</summary>
     public OnboardingViewModel? ViewModel
     {
         get => _viewModel;
@@ -32,7 +32,7 @@ public sealed partial class WelcomeView : UserControl
         }
     }
 
-    /// <summary>Focus sur le bouton « Get started » (à l'ouverture du dialogue).</summary>
+    /// <summary>Focus on the "Get started" button (when the dialog opens).</summary>
     public bool FocusPrimary() => WelcomeGetStartedButton.Focus(FocusState.Programmatic);
 
     internal static string ItemName(string code, string name) => $"{code}, {name}";

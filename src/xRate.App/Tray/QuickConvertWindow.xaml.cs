@@ -14,18 +14,18 @@ using xRate.Presentation.Windowing;
 namespace xRate.App.Tray;
 
 /// <summary>
-/// "Quick convert" window of the tray icon (phase 7b §2.4, T18), shell only: <see cref="LogicalWidth"/> logical
+/// "Quick convert" window of the tray icon, shell only: <see cref="LogicalWidth"/> logical
 /// pixels wide at the DPI of the monitor of the anchor, height from the content (or <see cref="LogicalHeight"/>),
 /// borderless <see cref="OverlappedPresenter"/> without title bar (rounded corners and shadow kept, as the compact
 /// window), acrylic (<see cref="AlwaysActiveAcrylicBackdrop"/>, solid background when unsupported), always on top,
-/// hidden from Alt+Tab. <see cref="Show"/> places it with <see cref="Placement"/> (TrayPopupPlacement of Lot B,
+/// hidden from Alt+Tab. <see cref="Show"/> places it with <see cref="Placement"/> (TrayPopupPlacement,
 /// injected by the integration; a simple fallback otherwise) and activates it; it hides itself when it loses the
 /// activation, on Escape and on a system close (Alt+F4). Only <see cref="CloseForExit"/> really closes it.
 /// Content: <see cref="PopupContent"/> (QuickConvertView). UI thread only.
 /// </summary>
 public sealed partial class QuickConvertWindow : Window, ITrayPopup
 {
-    /// <summary>Width of the window in logical pixels (phase 7b §2.4).</summary>
+    /// <summary>Width of the window in logical pixels.</summary>
     public const double LogicalWidth = 300;
 
     /// <summary>Height used when the content cannot be measured (logical pixels).</summary>

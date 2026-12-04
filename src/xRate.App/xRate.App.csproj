@@ -16,11 +16,11 @@
 	<AppxPackageIdentityName>OthmanAMOR.55979B0A02F44</AppxPackageIdentityName>
 	<AppxPackagePublisher>CN=CA938298-1CC2-4C29-B546-D8367F20D6A1</AppxPackagePublisher>
 	<AppxPackageVersion>2.0.0.0</AppxPackageVersion>
-	<!-- Phase 6 : tâche de fond Windows App SDK (UniversalBGTask ; en C# il faut EN PLUS l inProcessServer du manifeste) -->
+	<!-- Windows App SDK background task (UniversalBGTask; in C# the manifest inProcessServer is needed IN ADDITION) -->
 	<WindowsAppSDKBackgroundTask>true</WindowsAppSDKBackgroundTask>
-	<!-- Vtables CsWinRT générées à la compilation (serveurs COM widget et tâche, compatible trimming) -->
+	<!-- CsWinRT vtables generated at compile time (widget and task COM servers, trimming compatible) -->
 	<CsWinRTAotOptimizerEnabled>true</CsWinRTAotOptimizerEnabled>
-	<!-- Phase 7b : Strings\<langue>\Resources.resw ; en-US = dossier Strings/en-US (avec « en », makepri signale PRI257, cf. xRateExt) -->
+	<!-- Strings\<lang>\Resources.resw: en-US = Strings/en-US folder (with "en", makepri reports PRI257, see xRateExt) -->
 	<DefaultLanguage>en-US</DefaultLanguage>
   </PropertyGroup>
 
@@ -28,7 +28,7 @@
     <Content Include="Assets\**">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <!-- Phase 6 : dossier public du fournisseur de widgets (PublicFolder="Public" du manifeste), présent même vide -->
+    <!-- Public folder of the widget provider (PublicFolder="Public" in the manifest), present even if empty -->
     <Content Include="Public\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -39,9 +39,9 @@
   </ItemGroup>
 
   <!--
-    Phase 6 : sans RuntimeIdentifier (build Debug lancé par winapp run), la DLL native UniversalBGTask reste sous
-    runtimes\win-x64\native alors que l inProcessServer du manifeste l attend à la racine du paquet. On la copie
-    aussi à la racine pour la plateforme construite. Avec un RuntimeIdentifier (publish, MSIX), NuGet l y met déjà.
+    Without a RuntimeIdentifier (Debug build launched by winapp run), the native UniversalBGTask DLL stays under
+    runtimes\win-x64\native while the manifest inProcessServer expects it at the package root. We copy it
+    also to the root for the built platform. With a RuntimeIdentifier (publish, MSIX), NuGet already puts it there.
   -->
   <Target Name="xRateCopyUniversalBGTaskToRoot" AfterTargets="ResolveLockFileCopyLocalFiles" Condition="'$(RuntimeIdentifier)' == ''">
     <ItemGroup>

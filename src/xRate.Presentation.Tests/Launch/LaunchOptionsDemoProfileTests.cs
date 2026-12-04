@@ -4,7 +4,7 @@ using xRate.Presentation.Launch;
 
 namespace xRate.Presentation.Tests.Launch;
 
-/// <summary>Phase 9, contrat gelé §12.1 : options du profil de démo lues par <see cref="LaunchOptionsParser"/>.</summary>
+/// <summary>Demo profile options read by <see cref="LaunchOptionsParser"/>.</summary>
 public class LaunchOptionsDemoProfileTests
 {
     [Fact]

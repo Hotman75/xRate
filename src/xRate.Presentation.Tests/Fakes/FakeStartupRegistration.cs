@@ -3,17 +3,17 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.Tests.Fakes;
 
 /// <summary>
-/// Phase 11 : démarrage avec Windows simulé. <see cref="State"/> joue l'état système ; <see cref="EnableResult"/> la
-/// réponse de Windows à une demande d'activation (null : acceptée → Enabled) ; <see cref="Gate"/> retient les réponses.
+/// Simulated start with Windows. <see cref="State"/> plays the system state; <see cref="EnableResult"/> the
+/// response of Windows to an activation request (null: accepted -> Enabled); <see cref="Gate"/> holds the responses.
 /// </summary>
 internal sealed class FakeStartupRegistration : IStartupRegistration
 {
     public StartupState State { get; set; } = StartupState.Disabled;
 
-    /// <summary>État rendu par <see cref="RequestEnableAsync"/> ; null : activation acceptée (Enabled).</summary>
+    /// <summary>State returned by <see cref="RequestEnableAsync"/>; null: activation accepted (Enabled).</summary>
     public StartupState? EnableResult { get; set; }
 
-    /// <summary>Si non null, chaque réponse attend cette tâche (opération Windows en cours).</summary>
+    /// <summary>If not null, each response waits for this task (Windows operation in progress).</summary>
     public Task? Gate { get; set; }
 
     public int GetCount { get; private set; }

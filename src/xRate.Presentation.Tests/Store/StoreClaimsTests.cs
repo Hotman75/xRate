@@ -6,8 +6,8 @@ using xRate.Presentation.Tests.Localization;
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Promesses (PHASE9 §2.1, docs/store/CLAIMS.md) : termes interdits par langue dans les fiches livrées, et mesures de
-/// CLAIMS.md (<see cref="StoreClaimFacts"/>) revérifiées sur le code. Verts sans aucune fiche livrée.
+/// Claims (CLAIMS.md): forbidden terms per language in the delivered listings, and measures of
+/// CLAIMS.md (<see cref="StoreClaimFacts"/>) rechecked against the code. Green without any delivered listing.
 /// </summary>
 [Trait("Store", "true")]
 public class StoreClaimsTests
@@ -15,11 +15,12 @@ public class StoreClaimsTests
     [Fact]
     public void DeliveredListings_NoForbiddenClaim()
     {
+        StoreDocsGuard.RequireStoreDocs();
         var problems = new List<string>();
         foreach (var (product, tag) in StoreLanguages.AllListings())
         {
             string path = RepoPaths.StoreListing(product.Folder(), tag);
-            if (!File.Exists(path)) continue; // signalé par StoreListingTests
+            if (!File.Exists(path)) continue; // reported by StoreListingTests
             var listing = StoreListingParser.ParseFile(path);
             problems.AddRange(StoreClaimsChecker.Check(listing, tag).Select(p => $"{RepoPaths.Relative(path)} : {p}"));
         }
@@ -117,6 +118,7 @@ public class StoreClaimsTests
     [Fact]
     public void ClaimsDocument_CitesTheFacts()
     {
+        StoreDocsGuard.RequireStoreDocs();
         string claims = File.ReadAllText(RepoPaths.StoreClaims);
 
         Assert.Contains(StoreClaimFacts.BuiltInFiat.ToString(System.Globalization.CultureInfo.InvariantCulture), claims, StringComparison.Ordinal);

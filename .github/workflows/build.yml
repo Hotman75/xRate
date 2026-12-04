@@ -28,9 +28,9 @@ jobs:
         with:
           global-json-file: global.json
 
-      # CI : pas de signature ni de paquet MSIX. PublishTrimmed / PublishReadyToRun (activés
-      # en Release dans xRate.App) exigent un RID autonome fourni par le profil de publication
-      # local : on les coupe pour un simple build.
+      # CI: no signing and no MSIX package. PublishTrimmed / PublishReadyToRun (enabled
+      # in Release in xRate.App) require a self-contained RID supplied by the local
+      # publish profile: they are turned off for a plain build.
       - name: Restore
         run: >-
           dotnet restore xRate.slnx
@@ -55,9 +55,9 @@ jobs:
           dotnet test --project src/xRate.Presentation.Tests/xRate.Presentation.Tests.csproj
           --no-build -c Release -p:Platform=x64
 
-      # Déjà couvertes par les deux étapes de test ci-dessus (projets complets) : exécutées ici à part
-      # pour rendre visibles les contrôles de localisation (resw, x:Uid, clés) et des fiches Store.
-      - name: Chaînes et fiches (traits Localization et Store)
+      # Already covered by the two test steps above (full projects): run separately here
+      # to make the localization checks (resw, x:Uid, keys) and the Store listing checks visible.
+      - name: Strings and listings (Localization and Store traits)
         shell: pwsh
         run: |
           foreach ($trait in 'Localization', 'Store') {
@@ -84,7 +84,7 @@ jobs:
         with:
           global-json-file: global.json
 
-      # Publication trimée à froid, garde-fou IL (il-baseline.txt) et contrôle de sortie.
+      # Cold trimmed publish, IL guard (il-baseline.txt) and output check.
       - name: Publish (App + Ext, ${{ matrix.platform }})
         shell: pwsh
         run: tools/release/Publish-Trimmed.ps1 -Project All -Platform ${{ matrix.platform }}
@@ -98,7 +98,7 @@ jobs:
           if-no-files-found: warn
 
   arm64:
-    name: tests (ARM64 natif, optionnel)
+    name: tests (native ARM64, optional)
     runs-on: windows-11-arm
     timeout-minutes: 30
     continue-on-error: true

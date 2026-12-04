@@ -5,8 +5,8 @@ using xRate.Core.Settings;
 namespace xRate.Core.Tests.Settings;
 
 /// <summary>
-/// Phase 11 (V4) : ChartRange et Theme se lisent avec tolérance (valeur inconnue → valeur de repli, jamais d'exception)
-/// et s'écrivent par leur nom, comme avant, avec le contexte JSON généré.
+/// ChartRange and Theme are read tolerantly (unknown value → fallback value, never an exception)
+/// and are written by name, as before, with the generated JSON context.
 /// </summary>
 public sealed class TolerantEnumConvertersTests
 {

@@ -11,7 +11,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 11 §3.3 : zoom de la carte graphe (fenêtre, plancher 7 jours, réinitialisation, Ctrl+molette).</summary>
+/// <summary>Zoom of the chart card (window, 7-day floor, reset, Ctrl+wheel).</summary>
 public sealed class ChartViewModelZoomTests : IDisposable
 {
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");
@@ -115,7 +115,7 @@ public sealed class ChartViewModelZoomTests : IDisposable
         Assert.Equal(16, vm.AppliedTo!.Value.DayNumber - vm.AppliedFrom!.Value.DayNumber);
         Assert.True(vm.IsZoomed);
 
-        // « - » symétrique de « + » : la fenêtre doublée couvre la plage d'origine (1M), on sort du zoom.
+        // "-" symmetric to "+": the doubled window covers the original range (1M), zoom is left.
         await vm.ZoomOutCommand.ExecuteAsync(null);
         Assert.False(vm.IsZoomed);
         Assert.False(vm.IsCustomRange);
@@ -147,8 +147,8 @@ public sealed class ChartViewModelZoomTests : IDisposable
     [Fact]
     public async Task ZoomOut_FromASelectionInsideTheRange_LeavesTheZoomInTwoPresses()
     {
-        // Restes phase 11 : avec la lecture au repos sur le dernier point, « - » ne s'élargissait que vers la gauche et
-        // ne revenait jamais sur la plage d'origine (bouton Reset toujours là après deux appuis).
+        // With the resting reading on the last point, "-" only widened to the left and
+        // never got back to the original range (Reset button still there after two presses).
         using var vm = await LoadedAsync();
         await vm.ZoomToDatesAsync(new DateOnly(2026, 11, 6), new DateOnly(2026, 11, 16));
         vm.RestHoverOnLastPoint();
@@ -156,7 +156,7 @@ public sealed class ChartViewModelZoomTests : IDisposable
 
         await vm.ZoomOutCommand.ExecuteAsync(null);
         Assert.True(vm.IsZoomed);
-        Assert.Equal(new DateOnly(2026, 11, 1), vm.AppliedFrom); // centré sur le 11 novembre, pas collé au bord droit
+        Assert.Equal(new DateOnly(2026, 11, 1), vm.AppliedFrom); // centered on November 11, not stuck to the right edge
         Assert.Equal(new DateOnly(2026, 11, 21), vm.AppliedTo);
 
         vm.RestHoverOnLastPoint();
@@ -174,15 +174,15 @@ public sealed class ChartViewModelZoomTests : IDisposable
 
         vm.RestHoverOnLastPoint();
         await vm.ZoomInCommand.ExecuteAsync(null);
-        Assert.Equal(new DateOnly(2026, 11, 6), vm.AppliedFrom); // centre de la fenêtre
+        Assert.Equal(new DateOnly(2026, 11, 6), vm.AppliedFrom); // center of the window
         Assert.Equal(new DateOnly(2026, 11, 16), vm.AppliedTo);
 
         await vm.ResetZoomCommand.ExecuteAsync(null);
         await vm.ZoomToDatesAsync(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 21));
-        vm.HoverIndex(vm.Layout.Samples.Count - 1); // même point (3 novembre : un point par jour dès le 1er), lu par l'utilisateur
+        vm.HoverIndex(vm.Layout.Samples.Count - 1); // same point (November 3: one point per day from the 1st), read by the user
         Assert.Equal(new DateOnly(2026, 11, 3), vm.Hover!.Value.Sample.Date);
         await vm.ZoomInCommand.ExecuteAsync(null);
-        Assert.Equal(new DateOnly(2026, 11, 2), vm.AppliedFrom); // le point lu garde sa position relative
+        Assert.Equal(new DateOnly(2026, 11, 2), vm.AppliedFrom); // the point read keeps its relative position
         Assert.Equal(new DateOnly(2026, 11, 12), vm.AppliedTo);
     }
 

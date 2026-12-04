@@ -7,7 +7,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 7b : section « Convert clipboard shortcut » et « Keep conversion history » des réglages.</summary>
+/// <summary>"Convert clipboard shortcut" and "Keep conversion history" sections of the settings.</summary>
 public sealed class SettingsViewModelClipboardTests : IDisposable
 {
     private const HotkeyModifiers CtrlAlt = HotkeyModifiers.Control | HotkeyModifiers.Alt;

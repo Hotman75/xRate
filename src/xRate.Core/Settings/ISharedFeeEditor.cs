@@ -1,7 +1,7 @@
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Lot E (E9): targeted edit of the fee in preferences.json from the Command Palette extension. Re-reads the file,
+/// Targeted edit of the fee in preferences.json from the Command Palette extension. Re-reads the file,
 /// rewrites only the <c>Fees</c> node (its unknown sub-fields kept) through <see cref="Helpers.AtomicFile"/>, keeps every
 /// other field. Same values as the app's fee panel: <c>Percent</c>, <c>Preset</c>, <c>Enabled = Percent != 0</c>.
 /// Never creates the file: <see cref="SharedFeeEditResult.Unavailable"/> when it is missing, unreadable or has a

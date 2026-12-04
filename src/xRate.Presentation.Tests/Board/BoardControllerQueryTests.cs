@@ -3,7 +3,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Phase 7b §2.7 : total multi-devises dans la carte source ; saisies v1 inchangées.</summary>
+/// <summary>Multi-currency total in the source card; v1 inputs unchanged.</summary>
 public class BoardControllerQueryTests
 {
     private static double? AmountOf(BoardState state, xRate.Core.Currencies.CurrencyCode code) =>

@@ -6,7 +6,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 11 : plages 3M (tranche du cache quotidien) et Max (tête de la section mensuelle jusqu'à 1999).</summary>
+/// <summary>3M ranges (slice of the daily cache) and Max (head of the monthly section back to 1999).</summary>
 public sealed class HistoryServiceLongRangesTests : IDisposable
 {
     private static readonly DateTimeOffset Start = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
@@ -49,7 +49,7 @@ public sealed class HistoryServiceLongRangesTests : IDisposable
         var call = Assert.Single(_provider.Calls);
         Assert.Equal((QueryDateParser.MinDate, Today, SeriesGrouping.Month), (call.From, call.To, call.Grouping));
         Assert.NotNull(series);
-        Assert.InRange(series.Points.Count, 2, 200); // 335 mois échantillonnés pour l'affichage
+        Assert.InRange(series.Points.Count, 2, 200); // 335 months sampled for display
         Assert.Equal(new DateOnly(1999, 1, 1), series.Points[0].Date);
         Assert.Equal(new DateOnly(2026, 11, 1), series.Points[^1].Date);
         Assert.Equal(series.Points, again!.Points);
@@ -79,7 +79,7 @@ public sealed class HistoryServiceLongRangesTests : IDisposable
         var first = await _service.GetSeriesAsync(Eur, Usd, HistoryRange.Max, Ct);
         var second = await _service.GetSeriesAsync(Eur, Usd, HistoryRange.Max, Ct);
 
-        Assert.Single(_provider.Calls); // la tête vide 1999-2010 n'est pas redemandée
+        Assert.Single(_provider.Calls); // the empty 1999-2010 head is not requested again
         Assert.Equal(new DateOnly(2010, 6, 1), first!.Points[0].Date);
         Assert.Equal(first.Points, second!.Points);
     }

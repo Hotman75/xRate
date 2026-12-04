@@ -2,7 +2,7 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Icône de notification de test.</summary>
+/// <summary>Test notification icon.</summary>
 internal sealed class FakeTrayIcon : ITrayIcon
 {
     private bool _isVisible;
@@ -17,7 +17,7 @@ internal sealed class FakeTrayIcon : ITrayIcon
         }
     }
 
-    /// <summary>Valeurs successives affectées à <see cref="IsVisible"/>.</summary>
+    /// <summary>Successive values assigned to <see cref="IsVisible"/>.</summary>
     public List<bool> VisibilityChanges { get; } = [];
 
     public string? ToolTip { get; private set; }

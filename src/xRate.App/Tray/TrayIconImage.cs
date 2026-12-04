@@ -6,9 +6,9 @@ using System.Runtime.InteropServices;
 namespace xRate.App.Tray;
 
 /// <summary>
-/// HICON de l'icône de notification, chargé depuis les PNG « unplated » de Assets (CreateIconFromResourceEx accepte
-/// le format PNG) à la taille SM_CXSMICON du ppp donné ; variante « lightunplated » (glyphe sombre) quand la barre des
-/// tâches est claire (<see cref="TaskbarTheme"/>). Repli : icône système IDI_APPLICATION (partagée, jamais détruite).
+/// HICON of the notification icon, loaded from the "unplated" PNGs of Assets (CreateIconFromResourceEx accepts
+/// the PNG format) at the SM_CXSMICON size of the given DPI; "lightunplated" variant (dark glyph) when the
+/// taskbar is light (<see cref="TaskbarTheme"/>). Fallback: system icon IDI_APPLICATION (shared, never destroyed).
 /// </summary>
 public sealed class TrayIconImage : IDisposable
 {
@@ -17,7 +17,7 @@ public sealed class TrayIconImage : IDisposable
     private const uint IconResourceVersion = 0x00030000;
     private const nint IDI_APPLICATION = 32512;
 
-    // Tailles disponibles dans Assets (croissantes) et nom du fichier correspondant.
+    // Sizes available in Assets (ascending) and corresponding file name.
     private static readonly (int Size, string File)[] Candidates =
     [
         (16, "Square44x44Logo.altform-unplated_targetsize-16.png"),
@@ -27,7 +27,7 @@ public sealed class TrayIconImage : IDisposable
         (256, "Square44x44Logo.altform-unplated_targetsize-256.png"),
     ];
 
-    // Variante pour barre des tâches claire.
+    // Variant for a light taskbar.
     private static readonly (int Size, string File)[] LightCandidates =
     [
         (16, "Square44x44Logo.altform-lightunplated_targetsize-16.png"),
@@ -46,23 +46,23 @@ public sealed class TrayIconImage : IDisposable
         _owned = owned;
     }
 
-    /// <summary>HICON (0 après <see cref="Dispose"/>).</summary>
+    /// <summary>HICON (0 after <see cref="Dispose"/>).</summary>
     public nint Handle { get; private set; }
 
-    /// <summary>Vrai si l'icône vient de Assets (faux : repli système).</summary>
+    /// <summary>True if the icon comes from Assets (false: system fallback).</summary>
     public bool IsFromAssets => _owned;
 
-    /// <summary>Charge l'icône pour le ppp de <paramref name="hwnd"/> (96 si la fenêtre est inconnue) et le thème de la barre.</summary>
+    /// <summary>Loads the icon for the DPI of <paramref name="hwnd"/> (96 if the window is unknown) and the taskbar theme.</summary>
     public static TrayIconImage LoadForWindow(nint hwnd)
     {
         uint dpi = hwnd != 0 ? GetDpiForWindow(hwnd) : 0;
         return Load(dpi == 0 ? 96u : dpi);
     }
 
-    /// <summary>Charge l'icône à la taille SM_CXSMICON × SM_CYSMICON pour <paramref name="dpi"/> et le thème actuel de la barre.</summary>
+    /// <summary>Loads the icon at the SM_CXSMICON × SM_CYSMICON size for <paramref name="dpi"/> and the current taskbar theme.</summary>
     public static TrayIconImage Load(uint dpi) => Load(dpi, TaskbarTheme.IsLight());
 
-    /// <summary>Charge l'icône pour <paramref name="dpi"/> ; <paramref name="lightTaskbar"/> : variante pour barre claire.</summary>
+    /// <summary>Loads the icon for <paramref name="dpi"/>; <paramref name="lightTaskbar"/>: variant for a light taskbar.</summary>
     public static TrayIconImage Load(uint dpi, bool lightTaskbar)
     {
         int width = GetSystemMetricsForDpi(SM_CXSMICON, dpi);
@@ -103,7 +103,7 @@ public sealed class TrayIconImage : IDisposable
         }
     }
 
-    /// <summary>Plus petit fichier au moins aussi grand que la taille demandée (sinon le plus grand).</summary>
+    /// <summary>Smallest file at least as large as the requested size (otherwise the largest).</summary>
     private static string PickFile((int Size, string File)[] candidates, int size)
     {
         foreach (var (candidateSize, file) in candidates)

@@ -1,8 +1,8 @@
 namespace xRate.Presentation.Tests.Fakes;
 
 /// <summary>
-/// Horloge de test avec minuteries : <see cref="Advance"/> avance le temps et déclenche,
-/// sur le thread appelant, les minuteries arrivées à échéance.
+/// Test clock with timers: <see cref="Advance"/> advances time and fires,
+/// on the calling thread, the timers that came due.
 /// </summary>
 internal sealed class TimerTimeProvider(DateTimeOffset start) : TimeProvider
 {

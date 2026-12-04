@@ -11,8 +11,8 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Paire par défaut v1 avec un vrai tableau (EUR source ; favorites USD, GBP, JPY, CHF ; USD sélectionnée)
-/// et un settings.json simulé (EUR → USD).
+/// Default pair v1 with a real board (EUR source; favorites USD, GBP, JPY, CHF; USD selected)
+/// and a simulated settings.json (EUR -> USD).
 /// </summary>
 public sealed class DefaultPairViewModelTests : IDisposable
 {
@@ -91,7 +91,7 @@ public sealed class DefaultPairViewModelTests : IDisposable
     public void Reset_AfterSourceChange_RestoresSourceAndSelection_WithoutWriting()
     {
         using var vm = Create();
-        _board.SetSource(Gbp); // GBP devient la source, EUR prend sa place parmi les favorites
+        _board.SetSource(Gbp); // GBP becomes the source, EUR takes its place among the favorites
         Assert.False(vm.IsCurrentPairDefault);
 
         vm.ResetDefaultCommand.Execute(null);
@@ -182,7 +182,7 @@ public sealed class DefaultPairViewModelTests : IDisposable
     {
         using var vm = Create();
 
-        _store.Stored = new DefaultPair(Eur, Gbp); // réécrit par l'extension
+        _store.Stored = new DefaultPair(Eur, Gbp); // rewritten by the extension
         vm.Reload();
 
         Assert.Equal(2, _store.LoadCount);
@@ -193,7 +193,7 @@ public sealed class DefaultPairViewModelTests : IDisposable
     [Fact]
     public void NoFavorite_NoCurrentPair_SetDisabled()
     {
-        var board = new FakeBoardController(); // EUR sans favorite
+        var board = new FakeBoardController(); // EUR without a favorite
         using var vm = new DefaultPairViewModel(board, _store, _announcer, EnglishAppTexts.Instance);
 
         Assert.Null(vm.CurrentPair);

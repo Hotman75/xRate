@@ -60,7 +60,7 @@ public class PreferencesUpdaterTests
         var (prefs, updater) = Create(TimeSpan.FromHours(1));
         _ = updater.UpdateAsync(p => p.LastAmountText = "42", Ct);
 
-        // Écriture par l'extension pendant l'attente.
+        // Write by the extension during the wait.
         prefs.ReplaceExternally(new AppPreferences { Favorites = ["USD", "GBP"], ShowSparklines = false });
         await updater.FlushAsync();
 
@@ -74,15 +74,15 @@ public class PreferencesUpdaterTests
     {
         var initial = new AppPreferences { SourceCurrency = "EUR", Favorites = ["USD"], SelectedFavorite = "USD" };
         var (prefs, updater) = Create(TimeSpan.FromHours(1), initial);
-        _ = updater.UpdateAsync(p => p.LastAmountText = "42", Ct); // écriture regroupée en attente
+        _ = updater.UpdateAsync(p => p.LastAmountText = "42", Ct); // batched write pending
 
-        // L'extension ajoute une favorite ; Current (relecture limitée à 1/s) ne l'a pas encore vue.
+        // The extension adds a favorite; Current (reread limited to 1/s) has not seen it yet.
         prefs.WriteOnDiskUnnoticed(new AppPreferences { SourceCurrency = "EUR", Favorites = ["USD", "JPY"], SelectedFavorite = "USD" });
         Assert.Equal(["USD"], prefs.Current.Favorites);
 
         await updater.FlushAsync();
 
-        // Fusion : la mutation en attente est rejouée sur l'état relu (ReadLatest), la favorite externe est conservée.
+        // Merge: the pending mutation is replayed on the reread state (ReadLatest), the external favorite is kept.
         Assert.True(prefs.ReadLatestCount >= 1);
         Assert.Equal(1, prefs.SaveCount);
         Assert.Equal(["USD", "JPY"], prefs.Saved[^1].Favorites);

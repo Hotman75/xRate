@@ -11,7 +11,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 7b §2.6 : plage libre, statistiques Low / High / Avg et export CSV de la carte graphe.</summary>
+/// <summary>Free range, Low / High / Avg statistics and CSV export of the chart card.</summary>
 public sealed class ChartViewModelRangeTests : IDisposable
 {
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");

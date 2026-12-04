@@ -9,13 +9,13 @@ using xRate.Presentation.Windowing;
 namespace xRate.App.Windowing;
 
 /// <summary>
-/// Frame of the compact window (prototype VisualProto/CompactWindow, test 4 "RÉUSSI"): borderless
+/// Frame of the compact window: borderless
 /// <see cref="OverlappedPresenter"/> (not resizable by the user, no maximize/minimize, Windows 11 rounded corners and
 /// shadow kept), hidden from Alt+Tab and the taskbar, client size at the window DPI: width
-/// <see cref="WindowSizeSpec.Compact"/>, height <see cref="ContentHeight"/> (follows the number of rows, R5,
+/// <see cref="WindowSizeSpec.Compact"/>, height <see cref="ContentHeight"/> (follows the number of rows,
 /// <see cref="SetContentHeight"/>), and the drag area (<see cref="NonClientRegionKind.Caption"/>) recomputed on size
 /// and DPI changes.
-/// Pitfalls kept from the prototype: SetBorderAndTitleBar AFTER SetPresenter; NO ExtendsContentIntoTitleBar (it brings
+/// Pitfalls: SetBorderAndTitleBar AFTER SetPresenter; NO ExtendsContentIntoTitleBar (it brings
 /// back a ~31 px caption); the XAML content also covers the former caption, so the size is corrected after the first layout.
 /// UI thread only.
 /// </summary>
@@ -85,7 +85,7 @@ public sealed class CompactWindowChrome : IDisposable
 
     /// <summary>
     /// New content height (logical pixels, at least <see cref="WindowSizeSpec.MinHeight"/>), e.g. when the number of
-    /// rows changes (R5). The top-left corner is kept, unless the bottom would leave the work area: the window then
+    /// Rows changes. The top-left corner is kept, unless the bottom would leave the work area: the window then
     /// moves up inside it.
     /// </summary>
     public void SetContentHeight(int logicalHeight)

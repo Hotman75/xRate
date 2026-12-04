@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Tests.Store;
 
-/// <summary>Fiche d'essai valide (app, en-US) pour vérifier que les contrôles s'exécutent, sans fiche livrée.</summary>
+/// <summary>Valid sample listing (app, en-US) to verify that the checks run, without a delivered listing.</summary>
 internal static class StoreSampleListing
 {
     public const string AppEnglish = """
@@ -32,7 +32,7 @@ internal static class StoreSampleListing
         - 02-chart: Five years of history
         """;
 
-    /// <summary>La fiche d'essai avec <paramref name="oldText"/> remplacé (fins de ligne normalisées : le source peut être extrait en CRLF).</summary>
+    /// <summary>The sample listing with <paramref name="oldText"/> replaced (line endings normalized: the source may be checked out as CRLF).</summary>
     public static StoreListing With(string oldText, string newText) =>
         StoreListingParser.Parse(AppEnglish.ReplaceLineEndings("\n")
             .Replace(oldText.ReplaceLineEndings("\n"), newText, StringComparison.Ordinal));

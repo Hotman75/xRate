@@ -6,11 +6,11 @@ using xRate.Core.Services;
 namespace xRate.Presentation.Palette.Search;
 
 /// <summary>
-/// Gets the rates a palette query needs (§2 of docs/v2/PHASE7.md).
+/// Gets the rates a palette query needs.
 /// One source currency: v1 path (<see cref="IRatesService.GetConversionAsync"/>, network then cache).
 /// Mixed currencies: shared cache after a refresh if stale; a pair missing from the cache (e.g. a crypto) goes
 /// through <see cref="IRatesService.GetConversionAsync"/>. Offline, both paths fall back to the cache (v1 N12).
-/// Dated query (phase 7b): rates of <see cref="IHistoricalRates"/> only, never the current ones.
+/// Dated query: rates of <see cref="IHistoricalRates"/> only, never the current ones.
 /// </summary>
 public sealed class PaletteRateAcquirer
 {
@@ -32,8 +32,8 @@ public sealed class PaletteRateAcquirer
     /// <param name="refreshIfStale">Refresh of the shared cache when stale (<c>CurrencyService.RefreshIfStaleAsync</c>).</param>
     /// <param name="utcNow">Clock of the freshness check; null = <see cref="DateTime.UtcNow"/>.</param>
     /// <param name="dated">
-    /// Rates of a past date (phase 7b) for queries with <see cref="Core.Parsing.ConversionQuery.AsOf"/>; null = such a
-    /// query has no rate ("No rate for … on …"), never today's rate.
+    /// Rates of a past date for queries with <see cref="Core.Parsing.ConversionQuery.AsOf"/>; null = such a
+    /// query has no rate ("No rate for ... on ..."), never today's rate.
     /// </param>
     public PaletteRateAcquirer(
         IRatesService rates, Func<CancellationToken, Task<SyncStatus>> refreshIfStale, Func<DateTime>? utcNow, IHistoricalRates? dated)
@@ -161,7 +161,7 @@ public sealed class PaletteRateAcquirer
 
     /// <summary>
     /// Redraw after a sync change (v1 rule): each pair takes the cached result when it is at least as recent as the
-    /// one shown (or when none was shown); no network. A dated set is returned as is (phase 7b).
+    /// one shown (or when none was shown); no network. A dated set is returned as is.
     /// </summary>
     public PaletteRateSet RefreshFromCache(PaletteRateSet shown)
     {
@@ -183,7 +183,7 @@ public sealed class PaletteRateAcquirer
     }
 
     /// <summary>
-    /// Lot E (E5): dated rates of explicit <paramref name="pairs"/> (favorites page, fallback prefetch) from memory only,
+    /// Dated rates of explicit <paramref name="pairs"/> (favorites page, fallback prefetch) from memory only,
     /// no network; with <paramref name="requireAll"/>, null unless every non-identity pair is known.
     /// </summary>
     public PaletteRateSet? DatedPairsFromCache(IReadOnlyList<PaletteRatePair> pairs, DateOnly asOf, bool requireAll)
@@ -193,7 +193,7 @@ public sealed class PaletteRateAcquirer
     }
 
     /// <summary>
-    /// Lot E (E5): dated rates of explicit <paramref name="pairs"/>, network allowed (one request per non-identity pair,
+    /// Dated rates of explicit <paramref name="pairs"/>, network allowed (one request per non-identity pair,
     /// in parallel); never today's rate. A pair whose rate stays unknown is absent from the result.
     /// </summary>
     public Task<PaletteRateSet> AcquireDatedPairsAsync(IReadOnlyList<PaletteRatePair> pairs, DateOnly asOf, CancellationToken ct)

@@ -1,7 +1,7 @@
 namespace xRate.Core.Charting;
 
 /// <summary>
-/// Projects several normalized series (Compare mode, phase 11 §3.4) onto one chart: X by date over the union of the
+/// Projects several normalized series (Compare mode) onto one chart: X by date over the union of the
 /// dates of all series (weekend gaps keep their width), Y in percent always including the 0 line, one smoothed stroke
 /// per series (k = 0.18 like <see cref="ChartGeometry"/>), no filled area. A series starting later than the others is
 /// drawn from its own first date. Pure code, no UI dependency.

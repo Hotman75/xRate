@@ -5,7 +5,7 @@ namespace xRate.Core.History;
 
 /// <summary>
 /// Optional extension of <see cref="IRateProvider"/>: several quotes of one base in a single request
-/// (Frankfurter <c>rates?from=&amp;to=&amp;base=&amp;quotes=A,B,C</c>, see docs/v2/api-notes.md §3).
+/// (Frankfurter <c>rates?from=&amp;to=&amp;base=&amp;quotes=A,B,C</c>).
 /// <see cref="HistoryService"/> uses it for the sparklines and the Compare mode when the provider implements it, and
 /// falls back to one <see cref="IRateProvider.GetSeriesAsync"/> call per quote otherwise, or when the grouped request
 /// returns null (parallel requests). Implemented by <see cref="FrankfurterProvider"/> and relayed by

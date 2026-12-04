@@ -6,7 +6,7 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Temporary currencies in the list (docs/v2/RETOURS-TESTS.md §1.3): star (promote to favorites), close, limits.
+/// Temporary currencies in the list: star (promote to favorites), close, limits.
 /// <see cref="NoticeText"/> shows (and announces) the temporary limit reached by typing, or the favorites limit when a
 /// star is refused.
 /// </summary>

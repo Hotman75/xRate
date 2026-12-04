@@ -1,8 +1,8 @@
 namespace xRate.Core.Tests.TestUtilities;
 
 /// <summary>
-/// Dossier temporaire unique, supprimé à la fin du test : les tests ne touchent jamais
-/// au vrai dossier de données de l'application.
+/// Unique temporary folder, deleted at the end of the test: the tests never touch
+/// the application's real data folder.
 /// </summary>
 internal sealed class TempDirectory : IDisposable
 {
@@ -24,7 +24,7 @@ internal sealed class TempDirectory : IDisposable
         }
         catch (IOException)
         {
-            // Nettoyage best effort.
+            // Best-effort cleanup.
         }
     }
 }

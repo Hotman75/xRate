@@ -30,32 +30,32 @@ public enum PaletteActionKind
     /// <summary>Launch the desktop app.</summary>
     LaunchApp,
 
-    /// <summary>Refresh the rates in the background, palette kept open (v1 "Refresh rates"). Added by Lot B.</summary>
+    /// <summary>Refresh the rates in the background, palette kept open (v1 "Refresh rates").</summary>
     RefreshRates,
 
-    // ---------- Lot E (docs/v2/PHASE11-EXT.md): appended at the end, existing values unchanged ----------
+    // ---------- Extension pages and actions: appended at the end, existing values unchanged ----------
 
-    /// <summary>Open the history page of <see cref="PaletteAction.Base"/> / <see cref="PaletteAction.Quote"/> (E2).</summary>
+    /// <summary>Open the history page of <see cref="PaletteAction.Base"/> / <see cref="PaletteAction.Quote"/>.</summary>
     OpenHistory,
 
-    /// <summary>Replace the search text of the page with <see cref="PaletteAction.Text"/> (E4: swap the pair).</summary>
+    /// <summary>Replace the search text of the page with <see cref="PaletteAction.Text"/> (swap the pair).</summary>
     ReplaceQuery,
 
-    /// <summary>Move the favorite <see cref="PaletteAction.Base"/> one place up (E6).</summary>
+    /// <summary>Move the favorite <see cref="PaletteAction.Base"/> one place up.</summary>
     MoveFavoriteUp,
 
-    /// <summary>Move the favorite <see cref="PaletteAction.Base"/> one place down (E6).</summary>
+    /// <summary>Move the favorite <see cref="PaletteAction.Base"/> one place down.</summary>
     MoveFavoriteDown,
 
-    /// <summary>Open the recent conversions page (E3).</summary>
+    /// <summary>Open the recent conversions page.</summary>
     OpenRecentConversions,
 
-    /// <summary>Open the rate alerts page (E7).</summary>
+    /// <summary>Open the rate alerts page.</summary>
     OpenAlerts,
 
-    /// <summary>Open the fee form (E9).</summary>
+    /// <summary>Open the fee form.</summary>
     OpenFees,
 
-    /// <summary>Open the clipboard conversion page (E8).</summary>
+    /// <summary>Open the clipboard conversion page.</summary>
     OpenClipboard
 }

@@ -5,7 +5,7 @@ using xRate.Presentation.Tests.Fakes;
 
 namespace xRate.Presentation.Tests.Hotkeys;
 
-/// <summary>Phase 7b : raccourci par emplacement (compact id 1, presse-papiers id 2) et conflit entre les deux.</summary>
+/// <summary>Hotkey per slot (compact id 1, clipboard id 2) and conflict between the two.</summary>
 public class HotkeyControllerSlotTests
 {
     private const HotkeyModifiers CtrlAlt = HotkeyModifiers.Control | HotkeyModifiers.Alt;

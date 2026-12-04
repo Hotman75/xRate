@@ -9,7 +9,7 @@ using xRate.Presentation.Windowing;
 namespace xRate.App;
 
 /// <summary>
-/// Compact window (T13; R5: width 300, height following <see cref="CompactViewModel.VisibleRowCount"/> through
+/// Compact window (width 300, height following <see cref="CompactViewModel.VisibleRowCount"/> through
 /// <see cref="CompactLayout.HeightFor"/>, logical pixels at the window DPI): no system title bar, not resizable by the user, hidden from
 /// Alt+Tab and the taskbar (<see cref="CompactWindowChrome"/>), acrylic kept when inactive
 /// (<see cref="AlwaysActiveAcrylicBackdrop"/>, solid background when unsupported), always on top while
@@ -101,7 +101,7 @@ public sealed partial class CompactWindow : Window
             UpdateHeight();
     }
 
-    /// <summary>Window height from the number of visible rows (R5: 1 to 6, the list scrolls beyond).</summary>
+    /// <summary>Window height from the number of visible rows (1 to 6, the list scrolls beyond).</summary>
     private void UpdateHeight()
     {
         if (_viewModel is not null) _chrome.SetContentHeight(CompactLayout.HeightFor(_viewModel.VisibleRowCount));

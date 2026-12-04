@@ -97,7 +97,7 @@ public class BoardBuilderTests
     [Fact]
     public void Build_Sparkline_Gives7DayChange()
     {
-        // 8 points quotidiens : de 1,0925 (J-7) à 1,0969 (J).
+        // 8 daily points: from 1.0925 (D-7) to 1.0969 (D).
         var series = Series(Eur, Usd, 1.0925, 1.0930, 1.0941, 1.0938, 1.0950, 1.0955, 1.0960, 1.0969);
         var sparklines = new Dictionary<string, RateSeries> { ["USD"] = series };
 
@@ -112,7 +112,7 @@ public class BoardBuilderTests
     [Fact]
     public void Build_SparklineOfAnotherPair_Ignored()
     {
-        var stale = Series(Usd, Eur, 0.91, 0.92);   // ancienne source
+        var stale = Series(Usd, Eur, 0.91, 0.92);   // old source
         var quote = BoardBuilder.Build(Eur, 1, [UsDollar], RateOf, new Dictionary<string, RateSeries> { ["USD"] = stale })[0];
 
         Assert.Null(quote.Sparkline);
@@ -141,9 +141,9 @@ public class BoardBuilderTests
     [Fact]
     public void SourceAmountFromRow_UnknownRateOrInvalidAmount_Null()
     {
-        Assert.Null(BoardBuilder.SourceAmountFromRow(Usd, Eur, 10, RateOf));            // taux inconnu
-        Assert.Null(BoardBuilder.SourceAmountFromRow(Eur, Usd, 10, (_, _) => 0));       // taux nul
-        Assert.Null(BoardBuilder.SourceAmountFromRow(Eur, Usd, 10, (_, _) => -1));      // taux négatif
+        Assert.Null(BoardBuilder.SourceAmountFromRow(Usd, Eur, 10, RateOf));            // unknown rate
+        Assert.Null(BoardBuilder.SourceAmountFromRow(Eur, Usd, 10, (_, _) => 0));       // zero rate
+        Assert.Null(BoardBuilder.SourceAmountFromRow(Eur, Usd, 10, (_, _) => -1));      // negative rate
         Assert.Null(BoardBuilder.SourceAmountFromRow(Eur, Usd, double.NaN, RateOf));
         Assert.Null(BoardBuilder.SourceAmountFromRow(Eur, Usd, double.PositiveInfinity, RateOf));
     }
@@ -155,7 +155,7 @@ public class BoardBuilderTests
 
         double source = 100 / 0.8350;
         Assert.Equal(source, edit.SourceAmount, Tolerance);
-        Assert.Equal(100.0, edit.Quotes[1].Amount);                                   // exactement la saisie
+        Assert.Equal(100.0, edit.Quotes[1].Amount);                                   // exactly the typed value
         Assert.Equal(source * 1.0969, edit.Quotes[0].Amount!.Value, Tolerance);
         Assert.Equal(source * 164.2496, edit.Quotes[2].Amount!.Value, 1e-6);
         Assert.Equal(source * 0.9300, edit.Quotes[3].Amount!.Value, Tolerance);

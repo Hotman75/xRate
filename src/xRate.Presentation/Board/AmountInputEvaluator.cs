@@ -6,22 +6,22 @@ using xRate.Core.Parsing;
 
 namespace xRate.Presentation.Board;
 
-/// <summary>Lecture de la saisie source (comportement v1.1).</summary>
-/// <param name="Amount">Montant lu ; null si la saisie est vide, incomplète ou invalide.</param>
-/// <param name="Error">Cause de l'invalidité ; <see cref="BoardInputError.None"/> si la saisie est valide, vide ou incomplète.</param>
-/// <param name="Currency">Devise tapée dans le texte (« 100 usd »), normalisée ; null si aucune.</param>
+/// <summary>Reading of the source input (v1.1 behavior).</summary>
+/// <param name="Amount">Amount read; null if the input is empty, incomplete or invalid.</param>
+/// <param name="Error">Cause of the invalidity; <see cref="BoardInputError.None"/> if the input is valid, empty or incomplete.</param>
+/// <param name="Currency">Currency typed in the text ("100 usd"), normalized; null if none.</param>
 internal readonly record struct SourceInput(double? Amount, BoardInputError Error, string? Currency)
 {
-    /// <summary>True quand le montant dépasse <see cref="AmountLimits"/> (« Amount too high »).</summary>
+    /// <summary>True when the amount exceeds <see cref="AmountLimits"/> ("Amount too high").</summary>
     public bool IsTooHigh => Error == BoardInputError.AmountTooHigh;
 }
 
-/// <summary>Évaluation des textes saisis dans la carte source et dans une ligne.</summary>
+/// <summary>Evaluation of the texts typed in the source card and in a row.</summary>
 internal static partial class AmountInputEvaluator
 {
     /// <summary>
-    /// Saisie source, comme en v1.1 (<see cref="InputParser"/>) : expressions, symboles et codes,
-    /// une devise seule vaut 1. Une saisie refusée est qualifiée (<see cref="ClassifyInvalid"/>).
+    /// Source input, as in v1.1 (<see cref="InputParser"/>): expressions, symbols and codes,
+    /// a lone currency is worth 1. A rejected input is classified (<see cref="ClassifyInvalid"/>).
     /// </summary>
     public static SourceInput EvaluateSource(string text, CultureInfo culture)
     {
@@ -36,11 +36,11 @@ internal static partial class AmountInputEvaluator
     }
 
     /// <summary>
-    /// Saisie source, phase 7b (§2.2, §2.7). La clause finale de date est d'abord retirée (<see cref="QueryDateParser"/> :
-    /// un texte sans clause reste inchangé) ; une clause invalide est une erreur de date. Le reste est lu par
-    /// <see cref="QueryParser"/> : s'il additionne au moins deux devises distinctes, c'est une requête multi-devises
-    /// (le lecteur v1 retire les lettres et lirait « 100 usd + 50 gbp » comme 150 USD). Sinon la lecture v1
-    /// (<see cref="EvaluateSource(string, CultureInfo)"/>) s'applique telle quelle : une saisie v1 se comporte comme avant.
+    /// Source input. The final date clause is removed first (<see cref="QueryDateParser"/>:
+    /// a text without a clause is left unchanged); an invalid clause is a date error. The rest is read by
+    /// <see cref="QueryParser"/>: if it adds at least two distinct currencies, it is a multi-currency query
+    /// (the v1 reader strips letters and would read "100 usd + 50 gbp" as 150 USD). Otherwise the v1 reading
+    /// (<see cref="EvaluateSource(string, CultureInfo)"/>) applies as is: a v1 input behaves as before.
     /// </summary>
     public static BoardInput EvaluateBoard(string text, CultureInfo culture, DateOnly today)
     {
@@ -61,7 +61,7 @@ internal static partial class AmountInputEvaluator
     }
 
     /// <summary>
-    /// Target of a single-currency input (docs/v2/RETOURS-TESTS.md §1.3, D3): the <see cref="QueryParser"/> target, only
+    /// Target of a single-currency input: the <see cref="QueryParser"/> target, only
     /// when its single term has the same currency as the v1 reading (<see cref="SourceInput.Currency"/>) and the target
     /// differs from it. "150 eur usd" → USD; "100 to eur" (term without currency) keeps its v1 behavior → null.
     /// </summary>
@@ -74,13 +74,13 @@ internal static partial class AmountInputEvaluator
     }
 
     /// <summary>
-    /// Texte sans sa clause finale de date (valide ou non) ; inchangé sans clause. Revue phase 7b : le texte
-    /// mémorisé (LastAmountText) et le texte après retrait de la date n'en gardent pas.
+    /// Text without its final date clause (valid or not); unchanged without a clause. The remembered
+    /// text (LastAmountText) and the text after the date is removed do not keep one.
     /// </summary>
     public static string StripDateClause(string text, CultureInfo culture, DateOnly today) =>
         string.IsNullOrWhiteSpace(text) ? text ?? string.Empty : QueryDateParser.Extract(text, culture, today).Text;
 
-    /// <summary>True quand les termes portent au moins deux devises explicites distinctes.</summary>
+    /// <summary>True when the terms carry at least two distinct explicit currencies.</summary>
     internal static bool IsMultiCurrency(ConversionQuery query)
     {
         string? first = null;
@@ -101,8 +101,8 @@ internal static partial class AmountInputEvaluator
     };
 
     /// <summary>
-    /// Saisie dans une ligne : montants et expressions seulement (pas de codes ni de symboles),
-    /// dans les limites de <see cref="AmountLimits"/>. Null si invalide.
+    /// Input in a row: amounts and expressions only (no codes or symbols),
+    /// within the limits of <see cref="AmountLimits"/>. Null if invalid.
     /// </summary>
     public static double? EvaluateRow(string text, CultureInfo culture)
     {
@@ -111,9 +111,9 @@ internal static partial class AmountInputEvaluator
     }
 
     /// <summary>
-    /// Cause d'un <see cref="ParseResult.InvalidAmount"/>, sur la partie calcul du texte (lettres et symboles
-    /// retirés, comme <see cref="InputParser"/>) : un montant lisible (y compris le premier nombre d'une
-    /// expression en cours de saisie) est forcément hors limites ; sinon le statut de l'évaluateur tranche.
+    /// Cause of an <see cref="ParseResult.InvalidAmount"/>, on the calculation part of the text (letters and symbols
+    /// removed, like <see cref="InputParser"/>): a readable amount (including the first number of an
+    /// expression being typed) is necessarily out of limits; otherwise the evaluator status decides.
     /// </summary>
     private static BoardInputError ClassifyInvalid(string text, CultureInfo culture)
     {
@@ -128,7 +128,7 @@ internal static partial class AmountInputEvaluator
         };
     }
 
-    /// <summary>Même motif que <see cref="InputParser"/> pour isoler la partie calcul.</summary>
+    /// <summary>Same pattern as <see cref="InputParser"/> to isolate the calculation part.</summary>
     [GeneratedRegex(@"[a-zA-Z\p{Sc}]+")]
     private static partial Regex CurrencyPart();
 }

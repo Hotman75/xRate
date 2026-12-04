@@ -7,8 +7,8 @@ using xRate.Core.Settings;
 namespace xRate.Core.Hosting;
 
 /// <summary>
-/// Phase 9 (frozen contract, PHASE9.md §12.1): demo profile of the Store screenshots, given by the demo options
-/// <c>--source</c>, <c>--amount</c>, <c>--favorites</c>, <c>--selected</c>, <c>--range</c>, <c>--samples</c> and (phase 11) <c>--compare</c>.
+/// Demo profile of the Store screenshots, given by the demo options
+/// <c>--source</c>, <c>--amount</c>, <c>--favorites</c>, <c>--selected</c>, <c>--range</c>, <c>--samples</c> and <c>--compare</c>.
 /// Only built by <see cref="Create"/> (or <see cref="Default"/>): every value is already validated and priced by
 /// <see cref="Rates.DemoRateProvider"/>; an invalid or missing value falls back to the seed
 /// (<see cref="DemoPreferencesSeed"/>) for that option only.
@@ -67,14 +67,14 @@ public sealed record DemoProfile
     public bool IncludeSamples { get; private init; }
 
     /// <summary>
-    /// Phase 11, <c>--compare</c>: favorites compared with the selected one (codes of <see cref="Favorites"/>, never the
+    /// <c>--compare</c>: favorites compared with the selected one (codes of <see cref="Favorites"/>, never the
     /// selected one, at most <see cref="ComparisonSelection.MaxSeries"/> - 1). Empty: the chart is not in Compare mode.
     /// The demo seed turns them into <see cref="AppPreferences.CompareSelection"/> = [selected, compared...]
     /// (<see cref="DemoPreferencesSeed"/>): the curves are those currencies, in list order.
     /// </summary>
     public IReadOnlyList<string> ComparedFavorites { get; private init; }
 
-    /// <summary>Phase 11: the chart starts in Compare mode (<see cref="ComparedFavorites"/> not empty).</summary>
+    /// <summary>The chart starts in Compare mode (<see cref="ComparedFavorites"/> not empty).</summary>
     public bool IsChartCompare => ComparedFavorites.Count > 0;
 
     /// <summary>
@@ -196,7 +196,7 @@ public sealed record DemoProfile
     }
 
     /// <summary>
-    /// Phase 11, <c>--compare=</c>: same syntax as <see cref="TryParseFavorites"/> (codes separated by commas, each one
+    /// <c>--compare=</c>: same syntax as <see cref="TryParseFavorites"/> (codes separated by commas, each one
     /// valid and priced, duplicates removed). Membership in the favorites, the selected favorite and the series limit are
     /// applied by <see cref="Create"/>.
     /// </summary>

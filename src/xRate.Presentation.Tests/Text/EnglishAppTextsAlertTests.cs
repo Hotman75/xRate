@@ -2,7 +2,7 @@ using xRate.Presentation.Text;
 
 namespace xRate.Presentation.Tests.Text;
 
-/// <summary>Phase 6 texts (rate alerts, notifications, widget).</summary>
+/// <summary>Texts of rate alerts, notifications and widget.</summary>
 public class EnglishAppTextsAlertTests
 {
     private readonly EnglishAppTexts _texts = EnglishAppTexts.Instance;

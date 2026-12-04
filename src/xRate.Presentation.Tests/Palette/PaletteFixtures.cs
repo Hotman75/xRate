@@ -5,8 +5,7 @@ using xRate.Presentation.Palette;
 namespace xRate.Presentation.Tests.Palette;
 
 /// <summary>
-/// Shared data of the palette tests: v1 baseline hypotheses (settings.json absent → EUR / USD,
-/// docs/v2/captures/phase7/baseline-v1.txt) and fixed rates (base EUR, fixture of 30/11/2026, TRY made up).
+/// Shared data of the palette tests: v1 baseline hypotheses (settings.json absent -> EUR / USD) and fixed rates (base EUR, fixture of 30/11/2026, TRY made up).
 /// </summary>
 internal static class PaletteFixtures
 {

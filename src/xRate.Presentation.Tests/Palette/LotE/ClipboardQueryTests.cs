@@ -2,7 +2,7 @@ using xRate.Presentation.Palette;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E8) : texte du presse-papiers lu comme une requête.</summary>
+/// <summary>Clipboard text read as a query.</summary>
 public class ClipboardQueryTests
 {
     [Theory]

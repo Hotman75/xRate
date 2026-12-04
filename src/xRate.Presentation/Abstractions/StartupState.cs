@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Abstractions;
 
 /// <summary>
-/// Phase 11: state of the "start with Windows" task (<c>windows.startupTask</c>, <see cref="Shell.StartupTaskId"/>), as
+/// State of the "start with Windows" task (<c>windows.startupTask</c>, <see cref="Shell.StartupTaskId"/>), as
 /// reported by Windows. The system state is the only source of truth: nothing is stored in preferences.json.
 /// </summary>
 public enum StartupState

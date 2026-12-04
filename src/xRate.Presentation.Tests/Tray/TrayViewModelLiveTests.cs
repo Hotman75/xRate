@@ -9,7 +9,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.Tray;
 
-/// <summary>Phase 7b : infobulle vivante et entrée « Quick convert ».</summary>
+/// <summary>Live tooltip and "Quick convert" entry.</summary>
 public sealed class TrayViewModelLiveTests : IDisposable
 {
     private readonly FakeShellWindows _windows = new() { IsMainVisible = true };

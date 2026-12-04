@@ -5,7 +5,7 @@ using xRate.Presentation.Hotkeys;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Second global shortcut (phase 7b §2.3): <see cref="HotkeySlot.Clipboard"/> (id 2, Ctrl+Alt+C, off by default) on the
+/// Second global shortcut: <see cref="HotkeySlot.Clipboard"/> (id 2, Ctrl+Alt+C, off by default) on the
 /// shared <see cref="NativeShellServices.Hotkey"/>, linked to the compact window shortcut (<see cref="HotkeyController.Link"/>:
 /// each refuses the combination held by the other), and its <see cref="ClipboardConversionController"/>
 /// (clipboard or selection converted, result shown in a notification). Never in demo. UI thread only.

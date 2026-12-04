@@ -17,7 +17,7 @@ public class MathEvaluatorCultureTests
     [InlineData("hi-IN", "1,00,000 + 1", 100001)]
     [InlineData("en-US", "100 + 10%", 110)]
     [InlineData("en-US", "2^3", 8)]
-    [InlineData("en-US", "10 + 5 abc", 15)]     // s'arrête au premier caractère hors expression
+    [InlineData("en-US", "10 + 5 abc", 15)]     // stops at the first character outside the expression
     public void CultureOverload_EvaluatesInCulture(string culture, string expression, double expected)
     {
         Assert.True(MathEvaluator.TryEvaluate(expression, C(culture), out double result));
@@ -65,7 +65,7 @@ public class MathEvaluatorCultureTests
     [Fact]
     public void LegacyOverload_StopsAtCaret()
     {
-        // Le jeu de caractères historique n'inclut pas '^' : "2^3" se lit "2".
+        // The historical character set does not include '^': "2^3" reads as "2".
         Assert.True(MathEvaluator.TryEvaluate("2^3", out double result));
         Assert.Equal(2, result);
     }

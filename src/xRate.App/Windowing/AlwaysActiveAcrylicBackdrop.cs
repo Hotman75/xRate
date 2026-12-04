@@ -6,9 +6,8 @@ using Microsoft.UI.Xaml.Media;
 namespace xRate.App.Windowing;
 
 /// <summary>
-/// Desktop acrylic that STAYS acrylic when the window loses the focus (taken from
-/// prototypes/VisualProto/Interop/AlwaysActiveAcrylicBackdrop.cs). DesktopAcrylicBackdrop follows the activation and
-/// turns into a solid color as soon as the user clicks elsewhere, which does not suit an "always on top" window.
+/// Desktop acrylic that STAYS acrylic when the window loses the focus.
+/// DesktopAcrylicBackdrop follows the activation and turns into a solid color as soon as the user clicks elsewhere, which does not suit an "always on top" window.
 /// Check <see cref="IsSupported"/> before use: when acrylic is not available, the host keeps a solid background.
 /// </summary>
 public sealed partial class AlwaysActiveAcrylicBackdrop : SystemBackdrop

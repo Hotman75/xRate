@@ -8,49 +8,49 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Textes de la carte du graphe (ChartTextFormatter, culture de l'utilisateur). Mise à jour ciblée :
+/// Texts of the chart card (ChartTextFormatter, user culture). Targeted update:
 /// <list type="bullet">
-/// <item>nouvelle géométrie (<see cref="RebuildLayout"/>) : tous les textes, dont <see cref="AxisLabels"/> ;</item>
-/// <item>tableau republié, même paire (chaque frappe) : taux courant et résumé accessible seulement ;</item>
-/// <item>nouvelle plage : rien tant que sa série n'est pas affichée ; les textes suivent la plage de la série
-/// affichée (<c>_seriesRange</c>), pas <see cref="Range"/>.</item>
+/// <item>new geometry (<see cref="RebuildLayout"/>): all texts, including <see cref="AxisLabels"/>;</item>
+/// <item>board republished, same pair (each keystroke): current rate and accessible summary only;</item>
+/// <item>new range: nothing until its series is displayed; the texts follow the range of the
+/// displayed series (<c>_seriesRange</c>), not <see cref="Range"/>.</item>
 /// </list>
 /// </summary>
 public sealed partial class ChartViewModel
 {
-    /// <summary>Taux courant de la paire : celui du tableau, sinon le dernier point de la série ; null si inconnu.</summary>
+    /// <summary>Current rate of the pair: the board's, otherwise the last point of the series; null if unknown.</summary>
     [ObservableProperty]
     public partial double? CurrentRate { get; private set; }
 
-    /// <summary>"EUR → USD" ; vide sans favorite.</summary>
+    /// <summary>"EUR -> USD"; empty without a favorite.</summary>
     [ObservableProperty]
     public partial string PairText { get; private set; }
 
-    /// <summary>Taux courant ("1,0969") ; "—" si inconnu.</summary>
+    /// <summary>Current rate ("1.0969"); "-" if unknown.</summary>
     [ObservableProperty]
     public partial string RateText { get; private set; }
 
-    /// <summary>Pastille de variation sur la plage ("+0,40 %") ; vide sans tendance.</summary>
+    /// <summary>Change chip over the range ("+0.40%"); empty without a trend.</summary>
     [ObservableProperty]
     public partial string TrendText { get; private set; }
 
-    /// <summary>Libellés de l'axe des dates selon la plage, avec leur position.</summary>
+    /// <summary>Date axis labels according to the range, with their position.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<ChartAxisLabel> AxisLabels { get; private set; }
 
-    /// <summary>Bulle de lecture ("12 nov. · 1,0942") ; vide hors lecture.</summary>
+    /// <summary>Reading tooltip ("12 Nov · 1.0942"); empty outside a reading.</summary>
     [ObservableProperty]
     public partial string HoverText { get; private set; }
 
-    /// <summary>Nom accessible du graphe ("EUR to USD history chart") ; vide sans favorite.</summary>
+    /// <summary>Accessible name of the chart ("EUR to USD history chart"); empty without a favorite.</summary>
     [ObservableProperty]
     public partial string AccessibleName { get; private set; }
 
-    /// <summary>Résumé accessible (nom, plage, taux, variation) ; vide sans favorite.</summary>
+    /// <summary>Accessible summary (name, range, rate, change); empty without a favorite.</summary>
     [ObservableProperty]
     public partial string AccessibleSummary { get; private set; }
 
-    /// <summary>Recalcule tous les textes affichés (paire, taux, pastille, axe, bulle, accessibilité).</summary>
+    /// <summary>Recomputes all displayed texts (pair, rate, chip, axis, tooltip, accessibility).</summary>
     private void RefreshTexts()
     {
         var culture = UserCulture.Current;
@@ -74,7 +74,7 @@ public sealed partial class ChartViewModel
         HoverText = ChartTextFormatter.Hover(Hover, _seriesRange, culture);
     }
 
-    /// <summary>Même paire, tableau republié : seuls le taux courant et le résumé accessible peuvent changer.</summary>
+    /// <summary>Same pair, board republished: only the current rate and the accessible summary may change.</summary>
     private void RefreshRateTexts()
     {
         var culture = UserCulture.Current;
@@ -83,7 +83,7 @@ public sealed partial class ChartViewModel
         RefreshSummary(culture);
     }
 
-    /// <summary>Résumé accessible (dépend de la paire, de la plage, du taux et de la tendance).</summary>
+    /// <summary>Accessible summary (depends on the pair, range, rate and trend).</summary>
     private void RefreshSummary(CultureInfo culture)
     {
         AccessibleSummary = Quote is { } quote
@@ -92,8 +92,8 @@ public sealed partial class ChartViewModel
     }
 
     /// <summary>
-    /// Taux de marché du tableau pour la favorite affichée (jamais le taux ajusté par les frais ou un taux perso :
-    /// le graphe montre le marché), sinon dernier point de la série de la paire.
+    /// Board market rate for the displayed favorite (never the rate adjusted by fees or a custom rate:
+    /// the chart shows the market), otherwise the last point of the pair's series.
     /// </summary>
     private double? ResolveCurrentRate()
     {
@@ -109,12 +109,12 @@ public sealed partial class ChartViewModel
 
     partial void OnHoverChanged(ChartHit? value)
     {
-        if (value is null) _hoverAtRest = false; // plus de lecture : plus de lecture « au repos » non plus
+        if (value is null) _hoverAtRest = false; // no reading: no "at rest" reading either
 
-        // Pendant la construction, _texts n'est pas encore affecté (Layout initial).
+        // During construction, _texts is not assigned yet (initial Layout).
         if (_texts is not null) HoverText = ChartTextFormatter.Hover(value, _seriesRange, UserCulture.Current);
     }
 
-    // Pas de réaction au changement de Range : graduations, bulle, tendance et résumé décrivent la série affichée
-    // (_seriesRange) et ne changent qu'avec elle, dans RebuildLayout.
+    // No reaction to a Range change: ticks, tooltip, trend and summary describe the displayed series
+    // (_seriesRange) and only change with it, in RebuildLayout.
 }

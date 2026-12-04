@@ -9,8 +9,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Services;
 
 /// <summary>
-/// CurrencyService branché sur un fournisseur de taux : source rapportée et écrite dans rates_all.json,
-/// compatibilité du format v1 (sans Source), taux croisés du cache. Aucun accès réseau réel.
+/// CurrencyService wired to a rate provider: source reported and written to rates_all.json,
+/// v1 format compatibility (without Source), cross rates from the cache. No real network access.
 /// </summary>
 public class CurrencyServiceRateSourceTests
 {
@@ -104,14 +104,14 @@ public class CurrencyServiceRateSourceTests
         Assert.Equal("EUR", b.Value);
         Assert.Null(quotes);
 
-        // Champs du format v1 toujours présents (l'ancienne extension relit et réécrit ce fichier).
+        // v1 format fields still present (the old extension re-reads and rewrites this file).
         using var doc = JsonDocument.Parse(File.ReadAllText(path));
         Assert.True(doc.RootElement.TryGetProperty("LastUpdate", out _));
         var rates = doc.RootElement.GetProperty("Rates");
         Assert.Equal(1.0, rates.GetProperty("EUR").GetDouble());
         Assert.Equal(1.0948, rates.GetProperty("USD").GetDouble());
 
-        // Une nouvelle instance relit la source.
+        // A new instance re-reads the source.
         Assert.Equal(RateSourceNames.Fawaz, new CurrencyService(path).RatesSource);
     }
 
@@ -140,7 +140,7 @@ public class CurrencyServiceRateSourceTests
         await service.ForceRefreshAsync(Ct);
         Assert.Equal(RateSourceNames.Fawaz, service.RatesSource);
 
-        // L'ancienne extension réécrit le cache (plus récent) sans le champ Source.
+        // The old extension rewrites the cache (newer) without the Source field.
         File.WriteAllText(path, """{ "LastUpdate": "2026-11-29T19:00:00+01:00", "Rates": { "EUR": 1, "USD": 1.2 } }""");
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(5));
 
@@ -251,7 +251,7 @@ public class CurrencyServiceRateSourceTests
         var service = Create(path, new FakeRateProvider());
 
         Assert.Equal(RateSourceNames.Fawaz, service.GetCachedConversion("EUR", "USD")!.SourceName);
-        Assert.Equal(RateSourceNames.Fawaz, (await service.GetConversionAsync("EUR", "USD"))!.SourceName); // échec → cache
+        Assert.Equal(RateSourceNames.Fawaz, (await service.GetConversionAsync("EUR", "USD"))!.SourceName); // failure → cache
         Assert.Null(service.GetCachedConversion("EUR", "EUR")!.SourceName);
 
         File.WriteAllText(path, V1Cache);
@@ -306,8 +306,8 @@ public class CurrencyServiceRateSourceTests
 
         Assert.Equal(SyncStatus.Ok, await service.ForceRefreshAsync(Ct));
 
-        Assert.Equal(V1Cache, File.ReadAllText(path)); // vrai cache intact
-        Assert.Equal(1.0969, service.GetCachedConversion("EUR", "USD")!.Rates![0].Rate, precision: 10); // démo en mémoire
+        Assert.Equal(V1Cache, File.ReadAllText(path)); // real cache untouched
+        Assert.Equal(1.0969, service.GetCachedConversion("EUR", "USD")!.Rates![0].Rate, precision: 10); // in-memory demo
         Assert.Equal(RateSourceNames.Frankfurter, new DemoRateProvider().Name);
     }
 
@@ -327,7 +327,7 @@ public class CurrencyServiceRateSourceTests
         Assert.Equal(165 / 1.1, rates["jpy"], precision: 10);
         Assert.Equal(1.0, rates["USD"]);
         Assert.Equal(4, rates.Count);
-        Assert.Empty(provider.Calls); // aucun appel réseau
+        Assert.Empty(provider.Calls); // no network call
     }
 
     [Fact]

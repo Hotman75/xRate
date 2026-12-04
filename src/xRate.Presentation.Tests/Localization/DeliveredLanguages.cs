@@ -1,9 +1,9 @@
 namespace xRate.Presentation.Tests.Localization;
 
 /// <summary>
-/// Liste centrale des langues livrées, qui pilote les tests paramétrés.
-/// Les dossiers <c>Strings/&lt;tag&gt;</c> absents de cette liste ne sont pas contrôlés.
-/// Ajouter une langue ici quand ses deux Resources.resw (app, extension) sont complets.
+/// Central list of the delivered languages, which drives the parameterized tests.
+/// The <c>Strings/&lt;tag&gt;</c> folders missing from this list are not checked.
+/// Add a language here when its two Resources.resw (app, extension) are complete.
 /// </summary>
 internal static class DeliveredLanguages
 {
@@ -12,8 +12,8 @@ internal static class DeliveredLanguages
     public static readonly IReadOnlyList<string> All = WithExtra([English, "fr-FR", "de-DE", "es-ES", "pt-BR", "ja-JP", "zh-Hans"]);
 
     /// <summary>
-    /// Langues en cours de traduction ajoutées par la variable d'environnement <c>XRATE_LOC_EXTRA</c>
-    /// (ex. <c>de-DE</c>, séparées par des virgules) pour tester une langue avant de l'ajouter ici.
+    /// Languages being translated, added through the <c>XRATE_LOC_EXTRA</c> environment variable
+    /// (e.g. <c>de-DE</c>, comma separated) to test a language before adding it here.
     /// </summary>
     private static IReadOnlyList<string> WithExtra(string[] delivered)
     {
@@ -25,7 +25,7 @@ internal static class DeliveredLanguages
             .ToArray();
     }
 
-    /// <summary>Langues livrées autres que l'anglais (contrôles de traduction).</summary>
+    /// <summary>Delivered languages other than English (translation checks).</summary>
     public static IEnumerable<string> Translated => All.Where(t => t != English);
 
     public static TheoryData<string> Data()

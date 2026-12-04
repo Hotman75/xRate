@@ -7,70 +7,70 @@ using xRate.Presentation.Hotkeys;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Phase 7b des réglages : section « Convert clipboard shortcut » (§2.3 : interrupteur, enregistreur, Reset,
-/// « Copy the result to the clipboard », « Convert the selected text ») et « Keep conversion history » (§2.5).
-/// Même fonctionnement que le raccourci du mode compact : essai sur le contrôleur avant écriture, relecture sans
-/// réécriture d'un changement venu d'ailleurs.
+/// Clipboard part of the settings: "Convert clipboard shortcut" section (switch, recorder, Reset,
+/// "Copy the result to the clipboard", "Convert the selected text") and "Keep conversion history".
+/// Same behavior as the compact mode hotkey: try on the controller before writing, reread without
+/// rewriting a change coming from elsewhere.
 /// </summary>
 public sealed partial class SettingsViewModel
 {
-    /// <summary>Modificateurs par défaut du raccourci du presse-papiers : Ctrl+Alt.</summary>
+    /// <summary>Default modifiers of the clipboard hotkey: Ctrl+Alt.</summary>
     public const HotkeyModifiers DefaultClipboardHotkeyModifiers = HotkeyModifiers.Control | HotkeyModifiers.Alt;
 
-    /// <summary>Touche par défaut du raccourci du presse-papiers : C (VK_C).</summary>
+    /// <summary>Default key of the clipboard hotkey: C (VK_C).</summary>
     public const int DefaultClipboardHotkeyKey = ClipboardHotkeyPreferences.DefaultKey;
 
     private readonly HotkeyController? _clipboardHotkeys;
 
-    /// <summary>« Keep conversion history » (activé par défaut).</summary>
+    /// <summary>"Keep conversion history" (on by default).</summary>
     [ObservableProperty]
     public partial bool KeepConversionHistory { get; set; }
 
-    /// <summary>« Convert clipboard shortcut » activé (désactivé par défaut).</summary>
+    /// <summary>"Convert clipboard shortcut" on (off by default).</summary>
     [ObservableProperty]
     public partial bool ClipboardHotkeyEnabled { get; set; }
 
-    /// <summary>Modificateurs du raccourci du presse-papiers (modifier via <see cref="TrySetClipboardHotkey"/>).</summary>
+    /// <summary>Modifiers of the clipboard hotkey (change via <see cref="TrySetClipboardHotkey"/>).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDefaultClipboardHotkey))]
     public partial HotkeyModifiers ClipboardHotkeyModifiers { get; private set; }
 
-    /// <summary>Touche du raccourci du presse-papiers (modifier via <see cref="TrySetClipboardHotkey"/>).</summary>
+    /// <summary>Key of the clipboard hotkey (change via <see cref="TrySetClipboardHotkey"/>).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDefaultClipboardHotkey))]
     public partial int ClipboardHotkeyKey { get; private set; }
 
-    /// <summary>Raccourci égal à Ctrl+Alt+C (bouton « Reset » désactivé).</summary>
+    /// <summary>Hotkey equal to Ctrl+Alt+C ("Reset" button disabled).</summary>
     public bool IsDefaultClipboardHotkey =>
         ClipboardHotkeyModifiers == DefaultClipboardHotkeyModifiers && ClipboardHotkeyKey == DefaultClipboardHotkeyKey;
 
-    /// <summary>Raccourci affiché : « Ctrl + Alt + C ».</summary>
+    /// <summary>Displayed hotkey: "Ctrl + Alt + C".</summary>
     [ObservableProperty]
     public partial string ClipboardHotkeyText { get; private set; } = string.Empty;
 
-    /// <summary>État du raccourci (« Off », « Shortcut active »…) ; vide sans contrôleur ou avant son démarrage.</summary>
+    /// <summary>Hotkey status ("Off", "Shortcut active"...); empty without a controller or before its start.</summary>
     [ObservableProperty]
     public partial string ClipboardHotkeyStatusText { get; private set; } = string.Empty;
 
-    /// <summary>Dernier résultat d'enregistrement ; null : off ou sans contrôleur.</summary>
+    /// <summary>Last registration result; null: off or without a controller.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasClipboardHotkeyProblem))]
     public partial HotkeyRegistration? ClipboardHotkeyStatus { get; private set; }
 
-    /// <summary>True quand le dernier enregistrement a échoué (conflit, y compris avec le raccourci du mode compact).</summary>
+    /// <summary>True when the last registration failed (conflict, including with the compact mode hotkey).</summary>
     public bool HasClipboardHotkeyProblem => ClipboardHotkeyStatus is HotkeyRegistration.Conflict or HotkeyRegistration.Failed;
 
-    /// <summary>« Copy the result to the clipboard » (désactivé par défaut).</summary>
+    /// <summary>"Copy the result to the clipboard" (off by default).</summary>
     [ObservableProperty]
     public partial bool ClipboardCopyResult { get; set; }
 
-    /// <summary>« Convert the selected text » (Ctrl+C simulé, désactivé par défaut).</summary>
+    /// <summary>"Convert the selected text" (simulated Ctrl+C, off by default).</summary>
     [ObservableProperty]
     public partial bool ClipboardUseSelection { get; set; }
 
     /// <summary>
-    /// Enregistre un nouveau raccourci du presse-papiers ; false (rien n'est changé) s'il est invalide ou, avec un
-    /// contrôleur, s'il est refusé (autre application, ou combinaison du raccourci du mode compact).
+    /// Registers a new clipboard hotkey; false (nothing is changed) if it is invalid or, with a
+    /// controller, if it is refused (another application, or the compact mode hotkey combination).
     /// </summary>
     public bool TrySetClipboardHotkey(HotkeyModifiers modifiers, int key)
     {
@@ -103,14 +103,14 @@ public sealed partial class SettingsViewModel
         return true;
     }
 
-    /// <summary>Enregistreur du raccourci du presse-papiers à l'écoute (true) ou non (voir <see cref="SetHotkeyRecording"/>).</summary>
+    /// <summary>Clipboard hotkey recorder listening (true) or not (see <see cref="SetHotkeyRecording"/>).</summary>
     public void SetClipboardHotkeyRecording(bool recording)
     {
         if (recording) _clipboardHotkeys?.Suspend();
         else _clipboardHotkeys?.Resume();
     }
 
-    /// <summary>Rétablit Ctrl+Alt+C.</summary>
+    /// <summary>Restores Ctrl+Alt+C.</summary>
     [RelayCommand]
     private void ResetClipboardHotkey() => TrySetClipboardHotkey(DefaultClipboardHotkeyModifiers, DefaultClipboardHotkeyKey);
 
@@ -141,14 +141,14 @@ public sealed partial class SettingsViewModel
 
     private void UpdateClipboardHotkeyTexts()
     {
-        // Appelé depuis les partial On…Changed, éventuellement avant la fin du constructeur.
+        // Called from the partial On...Changed, possibly before the constructor ends.
         if (_texts is null) return;
         ClipboardHotkeyText = HotkeyTextFormatter.Format(ClipboardHotkeyModifiers, ClipboardHotkeyKey, _texts);
         ClipboardHotkeyStatus = ClipboardHotkeyEnabled ? _clipboardHotkeys?.Status : null;
         ClipboardHotkeyStatusText = StatusTextOf(ClipboardHotkeyEnabled, ClipboardHotkeyStatus, _clipboardHotkeys?.IsSiblingConflict == true);
     }
 
-    /// <summary>Recopie la section presse-papiers (appelé par <c>LoadFrom</c>, écritures suspendues).</summary>
+    /// <summary>Copies the clipboard section (called by <c>LoadFrom</c>, writes suspended).</summary>
     private void LoadClipboardFrom(ClipboardHotkeyPreferences clipboard)
     {
         ClipboardHotkeyEnabled = clipboard.Enabled;

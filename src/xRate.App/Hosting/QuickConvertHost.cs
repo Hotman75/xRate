@@ -15,7 +15,7 @@ using WindowingRect = xRate.Presentation.Windowing.ScreenRect;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Hosts the "Quick convert" window of the tray icon (phase 7b §2.4): <see cref="QuickConvertWindow"/> holding a
+/// Hosts the "Quick convert" window of the tray icon: <see cref="QuickConvertWindow"/> holding a
 /// <see cref="QuickConvertView"/>, placed by <see cref="TrayPopupPlacement"/> next to the taskbar of the anchor's
 /// monitor, theme of the app. On each opening the input is reset then focused; the ViewModel's CloseRequested
 /// (Enter after a copy, Escape) hides it. Never in demo (no tray icon). Only <see cref="CloseForExit"/> closes the window.

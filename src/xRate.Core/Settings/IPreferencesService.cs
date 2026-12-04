@@ -20,7 +20,7 @@ public interface IPreferencesService
     AppPreferences ReadLatest() => Current;
 
     /// <summary>
-    /// Phase 11 review: cross-process lock of the shared file, to hold around a read-modify-write cycle
+    /// Cross-process lock of the shared file, to hold around a read-modify-write cycle
     /// (<see cref="ReadLatest"/>, then <see cref="SaveAsync"/>) so that the other process (Command Palette extension)
     /// never edits the file in between. Null when the service has no shared file (default) or the lock could not be
     /// acquired in time: proceed anyway. Not reentrant. Dispose the result to release it.

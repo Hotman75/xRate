@@ -12,12 +12,12 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Carte source (P3) : devise (nom, symbole), pilote « from USD », changement de source,
-/// et erreur claire pour « 10/0 » avec lignes vidées (bug v1.1).
+/// Source card: currency (name, symbol), "from USD" driver, source change,
+/// and a clear error for "10/0" with rows cleared (v1.1 bug).
 /// </summary>
 public class SourceCardInfoTests
 {
-    /// <summary>Carte source sur doublures, avec catalogue ; projette l'état du contrôleur à chaque publication.</summary>
+    /// <summary>Source card on test doubles, with catalog; projects the controller state on each publication.</summary>
     private sealed class Context : IDisposable
     {
         private readonly IDisposable _culture;
@@ -130,7 +130,7 @@ public class SourceCardInfoTests
         Assert.Equal(string.Empty, c.Vm.DriverText);
     }
 
-    // ---------- Changement de source ----------
+    // ---------- Source change ----------
 
     [Fact]
     public void ChangeSource_CallsBoard()
@@ -152,7 +152,7 @@ public class SourceCardInfoTests
         Assert.Empty(c.Board.Calls);
     }
 
-    // ---------- Erreurs (bug v1.1 « 10/0 ») ----------
+    // ---------- Errors (v1.1 "10/0" bug) ----------
 
     [Theory]
     [InlineData("10/0")]
@@ -196,7 +196,7 @@ public class SourceCardInfoTests
             SourceText = "1e99", Amount = null, Error = "x", ErrorKind = BoardInputError.AmountTooHigh,
         });
 
-        Assert.Equal("Amount too high", c.Vm.ErrorText); // IAppTexts.AmountTooHigh, pas le texte du contrôleur
+        Assert.Equal("Amount too high", c.Vm.ErrorText); // IAppTexts.AmountTooHigh, not the controller text
     }
 
     [Fact]

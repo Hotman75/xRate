@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 namespace xRate.Presentation.Tests.Palette;
 
 /// <summary>
-/// Favorites page and dated queries (phase 7b): the page only knows today's cache, so a query with a past date is
+/// Favorites page and dated queries: the page only knows today's cache, so a query with a past date is
 /// refused with a clear message, never shown silently at today's rates.
 /// </summary>
 public class FavoritesRowComposerDatedTests

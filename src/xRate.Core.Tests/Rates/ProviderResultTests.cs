@@ -2,7 +2,7 @@ using xRate.Core.Rates;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Fabriques de <see cref="ProviderResult{T}"/>.</summary>
+/// <summary>Factories of <see cref="ProviderResult{T}"/>.</summary>
 public class ProviderResultTests
 {
     [Fact]

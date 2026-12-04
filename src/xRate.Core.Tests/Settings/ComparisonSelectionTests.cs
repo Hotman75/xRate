@@ -2,7 +2,7 @@ using xRate.Core.Settings;
 
 namespace xRate.Core.Tests.Settings;
 
-/// <summary>Règles de Compare (docs/v2/RETOURS-TESTS.md §1.2) : voulues, actives, bascule, refus, réconciliation.</summary>
+/// <summary>Compare rules: wanted, active, toggle, refusal, reconciliation.</summary>
 public sealed class ComparisonSelectionTests
 {
     private static CompareCandidate F(string code) => new(code, IsTemporary: false);

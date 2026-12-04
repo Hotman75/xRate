@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Phase 7b §2.1 : frais et taux personnalisés sur les lignes, l'édition inverse et le contexte.</summary>
+/// <summary>Fees and custom rates on the rows, the reverse edit and the context.</summary>
 public class BoardControllerAdjustmentTests
 {
     private static AppPreferences WithFee(double percent, params CustomRatePreference[] custom)
@@ -58,7 +58,7 @@ public class BoardControllerAdjustmentTests
         using var ctx = new BoardTestContext(WithFee(10, new CustomRatePreference { Base = "USD", Quote = "EUR", Rate = 0.5 }));
         var board = ctx.Create();
 
-        // EUR → USD = 1 / 0.5 = 2, sans frais ; GBP garde les frais.
+        // EUR -> USD = 1 / 0.5 = 2, no fee; GBP keeps the fees.
         Assert.Equal(200, AmountOf(board.State, Usd)!.Value, Tolerance);
         Assert.Equal(76.5, AmountOf(board.State, Gbp)!.Value, Tolerance);
 
@@ -93,7 +93,7 @@ public class BoardControllerAdjustmentTests
     [Fact]
     public void FeeAndCustomRate_MarketRateStaysTheMarket()
     {
-        // Revue phase 7b : l'en-tête du graphe et l'éditeur d'alerte lisent MarketRate, jamais le taux ajusté.
+        // The chart header and the alert editor read MarketRate, never the adjusted rate.
         using var ctx = new BoardTestContext(WithFee(10, new CustomRatePreference { Base = "USD", Quote = "EUR", Rate = 0.5 }));
         var board = ctx.Create();
 

@@ -1,10 +1,10 @@
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Contrôle 8.3, tests 1 à 3 : parité des clés, espaces réservés, valeurs (PHASE8 §6).</summary>
+/// <summary>Resw content checks: key parity, placeholders, values.</summary>
 [Trait("Localization", "true")]
 public class ReswContentTests
 {
-    /// <summary>1. Parité des clés avec en-US.</summary>
+    /// <summary>1. Key parity with en-US.</summary>
     [Theory]
     [MemberData(nameof(Matrix))]
     public void Keys_MatchEnglish(string surface, string tag)
@@ -21,7 +21,7 @@ public class ReswContentTests
             $"{surface}/{tag} : manquantes [{string.Join(", ", missing)}] ; en trop [{string.Join(", ", extra)}] ; doublons [{string.Join(", ", duplicates)}]");
     }
 
-    /// <summary>2. Mêmes {n} qu'en en-US, accolades bien formées, string.Format sans exception.</summary>
+    /// <summary>2. Same {n} as in en-US, well-formed braces, string.Format without exception.</summary>
     [Theory]
     [MemberData(nameof(Matrix))]
     public void Placeholders_MatchEnglishAndFormat(string surface, string tag)
@@ -57,7 +57,7 @@ public class ReswContentTests
         Assert.True(problems.Count == 0, $"{surface}/{tag} :{Environment.NewLine}{string.Join(Environment.NewLine, problems)}");
     }
 
-    /// <summary>3a. Aucune valeur vide (hors valeurs d'en-US explicitement vides, ex. OnContent="").</summary>
+    /// <summary>3a. No empty value (except en-US values explicitly empty, e.g. OnContent="").</summary>
     [Theory]
     [MemberData(nameof(Matrix))]
     public void Values_AreNotEmpty(string surface, string tag)
@@ -75,7 +75,7 @@ public class ReswContentTests
         Assert.True(empty.Count == 0, $"{surface}/{tag} : valeurs vides [{string.Join(", ", empty)}]");
     }
 
-    /// <summary>3b. Valeur identique à l'anglais, signalée hors liste blanche (xRate, CSV, JSON, codes…).</summary>
+    /// <summary>3b. Value identical to English, reported outside the whitelist (xRate, CSV, JSON, codes...).</summary>
     [Theory(SkipTestWithoutData = true)]
     [MemberData(nameof(TranslatedMatrix))]
     public void Values_DifferFromEnglish_UnlessWhitelisted(string surface, string tag)
@@ -94,7 +94,7 @@ public class ReswContentTests
         Assert.True(identical.Count == 0, $"{surface}/{tag} : identiques à l'anglais [{string.Join(", ", identical)}]");
     }
 
-    /// <summary>3c. Les espaces de tête et de fin significatifs d'en-US (séparateur « · ») sont conservés.</summary>
+    /// <summary>3c. The significant leading and trailing spaces of en-US (separator " · ") are kept.</summary>
     [Theory]
     [MemberData(nameof(Matrix))]
     public void SignificantEdgeSpaces_MatchEnglish(string surface, string tag)

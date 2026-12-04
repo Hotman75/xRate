@@ -1,14 +1,14 @@
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Résultat de l'enregistrement d'un raccourci global.</summary>
+/// <summary>Result of registering a global hotkey.</summary>
 public enum HotkeyRegistration
 {
-    /// <summary>Raccourci enregistré.</summary>
+    /// <summary>Hotkey registered.</summary>
     Registered,
 
-    /// <summary>Combinaison déjà prise par une autre application (Win32 ERROR_HOTKEY_ALREADY_REGISTERED, 1409).</summary>
+    /// <summary>Combination already taken by another application (Win32 ERROR_HOTKEY_ALREADY_REGISTERED, 1409).</summary>
     Conflict,
 
-    /// <summary>Échec pour une autre raison.</summary>
+    /// <summary>Failed for another reason.</summary>
     Failed
 }

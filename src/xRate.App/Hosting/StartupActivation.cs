@@ -4,7 +4,7 @@ using Microsoft.Windows.AppLifecycle;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Phase 11 (PHASE11.md §3.5): launch by the "start with Windows" task (<see cref="ExtendedActivationKind.StartupTask"/>,
+/// Launch by the "start with Windows" task (<see cref="ExtendedActivationKind.StartupTask"/>,
 /// <c>windows.startupTask</c> of Package.appxmanifest). Decides, with <c>StartupWindowPolicy</c>, whether xRate starts
 /// hidden in the notification area; a startup activation redirected to a running instance shows nothing.
 /// </summary>

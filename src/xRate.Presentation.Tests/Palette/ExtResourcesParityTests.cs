@@ -6,14 +6,14 @@ using xRate.Presentation.Tests.Localization;
 namespace xRate.Presentation.Tests.Palette;
 
 /// <summary>
-/// Phase 11 V16 : resw de l'extension et <see cref="IPaletteTexts"/>. Mêmes clés dans les 7 resw ; chaque membre de
-/// <see cref="IPaletteTexts"/> (sauf <see cref="IPaletteTexts.Sync"/>, clés <c>Sync*</c>) a sa clé du même nom, avec
-/// autant d'espaces réservés que de paramètres ; le gabarit en-US donne le texte de <see cref="EnglishPaletteTexts"/>.
+/// Extension resw and <see cref="IPaletteTexts"/>. Same keys in the 7 resw; each member of
+/// <see cref="IPaletteTexts"/> (except <see cref="IPaletteTexts.Sync"/>, <c>Sync*</c> keys) has its key of the same name, with
+/// as many placeholders as parameters; the en-US template gives the text of <see cref="EnglishPaletteTexts"/>.
 /// </summary>
 [Trait("Localization", "true")]
 public class ExtResourcesParityTests
 {
-    /// <summary>Propriétés dont la valeur en-US est un gabarit rempli par l'extension (pas un paramètre du membre).</summary>
+    /// <summary>Properties whose en-US value is a template filled in by the extension (not a member parameter).</summary>
     private static readonly Dictionary<string, string[]> PropertyTemplateArgs = new(StringComparer.Ordinal)
     {
         ["NoRatesBefore"] = ["Jan 4, 1999"],

@@ -4,8 +4,8 @@ using System.Text;
 namespace xRate.Core.Tests.TestUtilities;
 
 /// <summary>
-/// Gestionnaire HTTP factice : aucune requête ne sort de la machine.
-/// Renvoie une réponse configurable et compte les appels.
+/// Fake HTTP handler: no request leaves the machine.
+/// Returns a configurable response and counts the calls.
 /// </summary>
 internal sealed class FakeHttpHandler : HttpMessageHandler
 {
@@ -14,7 +14,7 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
     public HttpStatusCode StatusCode { get; set; } = HttpStatusCode.OK;
     public string Body { get; set; } = "[]";
 
-    /// <summary>Bloque la réponse jusqu'à ce que la tâche soit terminée (tests de concurrence).</summary>
+    /// <summary>Blocks the response until the task completes (concurrency tests).</summary>
     public Task? Gate { get; set; }
 
     public int CallCount => Volatile.Read(ref _callCount);

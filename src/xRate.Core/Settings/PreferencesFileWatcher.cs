@@ -1,11 +1,11 @@
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Surveille un fichier (preferences.json) et signale ses modifications après un anti-rebond :
-/// une rafale d'événements (écriture atomique = création du temporaire, renommage, attributs) donne un seul appel
-/// de <c>onChanged</c>, sur le pool de threads, <see cref="Debounce"/> après le dernier événement.
-/// Ne distingue pas l'auteur de l'écriture : l'appelant ignore ses propres écritures (date de modification).
-/// Le dossier doit exister (<see cref="TryCreate"/> renvoie null sinon) ; rien n'est jamais créé.
+/// Watches a file (preferences.json) and reports its changes after a debounce:
+/// a burst of events (atomic write = temporary file creation, rename, attributes) yields a single call
+/// to <c>onChanged</c>, on the thread pool, <see cref="Debounce"/> after the last event.
+/// Does not tell who wrote: the caller ignores its own writes (modification date).
+/// The folder must exist (<see cref="TryCreate"/> returns null otherwise); nothing is ever created.
 /// </summary>
 internal sealed class PreferencesFileWatcher : IDisposable
 {
@@ -36,12 +36,12 @@ internal sealed class PreferencesFileWatcher : IDisposable
         }
     }
 
-    /// <summary>Délai entre le dernier événement et l'appel.</summary>
+    /// <summary>Delay between the last event and the call.</summary>
     public TimeSpan Debounce { get; }
 
     /// <summary>
-    /// Surveille <paramref name="filePath"/> ; null si son dossier n'existe pas ou si la surveillance est refusée
-    /// (le service reste alors sur la relecture à la demande).
+    /// Watches <paramref name="filePath"/>; null if its folder does not exist or if watching is denied
+    /// (the service then falls back to on-demand re-reads).
     /// </summary>
     public static PreferencesFileWatcher? TryCreate(string filePath, TimeSpan debounce, Action onChanged)
     {
@@ -82,9 +82,9 @@ internal sealed class PreferencesFileWatcher : IDisposable
     private void OnFileEvent(object sender, FileSystemEventArgs e) => Schedule();
 
     /// <summary>
-    /// Tampon saturé ou dossier supprimé : la surveillance peut s'être arrêtée. On recrée le watcher (sans rien créer
-    /// sur disque ; s'il est refusé, le service reste sur la relecture à la demande), puis on relit par précaution
-    /// (la date de modification tranche).
+    /// Buffer overflow or folder removed: watching may have stopped. The watcher is recreated (without creating anything
+    /// on disk; if denied, the service falls back to on-demand re-reads), then the file is re-read as a precaution
+    /// (the modification date decides).
     /// </summary>
     private void OnError(object sender, ErrorEventArgs e)
     {

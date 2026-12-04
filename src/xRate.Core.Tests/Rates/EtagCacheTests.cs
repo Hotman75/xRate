@@ -3,7 +3,7 @@ using xRate.Core.Rates;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Cache ETag en mémoire, borné.</summary>
+/// <summary>Bounded in-memory ETag cache.</summary>
 public class EtagCacheTests
 {
     private static RateResponse[] Body(double rate) => [new RateResponse { Date = "2026-11-30", Base = "EUR", Quote = "USD", Rate = rate }];

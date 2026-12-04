@@ -5,15 +5,15 @@ using Microsoft.Win32;
 namespace xRate.App.Tray;
 
 /// <summary>
-/// Thème de la barre des tâches (zone de notification) : SystemUsesLightTheme sous
-/// HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize (1 = clair). Absent ou illisible : sombre.
+/// Taskbar (notification area) theme: SystemUsesLightTheme under
+/// HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize (1 = light). Missing or unreadable: dark.
 /// </summary>
 public static class TaskbarTheme
 {
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private const string SystemUsesLightThemeValue = "SystemUsesLightTheme";
 
-    /// <summary>Vrai si la barre des tâches est claire.</summary>
+    /// <summary>True if the taskbar is light.</summary>
     public static bool IsLight()
     {
         try

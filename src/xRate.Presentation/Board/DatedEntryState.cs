@@ -1,14 +1,14 @@
 namespace xRate.Presentation.Board;
 
-/// <summary>État d'une paire de <see cref="DatedRatesSession"/>.</summary>
+/// <summary>State of a pair of <see cref="DatedRatesSession"/>.</summary>
 internal enum DatedEntryState
 {
-    /// <summary>Pas encore chargée.</summary>
+    /// <summary>Not loaded yet.</summary>
     Loading,
 
-    /// <summary>Taux daté disponible.</summary>
+    /// <summary>Dated rate available.</summary>
     Loaded,
 
-    /// <summary>Aucun taux publié dans la fenêtre de la date.</summary>
+    /// <summary>No rate published in the date window.</summary>
     Missing,
 }

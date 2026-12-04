@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Surcharge de l'accent Windows par le bleu de marque xRate (direction A « Fluent signature »).
-    WinUI choisit SystemAccentColorDark1 pour les remplissages en thème clair
-    et SystemAccentColorLight2 en thème sombre : la rampe est construite
-    pour que Dark1 = #0067C0 (maquette claire) et Light2 = #4CA8FF (maquette sombre).
-    À fusionner APRÈS XamlControlsResources et en DERNIER : AppearanceService le retire
-    (accent Windows) ou le remet (accent de marque) à l'exécution.
+    Overrides the Windows accent with the xRate brand blue ("Fluent signature").
+    WinUI picks SystemAccentColorDark1 for fills in light theme
+    and SystemAccentColorLight2 in dark theme: the ramp is built
+    so that Dark1 = #0067C0 (light design) and Light2 = #4CA8FF (dark design).
+    Merge AFTER XamlControlsResources and LAST: AppearanceService removes it
+    (Windows accent) or puts it back (brand accent) at runtime.
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

@@ -13,12 +13,12 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.Interop;
 
 /// <summary>
-/// Garde-fou du plantage de la Release trimée (phase 10) : chaque collection ou objet .NET que XAML reçoit en object
-/// (ItemsSource, éléments de DataTemplate, Command) doit avoir sa vtable COM générée à la compilation
-/// (<c>[assembly: GeneratedWinRTExposedExternalType]</c> dans <c>xRate.Presentation/Interop/XamlExposedTypes.cs</c>).
-/// Sans elle, CsWinRT retombe sur un repli par réflexion que le trimming casse
-/// (NullReferenceException dans <c>TypeExtensions.GetAbiToProjectionVftblPtr</c>, puis 0xc000027b au lancement).
-/// Ces tests ne dépendent pas de WinUI : ils lisent les .xaml de l'app comme du texte.
+/// Safeguard against the trimmed Release crash: every .NET collection or object that XAML receives as object
+/// (ItemsSource, DataTemplate elements, Command) must have its COM vtable generated at compile time
+/// (<c>[assembly: GeneratedWinRTExposedExternalType]</c> in <c>xRate.Presentation/Interop/XamlExposedTypes.cs</c>).
+/// Without it, CsWinRT falls back to a reflection path that trimming breaks
+/// (NullReferenceException in <c>TypeExtensions.GetAbiToProjectionVftblPtr</c>, then 0xc000027b at launch).
+/// These tests do not depend on WinUI: they read the app's .xaml files as text.
 /// </summary>
 public class XamlExposedTypesTests
 {
@@ -27,7 +27,7 @@ public class XamlExposedTypesTests
     private static readonly Regex ItemsSourceBinding = new(
         @"ItemsSource=""\{x:Bind\s+ViewModel\.(?<name>\w+)", RegexOptions.CultureInvariant);
 
-    // L'attribut n'expose pas son type en propriété : on lit l'argument du constructeur.
+    // The attribute does not expose its type as a property: the constructor argument is read.
     internal static HashSet<Type> ExposedTypes() =>
         Presentation.GetCustomAttributesData()
             .Where(a => a.AttributeType == typeof(GeneratedWinRTExposedExternalTypeAttribute))
@@ -42,7 +42,7 @@ public class XamlExposedTypesTests
                 return !rel.Contains("/obj/", StringComparison.Ordinal) && !rel.Contains("/bin/", StringComparison.Ordinal);
             });
 
-    /// <summary>Propriétés de ViewModels (ObservableObject publics) portant ce nom et de type collection.</summary>
+    /// <summary>View model properties (public ObservableObject) with this name and of collection type.</summary>
     private static IEnumerable<PropertyInfo> CollectionProperties(string name) =>
         Presentation.GetExportedTypes()
             .Where(t => t.IsClass && typeof(ObservableObject).IsAssignableFrom(t))
@@ -56,7 +56,7 @@ public class XamlExposedTypesTests
                 .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>))
                 ?.GetGenericArguments()[0];
 
-    /// <summary>Types d'exécution à couvrir pour une propriété : elle-même si concrète, sinon List&lt;T&gt; et T[] (convention).</summary>
+    /// <summary>Runtime types to cover for a property: itself if concrete, otherwise List&lt;T&gt; and T[] (convention).</summary>
     private static IEnumerable<Type> RuntimeTypes(Type declared)
     {
         if (!declared.IsInterface)
@@ -131,8 +131,8 @@ public class XamlExposedTypesTests
     }
 
     /// <summary>
-    /// Le générateur CsWinRT a bien produit les vtables (CsWinRTAotOptimizerEnabled et AllowUnsafeBlocks actifs dans
-    /// xRate.Presentation.csproj). Lit la table générée (détail d'implémentation de CsWinRT 2.x, nom stable).
+    /// The CsWinRT generator did produce the vtables (CsWinRTAotOptimizerEnabled and AllowUnsafeBlocks enabled in
+    /// xRate.Presentation.csproj). Reads the generated table (CsWinRT 2.x implementation detail, stable name).
     /// </summary>
     [Fact]
     public void GeneratedLookup_ReturnsVtables_ForEveryExposedTypeWithProjectedInterfaces()

@@ -4,7 +4,7 @@ using xRate.Core.Settings;
 namespace xRate.Core.Rates.Adjustments;
 
 /// <summary>
-/// <see cref="RateAdjustment"/> of the preferences (phase 7b §2.1): fee of <see cref="FeePresets.EffectivePercent"/>
+/// <see cref="RateAdjustment"/> of the preferences: fee of <see cref="FeePresets.EffectivePercent"/>
 /// (0 when disabled) and the valid custom rates (invalid codes or rates skipped).
 /// Shared by the app and the Command Palette extension (which reads preferences.json).
 /// </summary>

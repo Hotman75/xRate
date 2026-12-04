@@ -40,7 +40,7 @@ public class WidgetTemplatesTests
     [InlineData(WidgetSize.Medium)]
     public void Get_BindingsMatchSerializedProperties(WidgetSize size)
     {
-        // Chaque ${...} du gabarit doit correspondre à une propriété camelCase de WidgetCardData / WidgetRowData.
+        // Each ${...} of the template must match a camelCase property of WidgetCardData / WidgetRowData.
         var data = WidgetDataBuilder.Build(Input(WidgetSize.Large), French, null);
         using var json = JsonDocument.Parse(WidgetDataBuilder.ToJson(data));
         var known = json.RootElement.EnumerateObject().Select(p => p.Name)

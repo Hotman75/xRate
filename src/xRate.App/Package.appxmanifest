@@ -54,37 +54,37 @@
 					</uap:Protocol>
 				</uap:Extension>
 
-				<!-- Phase 6. Serveurs COM hors processus : le même exe, aiguillé par ses arguments (Program.Main, ComClassIds) -->
+				<!-- Out-of-process COM servers: the same exe, routed by its arguments (Program.Main, ComClassIds) -->
 				<com:Extension Category="windows.comServer">
 					<com:ComServer>
-						<!-- Fournisseur de widgets (IWidgetProvider) -->
+						<!-- Widget provider (IWidgetProvider) -->
 						<com:ExeServer Executable="xRate.App.exe" Arguments="-RegisterProcessAsComServer" DisplayName="xRate Widget Provider">
 							<com:Class Id="4B25B0EF-E57B-4824-A48D-75E67BDC608E" DisplayName="xRate Widget Provider" />
 						</com:ExeServer>
-						<!-- Tâche de fond (IBackgroundTask) : backgroundtaskhost.exe doit avoir le droit de l'activer -->
+						<!-- Background task (IBackgroundTask): backgroundtaskhost.exe must be allowed to activate it -->
 						<com:ExeServer Executable="xRate.App.exe" Arguments="-RegisterBackgroundTaskServer" DisplayName="xRate Rate Check Task"
 									   LaunchAndActivationPermission="O:PSG:BUD:(A;;11;;;IU)(A;;11;;;S-1-15-2-1)S:(ML;;NX;;;LW)">
 							<com:Class Id="E6FAA4AE-D5D5-4020-A4C8-E5CC23756A29" DisplayName="xRate Rate Check Task" />
 						</com:ExeServer>
-						<!-- Clic sur une notification d'alerte (AppNotificationManager) -->
+						<!-- Click on an alert notification (AppNotificationManager) -->
 						<com:ExeServer Executable="xRate.App.exe" Arguments="----AppNotificationActivated:" DisplayName="xRate Notification Activator">
 							<com:Class Id="F699F28E-B5EA-4E11-91D2-25C3294752E1" />
 						</com:ExeServer>
 					</com:ComServer>
 				</com:Extension>
 
-				<!-- Notifications : CLSID activé au clic -->
+				<!-- Notifications: CLSID activated on click -->
 				<desktop:Extension Category="windows.toastNotificationActivation">
 					<desktop:ToastNotificationActivation ToastActivatorCLSID="F699F28E-B5EA-4E11-91D2-25C3294752E1" />
 				</desktop:Extension>
 
-				<!-- Phase 11. Démarrage avec Windows : désactivé par défaut, activé seulement par l'utilisateur (Réglages).
-				     TaskId = StartupTaskId.Value (xRate.Presentation) ; état système seule source de vérité. -->
+				<!-- Start with Windows: disabled by default, enabled only by the user (Settings).
+				          TaskId = StartupTaskId.Value (xRate.Presentation); system state is the only source of truth. -->
 				<desktop:Extension Category="windows.startupTask" Executable="xRate.App.exe" EntryPoint="Windows.FullTrustApplication">
 					<desktop:StartupTask TaskId="xRateStartup" Enabled="false" DisplayName="xRate" />
 				</desktop:Extension>
 
-				<!-- Tâche de fond Windows App SDK (point d'entrée universel, obligatoire en C#) -->
+				<!-- Windows App SDK background task (universal entry point, mandatory in C#) -->
 				<Extension Category="windows.backgroundTasks" EntryPoint="Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.Task">
 					<BackgroundTasks>
 						<Task Type="general" />
@@ -93,7 +93,7 @@
 					</BackgroundTasks>
 				</Extension>
 
-				<!-- Fournisseur de widgets Windows 11 (ignoré sous Windows 10) -->
+				<!-- Windows 11 widget provider (ignored on Windows 10) -->
 				<uap3:Extension Category="windows.appExtension">
 					<uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="xRate" Id="xRateWidgets" PublicFolder="Public">
 						<uap3:Properties>
@@ -145,7 +145,7 @@
 				<Folder Name="xrate" />
 			</PublisherCacheFolders>
 		</Extension>
-		<!-- Phase 6. Obligatoire en Windows App SDK autonome : backgroundtaskhost.exe charge UniversalBGTask.Task depuis le paquet (sinon 0x80080204 au déploiement) -->
+		<!-- Mandatory in standalone Windows App SDK: backgroundtaskhost.exe loads UniversalBGTask.Task from the package (otherwise 0x80080204 at deployment) -->
 		<Extension Category="windows.activatableClass.inProcessServer">
 			<InProcessServer>
 				<Path>Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll</Path>

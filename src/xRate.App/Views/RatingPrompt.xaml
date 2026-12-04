@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Demande de note (T15) : InfoBar non bloquante, montée une seule fois. Bouton d'action « Rate now » ;
-    la fermeture (croix) équivaut à « Later ». Textes : RatingPromptViewModel.Texts (IAppTexts).
-    Lié à RatingPromptViewModel par x:Bind compilé.
+    Rating prompt: non-blocking InfoBar, mounted only once. "Rate now" action button;
+    closing (cross) is equivalent to "Later". Texts: RatingPromptViewModel.Texts (IAppTexts).
+    Bound to RatingPromptViewModel by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.RatingPrompt"

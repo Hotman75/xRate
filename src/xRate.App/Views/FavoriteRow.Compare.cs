@@ -5,7 +5,7 @@ using xRate.App.Controls;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Compare dot of the row (docs/v2/RETOURS-TESTS.md D6): an 8 px disc after the currency code, shown only when the row
+/// Compare dot of the row an 8 px disc after the currency code, shown only when the row
 /// is on a chart curve (Compare mode and rank 1 to 4), filled with the color of that curve. Non-interactive and hidden
 /// from accessibility (the curves are turned on or off with the chart chips).
 /// </summary>

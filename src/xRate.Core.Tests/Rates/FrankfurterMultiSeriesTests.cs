@@ -4,7 +4,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Séries groupées Frankfurter (phase 11) : une requête pour plusieurs paires. Aucun accès réseau.</summary>
+/// <summary>Frankfurter grouped series: one request for several pairs. No network access.</summary>
 public class FrankfurterMultiSeriesTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -23,7 +23,7 @@ public class FrankfurterMultiSeriesTests
         Assert.NotNull(result);
         Assert.Equal(["GBP", "JPY", "USD"], result.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(0.83683, result["GBP"].Points[0].Rate);
-        Assert.Equal(1.0987, result["usd"].Points[0].Rate); // clés insensibles à la casse
+        Assert.Equal(1.0987, result["usd"].Points[0].Rate); // case-insensitive keys
         Assert.All(result.Values, s => Assert.Equal(s.Points.OrderBy(p => p.Date), s.Points));
         Assert.Single(handler.Requests);
     }
@@ -50,7 +50,7 @@ public class FrankfurterMultiSeriesTests
         var result = await Frankfurter(handler).GetMultiSeriesAsync(Code("EUR"), [Code("USD"), Code("XAG")], From, To, SeriesGrouping.Day, Ct);
 
         Assert.Null(result);
-        Assert.Single(handler.Requests); // pas de nouvelle tentative
+        Assert.Single(handler.Requests); // no retry
     }
 
     [Fact]

@@ -10,7 +10,7 @@ using static xRate.Presentation.Tests.Conversions.ConversionTestContext;
 
 namespace xRate.Presentation.Tests.Conversions;
 
-/// <summary>Phase 7b §2.3/§2.4 : moteur de conversion hors tableau (défauts, frais, taux perso, date).</summary>
+/// <summary>Conversion engine outside the board (defaults, fees, custom rates, date).</summary>
 public class ConversionEngineTests
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;

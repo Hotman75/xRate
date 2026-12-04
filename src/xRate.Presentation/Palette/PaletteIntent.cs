@@ -18,7 +18,7 @@ public sealed record PaletteIntent(
 {
     /// <summary>
     /// Currencies the word of a <see cref="PaletteErrorKind.AmbiguousCurrency"/> error may mean ("peso" → MXN, ARS…),
-    /// shown as "Did you mean …?" (phase 11, V11); empty otherwise.
+    /// shown as "Did you mean ...?"; empty otherwise.
     /// </summary>
     public IReadOnlyList<CurrencyCode> Candidates { get; init; } = [];
 }

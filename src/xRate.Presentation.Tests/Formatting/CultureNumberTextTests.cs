@@ -4,8 +4,8 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.Tests.Formatting;
 
 /// <summary>
-/// Phase 8 (8.4): numbers typed in the <c>NumberBox</c> of the app (custom rate, fee) in the culture of the numbers,
-/// corpus of PHASE8.md §6 (10 cultures: decimal and group separators, narrow no-break space, fullwidth digits,
+/// Numbers typed in the <c>NumberBox</c> of the app (custom rate, fee) in the culture of the numbers,
+/// corpus of 10 cultures (decimal and group separators, narrow no-break space, fullwidth digits,
 /// round trips with <see cref="AmountFormatter"/>).
 /// </summary>
 [Trait("Localization", "true")]
@@ -129,7 +129,7 @@ public class CultureNumberTextTests
 
     [Theory]
     [InlineData("en-US", 0.9241, "0.9241")]
-    [InlineData("fr-FR", 0.9241, "0,9241")]          // no 0.001 rounding (probe T0.c)
+    [InlineData("fr-FR", 0.9241, "0,9241")]          // no 0.001 rounding
     [InlineData("fr-FR", 1234.5, "1234,5")]          // no grouping in an edit box
     [InlineData("de-DE", -2.5, "-2,5")]
     [InlineData("en-US", 0.00002134, "0.00002134")]  // fixed notation

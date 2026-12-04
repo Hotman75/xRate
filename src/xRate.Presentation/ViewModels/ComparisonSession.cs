@@ -5,7 +5,7 @@ namespace xRate.Presentation.ViewModels;
 
 /// <summary>
 /// Compare mode choices shared by the chart (<see cref="ChartViewModel"/>) and the favorites list
-/// (<see cref="FavoritesViewModel"/>), docs/v2/RETOURS-TESTS.md §1.2: <see cref="AppPreferences.IsChartCompare"/>,
+/// (<see cref="FavoritesViewModel"/>): <see cref="AppPreferences.IsChartCompare"/>,
 /// <see cref="AppPreferences.CompareSelection"/> (favorites left on; null = no explicit choice) and the temporary
 /// currencies turned off during the session (kept in memory only), with the rules of <see cref="ComparisonSelection"/>.
 /// Writes go through the single preferences write point, which groups them (about 500 ms): until the write is done, the

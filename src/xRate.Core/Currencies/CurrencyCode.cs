@@ -5,7 +5,7 @@ namespace xRate.Core.Currencies;
 /// <summary>
 /// Currency code: 3 to 5 uppercase ASCII letters.
 /// Covers ISO 4217 codes (EUR, USD), metals (XAU) and crypto assets with longer codes
-/// (USDT, USDC, AAVE: see docs/v2/api-notes.md §1.3).
+/// (USDT, USDC, AAVE).
 /// </summary>
 public readonly record struct CurrencyCode
 {

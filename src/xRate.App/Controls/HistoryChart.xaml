@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Graphe d'historique de la carte graphe (maquette a-main.html, prototype VisualProto/Controls/HistoryChart) :
-    courbe bleu marque 2 px, aire en dégradé (ChartFillBrush), 3 lignes de grille pointillées, lecture au survol
-    (ligne verticale, halo, point, bulle « 12 nov. · 1,0942 » au-dessus), axe des dates.
-    Sans ViewModel : Layout / Hover / HoverText / AxisLabels en entrée, HoverRequested / HoverStep / HoverCleared en sortie.
-    Phase 11 : zoom (RangeSelected, ZoomRequested, RangeStepRequested), voir HistoryChart.Selection.cs.
+    History chart of the chart card:
+    2 px brand blue curve, gradient area (ChartFillBrush), 3 dashed grid lines, hover reading
+    (vertical line, halo, point, "Nov 12 · 1.0942" bubble above), date axis.
+    No ViewModel: Layout / Hover / HoverText / AxisLabels as input, HoverRequested / HoverStep / HoverCleared as output.
+    Zoom (RangeSelected, ZoomRequested, RangeStepRequested): see HistoryChart.Selection.cs.
 -->
 <UserControl
     x:Class="xRate.App.Controls.HistoryChart"
@@ -18,11 +18,11 @@
     UseSystemFocusVisuals="True">
     <UserControl.Resources>
         <!--
-            Hauteur fixe des libellés de l'axe (et de AxisHeightReserve) : identique quelle que soit la police de repli
-            (ja-JP, zh-Hans…), donc l'axe ne peut pas changer de hauteur quand les libellés apparaissent.
-            14 = hauteur naturelle mesurée d'un libellé à 11 px (Segoe UI Variable Text) : rendu en-US inchangé au pixel
-            (une hauteur de ligne fixe BlockLineHeight décalait la ligne de base d'un pixel). MinHeight de Axis = Padding
-            6 + cette valeur.
+            Fixed height of the axis labels (and of AxisHeightReserve): identical whatever the fallback font
+            (ja-JP, zh-Hans…), so the axis cannot change height when the labels appear.
+            14 = natural measured height of an 11 px label (Segoe UI Variable Text): en-US rendering unchanged to the pixel
+            (a fixed BlockLineHeight line height shifted the baseline by one pixel). MinHeight of Axis = Padding
+            6 + this value.
         -->
         <x:Double x:Key="AxisLabelHeight">14</x:Double>
         <Style
@@ -38,7 +38,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Zone de tracé : fond transparent pour recevoir le survol ; ses coordonnées sont celles de Layout -->
+        <!-- Plot area: transparent background to receive hover; its coordinates are those of Layout -->
         <Grid
             x:Name="Plot"
             AutomationProperties.AccessibilityView="Raw"
@@ -58,7 +58,7 @@
                 <Line x:Name="Grid2" Stroke="{ThemeResource ChartGridBrush}" StrokeDashArray="2 4" StrokeThickness="1" />
             </Canvas>
 
-            <!-- Calque révélé par ChartRevealAnimation (InsetClip Composition) -->
+            <!-- Layer revealed by ChartRevealAnimation (Composition InsetClip) -->
             <Grid x:Name="CurveLayer" IsHitTestVisible="False">
                 <Path x:Name="AreaPath" Fill="{ThemeResource ChartFillBrush}" />
                 <Path
@@ -70,7 +70,7 @@
                     StrokeThickness="2" />
             </Grid>
 
-            <!-- Lecture : déplacée par UIElement.Translation + TranslationTransition (thread de composition) -->
+            <!-- Reading: moved by UIElement.Translation + TranslationTransition (composition thread) -->
             <Canvas
                 x:Name="HoverLayer"
                 IsHitTestVisible="False"
@@ -112,18 +112,18 @@
                 </Border>
             </Canvas>
 
-            <!-- Phase 11 (§3.3) : bande de sélection du zoom (souris, appui-glisser au-delà de 6 px) -->
+            <!-- Zoom selection band (mouse, press-drag beyond 6 px) -->
             <local:SelectionLayer x:Name="Selection" />
         </Grid>
 
         <!--
-            Axe des dates : libellés posés en code à leur X (AxisLabels), bornés aux bords.
-            AxisHeightReserve (invisible, même style que les libellés) fixe la hauteur de l'axe, avec ou sans libellés :
-            sinon une zone de tracé trop basse pour la marge haute (ChartPadding.HistoryChart, 34 + 6) donne une
-            géométrie vide, donc aucun libellé, l'axe se replie, la zone grandit, les libellés reviennent… et WinUI
-            lève AG_E_LAYOUT_CYCLE (plantage 0xc000027b, vu avec 6 favorites dans la fenêtre par défaut).
-            MinHeight (Padding 6 + AxisLabelHeight 14) garantit cette hauteur même si la réserve mesurait moins
-            (police absente ou substituée) ; la hauteur fixe des libellés empêche une police de repli plus haute de la dépasser.
+            Date axis: labels set in code at their X (AxisLabels), clamped to the edges.
+            AxisHeightReserve (invisible, same style as the labels) fixes the axis height, with or without labels:
+            otherwise a plot area too short for the top margin (ChartPadding.HistoryChart, 34 + 6) gives an
+            empty geometry, hence no label, the axis collapses, the area grows, the labels come back… and WinUI
+            raises AG_E_LAYOUT_CYCLE (crash 0xc000027b, seen with 6 favorites in the default window).
+            MinHeight (Padding 6 + AxisLabelHeight 14) guarantees this height even if the reserve measured less
+            (missing or substituted font); the fixed label height prevents a taller fallback font from exceeding it.
         -->
         <Grid
             x:Name="Axis"

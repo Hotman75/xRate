@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace xRate.App.Interop;
 
 /// <summary>
-/// RETOURS-TESTS §7 R1: snapped / arranged window (Snap layouts, Aero Snap), through user32 <c>IsWindowArranged</c>.
+/// Snapped / arranged window (Snap layouts, Aero Snap), through user32 <c>IsWindowArranged</c>.
 /// The export is missing on older Windows 10 builds: treated as "not arranged" (checked once).
 /// </summary>
 internal static class WindowArrangement

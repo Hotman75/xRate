@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Fenêtres de l'application (principale et compacte), pilotées par le coordinateur du shell.</summary>
+/// <summary>Application windows (main and compact), driven by the shell coordinator.</summary>
 public interface IShellWindows
 {
     bool IsMainVisible { get; }
@@ -15,6 +15,6 @@ public interface IShellWindows
 
     void HideCompact();
 
-    /// <summary>Sortie de l'application (retrait icône, raccourci, flush des préférences).</summary>
+    /// <summary>Exits the application (removes the icon and hotkey, flushes preferences).</summary>
     void Exit();
 }

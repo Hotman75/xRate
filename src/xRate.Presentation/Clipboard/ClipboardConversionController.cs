@@ -8,7 +8,7 @@ using xRate.Presentation.Launch;
 namespace xRate.Presentation.Clipboard;
 
 /// <summary>
-/// "Convert clipboard shortcut" (phase 7b §2.3): reads the clipboard text (one line, at most
+/// "Convert clipboard shortcut": reads the clipboard text (one line, at most
 /// <see cref="MaxTextLength"/> characters), converts it with the <see cref="ConversionEngine"/> (board defaults, fee,
 /// date) and shows a notification "100 USD = 92.41 EUR" / "Rate 0.9241 · Dec 1" whose click opens the pair.
 /// <list type="bullet">

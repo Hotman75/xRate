@@ -1,12 +1,12 @@
 ﻿<#
 .SYNOPSIS
-  État d'xRate sur le poste, en lecture seule et sans élévation.
+  State of xRate on this machine, read-only and without elevation.
 .DESCRIPTION
-  Affiche : paquets xRate installés (Get-AppxPackage, utilisateur courant) avec versions ; processus xRate en cours ;
-  fichiers du dossier de données (taille, SHA256, date) ; déclarations de tâche de fond et de dossier partagé du
-  manifeste installé. L'enregistrement réel de la tâche de fond (BackgroundTaskRegistration) n'est visible que
-  depuis le paquet lui-même : le script ne peut que confirmer la déclaration dans le manifeste.
-  -Json émet l'état en JSON (comparaisons avant/après mise à niveau).
+  Shows: installed xRate packages (Get-AppxPackage, current user) with versions; running xRate processes;
+  files of the data folder (size, SHA256, date); background task and shared folder declarations of the
+  installed manifest. The actual registration of the background task (BackgroundTaskRegistration) is only visible
+  from the package itself: the script can only confirm the declaration in the manifest.
+  -Json emits the state as JSON (before/after upgrade comparisons).
 #>
 [CmdletBinding()]
 param(
@@ -58,13 +58,13 @@ $state = [pscustomobject]@{
 }
 if ($Json) { $state | ConvertTo-Json -Depth 5; return }
 
-Write-Host '== Paquets xRate installés'
-if ($packages.Count -eq 0) { Write-Host '  aucun' } else {
+Write-Host '== Installed xRate packages'
+if ($packages.Count -eq 0) { Write-Host '  none' } else {
     $packages | Format-Table Name, Version, Architecture, PublisherId, SignatureKind, BackgroundTaskDeclared -AutoSize | Out-String | Write-Host
 }
-Write-Host '== Processus xRate'
-if ($processes.Count -eq 0) { Write-Host '  aucun' } else { $processes | Format-Table -AutoSize | Out-String | Write-Host }
-Write-Host "== Dossier de données : $resolvedDir $(if (-not $state.DataDirExists) { '(absent)' })"
+Write-Host '== xRate processes'
+if ($processes.Count -eq 0) { Write-Host '  none' } else { $processes | Format-Table -AutoSize | Out-String | Write-Host }
+Write-Host "== Data folder: $resolvedDir $(if (-not $state.DataDirExists) { '(missing)' })"
 if ($dataError) { Write-Host "  $dataError" -ForegroundColor Yellow }
 if ($files.Count -gt 0) { $files | Format-Table Path, Size, LastWriteTime, Sha256 -AutoSize | Out-String -Width 250 | Write-Host }
-Write-Host '== Tâche de fond : déclarée dans le manifeste (voir BackgroundTaskDeclared) ; enregistrement réel non observable ici.'
+Write-Host '== Background task: declared in the manifest (see BackgroundTaskDeclared); actual registration is not observable here.'

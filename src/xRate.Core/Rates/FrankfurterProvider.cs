@@ -9,7 +9,7 @@ using xRate.Core.Services;
 namespace xRate.Core.Rates;
 
 /// <summary>
-/// Frankfurter v2 (api.frankfurter.dev), the main source. See docs/v2/api-notes.md §1.
+/// Frankfurter v2 (api.frankfurter.dev), the main source.
 /// <list type="bullet">
 /// <item>Codes are checked with <see cref="CurrencyService.IsValidCurrencyCode"/> before being sent; if the API
 /// still rejects a quote (422 <c>invalid currency: X</c>), the request is retried without it.</item>
@@ -113,7 +113,7 @@ public sealed partial class FrankfurterProvider : IDetailedRateProvider, IMultiS
 
     internal async Task<ProviderResult<RateSeries>> TryGetSeriesAsync(CurrencyCode @base, CurrencyCode quote, DateOnly from, DateOnly to, SeriesGrouping grouping, CancellationToken ct)
     {
-        // Inverted range: the API answers 200 [] (api-notes §1.5.5), no need to ask.
+        // Inverted range: the API answers 200 [], no need to ask.
         if (from > to || !CurrencyService.IsValidCurrencyCode(@base.Value) || !CurrencyService.IsValidCurrencyCode(quote.Value))
             return ProviderResult<RateSeries>.NoData;
 
@@ -158,7 +158,7 @@ public sealed partial class FrankfurterProvider : IDetailedRateProvider, IMultiS
     }
 
     /// <summary>
-    /// A daily series stops the day before today while /rates already has today's rate (api-notes §1.5.3):
+    /// A daily series stops the day before today while /rates already has today's rate:
     /// add the latest rate as last point when it is newer and within the range. Best effort.
     /// </summary>
     private async Task CompleteWithLatestAsync(CurrencyCode @base, CurrencyCode quote, DateOnly to, SortedDictionary<DateOnly, double> byDate, CancellationToken ct)

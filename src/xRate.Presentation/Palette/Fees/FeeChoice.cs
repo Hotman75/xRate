@@ -3,7 +3,7 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Palette.Fees;
 
 /// <summary>
-/// One choice of the preset list of the extension fee form (Lot E, E9; <c>Input.ChoiceSet</c>):
+/// One choice of the preset list of the extension fee form (<c>Input.ChoiceSet</c>):
 /// <paramref name="Title"/> shown ("Visa (0.4%)"), <paramref name="Preset"/> submitted by name.
 /// </summary>
 public sealed record FeeChoice(string Title, FeePreset Preset)

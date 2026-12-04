@@ -93,7 +93,7 @@ public class ChartGeometryTests
             Assert.InRange(tick.Y, 34, 144);
             Assert.Equal(tick.Value, Math.Round(tick.Value, layout.ValueTickDecimals));
         }
-        // Mockup range 1.09165..1.0969 (+8 %): steps of 0.002 → 1.092, 1.094, 1.096.
+        // Reference range 1.09165..1.0969 (+8 %): steps of 0.002 → 1.092, 1.094, 1.096.
         Assert.Equal([1.092, 1.094, 1.096], layout.ValueTicks.Select(t => t.Value));
         Assert.Equal(3, layout.ValueTickDecimals);
         Assert.True(layout.ValueTicks[0].Y > layout.ValueTicks[^1].Y); // ascending values, Y pointing down

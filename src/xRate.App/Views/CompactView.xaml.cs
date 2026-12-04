@@ -9,7 +9,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Content of the compact window (T13; vertical list R5, width 300, height from <c>CompactLayout</c>): title bar with
+/// Content of the compact window (vertical list, width 300, height from <c>CompactLayout</c>): title bar with
 /// the drag area (<see cref="DragRegion"/>) and the Pin, Expand and Close buttons, input line (editable source amount,
 /// shortcut reminder from <see cref="HotkeyText"/>), then one <see cref="CompactRow"/> per displayed currency (target
 /// highlighted, click copies; scrolls beyond 6 lines), input error and empty state in place of the list.
@@ -79,7 +79,7 @@ public sealed partial class CompactView : UserControl
         vm.UpdateText(AmountBox.Text);
     }
 
-    /// <summary>Escape hides the window (the bar buttons are not tab stops, see VisualProto test 4).</summary>
+    /// <summary>Escape hides the window (the bar buttons are not tab stops).</summary>
     private void OnRootKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Escape || _viewModel is null) return;
@@ -121,7 +121,7 @@ public sealed partial class CompactView : UserControl
 
     // Pitfall: the XAML compiler generates broken fallback code when the same function, with the same arguments,
     // is bound twice in one view → one function per use (RowsVisibility/KeyCapsVisibility).
-    // Row texts (code, amount, accessible name) live in CompactRow / CompactRowViewModel since R5.
+    // Row texts (code, amount, accessible name) live in CompactRow / CompactRowViewModel.
 
     internal static Visibility CollapsedIf(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 

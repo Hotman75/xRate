@@ -10,7 +10,7 @@ namespace xRateExt.Commands;
 
 /// <summary>
 /// Opens the desktop app on a pair (<c>xrate://pair?base=&amp;quote=</c>), or announces it is missing and opens its Store
-/// page (phase 11, V7: palette dismissed only when the app is launched).
+/// page (palette dismissed only when the app is launched).
 /// </summary>
 internal sealed partial class OpenPairCommand : InvokableCommand
 {

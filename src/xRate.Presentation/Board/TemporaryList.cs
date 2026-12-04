@@ -3,7 +3,7 @@ using xRate.Core.Currencies;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Temporary currencies of the board (docs/v2/RETOURS-TESTS.md §1.3, D2): the most recent first, at most
+/// Temporary currencies of the board: the most recent first, at most
 /// <see cref="MaxTemporaries"/>, no duplicate. Session only: never written to the preferences.
 /// </summary>
 internal sealed class TemporaryList
@@ -51,7 +51,7 @@ internal sealed class TemporaryList
         return true;
     }
 
-    /// <summary>Replaces the currency at <paramref name="index"/> (same place in the list, D9).</summary>
+    /// <summary>Replaces the currency at <paramref name="index"/> (same place in the list).</summary>
     public void ReplaceAt(int index, CurrencyInfo currency)
     {
         ArgumentNullException.ThrowIfNull(currency);

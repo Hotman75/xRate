@@ -6,7 +6,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.Settings;
 
-/// <summary>Phase 11 V2 : choix du formulaire Settings depuis le catalogue (noms localisés), valeur courante toujours présente.</summary>
+/// <summary>Settings form choices from the catalog (localized names), current value always present.</summary>
 public class SettingsChoicesTests
 {
     private static readonly StubCurrencyCatalog Catalog = new(

@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E7) : alertes en lecture seule, puis « Create an alert in xRate ».</summary>
+/// <summary>Read-only alerts, then "Create an alert in xRate".</summary>
 public class AlertsRowComposerTests
 {
     private static RateAlert Alert(AlertDirection direction, bool enabled = true, bool rearm = true, DateTime? reached = null) =>

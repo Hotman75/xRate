@@ -8,13 +8,13 @@ using xRate.Presentation.Onboarding;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Affiche l'accueil dans un ContentDialog. Les boutons (Get started / Skip) sont dans <see cref="WelcomeView"/>
-/// (le sélecteur les remplace sur place) : le dialogue n'a pas de bouton propre, se ferme quand
-/// <see cref="OnboardingViewModel.Finished"/> est levé et ne peut pas être fermé autrement (Échap ignoré).
+/// Shows the welcome in a ContentDialog. The buttons (Get started / Skip) are in <see cref="WelcomeView"/>
+/// (the picker replaces them in place): the dialog has no button of its own, closes when
+/// <see cref="OnboardingViewModel.Finished"/> is raised and cannot be closed otherwise (Esc ignored).
 /// </summary>
 public static class WelcomeDialog
 {
-    /// <summary>Montre l'accueil ; la tâche se termine à la fermeture du dialogue (après Complete ou Skip).</summary>
+    /// <summary>Shows the welcome; the task completes when the dialog closes (after Complete or Skip).</summary>
     public static async Task ShowAsync(XamlRoot xamlRoot, OnboardingViewModel viewModel)
     {
         ArgumentNullException.ThrowIfNull(xamlRoot);

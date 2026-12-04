@@ -4,7 +4,7 @@ using xRate.Presentation.Launch;
 
 namespace xRate.Presentation.Tests.Launch;
 
-/// <summary>Phase 11 : options de démo --range=3m|max et --compare=A,B.</summary>
+/// <summary>Demo options --range=3m|max and --compare=A,B.</summary>
 public class LaunchOptionsCompareTests
 {
     [Fact]

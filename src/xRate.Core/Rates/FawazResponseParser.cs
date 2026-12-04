@@ -9,7 +9,7 @@ namespace xRate.Core.Rates;
 /// <c>{ "date": "2026-11-29", "eur": { "usd": 1.0948, "usdt": 1.096, "1inch": 20.0, ... } }</c>.
 /// The root key is the base code in lowercase, so the body is read with <see cref="JsonDocument"/>
 /// (trim/AOT safe, no reflection). Keys are converted to uppercase and only codes known to the app
-/// (<see cref="CurrencyService.IsValidCurrencyCode"/>) are kept (api-notes §3: never trust its catalog).
+/// (<see cref="CurrencyService.IsValidCurrencyCode"/>) are kept (never trust its catalog).
 /// </summary>
 internal static class FawazResponseParser
 {

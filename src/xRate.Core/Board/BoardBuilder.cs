@@ -20,7 +20,7 @@ public static class BoardBuilder
     /// <param name="marketRateOf">Market rate before fees and custom rates (<see cref="FavoriteQuote.MarketRate"/>); null = same as <paramref name="rateOf"/>.</param>
     /// <param name="sparklines">7-day series per quote code (uppercase), base = <paramref name="source"/>; series of another pair are ignored.</param>
     /// <param name="temporaryCount">
-    /// Number of temporary currencies at the head of <paramref name="favorites"/> (docs/v2/RETOURS-TESTS.md §1.3):
+    /// Number of temporary currencies at the head of <paramref name="favorites"/>:
     /// their quotes get <see cref="FavoriteQuote.IsTemporary"/>. Clamped to [0, favorites.Count].
     /// </param>
     public static IReadOnlyList<FavoriteQuote> Build(

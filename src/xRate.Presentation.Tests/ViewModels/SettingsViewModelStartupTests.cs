@@ -5,7 +5,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 11 (T32) : « Start with Windows » dans les réglages, états du tableau PHASE11.md §3.5.</summary>
+/// <summary>"Start with Windows" in the settings, states of the status table.</summary>
 public class SettingsViewModelStartupTests
 {
     private readonly StubPreferences _preferences = new();

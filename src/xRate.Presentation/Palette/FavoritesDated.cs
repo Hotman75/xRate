@@ -6,7 +6,7 @@ using xRate.Presentation.Palette.Search;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Past dates on the favorites page (Lot E, E5): the dated rates a query needs and the row shown while they load.
+/// Past dates on the favorites page: the dated rates a query needs and the row shown while they load.
 /// The rows themselves come from <see cref="FavoritesAdjustment.BuildDated"/>. Pure, no I/O.
 /// </summary>
 /// <remarks>

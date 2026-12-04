@@ -6,7 +6,7 @@ using xRate.Core.Rates;
 namespace xRate.Core.History;
 
 /// <summary>
-/// Rates at a past date (phase 7b §2.2) through <see cref="IRateProvider.GetSeriesAsync"/>: daily series over the
+/// Rates at a past date through <see cref="IRateProvider.GetSeriesAsync"/>: daily series over the
 /// <see cref="WindowDays"/> days before the date, last valid point on or before it (Friday for a Sunday).
 /// <list type="bullet">
 /// <item><b>Never the current rate as a fallback</b>: no point in the window = null.</item>

@@ -2,7 +2,7 @@ using xRate.Core.Conversions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Historique des conversions en mémoire (même règle que le magasin : doublon consécutif ignoré, 200 entrées).</summary>
+/// <summary>In-memory conversion history (same rule as the store: consecutive duplicate ignored, 200 entries).</summary>
 internal sealed class FakeConversionHistory : IConversionHistory
 {
     private readonly List<ConversionRecord> _items = [];
@@ -11,7 +11,7 @@ internal sealed class FakeConversionHistory : IConversionHistory
 
     public event EventHandler? Changed;
 
-    /// <summary>Exception levée par <see cref="AddAsync"/> (disque plein) ; null = succès.</summary>
+    /// <summary>Exception thrown by <see cref="AddAsync"/> (disk full); null = success.</summary>
     public Exception? AddFailure { get; set; }
 
     public int ClearCount { get; private set; }

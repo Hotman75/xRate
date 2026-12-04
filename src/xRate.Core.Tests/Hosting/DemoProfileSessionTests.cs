@@ -9,8 +9,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Hosting;
 
 /// <summary>
-/// Phase 9 : profil de démo et <c>--samples</c> branchés par la fabrique, sans aucune écriture
-/// (ni fichier réel, ni alerts.json / conversions.json, même dans le dossier demo).
+/// Demo profile and <c>--samples</c> wired by the factory, without any write
+/// (neither real file, nor alerts.json / conversions.json, even in the demo folder).
 /// </summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class DemoProfileSessionTests : IDisposable
@@ -140,7 +140,7 @@ public sealed class DemoProfileSessionTests : IDisposable
         Assert.Equal(4, (await second.Alerts.LoadAsync(ct)).Count);
     }
 
-    /// <summary>Tous les fichiers du dossier de données, dossier demo compris.</summary>
+    /// <summary>All the files of the data folder, demo folder included.</summary>
     private Dictionary<string, string> Snapshot() =>
         Directory.GetFiles(_temp.Path, "*", SearchOption.AllDirectories).ToDictionary(f => f, File.ReadAllText);
 }

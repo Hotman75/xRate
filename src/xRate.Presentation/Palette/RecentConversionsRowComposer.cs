@@ -5,7 +5,7 @@ using xRate.Presentation.Conversions;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Rows of the recent conversions page (Lot E, E3), read only: the conversions recorded by the app
+/// Rows of the recent conversions page, read only: the conversions recorded by the app
 /// (conversions.json), newest first, one section per local day. Pure, no I/O.
 /// </summary>
 /// <remarks>

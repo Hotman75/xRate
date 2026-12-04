@@ -16,10 +16,10 @@ using xRate.Presentation.Windowing;
 namespace xRate.App;
 
 /// <summary>
-/// Main window shell (phase 3): sizing and saved placement, custom title bar, Mica, theme (<see cref="AppearanceBinder"/>),
+/// Main window shell: sizing and saved placement, custom title bar, Mica, theme (<see cref="AppearanceBinder"/>),
 /// hosting of the v2 screen (<see cref="Views.MainView"/>), activation refresh and "synced N min ago" timer.
-/// Phases 4-5: "Compact mode" button in the title bar (outside the drag area: Passthrough region), rating prompt.
-/// RETOURS-TESTS §7 R1-R2: height fitted to the content (<see cref="ContentHeightFitter"/>), except after <see cref="ResizeTo"/>.
+/// "Compact mode" button in the title bar (outside the drag area: Passthrough region), rating prompt.
+/// Height fitted to the content (<see cref="ContentHeightFitter"/>), except after <see cref="ResizeTo"/>.
 /// The window lifecycle (hide on X, exit, preferences flush) belongs to <see cref="WindowCoordinator"/>.
 /// The v1.1 interface is kept unchanged in <see cref="Views.Legacy.V1MainView"/> (compiled, not displayed).
 /// </summary>
@@ -53,12 +53,12 @@ public sealed partial class MainWindow : Window
         this.InitializeComponent();
         SetupWindow();
 
-        // Phase 7b: file dialogs owned by this window (CSV export of the chart, settings backup).
+        // File dialogs owned by this window (CSV export of the chart, settings backup).
         FileDialogs = new FileDialogs(() => WinRT.Interop.WindowNative.GetWindowHandle(this));
         _viewModel = MainViewModelFactory.Create(_host, defaultPairs, settings, FileDialogs);
         Settings = _viewModel.Settings;
         MainScreen.Initialize(_viewModel, _host.Texts, _host.Announcer, Settings, ratingPrompt);
-        // RETOURS-TESTS §7 R1-R2: window height fitted to the content (rows, chart state), from the first layout on.
+        // Window height fitted to the content (rows, chart state), from the first layout on.
         if (_windowSizer is not null) _contentFitter = new ContentHeightFitter(this, MainScreen, AppTitleBar, _windowSizer);
         // No saved placement (fresh install): the hidden window takes an estimated fitted height before it is first shown,
         // so it does not appear at the 744 px default and then shrink. A saved placement keeps its (previously fitted)
@@ -96,7 +96,7 @@ public sealed partial class MainWindow : Window
     /// <summary>Settings shown in the panel (the one given to the constructor, otherwise the main ViewModel's).</summary>
     public SettingsViewModel? Settings { get; }
 
-    /// <summary>Phase 7b: open / save dialogs owned by this window (chart CSV export, settings backup).</summary>
+    /// <summary>Open / save dialogs owned by this window (chart CSV export, settings backup).</summary>
     public IFileDialogs FileDialogs { get; }
 
     /// <summary>The v2 screen (live region, XamlRoot for dialogs).</summary>
@@ -111,7 +111,7 @@ public sealed partial class MainWindow : Window
     /// <summary>
     /// Resizes to <paramref name="width"/> × <paramref name="height"/> logical pixels, centered on the primary screen
     /// (demo <c>--size</c>; the minimum size of <see cref="WindowSizeSpec.Main"/> still applies). The height is no longer
-    /// fitted to the content afterwards (RETOURS-TESTS §7 R1: fixed size Store captures).
+    /// fitted to the content afterwards (fixed size for Store captures).
     /// </summary>
     public void ResizeTo(int width, int height)
     {
@@ -191,7 +191,7 @@ public sealed partial class MainWindow : Window
     private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
     {
         if (_isClosed) return;
-        // Inactive window: dimmed wordmark (phase 11, T28).
+        // Inactive window: dimmed wordmark.
         var deactivated = args.WindowActivationState == WindowActivationState.Deactivated;
         AppTitleText.Style = deactivated
             ? (Style)RootGrid.Resources["BrandWordmarkInactiveStyle"]

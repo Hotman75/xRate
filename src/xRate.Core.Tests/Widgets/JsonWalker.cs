@@ -2,10 +2,10 @@ using System.Text.Json;
 
 namespace xRate.Core.Tests.Widgets;
 
-/// <summary>Parcours récursif d'un document JSON (gabarits Adaptive Card).</summary>
+/// <summary>Recursive walk of a JSON document (Adaptive Card templates).</summary>
 internal static class JsonWalker
 {
-    /// <summary>Valeurs de toutes les propriétés nommées <paramref name="property"/>, à toute profondeur.</summary>
+    /// <summary>Values of all properties named <paramref name="property"/>, at any depth.</summary>
     public static IEnumerable<JsonElement> Find(JsonElement element, string property)
     {
         switch (element.ValueKind)
@@ -24,7 +24,7 @@ internal static class JsonWalker
         }
     }
 
-    /// <summary>Toutes les chaînes du document.</summary>
+    /// <summary>All the strings of the document.</summary>
     public static IEnumerable<string> Strings(JsonElement element)
     {
         switch (element.ValueKind)

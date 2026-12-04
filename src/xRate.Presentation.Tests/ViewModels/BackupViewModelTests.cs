@@ -7,7 +7,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 7b §2.9 : export / import des réglages (xrate-backup.json), avec le format réel de Core.</summary>
+/// <summary>Export / import of the settings (xrate-backup.json), with the real Core format.</summary>
 public class BackupViewModelTests
 {
     private readonly StubPreferences _preferences = new();

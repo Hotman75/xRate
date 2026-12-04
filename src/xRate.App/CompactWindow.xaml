@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Fenêtre compacte (T13 ; prototype VisualProto/CompactWindow) : largeur 300, hauteur selon le nombre de lignes
-    (R5, CompactLayout), sans barre de titre système, non
-    redimensionnable, absente d'Alt+Tab, acrylique qui reste actif (AlwaysActiveAcrylicBackdrop, posé dans le
-    code-behind avec repli sur un fond uni). Le X ne ferme jamais : il lève CloseRequested (l'intégrateur masque).
+    Compact window: width 300, height from the number of rows (CompactLayout), no system title bar, not
+    resizable, absent from Alt+Tab, acrylic that stays active (AlwaysActiveAcrylicBackdrop, set in the
+    code-behind with a solid fallback). The X never closes it: it raises CloseRequested (the integrator hides it).
 -->
 <Window
     x:Class="xRate.App.CompactWindow"
@@ -13,7 +12,7 @@
     Title="xRate">
 
     <Grid x:Name="WindowRoot">
-        <!-- Repli quand l'acrylique n'est pas pris en charge (affiché par le code-behind). -->
+        <!-- Fallback when acrylic is not supported (shown by the code-behind). -->
         <Border
             x:Name="FallbackBackground"
             Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"

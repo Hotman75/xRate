@@ -8,7 +8,7 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.Palette.History;
 
 /// <summary>
-/// Rows of the history page of a pair (Lot E, E2): one row per <see cref="HistoryRange"/>, from the shortest to the
+/// Rows of the history page of a pair: one row per <see cref="HistoryRange"/>, from the shortest to the
 /// longest. Pure, no I/O.
 /// </summary>
 /// <remarks>

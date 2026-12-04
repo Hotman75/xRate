@@ -6,16 +6,16 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Hotkeys;
 
 /// <summary>
-/// Raccourci global d'un <see cref="HotkeySlot"/> (mode compact par défaut, presse-papiers en phase 7b) : enregistre
-/// via <see cref="IGlobalHotkey"/> le raccourci des préférences
-/// (<see cref="CompactPreferences"/>, <see cref="ClipboardHotkeyPreferences"/>) et suit leurs changements. N'écrit jamais les préférences
-/// (seul <see cref="SettingsViewModel"/> les écrit) : un nouveau raccourci est d'abord essayé ici ;
-/// en cas de conflit, l'ancien est restauré et rien ne doit être écrit.
-/// À appeler sur le thread de la fenêtre qui reçoit WM_HOTKEY.
+/// Global hotkey of a <see cref="HotkeySlot"/> (compact mode by default, clipboard): registers
+/// via <see cref="IGlobalHotkey"/> the hotkey from the preferences
+/// (<see cref="CompactPreferences"/>, <see cref="ClipboardHotkeyPreferences"/>) and follows their changes. Never writes the preferences
+/// (only <see cref="SettingsViewModel"/> writes them): a new hotkey is first tried here;
+/// on conflict, the old one is restored and nothing must be written.
+/// Call on the thread of the window that receives WM_HOTKEY.
 /// </summary>
 public sealed partial class HotkeyController : ObservableObject, IDisposable
 {
-    /// <summary>Identifiant unique du raccourci (RegisterHotKey).</summary>
+    /// <summary>Single identifier of the hotkey (RegisterHotKey).</summary>
     public const int HotkeyId = 1;
 
     private readonly IGlobalHotkey _hotkey;
@@ -29,19 +29,19 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     private bool _suspended;
     private bool _disposed;
 
-    /// <param name="hotkey">Enregistrement système du raccourci.</param>
-    /// <param name="preferences">Préférences lues (raccourci, activation) et suivies.</param>
-    /// <param name="dispatcher">Thread de la fenêtre (les changements de préférences peuvent arriver d'ailleurs).</param>
+    /// <param name="hotkey">System registration of the hotkey.</param>
+    /// <param name="preferences">Preferences read (hotkey, enabled) and followed.</param>
+    /// <param name="dispatcher">Window thread (preference changes may arrive from elsewhere).</param>
     public HotkeyController(IGlobalHotkey hotkey, IPreferencesService preferences, IUiDispatcher dispatcher)
         : this(hotkey, preferences, dispatcher, HotkeySlot.Compact)
     {
     }
 
-    /// <summary>Raccourci d'un emplacement (phase 7b : <see cref="HotkeySlot.Compact"/> id 1, <see cref="HotkeySlot.Clipboard"/> id 2).</summary>
-    /// <param name="hotkey">Enregistrement système du raccourci.</param>
-    /// <param name="preferences">Préférences lues (raccourci, activation) et suivies.</param>
-    /// <param name="dispatcher">Thread de la fenêtre (les changements de préférences peuvent arriver d'ailleurs).</param>
-    /// <param name="slot">Identifiant et emplacement du raccourci dans les préférences.</param>
+    /// <summary>Hotkey of a slot (<see cref="HotkeySlot.Compact"/> id 1, <see cref="HotkeySlot.Clipboard"/> id 2).</summary>
+    /// <param name="hotkey">System registration of the hotkey.</param>
+    /// <param name="preferences">Preferences read (hotkey, enabled) and followed.</param>
+    /// <param name="dispatcher">Window thread (preference changes may arrive from elsewhere).</param>
+    /// <param name="slot">Identifier and location of the hotkey in the preferences.</param>
     public HotkeyController(IGlobalHotkey hotkey, IPreferencesService preferences, IUiDispatcher dispatcher, HotkeySlot slot)
     {
         _hotkey = hotkey ?? throw new ArgumentNullException(nameof(hotkey));
@@ -57,51 +57,51 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         _preferences.Changed += OnPreferencesChanged;
     }
 
-    /// <summary>Raccourci pressé (seulement s'il est enregistré).</summary>
+    /// <summary>Hotkey pressed (only if it is registered).</summary>
     public event EventHandler? Pressed;
 
     /// <summary>
-    /// Résultat du dernier enregistrement : <see cref="HotkeyRegistration.Conflict"/> aussi après un essai refusé
-    /// (l'ancien raccourci est alors restauré) ; null = « Off » (désactivé ou pas encore démarré).
+    /// Result of the last registration: <see cref="HotkeyRegistration.Conflict"/> also after a refused attempt
+    /// (the old hotkey is then restored); null = "Off" (disabled or not started yet).
     /// </summary>
     [ObservableProperty]
     public partial HotkeyRegistration? Status { get; private set; }
 
-    /// <summary>Raccourci activé.</summary>
+    /// <summary>Hotkey enabled.</summary>
     [ObservableProperty]
     public partial bool IsEnabled { get; private set; }
 
-    /// <summary>Modificateurs du raccourci retenu.</summary>
+    /// <summary>Modifiers of the retained hotkey.</summary>
     [ObservableProperty]
     public partial HotkeyModifiers Modifiers { get; private set; }
 
-    /// <summary>Touche virtuelle du raccourci retenu.</summary>
+    /// <summary>Virtual key of the retained hotkey.</summary>
     [ObservableProperty]
     public partial int Key { get; private set; }
 
     /// <summary>
-    /// True quand le dernier essai a été refusé parce que l'autre raccourci de l'app (<see cref="Link"/>) utilise déjà
-    /// la combinaison, ou quand les préférences donnent aux deux la même combinaison (celui du presse-papiers cède) ;
-    /// <see cref="Status"/> vaut alors <see cref="HotkeyRegistration.Conflict"/>.
+    /// True when the last attempt was refused because the app's other hotkey (<see cref="Link"/>) already uses
+    /// the combination, or when the preferences give both the same combination (the clipboard one yields);
+    /// <see cref="Status"/> is then <see cref="HotkeyRegistration.Conflict"/>.
     /// </summary>
     [ObservableProperty]
     public partial bool IsSiblingConflict { get; private set; }
 
-    /// <summary>Emplacement du raccourci (identifiant RegisterHotKey, lecture des préférences).</summary>
+    /// <summary>Hotkey slot (RegisterHotKey identifier, preferences reading).</summary>
     public HotkeySlot Slot => _slot;
 
-    /// <summary>Modificateurs par défaut de l'emplacement (Ctrl+Alt).</summary>
+    /// <summary>Default modifiers of the slot (Ctrl+Alt).</summary>
     public HotkeyModifiers DefaultModifiers => _default.Modifiers;
 
-    /// <summary>Touche par défaut de l'emplacement (X pour le mode compact, C pour le presse-papiers).</summary>
+    /// <summary>Default key of the slot (X for compact mode, C for the clipboard).</summary>
     public int DefaultKey => _default.Key;
 
-    /// <summary>True quand le raccourci est enregistré auprès du système.</summary>
+    /// <summary>True when the hotkey is registered with the system.</summary>
     public bool IsActive => _registered;
 
     /// <summary>
-    /// Relie les deux raccourcis de l'app : chacun refuse la combinaison retenue par l'autre (même désactivé), avec
-    /// <see cref="IsSiblingConflict"/>. Un seul lien par contrôleur ; relier à nouveau remplace l'ancien.
+    /// Links the app's two hotkeys: each refuses the combination held by the other (even disabled), with
+    /// <see cref="IsSiblingConflict"/>. One link per controller; linking again replaces the old one.
     /// </summary>
     public static void Link(HotkeyController first, HotkeyController second)
     {
@@ -112,14 +112,14 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         second._sibling = first;
     }
 
-    /// <summary>True quand l'autre raccourci relié retient déjà <paramref name="modifiers"/> + <paramref name="key"/>.</summary>
+    /// <summary>True when the other linked hotkey already holds <paramref name="modifiers"/> + <paramref name="key"/>.</summary>
     public bool IsUsedBySibling(HotkeyModifiers modifiers, int key) =>
         _sibling is { _disposed: false } sibling && sibling.Modifiers == modifiers && sibling.Key == key;
 
-    /// <summary>True pendant l'enregistrement d'un nouveau raccourci (voir <see cref="Suspend"/>).</summary>
+    /// <summary>True while a new hotkey is being registered (see <see cref="Suspend"/>).</summary>
     public bool IsSuspended => _suspended;
 
-    /// <summary>Enregistre le raccourci des préférences s'il est activé (une fois la fenêtre de messages créée). Idempotent.</summary>
+    /// <summary>Registers the hotkey from the preferences if enabled (once the message window is created). Idempotent.</summary>
     public void Start()
     {
         if (_disposed || _started) return;
@@ -128,17 +128,17 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Essaie <paramref name="modifiers"/> + <paramref name="key"/>. Invalide : false, rien ne change.
-    /// Désactivé ou pas démarré : retenu sans enregistrement (true). Sinon enregistré ; en cas d'échec
-    /// (<see cref="Status"/> = Conflict ou Failed), l'ancien raccourci est restauré et false est renvoyé.
-    /// N'écrit pas les préférences.
+    /// Tries <paramref name="modifiers"/> + <paramref name="key"/>. Invalid: false, nothing changes.
+    /// Disabled or not started: retained without registration (true). Otherwise registered; on failure
+    /// (<see cref="Status"/> = Conflict or Failed), the old hotkey is restored and false is returned.
+    /// Does not write the preferences.
     /// </summary>
     public bool TrySetHotkey(HotkeyModifiers modifiers, int key)
     {
         if (_disposed || !SettingsViewModel.IsValidHotkey(modifiers, key)) return false;
         if (IsUsedBySibling(modifiers, key) && !(modifiers == Modifiers && key == Key))
         {
-            // Combinaison retenue par l'autre raccourci de l'app : refusée même s'il est désactivé.
+            // Combination held by the app's other hotkey: refused even if it is disabled.
             IsSiblingConflict = true;
             Status = HotkeyRegistration.Conflict;
             return false;
@@ -154,7 +154,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
 
         if (_suspended)
         {
-            // Suspendu : la combinaison est seulement essayée (conflit détecté), puis libérée jusqu'à Resume.
+            // Suspended: the combination is only tried (conflict detected), then released until Resume.
             var probe = _hotkey.Register(_slot.Id, modifiers, key);
             Status = probe;
             if (probe != HotkeyRegistration.Registered) return false;
@@ -175,17 +175,17 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
             return true;
         }
 
-        // Combinaison refusée : l'ancienne reste en place (ré-enregistrée si elle l'était).
+        // Combination refused: the old one stays in place (registered again if it was).
         _registered = _registered && _hotkey.Register(_slot.Id, Modifiers, Key) == HotkeyRegistration.Registered;
         Status = result;
         return false;
     }
 
-    /// <summary>Rétablit le raccourci par défaut de l'emplacement : Ctrl+Alt+X (mode compact), Ctrl+Alt+C (presse-papiers).</summary>
+    /// <summary>Restores the slot's default hotkey: Ctrl+Alt+X (compact mode), Ctrl+Alt+C (clipboard).</summary>
     public bool ResetToDefault() =>
         TrySetHotkey(_default.Modifiers, _default.Key);
 
-    /// <summary>Active (enregistre) ou désactive (retire) le raccourci, sans écrire les préférences.</summary>
+    /// <summary>Enables (registers) or disables (removes) the hotkey, without writing the preferences.</summary>
     public void SetEnabled(bool enabled)
     {
         if (_disposed || IsEnabled == enabled) return;
@@ -194,8 +194,8 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Libère temporairement le raccourci (enregistreur de raccourci à l'écoute : la combinaison actuelle doit lui
-    /// parvenir), sans changer <see cref="IsEnabled"/>, <see cref="Status"/> ni les préférences. Voir <see cref="Resume"/>.
+    /// Temporarily releases the hotkey (hotkey recorder listening: the current combination must reach
+    /// it), without changing <see cref="IsEnabled"/>, <see cref="Status"/> or the preferences. See <see cref="Resume"/>.
     /// </summary>
     public void Suspend()
     {
@@ -205,7 +205,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         _registered = false;
     }
 
-    /// <summary>Fin de <see cref="Suspend"/> : le raccourci retenu est de nouveau enregistré s'il est activé.</summary>
+    /// <summary>End of <see cref="Suspend"/>: the retained hotkey is registered again if it is enabled.</summary>
     public void Resume()
     {
         if (_disposed || !_suspended) return;
@@ -214,8 +214,8 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Revient au raccourci des préférences (ex. écriture du nouveau raccourci échouée après son enregistrement) ;
-    /// sans effet s'il est déjà retenu. N'écrit pas les préférences.
+    /// Goes back to the hotkey from the preferences (e.g. writing the new hotkey failed after it was registered);
+    /// no effect if it is already the retained one. Does not write the preferences.
     /// </summary>
     public void Resync()
     {
@@ -223,7 +223,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         else _dispatcher.Post(Reload);
     }
 
-    /// <summary>Retire le raccourci (sortie).</summary>
+    /// <summary>Removes the hotkey (exit).</summary>
     public void Dispose()
     {
         if (_disposed) return;
@@ -235,7 +235,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         Status = null;
     }
 
-    /// <summary>Enregistre ou retire selon <see cref="IsEnabled"/>, <see cref="Modifiers"/> et <see cref="Key"/>.</summary>
+    /// <summary>Registers or removes according to <see cref="IsEnabled"/>, <see cref="Modifiers"/> and <see cref="Key"/>.</summary>
     private void Apply()
     {
         if (!IsEnabled)
@@ -247,12 +247,12 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
             RefreshSibling();
             return;
         }
-        if (_suspended) return; // réenregistré par Resume
+        if (_suspended) return; // registered again by Resume
 
         if (YieldsToSibling())
         {
-            // Revue phase 7b : même combinaison que l'autre raccourci de l'app (préférences modifiées ailleurs) :
-            // conflit explicite, sans laisser Windows répondre « Conflict » comme pour une autre application.
+            // Same combination as the app's other hotkey (preferences modified elsewhere):
+            // explicit conflict, without letting Windows answer "Conflict" as for another application.
             if (_registered) _hotkey.Unregister(_slot.Id);
             _registered = false;
             IsSiblingConflict = true;
@@ -260,7 +260,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
             return;
         }
         IsSiblingConflict = false;
-        // L'autre raccourci tient cette combinaison mais doit nous la céder (id plus grand) : il la libère d'abord.
+        // The other hotkey holds this combination but must yield it (higher id): it releases it first.
         if (_sibling is { _disposed: false, _registered: true } holder && holder.YieldsToSibling()) holder.Apply();
 
         var result = _hotkey.Register(_slot.Id, Modifiers, Key);
@@ -270,15 +270,15 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// True quand l'autre raccourci relié, activé, retient la même combinaison et passe en premier (id plus petit :
-    /// le raccourci du mode compact garde sa combinaison, celui du presse-papiers est en conflit).
+    /// True when the other linked hotkey, enabled, holds the same combination and goes first (lower id:
+    /// the compact mode hotkey keeps its combination, the clipboard one is in conflict).
     /// </summary>
     private bool YieldsToSibling() =>
         _sibling is { _disposed: false, IsEnabled: true } sibling
         && sibling.Modifiers == Modifiers && sibling.Key == Key
         && sibling._slot.Id < _slot.Id;
 
-    /// <summary>L'autre raccourci, en conflit avec celui-ci, est réessayé quand la combinaison ne les oppose plus.</summary>
+    /// <summary>The other hotkey, in conflict with this one, is retried when the combination no longer opposes them.</summary>
     private void RefreshSibling()
     {
         if (_sibling is { _disposed: false, _started: true, IsSiblingConflict: true } sibling && !sibling.YieldsToSibling()) sibling.Apply();
@@ -300,7 +300,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Préférences sans section de raccourci nulle (fichier incomplet) : sections par défaut à la place.</summary>
+    /// <summary>Preferences without a null hotkey section (incomplete file): default sections instead.</summary>
     private static AppPreferences Guarded(AppPreferences? preferences)
     {
         if (preferences is { Compact: not null, ClipboardHotkey: not null }) return preferences;
@@ -311,7 +311,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         };
     }
 
-    /// <summary>Raccourci par défaut de l'emplacement (préférences neuves) ; Ctrl+Alt+X si l'emplacement n'en a pas de valide.</summary>
+    /// <summary>Default hotkey of the slot (new preferences); Ctrl+Alt+X if the slot has no valid one.</summary>
     private static HotkeyBinding DefaultOf(HotkeySlot slot)
     {
         var binding = slot.Read(new AppPreferences());
@@ -326,7 +326,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         else _dispatcher.Post(Reload);
     }
 
-    /// <summary>Suit un changement des préférences (réglages, autre fenêtre) ; rien si le raccourci retenu est déjà le bon.</summary>
+    /// <summary>Follows a preferences change (settings, other window); nothing if the retained hotkey is already the right one.</summary>
     private void Reload()
     {
         if (_disposed) return;

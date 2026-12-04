@@ -6,7 +6,7 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.Text.Resources;
 
 /// <summary>
-/// <see cref="IAppTexts"/> read from the resw files (docs/v2/PHASE8.md §3). Key = member name, arguments <c>{0}</c>,
+/// <see cref="IAppTexts"/> read from the resw files. Key = member name, arguments <c>{0}</c>,
 /// <c>{1}</c>… in the member's parameter order; enum values <c>Member_Value</c>; plurals <c>Member_One</c> /
 /// <c>Member_Other</c>. Any missing key or malformed template falls back to the fallback texts
 /// (<see cref="EnglishAppTexts"/> by default). Brand and proper names (xRate, Visa, Mastercard) stay in the code.

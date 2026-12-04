@@ -3,7 +3,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E8) : presse-papiers sans requête.</summary>
+/// <summary>Clipboard without a query.</summary>
 public class ClipboardRowComposerTests
 {
     [Fact]

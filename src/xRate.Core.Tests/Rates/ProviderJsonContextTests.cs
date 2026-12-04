@@ -4,7 +4,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>JSON par génération de source sur les réponses réelles (fixtures).</summary>
+/// <summary>Source-generated JSON on real responses (fixtures).</summary>
 public class ProviderJsonContextTests
 {
     [Fact]

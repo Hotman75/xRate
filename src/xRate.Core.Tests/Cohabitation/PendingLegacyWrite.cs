@@ -3,10 +3,10 @@ using System.Text;
 namespace xRate.Core.Tests.Cohabitation;
 
 /// <summary>
-/// Écriture non atomique de l'ancienne extension figée à mi-chemin : le fichier a été tronqué (<c>FileMode.Create</c>)
-/// et seuls les premiers octets sont sur disque, la poignée reste ouverte (partage lecture seule, comme
-/// <c>File.WriteAllTextAsync</c>). <see cref="Complete"/> écrit la suite ; <see cref="Dispose"/> sans <see cref="Complete"/>
-/// simule un process tué : le fichier reste tronqué.
+/// Non-atomic write of the old extension frozen halfway: the file was truncated (<c>FileMode.Create</c>)
+/// and only the first bytes are on disk, the handle stays open (read-only sharing, like
+/// <c>File.WriteAllTextAsync</c>). <see cref="Complete"/> writes the rest; <see cref="Dispose"/> without <see cref="Complete"/>
+/// simulates a killed process: the file stays truncated.
 /// </summary>
 internal sealed class PendingLegacyWrite : IDisposable
 {
@@ -25,7 +25,7 @@ internal sealed class PendingLegacyWrite : IDisposable
         _stream.Flush(flushToDisk: true);
     }
 
-    /// <summary>Écrit le reste du contenu et ferme le fichier (idempotent).</summary>
+    /// <summary>Writes the rest of the content and closes the file (idempotent).</summary>
     public void Complete()
     {
         if (Interlocked.Exchange(ref _completed, 1) == 1) return;

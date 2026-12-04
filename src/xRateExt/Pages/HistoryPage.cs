@@ -15,7 +15,7 @@ using xRateExt.Items;
 namespace xRateExt.Pages;
 
 /// <summary>
-/// Lot E (E2): history of one pair, one row per range (<see cref="HistoryRowComposer"/>: every <see cref="HistoryRange"/>
+/// History of one pair, one row per range (<see cref="HistoryRowComposer"/>: every <see cref="HistoryRange"/>
 /// value, no exhaustive list). The series are loaded in the background on first display (shared history cache of
 /// <see cref="IHistoryService"/>, Frankfurter when missing), in the order of <see cref="HistoryLoadPlan"/>, each row
 /// redrawn as its series arrives. Read only.
@@ -63,7 +63,7 @@ internal sealed partial class HistoryPage : ListPage
 
     /// <summary>
     /// First display (once): first rows ("Loading…") for this very <see cref="GetItems"/>, without notifying the host
-    /// (phase 11 review: never RaiseItemsChanged nor IsLoading during GetItems), then the loads in the background.
+    /// (never RaiseItemsChanged nor IsLoading during GetItems), then the loads in the background.
     /// </summary>
     private void Start()
     {
@@ -77,7 +77,7 @@ internal sealed partial class HistoryPage : ListPage
     }
 
     /// <summary>
-    /// Phase 11 review: Year, then the shorter ranges from the cache it filled; side by side, Max then FiveYears. Two
+    /// Year, then the shorter ranges from the cache it filled; side by side, Max then FiveYears. Two
     /// requests at a time at most, instead of one request and one cache write per range at once.
     /// </summary>
     private async Task LoadAllAsync(IHistoryService history, HistoryLoadPlan plan)

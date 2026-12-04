@@ -2,7 +2,7 @@ using xRate.Core.Charting;
 
 namespace xRate.Presentation.Text.Resources;
 
-/// <summary>Favorites section and rows (phase 3).</summary>
+/// <summary>Favorites section and rows.</summary>
 public sealed partial class ResourceAppTexts
 {
     public string FavoritesHeader => Text.Get(nameof(FavoritesHeader), _english.FavoritesHeader);

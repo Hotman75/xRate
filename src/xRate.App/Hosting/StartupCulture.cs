@@ -6,10 +6,10 @@ using xRate.Presentation.Localization;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Culture of the numbers and dates of the process (phase 8 §2.2, T6): <see cref="FormatCulturePolicy"/> applied to
+/// Culture of the numbers and dates of the process: <see cref="FormatCulturePolicy"/> applied to
 /// <see cref="CultureInfo.DefaultThreadCurrentCulture"/> (thread pool, MTA and COM threads) and to the current
 /// thread, once at startup and before any composition (<c>BoardControllerOptions</c> copies texts and formats at
-/// construction, PHASE8.md probe T0.d):
+/// construction):
 /// <list type="bullet">
 /// <item>window process: in <c>Program.Main</c> after <see cref="StartupLanguage.ApplyBeforeStart"/>, before
 /// <c>Application.Start</c> (demo <c>--lang</c> included);</item>

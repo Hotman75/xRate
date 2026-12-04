@@ -1,12 +1,12 @@
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Contrôle 8.3, test 5 : aucune clé en-US orpheline (PHASE8 §6).</summary>
+/// <summary>No orphan en-US key.</summary>
 [Trait("Localization", "true")]
 public class OrphanKeyTests
 {
     /// <summary>
-    /// Chaque clé en-US est consommée par un x:Uid présent (clé <c>Uid.Propriété</c>), un <c>ms-resource:</c> de manifeste
-    /// ou une clé de code (<see cref="CodeKeySources.Current"/>, remplaçable par la source de T1).
+    /// Every en-US key is consumed by an existing x:Uid (key <c>Uid.Property</c>), a manifest <c>ms-resource:</c>
+    /// or a code key (<see cref="CodeKeySources.Current"/>, replaceable by another source).
     /// </summary>
     [Theory]
     [InlineData(ReswSurfaces.App)]

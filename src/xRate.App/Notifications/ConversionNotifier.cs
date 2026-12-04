@@ -9,7 +9,7 @@ using xRate.Presentation.Launch;
 namespace xRate.App.Notifications;
 
 /// <summary>
-/// Notification of a clipboard conversion (phase 7b §2.3), built like <see cref="AlertNotifier"/>: Windows App SDK
+/// Notification of a clipboard conversion, built like <see cref="AlertNotifier"/>: Windows App SDK
 /// notification shown on an STA thread (<see cref="StaThreadRunner"/>), <see cref="ToastNotifier"/> fallback when
 /// <c>AppNotificationManager.Show()</c> refuses (0x80070032, COM server process). Group <see cref="Group"/> and the
 /// fixed tag <see cref="Tag"/>: a new conversion replaces the previous notification.

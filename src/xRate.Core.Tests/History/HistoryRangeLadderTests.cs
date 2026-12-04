@@ -2,7 +2,7 @@ using xRate.Core.History;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 11 : ordre des paliers (segments, Ctrl+molette), voisins sans rebouclage, palier le plus proche.</summary>
+/// <summary>Order of the steps (segments, Ctrl+wheel), neighbors without wrap-around, nearest step.</summary>
 public sealed class HistoryRangeLadderTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

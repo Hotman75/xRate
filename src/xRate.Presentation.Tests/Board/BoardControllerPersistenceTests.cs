@@ -6,8 +6,8 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 namespace xRate.Presentation.Tests.Board;
 
 /// <summary>
-/// Course entre nos écritures et le Changed qu'elles provoquent : une commande arrivée pendant une écriture
-/// ne doit pas être annulée par la relecture d'un fichier pas encore à jour ; un changement externe reste suivi.
+/// Race between our writes and the Changed they cause: a command that arrives during a write
+/// must not be undone by rereading a file that is not yet up to date; an external change is still followed.
 /// </summary>
 public class BoardControllerPersistenceTests
 {
@@ -27,11 +27,11 @@ public class BoardControllerPersistenceTests
         var flush = ctx.Updater.FlushAsync();
         await ctx.Preferences.SaveStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
 
-        Assert.True(board.RemoveFavorite(Gbp)); // pendant l'écriture du premier retrait
+        Assert.True(board.RemoveFavorite(Gbp)); // during the write of the first removal
         gate.SetResult();
         await flush;
 
-        // Le fichier ne contient encore que le premier retrait : GBP ne doit pas réapparaître.
+        // The file only contains the first removal so far: GBP must not reappear.
         Assert.Equal(["GBP", "JPY", "CHF"], ctx.Preferences.Current.Favorites);
         Assert.Equal([Jpy, Chf], Codes(board.State));
 
@@ -72,7 +72,7 @@ public class BoardControllerPersistenceTests
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         ctx.Preferences.SaveGate = gate.Task;
 
-        board.SetSource(Usd); // USD devient source, EUR la remplace parmi les favorites
+        board.SetSource(Usd); // USD becomes the source, EUR replaces it among the favorites
         var flush = ctx.Updater.FlushAsync();
         await ctx.Preferences.SaveStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
 
@@ -104,14 +104,14 @@ public class BoardControllerPersistenceTests
     {
         using var ctx = new BoardTestContext();
         var board = ctx.Create();
-        Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad)); // écriture en attente (sauvegarde regroupée)
+        Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad)); // write pending (batched save)
 
         ctx.Preferences.ReplaceExternally(External(["USD", "JPY", "GBP"]));
-        Assert.Equal([Usd, Gbp, Jpy, Chf, Cad], Codes(board.State)); // différé : le fichier n'a pas encore CAD
+        Assert.Equal([Usd, Gbp, Jpy, Chf, Cad], Codes(board.State)); // deferred: the file does not have CAD yet
 
         await ctx.Updater.FlushAsync();
 
-        // L'updater a appliqué l'ajout sur le fichier modifié de l'extérieur : les deux sont conservés.
+        // The updater applied the add on the file modified from outside: both are kept.
         Assert.Equal(["USD", "JPY", "GBP", "CAD"], ctx.Preferences.Current.Favorites);
         Assert.Equal([Usd, Jpy, Gbp, Cad], Codes(board.State));
     }
@@ -121,15 +121,15 @@ public class BoardControllerPersistenceTests
     {
         using var ctx = new BoardTestContext();
         var board = ctx.Create();
-        Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad)); // écriture regroupée en attente
+        Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad)); // batched write pending
 
-        // Favorite ajoutée par l'extension, pas encore signalée (ni Changed, ni Current à jour).
+        // Favorite added by the extension, not yet signaled (neither Changed nor an up-to-date Current).
         ctx.Preferences.WriteOnDiskUnnoticed(External(["USD", "GBP", "JPY", "CHF", "AUD"]));
 
         await ctx.Updater.FlushAsync();
 
-        // L'updater relit le fichier (ReadLatest) avant d'écrire : AUD n'est pas écrasée, CAD est ajoutée,
-        // et la liste de l'écran principal suit le fichier fusionné.
+        // The updater rereads the file (ReadLatest) before writing: AUD is not overwritten, CAD is added,
+        // and the main screen list follows the merged file.
         Assert.Equal(["USD", "GBP", "JPY", "CHF", "AUD", "CAD"], ctx.Preferences.Current.Favorites);
         Assert.Equal(["USD", "GBP", "JPY", "CHF", "AUD", "CAD"], Codes(board.State).Select(c => c.Value));
     }
@@ -139,7 +139,7 @@ public class BoardControllerPersistenceTests
     {
         using var ctx = new BoardTestContext();
         var board = ctx.Create();
-        board.SetSourceText("42"); // écriture de LastAmountText en attente
+        board.SetSourceText("42"); // LastAmountText write pending
 
         ctx.Preferences.ReplaceExternally(External(["USD", "JPY"]));
 
@@ -157,7 +157,7 @@ public class BoardControllerPersistenceTests
         ctx.Preferences.RaiseChangedOnSave = false;
         Assert.Equal(AddFavoriteResult.Added, board.AddFavorite(Cad));
 
-        // Fichier rempli entre-temps (autre process, Changed pas encore reçu) : l'ajout y est refusé.
+        // File filled in the meantime (other process, Changed not yet received): the add is refused there.
         List<string> full = ["USD", "GBP", "JPY", "AUD", "SEK", "PLN", "BRL", "INR", "SGD", "THB", "KRW", "CHF"];
         ctx.Preferences.ReplaceSilently(External(full));
         await ctx.Updater.FlushAsync();
@@ -174,7 +174,7 @@ public class BoardControllerPersistenceTests
         ctx.Preferences.RaiseChangedOnSave = false;
         Assert.True(board.MoveFavorite(0, 3)); // GBP, JPY, CHF, USD
 
-        // USD retirée du fichier entre-temps : le déplacement y est refusé.
+        // USD removed from the file in the meantime: the move is refused there.
         ctx.Preferences.ReplaceSilently(External(["GBP", "JPY", "CHF"]));
         await ctx.Updater.FlushAsync();
 
@@ -192,7 +192,7 @@ public class BoardControllerPersistenceTests
         Assert.Equal([Gbp, Jpy, Chf], Codes(board.State));
         await ctx.Updater.FlushAsync();
 
-        // Rien n'a été écrit : USD revient, comme dans le fichier.
+        // Nothing was written: USD comes back, as in the file.
         Assert.Equal(["USD", "GBP", "JPY", "CHF"], ctx.Preferences.Current.Favorites);
         Assert.Equal([Usd, Gbp, Jpy, Chf], Codes(board.State));
     }

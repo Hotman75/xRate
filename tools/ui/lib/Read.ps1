@@ -1,5 +1,5 @@
-# xRate UI tests : lecture (recherche d'elements, proprietes UIA, nombres localises, presse-papiers).
-# A charger par dot-sourcing, apres tools/store/lib/Uia.ps1 ($script:AE, Find-UiaElement).
+# xRate UI tests: reading (element lookup, UIA properties, localized numbers, clipboard).
+# To be dot-sourced, after lib/Uia.ps1 ($script:AE, Find-UiaElement).
 Add-Type -AssemblyName System.Windows.Forms
 if (-not ('XrUiClip' -as [type])) {
   Add-Type -TypeDefinition @'
@@ -13,9 +13,9 @@ function New-UiIdCondition([string]$Id) {
 }
 
 function Find-UiTarget {
-  # Premier element d'AutomationId -Id, dans toutes les fenetres du PID ou sous l'element -Within (AutomationId).
-  # -Raw : cherche en vue Raw (elements AccessibilityView="Raw", ex. Sparkline) au lieu de la vue Control.
-  # Renvoie $null si absent.
+  # First element with AutomationId -Id, in all the windows of the PID or under the -Within element (AutomationId).
+  # -Raw: searches the Raw view (elements with AccessibilityView="Raw", e.g. Sparkline) instead of the Control view.
+  # Returns $null if absent.
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw)
   if (-not $Raw -and -not $Within) { return Find-UiaElement -ProcessId $ProcessId -Id $Id }
   $act = $null
@@ -43,7 +43,7 @@ function Find-UiTarget {
 }
 
 function Find-UiTargetAll {
-  # Tous les elements d'AutomationId -Id (memes regles que Find-UiTarget). Renvoie un tableau (eventuellement vide).
+  # All elements with AutomationId -Id (same rules as Find-UiTarget). Returns an array (possibly empty).
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw)
   $act = $null
   if ($Raw) {
@@ -75,12 +75,12 @@ function Wait-UiTarget {
     if ($e) { return $e }
     Start-Sleep -Milliseconds 200
   } while ([DateTime]::UtcNow -lt $deadline)
-  $where = if ($Within) { " dans '$Within'" } else { '' }
-  throw "Element UIA '$Id'$where introuvable (PID $ProcessId, ${TimeoutSeconds} s)."
+  $where = if ($Within) { " in '$Within'" } else { '' }
+  throw "UIA element '$Id'$where not found (PID $ProcessId, ${TimeoutSeconds} s)."
 }
 
 function Get-UiProperty {
-  # Lit une propriete d'un element : Name (defaut), HelpText, Value, Toggle, Selected, Enabled, Offscreen, ItemStatus.
+  # Reads a property of an element: Name (default), HelpText, Value, Toggle, Selected, Enabled, Offscreen, ItemStatus.
   param([Parameter(Mandatory)]$Element, [string]$Prop = 'Name')
   $c = $Element.Current
   switch ($Prop) {
@@ -92,28 +92,28 @@ function Get-UiProperty {
     'Selected'  { [string]$Element.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected }
     'Enabled'   { [string]$c.IsEnabled }
     'Offscreen' { [string]$c.IsOffscreen }
-    default     { throw "Propriete inconnue : '$Prop' (Name, HelpText, Value, Toggle, Selected, Enabled, Offscreen, ItemStatus)." }
+    default     { throw "Unknown property: '$Prop' (Name, HelpText, Value, Toggle, Selected, Enabled, Offscreen, ItemStatus)." }
   }
 }
 
 function Read-UiTarget {
-  # Lit la valeur designee par une table de cible : @{ Id; Within; Raw; Prop } ou @{ Clipboard = $true }.
+  # Reads the value designated by a target table: @{ Id; Within; Raw; Prop } or @{ Clipboard = $true }.
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][hashtable]$Target, [double]$TimeoutSeconds = 10)
   if ($Target.Clipboard) { return Get-UiClipboardText }
-  if (-not $Target.Id) { throw "Cible sans Id (ni Clipboard)." }
+  if (-not $Target.Id) { throw "Target without Id (nor Clipboard)." }
   $e = Wait-UiTarget -ProcessId $ProcessId -Id $Target.Id -Within $Target.Within -Raw:([bool]$Target.Raw) -TimeoutSeconds $TimeoutSeconds
   $p = if ($Target.Prop) { [string]$Target.Prop } else { 'Name' }
   [string](Get-UiProperty -Element $e -Prop $p)
 }
 
 function ConvertFrom-UiNumber {
-  # Nombre lu a l'ecran, quel que soit le format regional : « 1 371,12 », « 1,371.12 », « ¥205,312 », « 1'371.12 », « -3,5 % ».
-  # Regles : premier groupe numerique du texte ; si « . » et « , » coexistent, le dernier est decimal ; un seul type
-  # repete = separateur de milliers ; un seul separateur : decimal sauf s'il est suivi d'exactement 3 chiffres et que
-  # la culture (-Culture, ex. 'fr-FR') l'utilise comme separateur de milliers.
+  # Number read on screen, whatever the regional format: "1 371,12", "1,371.12", "¥205,312", "1'371.12", "-3,5 %".
+  # Rules: first numeric group of the text; if "." and "," coexist, the last one is the decimal separator; a single repeated
+  # type = thousands separator; a single separator: decimal unless it is followed by exactly 3 digits and
+  # the culture (-Culture, e.g. 'fr-FR') uses it as thousands separator.
   param([Parameter(Mandatory)][AllowEmptyString()][string]$Text, [string]$Culture)
   $m = [regex]::Match($Text, "[-−]?\d(?:[\d\s  .,'’]*\d)?")
-  if (-not $m.Success) { throw "Aucun nombre dans '$Text'." }
+  if (-not $m.Success) { throw "No number in '$Text'." }
   $s = $m.Value -replace '−', '-'
   $s = $s -replace "[\s  '’]", ''
   $hasDot = $s.Contains('.'); $hasComma = $s.Contains(',')
@@ -137,7 +137,7 @@ function ConvertFrom-UiNumber {
   [double]::Parse($s, [Globalization.CultureInfo]::InvariantCulture)
 }
 
-# ---------- Presse-papiers (STA requis : pwsh 7 l'est par defaut) ----------
+# ---------- Clipboard (STA required: pwsh 7 is STA by default) ----------
 
 function Get-UiClipboardText {
   try { [System.Windows.Forms.Clipboard]::GetText() } catch { '' }
@@ -146,7 +146,7 @@ function Get-UiClipboardText {
 function Get-UiClipboardSequence { [XrUiClip]::GetClipboardSequenceNumber() }
 
 function Save-UiClipboard {
-  # Instantane de tous les formats lisibles du presse-papiers (copie profonde), avec son numero de sequence.
+  # Snapshot of all readable clipboard formats (deep copy), with its sequence number.
   $seq = Get-UiClipboardSequence
   $copy = New-Object System.Windows.Forms.DataObject
   $count = 0
@@ -162,7 +162,7 @@ function Save-UiClipboard {
 }
 
 function Restore-UiClipboard {
-  # Remet l'instantane si le presse-papiers a change depuis Save-UiClipboard. Renvoie $true si restaure.
+  # Puts the snapshot back if the clipboard changed since Save-UiClipboard. Returns $true if restored.
   param([Parameter(Mandatory)]$Snapshot)
   if ((Get-UiClipboardSequence) -eq $Snapshot.Sequence) { return $false }
   for ($i = 0; $i -lt 5; $i++) {
@@ -172,6 +172,6 @@ function Restore-UiClipboard {
       return $true
     } catch { Start-Sleep -Milliseconds 200 }
   }
-  Write-Warning 'Presse-papiers : restauration impossible (tenu par un autre programme).'
+  Write-Warning 'Clipboard: cannot restore (held by another program).'
   $false
 }

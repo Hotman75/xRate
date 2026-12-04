@@ -1,6 +1,6 @@
 namespace xRate.Core.Settings;
 
-/// <summary>Outcome of an <see cref="ISharedFeeEditor"/> edit of preferences.json (Lot E, E9).</summary>
+/// <summary>Outcome of an <see cref="ISharedFeeEditor"/> edit of preferences.json.</summary>
 public enum SharedFeeEditResult
 {
     /// <summary>The fee was written.</summary>

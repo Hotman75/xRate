@@ -5,7 +5,7 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Palette.Fees;
 
 /// <summary>
-/// Typed reading of the inputs submitted by the extension fee form (Lot E, E9): JSON object
+/// Typed reading of the inputs submitted by the extension fee form: JSON object
 /// <c>{"Preset":"Custom","CustomPercent":"1.5"}</c>. Never throws: unreadable inputs give a non-valid
 /// <see cref="Status"/>. Reads with <see cref="JsonDocument"/> (no reflection, AOT-compatible).
 /// </summary>

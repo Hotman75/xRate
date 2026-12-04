@@ -4,7 +4,7 @@ namespace xRate.Core.History;
 
 /// <summary>
 /// Neutral <see cref="IHistoryRangeService"/>: no series (null), no network call.
-/// Lot 0 placeholder, replaced by <c>HistoryRangeService</c> (Lot A, T6).
+/// Placeholder, replaced by <c>HistoryRangeService</c>.
 /// </summary>
 internal sealed class UnavailableHistoryRangeService : IHistoryRangeService
 {

@@ -14,7 +14,7 @@ namespace xRate.App.Background;
 /// </summary>
 /// <remarks>
 /// Uses the Windows App SDK builder: the native Windows builder with SetTaskEntryPointClsid fails (0x80070032) and
-/// ApplicationTrigger never runs in a Windows App SDK app (prototypes/WidgetProto/README.md, pitfall 3).
+/// ApplicationTrigger never runs in a Windows App SDK app (known pitfall).
 /// The manifest must declare <c>windows.backgroundTasks</c> and the UniversalBGTask <c>inProcessServer</c>.
 /// </remarks>
 public sealed class BackgroundAlertTaskRegistrar : IBackgroundAlertTask

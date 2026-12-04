@@ -1,9 +1,9 @@
 namespace xRate.Core.Charting;
 
-/// <summary>Cubic smoothing identical to <c>smoothPath</c> in docs/maquettes/src/lib.js and the validated prototype.</summary>
+/// <summary>Cubic smoothing identical to the reference <c>smoothPath</c> design routine.</summary>
 internal static class BezierSmoother
 {
-    /// <summary>Smoothing factor of the mockups.</summary>
+    /// <summary>Smoothing factor of the reference chart design.</summary>
     public const double Smoothing = 0.18;
 
     /// <summary>One cubic segment per pair of consecutive points, starting at <c>points[0]</c>.</summary>

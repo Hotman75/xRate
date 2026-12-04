@@ -4,7 +4,7 @@ using xRate.Presentation.Conversions;
 
 namespace xRate.Presentation.Text.Resources;
 
-/// <summary>Fees and custom rates, past dates, clipboard shortcut and conversion history (phase 7b).</summary>
+/// <summary>Fees and custom rates, past dates, clipboard shortcut and conversion history.</summary>
 public sealed partial class ResourceAppTexts
 {
     public string FeesAndCustomRates => Text.Get(nameof(FeesAndCustomRates), _english.FeesAndCustomRates);

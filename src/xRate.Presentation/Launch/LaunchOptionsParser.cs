@@ -6,39 +6,39 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Launch;
 
 /// <summary>
-/// Lit les options de lancement depuis la ligne de commande et la variable d'environnement XRATE_DEMO.
+/// Reads the launch options from the command line and the XRATE_DEMO environment variable.
 /// <list type="bullet">
-/// <item><c>--demo</c> : mode démo ; <c>--lang=fr</c> ; <c>--theme=light|dark|system</c> ;
+/// <item><c>--demo</c>: demo mode; <c>--lang=fr</c>; <c>--theme=light|dark|system</c>;
 /// <c>--size=440x744</c> (largeur x hauteur) ; <c>--screen=main|compact|welcome</c>.</item>
-/// <item>Phase 9, profil de démo (PHASE9.md §12.1) : <c>--source=USD</c> ; <c>--amount=1250</c> ; <c>--favorites=EUR,GBP</c> ;
-/// <c>--selected=EUR</c> ; <c>--range=week|month|3m|year|5y|max</c> ; <c>--samples</c> (drapeau) ; phase 11 : <c>--compare=GBP,JPY</c>
-/// (favorites comparées à la sélection, mode Comparer du graphique). Ignorées hors démo
-/// (<see cref="LaunchOptions.Profile"/> null) ; valeur invalide : graine de démo pour cette option (<see cref="DemoProfile.Create"/>).</item>
-/// <item>Préfixe <c>--</c> ou <c>-</c>, casse indifférente ; arguments inconnus ou valeurs invalides ignorés.</item>
-/// <item>XRATE_DEMO : « 1 » / « true » active la démo ; tout autre contenu non vide (« --lang=ja --size=440x744 »,
-/// même format) l'active aussi et fournit ses options. « 0 » / « false » / vide : aucun effet.
-/// Les arguments de la ligne de commande l'emportent sur ceux de la variable.</item>
-/// <item>Jamais de démo par une URI : si un argument commence par « xrate: » ou « ----ms-protocol: » (activation par protocole),
-/// toute la ligne de commande est ignorée (seule la variable, locale, peut activer la démo).</item>
+/// <item>Demo profile: <c>--source=USD</c>; <c>--amount=1250</c>; <c>--favorites=EUR,GBP</c>;
+/// <c>--selected=EUR</c>; <c>--range=week|month|3m|year|5y|max</c>; <c>--samples</c> (flag); <c>--compare=GBP,JPY</c>
+/// (favorites compared to the selection, chart Compare mode). Ignored outside the demo
+/// (<see cref="LaunchOptions.Profile"/> null); invalid value: demo seed for that option (<see cref="DemoProfile.Create"/>).</item>
+/// <item>Prefix <c>--</c> or <c>-</c>, case insensitive; unknown arguments or invalid values ignored.</item>
+/// <item>XRATE_DEMO: "1" / "true" turns the demo on; any other non-empty content ("--lang=ja --size=440x744",
+/// same format) turns it on too and provides its options. "0" / "false" / empty: no effect.
+/// Command-line arguments take precedence over those of the variable.</item>
+/// <item>Never a demo through a URI: if an argument starts with "xrate:" or "----ms-protocol:" (protocol activation),
+/// the whole command line is ignored (only the variable, which is local, can turn the demo on).</item>
 /// </list>
 /// </summary>
 public static class LaunchOptionsParser
 {
-    /// <summary>Nom de la variable d'environnement de la démo.</summary>
+    /// <summary>Name of the demo environment variable.</summary>
     public const string DemoEnvironmentVariable = "XRATE_DEMO";
 
-    /// <summary>Plus petite dimension acceptée par <c>--size</c> (pixels logiques).</summary>
+    /// <summary>Smallest dimension accepted by <c>--size</c> (logical pixels).</summary>
     public const int MinSize = 100;
 
-    /// <summary>Plus grande dimension acceptée par <c>--size</c> (pixels logiques).</summary>
+    /// <summary>Largest dimension accepted by <c>--size</c> (logical pixels).</summary>
     public const int MaxSize = 10000;
 
     private const string ProtocolPrefix = "xrate:";
 
-    // Packaged protocol activation: Windows passes « ----ms-protocol:xrate://… » on the command line.
+    // Packaged protocol activation: Windows passes "----ms-protocol:xrate://..." on the command line.
     private const string MsProtocolPrefix = "----ms-protocol:";
 
-    /// <summary>Options de <paramref name="args"/> et de <paramref name="envXrateDemo"/> (contenu de XRATE_DEMO, ou null).</summary>
+    /// <summary>Options of <paramref name="args"/> and of <paramref name="envXrateDemo"/> (content of XRATE_DEMO, or null).</summary>
     public static LaunchOptions Parse(IReadOnlyList<string>? args, string? envXrateDemo)
     {
         var builder = new Builder();
@@ -83,7 +83,7 @@ public static class LaunchOptionsParser
     private static bool IsFalse(string value) =>
         value == "0" || string.Equals(value, "false", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>« fr », « pt-BR », « zh-Hans » : lettres, chiffres et tirets, sous-étiquettes de 1 à 8 caractères.</summary>
+    /// <summary>"fr", "pt-BR", "zh-Hans": letters, digits and hyphens, subtags of 1 to 8 characters.</summary>
     internal static bool IsValidLanguageTag(string value)
     {
         if (value.Length is < 2 or > 35) return false;
@@ -156,7 +156,7 @@ public static class LaunchOptionsParser
                 case "screen" when value is not null && TryParseScreen(value, out var screen):
                     _screen = screen;
                     break;
-                // Phase 9 demo profile (PHASE9.md §12.1): syntax checked here, dependencies in DemoProfile.Create.
+                // Demo profile: syntax checked here, dependencies in DemoProfile.Create.
                 case "source" when DemoProfile.TryParseSource(value, out var source):
                     _source = source;
                     break;

@@ -1,8 +1,8 @@
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Zoom command asked by a chart (« + » « - » « 0 », double-click, Esc). The owner runs it when possible and sets
-/// <see cref="Handled"/>, so the chart marks the key as handled only when something happened (phase 11 §3.3).
+/// Zoom command asked by a chart ("+" "-" "0", double-click, Esc). The owner runs it when possible and sets
+/// <see cref="Handled"/>, so the chart marks the key as handled only when something happened.
 /// </summary>
 public sealed class PlotZoomRequestedEventArgs
 {

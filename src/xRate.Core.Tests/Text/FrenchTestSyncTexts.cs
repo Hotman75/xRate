@@ -2,7 +2,7 @@ using xRate.Core.Text;
 
 namespace xRate.Core.Tests.Text;
 
-/// <summary>Textes français de test (vérifie que les formateurs passent bien par ISyncTexts).</summary>
+/// <summary>French test texts (checks that the formatters go through ISyncTexts).</summary>
 internal sealed class FrenchTestSyncTexts : ISyncTexts
 {
     public static FrenchTestSyncTexts Instance { get; } = new();

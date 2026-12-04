@@ -2,7 +2,7 @@ using xRate.Core.Currencies;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Catalogue de devises en mémoire, liste fournie par le test.</summary>
+/// <summary>In-memory currency catalog, list provided by the test.</summary>
 internal sealed class StubCurrencyCatalog(IReadOnlyList<CurrencyInfo> all) : ICurrencyCatalog
 {
     public IReadOnlyList<CurrencyInfo> All { get; set; } = all;

@@ -3,9 +3,9 @@ using xRate.Core.Services;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Règles de gestion de la devise source et des favorites d'un <see cref="AppPreferences"/>
-/// (modifié en place, à sauvegarder par l'appelant) : au plus <see cref="AppPreferences.MaxFavorites"/>,
-/// pas de doublon, jamais la source, codes validés par <see cref="CurrencyService.IsValidCurrencyCode"/>.
+/// Management rules for the source currency and favorites of an <see cref="AppPreferences"/>
+/// (modified in place, to be saved by the caller): at most <see cref="AppPreferences.MaxFavorites"/>,
+/// no duplicates, never the source, codes validated by <see cref="CurrencyService.IsValidCurrencyCode"/>.
 /// </summary>
 public sealed class FavoritesManager
 {

@@ -1,11 +1,11 @@
 namespace xRate.Presentation.Shell;
 
-/// <summary>Fenêtre de l'application.</summary>
+/// <summary>Application window.</summary>
 public enum ShellWindow
 {
-    /// <summary>Fenêtre principale.</summary>
+    /// <summary>Main window.</summary>
     Main,
 
-    /// <summary>Fenêtre compacte.</summary>
+    /// <summary>Compact window.</summary>
     Compact
 }

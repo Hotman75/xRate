@@ -4,7 +4,7 @@ namespace xRate.Presentation.Text.Resources;
 
 /// <summary>
 /// Compact window, notification area, global shortcut, welcome and rating prompts, widget (phases 4 to 6),
-/// Quick convert and settings backup (phase 7b).
+/// Quick convert and settings backup.
 /// </summary>
 public sealed partial class ResourceAppTexts
 {

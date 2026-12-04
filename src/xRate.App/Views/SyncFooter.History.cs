@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Phase 7b: "History" button next to Settings, opening the conversion history flyout given by the host
+/// "History" button next to Settings, opening the conversion history flyout given by the host
 /// (<see cref="HistoryFlyout"/>); hidden while no flyout is attached.
 /// </summary>
 public sealed partial class SyncFooter

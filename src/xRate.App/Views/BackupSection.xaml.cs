@@ -5,7 +5,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// "Backup" settings section (phase 7b §2, T22): export / import of the settings (BackupViewModel commands, which open
+/// "Backup" settings section: export / import of the settings (BackupViewModel commands, which open
 /// the file pickers), busy ring and status. Hidden while <see cref="BackupViewModel.IsAvailable"/> is false or without
 /// ViewModel. The owner (Settings panel) assigns <see cref="ViewModel"/>.
 /// </summary>
@@ -34,7 +34,7 @@ public sealed partial class BackupSection : UserControl
 
     internal static Visibility SectionVisibility(bool isAvailable) => isAvailable ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>Status line (« Settings exported »…) when there is one and it is not an error.</summary>
+    /// <summary>Status line ("Settings exported"…) when there is one and it is not an error.</summary>
     internal static Visibility StatusVisibility(string? text, bool hasError) =>
         !hasError && !string.IsNullOrEmpty(text) ? Visibility.Visible : Visibility.Collapsed;
 

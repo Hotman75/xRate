@@ -2,7 +2,7 @@ using xRate.Core.Charting;
 
 namespace xRate.Core.Tests.Charting;
 
-/// <summary>Same curve as the mockups (lib.js) and the validated prototype, to 0.01 px.</summary>
+/// <summary>Same curve as the reference design and the validated prototype, to 0.01 px.</summary>
 public class ChartPrototypeParityTests
 {
     private const double Tolerance = 0.01;

@@ -4,7 +4,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Services;
 
-/// <summary><see cref="CurrencyService.RefreshIfStaleAsync"/> (phase 7, T3). Aucun appel réseau réel.</summary>
+/// <summary><see cref="CurrencyService.RefreshIfStaleAsync"/>: no real network call.</summary>
 public class CurrencyServiceRefreshIfStaleTests
 {
     private const string RatesBody = """
@@ -54,7 +54,7 @@ public class CurrencyServiceRefreshIfStaleTests
         Assert.Equal(Start.UtcDateTime, service.LastSyncUtc);
         Assert.Equal(1.05, service.GetCachedConversion("EUR", "USD")!.Rates![0].Rate, precision: 10);
 
-        // Désormais frais : un second appel ne touche plus au réseau.
+        // Now fresh: a second call no longer touches the network.
         Assert.Equal(SyncStatus.Ok, await service.RefreshIfStaleAsync(ct));
         Assert.Equal(1, handler.CallCount);
     }

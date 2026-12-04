@@ -19,7 +19,7 @@ namespace xRateExt.Search;
 /// <remarks>
 /// Every publication goes through <see cref="PaletteSearchSession.TryPublish"/>: a computation whose generation is no
 /// longer current never overwrites the result of a newer search (v1 N4). No method throws (COM callers).
-/// Phase 7b: a dated query ("… on 2024-03-01") gets dated rates only (a redraw never swaps them for current ones);
+/// A dated query ("… on 2024-03-01") gets dated rates only (a redraw never swaps them for current ones);
 /// results carry the fee and custom rates of preferences.json, redrawn when the app changes them.
 /// </remarks>
 internal sealed partial class ConversionSearchController : IDisposable
@@ -40,10 +40,10 @@ internal sealed partial class ConversionSearchController : IDisposable
     /// <param name="setItems">Stores the items of the page (called under the session lock, must not call back).</param>
     /// <param name="raiseItemsChanged">Notifies the host (called outside the lock).</param>
     /// <param name="setLoading">Sets the page <c>IsLoading</c>.</param>
-    /// <param name="replaceQuery">Replaces the search text of the page ("Swap currencies", Lot E E4); null: no-op.</param>
+    /// <param name="replaceQuery">Replaces the search text of the page ("Swap currencies"); null: no-op.</param>
     /// <param name="emptyView">
-    /// Rows of an empty query instead of the home view (Lot E E8, clipboard page; no default pair fetch); null: home view
-    /// followed by the Lot E links.
+    /// Rows of an empty query instead of the home view (clipboard page; no default pair fetch); null: home view
+    /// followed by the extra links.
     /// </param>
     public ConversionSearchController(
         PaletteHost host,
@@ -70,7 +70,7 @@ internal sealed partial class ConversionSearchController : IDisposable
         // The page and the services share the process lifetime: these subscriptions cannot outlive the page.
         _host.Rates.SyncStateChanged += OnExternalChange;
         _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
-        _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app (phase 7b)
+        _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app
         Search(string.Empty);
     }
 
@@ -93,7 +93,7 @@ internal sealed partial class ConversionSearchController : IDisposable
 
                 case PaletteIntentKind.Error:
                     _loading.SetFetching(false);
-                    Publish(ticket.Generation, ConversionRowComposer.Error(intent, context), null, null); // phase 11 V11: ambiguity candidates
+                    Publish(ticket.Generation, ConversionRowComposer.Error(intent, context), null, null); // ambiguity candidates
                     return;
             }
 
@@ -206,7 +206,7 @@ internal sealed partial class ConversionSearchController : IDisposable
         ConversionResult? cache = _host.Rates.GetCachedConversion(from, to);
         double? rate = cache?.Rates is { Length: > 0 } rates ? rates[0].Rate : null;
 
-        // Lot E: links to the new pages after the v1 home rows (unchanged).
+        // Links to the new pages after the v1 home rows (unchanged).
         Publish(ticket.Generation, HomeLinksComposer.Apply(ConversionRowComposer.Home(context, rate), context), cache, null);
 
         if (allowFetch && (cache is null || cache.IsStale))
@@ -245,7 +245,7 @@ internal sealed partial class ConversionSearchController : IDisposable
         PaletteFavoritesState favorites = _host.ReadFavorites();
         // Fee and custom rates re-read on each result and redraw (preferences.json may have changed since the search).
         AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites);
-        // Lot E (E2, E4): History and Swap currencies on the result and rate rows of a single pair.
+        // History and Swap currencies on the result and rate rows of a single pair.
         IReadOnlyList<PaletteRow> rows = PairResultActions.Apply(result.Rows, intent, result.Computation, context);
         Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates));
     }

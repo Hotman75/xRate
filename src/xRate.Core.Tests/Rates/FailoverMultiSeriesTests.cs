@@ -6,7 +6,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Le repli relaie les séries groupées de Frankfurter ; un échec groupé ne bascule jamais la source.</summary>
+/// <summary>The fallback relays Frankfurter's grouped series; a grouped failure never switches the source.</summary>
 public class FailoverMultiSeriesTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

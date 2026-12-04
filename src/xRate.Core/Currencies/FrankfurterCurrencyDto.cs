@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace xRate.Core.Currencies;
 
 /// <summary>
-/// One entry of Frankfurter <c>GET /currencies</c> (docs/v2/api-notes.md §1.2).
+/// One entry of Frankfurter <c>GET /currencies</c>.
 /// Also the storage format of the entries in currencies.json. Unused fields
 /// (iso_numeric, start_date, end_date) are ignored.
 /// </summary>

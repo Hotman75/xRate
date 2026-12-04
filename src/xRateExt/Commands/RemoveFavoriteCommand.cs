@@ -28,7 +28,7 @@ internal sealed partial class RemoveFavoriteCommand : InvokableCommand
     }
 
     /// <summary>
-    /// Phase 11 (V5, V6): the edit runs in the background (the COM thread is never blocked on preferences.json), then its
+    /// The edit runs in the background (the COM thread is never blocked on preferences.json), then its
     /// toast is shown, refusals included; the page is redrawn whatever the outcome.
     /// </summary>
     public override ICommandResult Invoke() =>

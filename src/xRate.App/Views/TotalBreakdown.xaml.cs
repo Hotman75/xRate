@@ -6,7 +6,7 @@ using xRate.Presentation.Board;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Breakdown of a multi-currency total (phase 7b §2.7, T22): « 100 USD + 50 GBP = 151.20 EUR ». Bind
+/// Breakdown of a multi-currency total: "100 USD + 50 GBP = 151.20 EUR". Bind
 /// <see cref="Query"/> to BoardState.Query; hidden while it is null. Text built by <see cref="TotalBreakdownText"/>.
 /// </summary>
 public sealed partial class TotalBreakdown : UserControl

@@ -3,18 +3,18 @@ using xRate.Core.History;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Séries par plage de dates : une série complète et une série de graphe par paire, appels enregistrés.</summary>
+/// <summary>Series by date range: one full series and one chart series per pair, recorded calls.</summary>
 internal sealed class FakeHistoryRangeService : IHistoryRangeService
 {
     private readonly Dictionary<(string, string, HistoryDetail), double[]> _rates = [];
 
-    /// <summary>Appels reçus, au format "EUR/USD/2026-11-01/2026-11-30/Full".</summary>
+    /// <summary>Calls received, in the format "EUR/USD/2026-11-01/2026-11-30/Full".</summary>
     public List<string> Calls { get; } = [];
 
-    /// <summary>Si non null, les appels <see cref="HistoryDetail.Full"/> attendent cette tâche.</summary>
+    /// <summary>If not null, the <see cref="HistoryDetail.Full"/> calls wait for this task.</summary>
     public TaskCompletionSource? FullGate { get; set; }
 
-    /// <summary>Taux de la paire pour <paramref name="detail"/>, un point par jour à partir de la date demandée.</summary>
+    /// <summary>Rates of the pair for <paramref name="detail"/>, one point per day from the requested date.</summary>
     public void Add(string @base, string quote, HistoryDetail detail, params double[] rates) =>
         _rates[(@base, quote, detail)] = rates;
 
@@ -27,7 +27,7 @@ internal sealed class FakeHistoryRangeService : IHistoryRangeService
         return new RateSeries(@base, quote, points, false);
     }
 
-    /// <summary>Une demande <see cref="GetRangeAsync"/> par devise distincte ; les paires sans données sont absentes.</summary>
+    /// <summary>One <see cref="GetRangeAsync"/> request per distinct currency; pairs without data are absent.</summary>
     public async Task<IReadOnlyDictionary<string, RateSeries>> GetManyAsync(
         CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, DateOnly from, DateOnly to, HistoryDetail detail, CancellationToken ct)
     {

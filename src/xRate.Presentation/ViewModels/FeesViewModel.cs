@@ -7,8 +7,8 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// « Fees » (phase 7b §2.1: menu « … » of the source card and settings section). « Fee » in % (−25 to +25) and
-/// « Preset » None / Visa 0.4 / Mastercard 0.3 / Bank 2.5 / Custom, hint « Typical values. Check your bank's terms. ».
+/// "Fees" (menu "..." of the source card and settings section). "Fee" in % (-25 to +25) and
+/// "Preset" None / Visa 0.4 / Mastercard 0.3 / Bank 2.5 / Custom, hint "Typical values. Check your bank's terms.".
 /// Choosing a preset sets its percent; typing a percent selects the matching preset (Custom otherwise); 0 or None
 /// turns the fee off. Each change is written through the preferences updater; a change made elsewhere is read
 /// back without being written again.
@@ -68,19 +68,19 @@ public sealed partial class FeesViewModel : ObservableObject, IDisposable
     /// <summary>A fee applies to the amounts.</summary>
     public bool IsEnabled => FeePercent != 0;
 
-    /// <summary>« Fees ».</summary>
+    /// <summary>"Fees".</summary>
     public string HeaderText => _texts.FeesHeader;
 
-    /// <summary>« Fee ».</summary>
+    /// <summary>"Fee".</summary>
     public string FeeText => _texts.Fee;
 
-    /// <summary>« Preset ».</summary>
+    /// <summary>"Preset".</summary>
     public string PresetLabelText => _texts.FeePresetLabel;
 
-    /// <summary>« Typical values. Check your bank's terms. ».</summary>
+    /// <summary>"Typical values. Check your bank's terms.".</summary>
     public string HintText => _texts.FeeHint;
 
-    /// <summary>Name of a preset in the list (« Visa », « None »…).</summary>
+    /// <summary>Name of a preset in the list ("Visa", "None"...).</summary>
     public string PresetName(FeePreset preset) => _texts.FeePresetName(preset);
 
     /// <summary>Last write started (tests).</summary>
@@ -93,7 +93,7 @@ public sealed partial class FeesViewModel : ObservableObject, IDisposable
         _preferences.Changed -= OnPreferencesChanged;
     }
 
-    /// <summary>Removes the fee (« × » of the « Fee 2.5% » pill).</summary>
+    /// <summary>Removes the fee ("×" of the "Fee 2.5%" pill).</summary>
     [RelayCommand(CanExecute = nameof(IsEnabled))]
     private void Clear()
     {
@@ -187,7 +187,7 @@ public sealed partial class FeesViewModel : ObservableObject, IDisposable
         FeePreferences fees = p.Fees ?? new FeePreferences();
         double percent = FeePresets.EffectivePercent(fees);
         FeePreset preset = Enum.IsDefined(fees.Preset) ? fees.Preset : FeePreset.Custom;
-        // Disabled: no fee, but « Custom » chosen before typing a percent stays selected.
+        // Disabled: no fee, but "Custom" chosen before typing a percent stays selected.
         if (!fees.Enabled && preset != FeePreset.Custom) preset = FeePreset.None;
         else if (preset == FeePreset.None && percent != 0) preset = FeePresets.PresetOf(percent);
         Sync(() =>

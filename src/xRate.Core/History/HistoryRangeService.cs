@@ -6,7 +6,7 @@ using xRate.Core.Rates;
 namespace xRate.Core.History;
 
 /// <summary>
-/// Series over a free range (phase 7b §2.6, "Custom") through <see cref="IRateProvider.GetSeriesAsync"/>.
+/// Series over a free range ("Custom") through <see cref="IRateProvider.GetSeriesAsync"/>.
 /// <list type="bullet">
 /// <item>Step from the length of the range (<see cref="GroupingFor"/>): daily up to 366 days, weekly up to 5 years,
 /// monthly beyond.</item>

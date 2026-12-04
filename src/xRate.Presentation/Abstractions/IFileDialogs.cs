@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Save / open file pickers for text files (phase 7b: CSV export, settings backup), implemented by the app.</summary>
+/// <summary>Save / open file pickers for text files (CSV export, settings backup), implemented by the app.</summary>
 public interface IFileDialogs
 {
     /// <summary>

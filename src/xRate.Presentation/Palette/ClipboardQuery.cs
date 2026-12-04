@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Clipboard text turned into a query of the "Convert clipboard" page (Lot E, E8), read by the shared parser like a typed
+/// Clipboard text turned into a query of the "Convert clipboard" page, read by the shared parser like a typed
 /// query: first non-empty line, trimmed, at most <see cref="MaxLength"/> characters. Pure.
 /// </summary>
 public static class ClipboardQuery

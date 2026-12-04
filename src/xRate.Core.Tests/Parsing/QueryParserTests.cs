@@ -108,7 +108,7 @@ public class QueryParserTests
     }
 
     [Theory]
-    [InlineData("$10 + 5%", 10.5, "USD")]   // "+ 5%" sans devise : rattaché au terme précédent
+    [InlineData("$10 + 5%", 10.5, "USD")]   // "+ 5%" without a currency: attached to the preceding term
     [InlineData("100 usd + 50", 150, "USD")]
     [InlineData("10 usd * 2", 20, "USD")]
     [InlineData("-50 eur", -50, "EUR")]

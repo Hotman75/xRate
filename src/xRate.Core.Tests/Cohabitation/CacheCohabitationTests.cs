@@ -5,9 +5,9 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Cohabitation;
 
 /// <summary>
-/// Phase 10.5 : rates_all.json réécrit sans atomicité par l'ancienne extension pendant que la v2 le lit
-/// (risque 5 du lot 0 : lecture partielle sans gravité). Ni exception ni perte durable : le dernier instantané valide
-/// reste servi, le contenu complet est relu dès que la date du fichier change. Aucun appel réseau.
+/// rates_all.json rewritten non-atomically by the old extension while v2 reads it
+/// (a partial read is harmless). No exception and no lasting loss: the last valid snapshot
+/// is still served, the full content is re-read as soon as the file date changes. No network call.
 /// </summary>
 public sealed class CacheCohabitationTests : IDisposable
 {

@@ -5,7 +5,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E2) : page Historique d'une paire, une ligne par plage, sans switch exhaustif.</summary>
+/// <summary>History page of a pair, one row per range, without an exhaustive switch.</summary>
 public class HistoryRowComposerTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

@@ -18,9 +18,9 @@ using xRate.Presentation.Windowing;
 namespace xRate.App.Views.Legacy;
 
 /// <summary>
-/// v1.1 interface (two combo boxes + result), moved unchanged from <c>MainWindow</c> in phase 3 (T19).
-/// Compiled but never instantiated: the v2 screen is <see cref="MainView"/>. Removing it is part of
-/// T20 (R1-R8) and needs approval. The window-bound parts (sizing, placement, theme, title bar,
+/// V1.1 interface (two combo boxes + result), moved unchanged from <c>MainWindow</c> at the v2 redesign.
+/// Compiled but never instantiated: the v2 screen is <see cref="MainView"/>. Removing it
+/// needs approval. The window-bound parts (sizing, placement, theme, title bar,
 /// Activated/Closed/AppWindow.Changed) now live in <see cref="AttachToWindow"/>.
 /// </summary>
 public sealed partial class V1MainView : UserControl

@@ -1,7 +1,7 @@
 namespace xRate.Core.Currencies;
 
 /// <summary>
-/// Read-time view of a catalog with names in the interface language (docs/v2/PHASE8.md T10): every
+/// Read-time view of a catalog with names in the interface language: every
 /// <see cref="CurrencyInfo"/> read through it carries the localized <see cref="CurrencyInfo.Name"/> and, when it
 /// differs, the catalog's English name in <see cref="CurrencyInfo.EnglishName"/> (still searchable). The inner catalog
 /// and currencies.json are never changed. The localized list is rebuilt only when the inner list changes (refresh).

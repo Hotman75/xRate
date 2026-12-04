@@ -12,7 +12,7 @@ using xRate.Presentation.Widgets;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Phase 6 services of the GUI process: notifications, background task registration, widget push, alert checks
+/// Alert services of the GUI process: notifications, background task registration, widget push, alert checks
 /// after each sync (<see cref="AlertMonitor"/>) and widget push after a sync or a board change
 /// (<see cref="WidgetSyncBridge"/>). Demo: null implementations, no monitor, no bridge (no notification, no task,
 /// no widget interaction). Owned by <see cref="WindowCoordinator"/>.

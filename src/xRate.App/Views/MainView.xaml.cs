@@ -13,20 +13,20 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// v2 main screen (phase 3): assembles <see cref="SourceCard"/>, <see cref="FavoritesSection"/>, <see cref="ChartCard"/>
+/// V2 main screen: assembles <see cref="SourceCard"/>, <see cref="FavoritesSection"/>, <see cref="ChartCard"/>
 /// and <see cref="SyncFooter"/>, hosts the currency picker and the settings in flyouts, the "Copied" toast and the
 /// live region of the announcer. Call <see cref="Initialize"/> once after creation.
-/// Phase 6: <see cref="AttachAlerts"/> (settings section, "Create alert…" editor anchored to the row).
-/// Phase 7b: rate context bar (fee / past date pills), <see cref="AttachConversionTools"/> (history, fees, custom
+/// <see cref="AttachAlerts"/> (settings section, "Create alert…" editor anchored to the row).
+/// Rate context bar (fee / past date pills), <see cref="AttachConversionTools"/> (history, fees, custom
 /// rates, backup); see MainView.ConversionTools.cs.
 /// Code-behind: wiring of the views, flyouts, F5 / Ctrl+R, and the vertical layout (<see cref="MainLayout"/>).
-/// RETOURS-TESTS §7 R1-R2: natural heights for the window fitted to its content, see MainView.ContentFit.cs.
+/// Natural heights for the window fitted to its content, see MainView.ContentFit.cs.
 /// </summary>
 public sealed partial class MainView : UserControl
 {
     // Header-only chart card height (gap above included) until it is measured.
-    // Phase 11: 96 -> 138, the range selector has its own row under the header.
-    // RETOURS-TESTS §7 R4: back to 96, the range row is hidden with the plot (collapsed or header only).
+    // 96 -> 138, the range selector has its own row under the header.
+    // Back to 96, the range row is hidden with the plot (collapsed or header only).
     private const double DefaultChartCompactHeight = 96;
 
     private MainViewModel? _viewModel;
@@ -123,7 +123,7 @@ public sealed partial class MainView : UserControl
     }
 
     /// <summary>
-    /// Phase 6: rate alerts of the settings section and of "Create alert…" in the favorite menu (editor in a flyout
+    /// Rate alerts of the settings section and of "Create alert…" in the favorite menu (editor in a flyout
     /// anchored to the row). Call once, after <c>Initialize</c>.
     /// </summary>
     public void AttachAlerts(AlertsViewModel alerts)
@@ -138,7 +138,7 @@ public sealed partial class MainView : UserControl
     }
 
     /// <summary>
-    /// Phase 8: "Language" settings section (owned and disposed by the window coordinator). Call once, after
+    /// "Language" settings section (owned and disposed by the window coordinator). Call once, after
     /// <c>Initialize</c>.
     /// </summary>
     public void AttachLanguage(LanguageViewModel language)
@@ -167,13 +167,13 @@ public sealed partial class MainView : UserControl
         if (e.PropertyName is nameof(RatingPromptViewModel.IsOpen) or null or "") UpdateRatingPromptVisibility();
     }
 
-    /// <summary>Collapsed with its margin while closed: the screen keeps the layout of the mockup.</summary>
+    /// <summary>Collapsed with its margin while closed: the screen keeps the layout of the design.</summary>
     private void UpdateRatingPromptVisibility()
     {
         var visibility = _ratingPrompt?.IsOpen == true ? Visibility.Visible : Visibility.Collapsed;
         if (RatingPromptView.Visibility == visibility) return;
         RatingPromptView.Visibility = visibility;
-        // RETOURS-TESTS §7 R1: the prompt adds (or frees) height above the body.
+        // The prompt adds (or frees) height above the body.
         RequestContentFit();
     }
 
@@ -213,7 +213,7 @@ public sealed partial class MainView : UserControl
         if (PickerFlyout.IsOpen) PickerFlyout.Hide();
     }
 
-    // ---------- Rate alerts (phase 6) ----------
+    // ---------- Rate alerts ----------
 
     /// <summary>"Create alert…" of a row: editor for source → row currency, in a flyout anchored to the row.</summary>
     private void OnCreateAlertRequested(FavoriteRowViewModel row)
@@ -286,7 +286,7 @@ public sealed partial class MainView : UserControl
 
     private void OnChartPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        // Phase 11: Compare mode has its own minimum height (MainLayout.CompareChartMinHeight).
+        // Compare mode has its own minimum height (MainLayout.CompareChartMinHeight).
         if (e.PropertyName is nameof(ChartViewModel.IsVisible) or nameof(ChartViewModel.IsExpanded)
             or nameof(ChartViewModel.IsCompare) or null or "")
         {

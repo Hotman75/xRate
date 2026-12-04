@@ -1,7 +1,7 @@
 namespace xRateExt;
 
 /// <summary>
-/// Identity constants of the extension, in one place (phase 7, §9.1 and §10 of docs/v2/PHASE7.md).
+/// Identity constants of the extension, in one place.
 /// Unchanged from v1 for the in-place upgrade: CLSID, ProviderId and the main command Id.
 /// Variant B (new Store product) would only change the values below and the manifest.
 /// Note: <c>[Guid]</c> on <c>xRateExt</c> and the manifest must keep matching <see cref="Clsid"/> (attributes need
@@ -21,13 +21,13 @@ internal static class ExtensionIdentity
     /// </summary>
     public const string MainCommandId = "";
 
-    /// <summary>Id of the "xRate favorites" top-level command (new in phase 7).</summary>
+    /// <summary>Id of the "xRate favorites" top-level command.</summary>
     public const string FavoritesCommandId = "com.hotman.xrate.favorites";
 
-    /// <summary>Id of the conversion shown outside the page (<c>FallbackCommandItem</c>, new in phase 7).</summary>
+    /// <summary>Id of the conversion shown outside the page (<c>FallbackCommandItem</c>).</summary>
     public const string FallbackCommandId = "com.hotman.xrate.fallback";
 
-    // Phase 8: Ids of the context commands, so test tools (prototypes/ExtHarness) find them whatever the language.
+    // Ids of the context commands, so test tools find them whatever the language.
 
     /// <summary>Id of the "Refresh rates" context command.</summary>
     public const string RefreshRatesCommandId = "com.hotman.xrate.refresh";
@@ -41,7 +41,7 @@ internal static class ExtensionIdentity
     /// <summary>Id of the "Desktop App" context command.</summary>
     public const string LaunchAppCommandId = "com.hotman.xrate.launch";
 
-    // Lot E (PHASE11-EXT): pages opened from the home links and the row menus.
+    // Pages opened from the home links and the row menus.
 
     /// <summary>Id of the "History" page of a pair (one page per pair, same Id).</summary>
     public const string HistoryCommandId = "com.hotman.xrate.history";

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Phase 11 (§3.4, maquette a-chart-compare.html) : graphe Compare de la carte graphe. Jusqu'à quatre courbes en %
-    depuis leur premier point, traits 2 px sans aire : série 1 BrandAccentBrush, puis ChartSeries2Brush à ChartSeries4Brush
-    (déclarées 4 → 1 : la série 1 passe au-dessus). Ligne 0 % marquée (1,5 px, TextFillColorTertiaryBrush), autres
-    lignes de grille pointillées, axe des % dans une gouttière fixe à gauche, axe des dates en bas.
-    Lecture : ligne verticale, un point par série, bulle avec la date (les valeurs sont dans les pastilles).
-    Contraste élevé : motifs de trait posés en code (plein, tirets, points, tiret-point).
-    Même sélection / zoom que HistoryChart (SelectionLayer, PlotSelectionController).
-    Nom accessible posé par l'hôte (ChartCard : ChartViewModel.CompareText).
+    Compare chart of the chart card. Up to four curves in % from their first point, 2 px strokes, no area:
+    series 1 BrandAccentBrush, then ChartSeries2Brush to ChartSeries4Brush
+    (declared 4 → 1: series 1 is drawn on top). Marked 0 % line (1.5 px, TextFillColorTertiaryBrush), other
+    grid lines dashed, % axis in a fixed gutter on the left, date axis at the bottom.
+    Reading: vertical line, one point per series, bubble with the date (values are in the chips).
+    High contrast: stroke patterns set in code (solid, dashes, dots, dash-dot).
+    Same selection / zoom as HistoryChart (SelectionLayer, PlotSelectionController).
+    Accessible name set by the host (ChartCard: ChartViewModel.CompareText).
 -->
 <UserControl
     x:Class="xRate.App.Controls.ComparisonChart"
@@ -18,7 +18,7 @@
     IsTabStop="True"
     UseSystemFocusVisuals="True">
     <UserControl.Resources>
-        <!-- Même hauteur fixe des libellés d'axe que HistoryChart (aucun cycle de mise en page, voir son commentaire). -->
+        <!-- Same fixed axis label height as HistoryChart (no layout cycle, see its comment). -->
         <x:Double x:Key="AxisLabelHeight">14</x:Double>
         <Style
             x:Key="AxisLabelStyle"
@@ -42,7 +42,7 @@
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <!-- Gouttière de l'axe des % (maquette padLeft 38) : largeur fixe (= ComparisonChart.ValueGutterWidth), le tracé ne dépend pas des libellés. -->
+            <!-- % axis gutter: fixed width (= ComparisonChart.ValueGutterWidth), the plot does not depend on the labels. -->
             <ColumnDefinition Width="38" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
@@ -51,14 +51,14 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Axe des % : libellés alignés à droite, 6 px avant le tracé, centrés sur leur Y (ValueLabels) -->
+        <!-- % axis: labels right-aligned, 6 px before the plot, centered on their Y (ValueLabels) -->
         <Canvas
             x:Name="ValueAxis"
             Grid.Column="0"
             AutomationProperties.AccessibilityView="Raw"
             IsHitTestVisible="False" />
 
-        <!-- Zone de tracé : fond transparent pour recevoir le survol ; ses coordonnées sont celles de Layout -->
+        <!-- Plot area: transparent background to receive hover; its coordinates are those of Layout -->
         <Grid
             x:Name="Plot"
             Grid.Column="1"
@@ -73,7 +73,7 @@
             PointerReleased="Plot_PointerReleased"
             PointerWheelChanged="Plot_PointerWheelChanged"
             SizeChanged="Plot_SizeChanged">
-            <!-- Lignes de grille (une par graduation non nulle, au plus quatre, posées en code) puis ligne 0 % -->
+            <!-- Grid lines (one per non-zero tick, at most four, set in code) then the 0 % line -->
             <Canvas x:Name="GridLayer" IsHitTestVisible="False">
                 <Line x:Name="Grid0" Stroke="{ThemeResource ChartGridBrush}" StrokeDashArray="2 4" StrokeThickness="1" Visibility="Collapsed" />
                 <Line x:Name="Grid1" Stroke="{ThemeResource ChartGridBrush}" StrokeDashArray="2 4" StrokeThickness="1" Visibility="Collapsed" />
@@ -146,7 +146,7 @@
             <local:SelectionLayer x:Name="Selection" />
         </Grid>
 
-        <!-- Axe des dates : comme HistoryChart (AxisHeightReserve fixe la hauteur, avec ou sans libellés). -->
+        <!-- Date axis: like HistoryChart (AxisHeightReserve fixes the height, with or without labels). -->
         <Grid
             x:Name="Axis"
             Grid.Row="1"

@@ -25,7 +25,7 @@ public static class PathHelper
 
         Directory.CreateDirectory(_appDataFolder!);
 
-        // Fichiers temporaires orphelins laissés par une écriture interrompue (voir AtomicFile).
+        // Orphan temporary files left by an interrupted write (see AtomicFile).
         AtomicFile.CleanupStaleTempFiles(_appDataFolder!);
     }
 
@@ -36,11 +36,11 @@ public static class PathHelper
     public static string GetSettingsPath() => Path.Combine(GetAppDataFolder(), "settings.json");
     public static string GetCachePath() => Path.Combine(GetAppDataFolder(), "rates_all.json");
 
-    // v2 (fichiers partagés app + extension, écrits via AtomicFile).
+    // v2 (files shared by app + extension, written via AtomicFile).
     public static string GetPreferencesPath() => Path.Combine(GetAppDataFolder(), "preferences.json");
     public static string GetCurrenciesPath() => Path.Combine(GetAppDataFolder(), "currencies.json");
 
-    /// <summary>Dossier des séries en cache (history/*.json). Non créé ici : au module History de le créer.</summary>
+    /// <summary>Folder of the cached series (history/*.json). Not created here: the History module creates it.</summary>
     public static string GetHistoryDirectory() => Path.Combine(GetAppDataFolder(), "history");
     public static string GetAlertsPath() => Path.Combine(GetAppDataFolder(), "alerts.json");
     public static string GetWidgetsPath() => Path.Combine(GetAppDataFolder(), "widgets.json");

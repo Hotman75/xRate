@@ -2,7 +2,7 @@ using xRate.Core.Currencies;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Catalogue en mémoire (quelques devises courantes).</summary>
+/// <summary>In-memory catalog (a few common currencies).</summary>
 internal sealed class FakeCurrencyCatalog : ICurrencyCatalog
 {
     private readonly List<CurrencyInfo> _all =

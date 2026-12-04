@@ -5,8 +5,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Settings;
 
 /// <summary>
-/// Phase 7b : une valeur de préréglage de frais inconnue dans preferences.json (version future, édition à la main)
-/// ne remet pas tout le fichier aux valeurs par défaut ; elle se lit comme Custom.
+/// An unknown fee preset value in preferences.json (future version, hand edit)
+/// does not reset the whole file to the defaults; it reads as Custom.
 /// </summary>
 public sealed class FeePresetToleranceTests : IDisposable
 {

@@ -4,8 +4,8 @@ using xRate.Core.Settings;
 namespace xRate.Core.Hosting;
 
 /// <summary>
-/// Deterministic preferences of the demo mode (reproducible Store screenshots), consistent with the mockups
-/// (docs/maquettes/src/a-main.html): 1,250 EUR converted into USD, GBP, JPY, CHF and gold, USD selected.
+/// Deterministic preferences of the demo mode (reproducible Store screenshots),
+/// consistent with the reference design: 1,250 EUR converted into USD, GBP, JPY, CHF and gold, USD selected.
 /// Never derived from settings.json, the Windows region or a previous demo session.
 /// </summary>
 public static class DemoPreferencesSeed
@@ -30,7 +30,7 @@ public static class DemoPreferencesSeed
     public static AppPreferences Create(bool onboardingCompleted = true) => Create(onboardingCompleted, profile: null);
 
     /// <summary>
-    /// Phase 9: same seed with the values of a demo <paramref name="profile"/> (source, amount, favorites, selected
+    /// Same seed with the values of a demo <paramref name="profile"/> (source, amount, favorites, selected
     /// favorite, chart range, Compare selection), already validated by <see cref="DemoProfile.Create"/>. Null = the fixed seed above,
     /// strictly identical to <see cref="Create(bool)"/>.
     /// </summary>
@@ -58,8 +58,8 @@ public static class DemoPreferencesSeed
     };
 
     /// <summary>
-    /// <c>--compare=A,B</c>: the selected favorite and the compared ones (<c>[selected, A, B]</c>, docs/v2/RETOURS-TESTS.md
-    /// §1.2); null (no explicit choice) without profile or comparison.
+    /// <c>--compare=A,B</c>: the selected favorite and the compared ones (<c>[selected, A, B]</c>);
+    /// null (no explicit choice) without profile or comparison.
     /// </summary>
     private static List<string>? CompareSelectionOf(DemoProfile? profile) =>
         profile is { IsChartCompare: true } ? [profile.SelectedFavorite, .. profile.ComparedFavorites] : null;

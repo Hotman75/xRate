@@ -24,7 +24,7 @@ public enum PaletteErrorKind
     /// <summary>No rate for a currency (<see cref="PaletteIntent.ErrorDetail"/> = the code).</summary>
     MissingRate,
 
-    // Phase 7b, dated queries. Added at the end: the existing values keep their numbers.
+    // Dated queries. Added at the end: the existing values keep their numbers.
 
     /// <summary>"Invalid date" (unreadable date clause).</summary>
     InvalidDate,

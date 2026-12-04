@@ -3,23 +3,23 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Tests.Fakes;
 
 /// <summary>
-/// Préférences en mémoire : <see cref="UpdateAsync"/> joue le rôle du point d'écriture unique
-/// (muter, lever <see cref="Changed"/>) et enregistre les appels.
+/// In-memory preferences: <see cref="UpdateAsync"/> plays the role of the single write point
+/// (mutate, raise <see cref="Changed"/>) and records the calls.
 /// </summary>
 internal sealed class StubPreferences : IPreferencesService
 {
     /// <summary>
-    /// Préférences courantes. Graphe déplié : les tests du graphe ont été écrits avec ce défaut, devenu « replié » pour
-    /// une nouvelle installation (RETOURS-TESTS §7 R3) ; les tests du repli le fixent eux-mêmes.
+    /// Current preferences. Chart expanded: the chart tests were written with this default, which became "collapsed" for
+    /// a new installation; the collapse tests set it themselves.
     /// </summary>
     public AppPreferences Current { get; private set; } = new() { IsChartExpanded = true };
 
     public event EventHandler? Changed;
 
-    /// <summary>Nombre d'écritures reçues via <see cref="UpdateAsync"/>.</summary>
+    /// <summary>Number of writes received via <see cref="UpdateAsync"/>.</summary>
     public int UpdateCount { get; private set; }
 
-    /// <summary>Exception levée par <see cref="UpdateAsync"/> (écriture impossible) ; null = succès.</summary>
+    /// <summary>Exception thrown by <see cref="UpdateAsync"/> (write impossible); null = success.</summary>
     public Exception? UpdateFailure { get; set; }
 
     public Task SaveAsync(AppPreferences p, CancellationToken ct = default)
@@ -29,7 +29,7 @@ internal sealed class StubPreferences : IPreferencesService
         return Task.CompletedTask;
     }
 
-    /// <summary>Délégué d'écriture à passer aux ViewModels.</summary>
+    /// <summary>Write delegate to pass to the view models.</summary>
     public Task UpdateAsync(Action<AppPreferences> mutate)
     {
         UpdateCount++;
@@ -39,7 +39,7 @@ internal sealed class StubPreferences : IPreferencesService
         return Task.CompletedTask;
     }
 
-    /// <summary>Changement venu d'ailleurs (autre fenêtre, fichier) : mute puis lève <see cref="Changed"/>.</summary>
+    /// <summary>Change coming from elsewhere (other window, file): mutates then raises <see cref="Changed"/>.</summary>
     public void ChangeExternally(Action<AppPreferences> mutate)
     {
         mutate(Current);

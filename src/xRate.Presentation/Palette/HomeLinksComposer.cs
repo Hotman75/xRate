@@ -1,8 +1,8 @@
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Lot E links of the main page home view, appended after the rows of <see cref="ConversionRowComposer.Home"/>
-/// (which stay unchanged): Recent conversions (E3), Rate alerts (E7), Convert clipboard (E8), Fees (E9). Pure.
+/// Extra links of the main page home view, appended after the rows of <see cref="ConversionRowComposer.Home"/>
+/// (which stay unchanged): Recent conversions, Rate alerts, Convert clipboard, Fees. Pure.
 /// </summary>
 public static class HomeLinksComposer
 {

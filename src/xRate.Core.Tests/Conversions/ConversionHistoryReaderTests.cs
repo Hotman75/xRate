@@ -3,7 +3,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Conversions;
 
-/// <summary><see cref="ConversionHistoryReader"/> (Lot E, E3) : lecture seule, relue à chaque appel.</summary>
+/// <summary><see cref="ConversionHistoryReader"/>: read-only, re-read on every call.</summary>
 public sealed class ConversionHistoryReaderTests : IDisposable
 {
     private readonly TempDirectory _temp = new();

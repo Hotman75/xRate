@@ -13,11 +13,11 @@ using xRate.Presentation.Text;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Carte du graphe d'historique : une seule paire, source → favorite sélectionnée (par défaut la 1re),
-/// plage 1S / 1M / 1A / 5A, géométrie calculée par Core Charting, lecture au survol ou au clavier.
-/// Masquage : <see cref="AppPreferences.ShowHistoryChart"/> (carte absente) et
-/// <see cref="AppPreferences.IsChartExpanded"/> (carte repliée) ; plage mémorisée dans <see cref="AppPreferences.ChartRange"/>.
-/// La série n'est demandée que lorsque la carte est affichée et dépliée.
+/// History chart card: a single pair, source -> selected favorite (the first by default),
+/// range 1W / 1M / 1Y / 5Y, geometry computed by Core Charting, reading on hover or by keyboard.
+/// Hiding: <see cref="AppPreferences.ShowHistoryChart"/> (card absent) and
+/// <see cref="AppPreferences.IsChartExpanded"/> (card collapsed); range remembered in <see cref="AppPreferences.ChartRange"/>.
+/// The series is only requested when the card is displayed and expanded.
 /// </summary>
 public sealed partial class ChartViewModel : ObservableObject, IDisposable
 {
@@ -38,18 +38,18 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     private double _height;
     private bool _disposed;
 
-    // Plage de la série affichée (et de sa géométrie) : les textes la suivent, pas Range, qui peut la devancer
-    // pendant un chargement. Mise à jour avec Series.
+    // Range of the displayed series (and its geometry): the texts follow it, not Range, which may get ahead of it
+    // during a load. Updated with Series.
     private HistoryRange _seriesRange;
 
-    /// <param name="board">Tableau : fournit la source et la favorite sélectionnée.</param>
-    /// <param name="history">Séries d'historique (cache local).</param>
-    /// <param name="preferences">Lecture des préférences et notification des changements.</param>
-    /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
-    /// <param name="dispatcher">Thread UI (les changements de préférences peuvent arriver d'ailleurs).</param>
-    /// <param name="padding">Marges de la zone de tracé ; par défaut celles du prototype validé.</param>
-    /// <param name="texts">Textes localisés (nom accessible, résumé) ; par défaut l'anglais de référence.</param>
-    /// <param name="comparison">Choix Compare partagés avec la liste des favorites ; null : session propre à la carte.</param>
+    /// <param name="board">Board: provides the source and the selected favorite.</param>
+    /// <param name="history">History series (local cache).</param>
+    /// <param name="preferences">Reads the preferences and notifies of changes.</param>
+    /// <param name="updatePreferences">Only write point for the preferences (PreferencesUpdater.UpdateAsync on the app side).</param>
+    /// <param name="dispatcher">UI thread (preference changes may arrive from elsewhere).</param>
+    /// <param name="padding">Margins of the plot area; by default those of the validated prototype.</param>
+    /// <param name="texts">Localized texts (accessible name, summary); by default the reference English.</param>
+    /// <param name="comparison">Compare choices shared with the favorites list; null: session of its own for the card.</param>
     public ChartViewModel(
         IBoardController board,
         IHistoryService history,
@@ -64,22 +64,22 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Phase 7b §2.6 : même carte, avec plage libre (« Custom », From / To / Apply), statistiques Low / High / Avg
-    /// sur la série complète et export CSV (masqué en démo). Phase 11 : zoom (annoncé au Narrateur) et mode Compare.
+    /// Same card, with a free range ("Custom", From / To / Apply), Low / High / Avg statistics
+    /// on the full series and CSV export (hidden in demo). Also zoom (announced to Narrator) and Compare mode.
     /// </summary>
-    /// <param name="board">Tableau : fournit la source et la favorite sélectionnée.</param>
-    /// <param name="history">Séries d'historique des plages prédéfinies (cache local).</param>
-    /// <param name="preferences">Lecture des préférences et notification des changements.</param>
-    /// <param name="updatePreferences">Seul point d'écriture des préférences.</param>
+    /// <param name="board">Board: provides the source and the selected favorite.</param>
+    /// <param name="history">History series of the preset ranges (local cache).</param>
+    /// <param name="preferences">Reads the preferences and notifies of changes.</param>
+    /// <param name="updatePreferences">Only write point for the preferences.</param>
     /// <param name="dispatcher">Thread UI.</param>
-    /// <param name="rangeService">Séries d'une plage libre et séries complètes (statistiques, CSV).</param>
-    /// <param name="fileDialogs">Enregistrement du CSV.</param>
-    /// <param name="isDemo">Mode démo : export CSV indisponible.</param>
-    /// <param name="time">Aujourd'hui (validation de la plage libre) et minuterie de « Saved ».</param>
-    /// <param name="padding">Marges de la zone de tracé.</param>
-    /// <param name="texts">Textes localisés.</param>
-    /// <param name="announcer">Phase 11 : annonces Narrateur du zoom (« Showing … to … ») ; null : aucune annonce.</param>
-    /// <param name="comparison">Phase 11 : choix du mode Compare partagés avec la liste des favorites ; null : session propre.</param>
+    /// <param name="rangeService">Series of a free range and full series (statistics, CSV).</param>
+    /// <param name="fileDialogs">CSV saving.</param>
+    /// <param name="isDemo">Demo mode: CSV export unavailable.</param>
+    /// <param name="time">Today (free range validation) and timer of "Saved".</param>
+    /// <param name="padding">Margins of the plot area.</param>
+    /// <param name="texts">Localized texts.</param>
+    /// <param name="announcer">Narrator announcements of the zoom ("Showing ... to ..."); null: no announcement.</param>
+    /// <param name="comparison">Compare mode choices shared with the favorites list; null: session of its own.</param>
     public ChartViewModel(
         IBoardController board,
         IHistoryService history,
@@ -105,7 +105,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         InitCustomRangeDates();
     }
 
-    // Constructeur commun : tous les services sont posés avant le premier état (paire, cache, Compare).
+    // Common constructor: all services are set before the first state (pair, cache, Compare).
     private ChartViewModel(
         IBoardController board,
         IHistoryService history,
@@ -162,83 +162,83 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         _comparison.Changed += OnComparisonChanged;
     }
 
-    /// <summary>Plages proposées, dans l'ordre d'affichage (phase 11 : 1W, 1M, 3M, 1Y, 5Y, Max).</summary>
+    /// <summary>Ranges offered, in display order (1W, 1M, 3M, 1Y, 5Y, Max).</summary>
     public static IReadOnlyList<HistoryRange> Ranges => HistoryRangeLadder.Steps;
 
-    /// <summary>Plage affichée (mémorisée dans les préférences).</summary>
+    /// <summary>Displayed range (remembered in the preferences).</summary>
     [ObservableProperty]
     public partial HistoryRange Range { get; private set; }
 
-    /// <summary>Réglage « Show history chart ».</summary>
+    /// <summary>"Show history chart" setting.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsVisible), nameof(IsContentVisible))]
     public partial bool IsChartEnabled { get; private set; }
 
-    /// <summary>Carte dépliée (true) ou repliée.</summary>
+    /// <summary>Card expanded (true) or collapsed.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsContentVisible))]
     public partial bool IsExpanded { get; private set; }
 
-    /// <summary>Devise de base de la paire (source du tableau).</summary>
+    /// <summary>Base currency of the pair (board source).</summary>
     [ObservableProperty]
     public partial CurrencyCode Base { get; private set; }
 
-    /// <summary>Devise cotée (favorite sélectionnée, sinon la 1re) ; null sans favorite.</summary>
+    /// <summary>Quote currency (selected favorite, otherwise the first one); null without a favorite.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsVisible), nameof(IsContentVisible))]
     public partial CurrencyCode? Quote { get; private set; }
 
-    /// <summary>Série affichée ; null tant qu'aucune donnée n'est disponible.</summary>
+    /// <summary>Displayed series; null while no data is available.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsStale))]
     public partial RateSeries? Series { get; private set; }
 
-    /// <summary>Géométrie de la courbe à la taille courante (vide sans données ou sans taille).</summary>
+    /// <summary>Geometry of the curve at the current size (empty without data or without a size).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasData))]
     public partial ChartLayout Layout { get; private set; }
 
-    /// <summary>Variation sur la plage (pastille ▲▼) ; null avec moins de 2 points.</summary>
+    /// <summary>Change over the range (chip with arrows); null with fewer than 2 points.</summary>
     [ObservableProperty]
     public partial Trend? Trend { get; private set; }
 
-    /// <summary>Point lu au survol ou au clavier ; null hors lecture.</summary>
+    /// <summary>Point read on hover or by keyboard; null outside a reading.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasHover))]
     public partial ChartHit? Hover { get; private set; }
 
-    /// <summary>Chargement de la série en cours.</summary>
+    /// <summary>Series loading in progress.</summary>
     [ObservableProperty]
     public partial bool IsLoading { get; private set; }
 
     /// <summary>
-    /// Phase 11 T22 : anneau de chargement, affiché seulement quand <see cref="IsLoading"/> dure plus de 150 ms
-    /// (une série servie par le cache ne le fait jamais clignoter).
+    /// Loading ring, shown only when <see cref="IsLoading"/> lasts more than 150 ms
+    /// (a series served by the cache never makes it blink).
     /// </summary>
     [ObservableProperty]
     public partial bool IsLoadingIndicatorVisible { get; private set; }
 
-    // Textes (taux, axe, bulle, accessibilité) : ChartViewModel.Texts.cs.
+    // Texts (rate, axis, tooltip, accessibility): ChartViewModel.Texts.cs.
 
-    /// <summary>Carte présente dans la mise en page : réglage activé et au moins une favorite.</summary>
+    /// <summary>Card present in the layout: setting on and at least one favorite.</summary>
     public bool IsVisible => IsChartEnabled && Quote is not null;
 
-    /// <summary>Courbe affichée : carte présente et dépliée.</summary>
+    /// <summary>Curve displayed: card present and expanded.</summary>
     public bool IsContentVisible => IsVisible && IsExpanded;
 
-    /// <summary>Il y a une courbe à dessiner.</summary>
+    /// <summary>There is a curve to draw.</summary>
     public bool HasData => !Layout.IsEmpty;
 
-    /// <summary>Série servie depuis un cache périmé (rafraîchissement échoué).</summary>
+    /// <summary>Series served from a stale cache (refresh failed).</summary>
     public bool IsStale => Series?.IsStale ?? false;
 
-    /// <summary>Une lecture (survol / clavier) est en cours.</summary>
+    /// <summary>A reading (hover / keyboard) is in progress.</summary>
     public bool HasHover => Hover is not null;
 
-    /// <summary>Charge la série si la carte est affichée et que la paire ou la plage a changé.</summary>
+    /// <summary>Loads the series if the card is displayed and the pair or range changed.</summary>
     public Task LoadAsync() => EnsureLoadedAsync();
 
-    /// <summary>Recharge la série même si elle est déjà chargée (après un rafraîchissement des taux, par exemple).</summary>
+    /// <summary>Reloads the series even if it is already loaded (after a rates refresh, for example).</summary>
     public Task ReloadAsync()
     {
         _cache.Clear();
@@ -248,8 +248,8 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Phase 11 T22 : oublie les séries gardées en mémoire (taux rafraîchis) ; la courbe affichée reste jusqu'au
-    /// prochain changement de paire ou de plage, qui redemande la série.
+    /// Forgets the series kept in memory (rates refreshed); the displayed curve stays until the
+    /// next pair or range change, which requests the series again.
     /// </summary>
     public void InvalidateSeriesCache()
     {
@@ -257,10 +257,10 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         Comparison.Invalidate();
     }
 
-    /// <summary>Nouvelle taille de la surface de dessin (graphe simple et graphe Compare) : recalcule la géométrie, la lecture garde son index.</summary>
+    /// <summary>New size of the drawing surface (single chart and Compare chart): recomputes the geometry, the reading keeps its index.</summary>
     public void Resize(double width, double height)
     {
-        // Phase 11 : le graphe Compare occupe la même surface.
+        // The Compare chart uses the same surface.
         Comparison.Resize(width, height);
         if (width == _width && height == _height) return;
         _width = width;
@@ -268,31 +268,31 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         RebuildLayout(keepHoverIndex: true);
     }
 
-    /// <summary>Survol au pointeur : point le plus proche de <paramref name="x"/>.</summary>
+    /// <summary>Pointer hover: point closest to <paramref name="x"/>.</summary>
     public void HoverAt(double x) => SetUserHover(ChartHitTester.Nearest(Layout, x));
 
-    /// <summary>Lecture du point d'index <paramref name="index"/> (borné à la série).</summary>
+    /// <summary>Reading of the point at index <paramref name="index"/> (clamped to the series).</summary>
     public void HoverIndex(int index) => SetUserHover(ChartHitTester.At(Layout, index));
 
     /// <summary>
-    /// Flèches gauche/droite : déplace la lecture de <paramref name="delta"/> points.
-    /// Sans lecture en cours, commence au dernier point.
+    /// Left/right arrows: moves the reading by <paramref name="delta"/> points.
+    /// With no reading in progress, starts at the last point.
     /// </summary>
     public void MoveHover(int delta) =>
         SetUserHover(Hover is { } hit
             ? ChartHitTester.At(Layout, hit.Index + delta)
             : ChartHitTester.At(Layout, Layout.Samples.Count - 1));
 
-    /// <summary>Fin de la lecture (pointeur sorti, perte de focus, Échap).</summary>
+    /// <summary>End of the reading (pointer left, focus lost, Escape).</summary>
     public void ClearHover() => SetUserHover(null);
 
-    /// <summary>Change la plage, la mémorise et recharge la série.</summary>
+    /// <summary>Changes the range, remembers it and reloads the series.</summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task SelectRangeAsync(HistoryRange range)
     {
-        // Phase 7b : choisir une plage prédéfinie quitte la plage libre (même si c'est la plage mémorisée).
+        // Choosing a preset range leaves the free range (even if it is the remembered range).
         if (range == Range && !IsCustomRange) return;
-        ClearZoom(); // Phase 11 : un segment efface l'état zoomé.
+        ClearZoom(); // A segment clears the zoomed state.
         IsCustomRange = false;
         Range = range;
         var load = EnsureLoadedAsync();
@@ -300,7 +300,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         await load;
     }
 
-    /// <summary>Replie / déplie la carte et mémorise l'état.</summary>
+    /// <summary>Collapses / expands the card and remembers the state.</summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task ToggleExpandedAsync()
     {
@@ -330,7 +330,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     {
         if (_disposed || !IsContentVisible || Quote is not { } quote) return Task.CompletedTask;
         Task single = EnsureSeriesLoadedAsync(quote);
-        // Mode Compare : la série seule reste chargée (en-tête, retour au graphe simple), les séries comparées en plus.
+        // Compare mode: the single series stays loaded (header, return to the single chart), plus the compared series.
         return IsCompare ? Task.WhenAll(single, LoadComparisonAsync()) : single;
     }
 
@@ -339,8 +339,8 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         ChartLoadKey key = CurrentKey(quote);
         if (_loadedKey == key)
         {
-            // Retour à la série affichée (plage A → B → A) pendant le chargement de B : B est abandonné,
-            // sinon sa série s'afficherait sous la plage A.
+            // Back to the displayed series (range A -> B -> A) while B is loading: B is abandoned,
+            // otherwise its series would show under range A.
             if (IsLoading)
             {
                 _loadCts?.Cancel();
@@ -350,7 +350,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // Phase 11 T22 : paire ou plage déjà vue pendant la session, courbe affichée tout de suite.
+        // Pair or range already seen during the session: curve displayed immediately.
         if (_cache.TryGet(key, out RateSeries? cached))
         {
             ShowCachedSeries(key, cached);
@@ -378,12 +378,12 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
             {
-                // Le service d'historique sert déjà le cache en cas de panne : ici, simplement aucune donnée.
+                // The history service already serves the cache on failure: here, simply no data.
                 series = null;
             }
             catch (Exception ex)
             {
-                // Erreur imprévue (appel « fire-and-forget ») : aucune donnée, et la paire sera redemandée.
+                // Unexpected error (fire-and-forget call): no data, and the pair will be requested again.
                 System.Diagnostics.Debug.WriteLine($"ChartViewModel: history unavailable: {ex.Message}");
                 series = null;
                 cacheKey = false;
@@ -400,12 +400,12 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            // Seule la dernière requête pilote l'indicateur (une plus récente l'a remis à true).
+            // Only the last request drives the indicator (a more recent one set it back to true).
             if (version == _loadVersion && IsLoading) IsLoading = false;
         }
     }
 
-    /// <summary>Affiche une série du cache : toute requête en cours est abandonnée (jamais la courbe d'une autre clé).</summary>
+    /// <summary>Shows a series from the cache: any request in progress is abandoned (never the curve of another key).</summary>
     private void ShowCachedSeries(ChartLoadKey key, RateSeries series)
     {
         _loadCts?.Cancel();
@@ -420,7 +420,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         ShowStatistics(key, series, version);
     }
 
-    // Statistiques masquées en Compare : rien n'est demandé (elles reviennent en quittant le mode).
+    // Statistics hidden in Compare: nothing is requested (they come back when leaving the mode).
     private void ShowStatistics(ChartLoadKey key, RateSeries? series, int version)
     {
         if (IsCompare) ClearStatistics();
@@ -429,7 +429,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
 
     partial void OnIsLoadingChanged(bool value)
     {
-        // _dispatcher est null pendant l'initialisation des propriétés générées.
+        // _dispatcher is null while the generated properties are initialized.
         if (_dispatcher is null) return;
         _loadingIndicator ??= new DelayedLoadingIndicator(() => _time, _dispatcher, visible => IsLoadingIndicatorVisible = visible);
         if (value) _loadingIndicator.Start();
@@ -450,10 +450,10 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     private void OnBoardStateChanged(object? sender, EventArgs e)
     {
         bool pairChanged = ApplyPair(_board.State);
-        // Compare : devises affichées ajoutées, retirées ou réordonnées (favorites et temporaires) : courbes à revoir.
+        // Compare: displayed currencies added, removed or reordered (favorites and temporaries): curves to review.
         bool compareChanged = RefreshCompare();
         if (pairChanged || compareChanged) _ = EnsureLoadedAsync();
-        if (!pairChanged) RefreshRateTexts(); // Même paire (frappe, nouveaux taux) : seul le taux courant a pu changer.
+        if (!pairChanged) RefreshRateTexts(); // Same pair (typing, new rates): only the current rate may have changed.
     }
 
     private void OnPreferencesChanged(object? sender, EventArgs e)
@@ -477,7 +477,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         Range = Enum.IsDefined(p.ChartRange) ? p.ChartRange : HistoryRange.Month;
     }
 
-    /// <summary>Met à jour la paire depuis le tableau ; true si elle a changé (l'ancienne courbe est alors effacée).</summary>
+    /// <summary>Updates the pair from the board; true if it changed (the old curve is then cleared).</summary>
     private bool ApplyPair(BoardState state)
     {
         CurrencyCode? quote = BoardTarget.CodeOf(state);
@@ -486,14 +486,14 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         Base = state.Source;
         Quote = quote;
 
-        // Phase 11 T22 : paire déjà vue, sa courbe s'affiche aussitôt (sans passer par l'état vide).
+        // Pair already seen: its curve is displayed right away (without going through the empty state).
         if (quote is { } q && IsContentVisible && _cache.TryGet(CurrentKey(q), out RateSeries? cached))
         {
             ShowCachedSeries(CurrentKey(q), cached);
             return true;
         }
 
-        // Une courbe d'une autre paire serait trompeuse : on l'efface jusqu'au prochain chargement.
+        // A curve of another pair would be misleading: it is cleared until the next load.
         _loadCts?.Cancel();
         _loadVersion++;
         _loadedKey = null;
@@ -513,7 +513,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Préférence non mémorisée : l'affichage courant reste valable pour la session.
+            // Preference not remembered: the current display stays valid for the session.
         }
     }
 }

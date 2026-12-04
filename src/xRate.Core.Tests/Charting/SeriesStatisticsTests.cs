@@ -3,7 +3,7 @@ using xRate.Core.History;
 
 namespace xRate.Core.Tests.Charting;
 
-/// <summary>Phase 7b, T6 : min, max, moyenne d'une série (première occurrence en cas d'égalité).</summary>
+/// <summary>Min, max and average of a series (first occurrence on a tie).</summary>
 public class SeriesStatisticsTests
 {
     private static RatePoint P(int day, double rate) => new(new DateOnly(2024, 3, day), rate);

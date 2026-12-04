@@ -9,14 +9,14 @@ using xRate.Presentation.Windowing;
 namespace xRate.App.Windowing;
 
 /// <summary>
-/// Suit la position et la taille d'une fenêtre et les enregistre via <c>save</c> :
-/// sauvegarde regroupée (~500 ms après le dernier déplacement/redimensionnement) et à la fermeture.
-/// Rien n'est enregistré tant que la fenêtre est maximisée ou réduite (l'état maximisé n'est pas mémorisé) :
-/// le dernier placement « normal » connu est conservé. Thread UI uniquement.
+/// Tracks the position and size of a window and saves them through <c>save</c>:
+/// batched save (~500 ms after the last move/resize) and on close.
+/// Nothing is saved while the window is maximized or minimized (the maximized state is not remembered):
+/// the last known "normal" placement is kept. UI thread only.
 /// </summary>
 public sealed class WindowPlacementTracker : IDisposable
 {
-    /// <summary>Délai de regroupement par défaut.</summary>
+    /// <summary>Default batching delay.</summary>
     public static readonly TimeSpan DefaultDebounce = TimeSpan.FromMilliseconds(500);
 
     private readonly Window _window;
@@ -24,13 +24,13 @@ public sealed class WindowPlacementTracker : IDisposable
     private readonly Func<WindowPlacement, Task> _save;
     private readonly DispatcherQueueTimer _timer;
 
-    private ScreenRect? _pending;   // dernier placement normal observé, pas encore enregistré
-    private ScreenRect? _lastSaved; // dernier placement transmis à _save
+    private ScreenRect? _pending;   // last normal placement observed, not yet saved
+    private ScreenRect? _lastSaved; // last placement passed to _save
     private bool _disposed;
 
-    /// <param name="window">Fenêtre suivie (thread UI).</param>
-    /// <param name="save">Écriture du placement (ex. PreferencesUpdater, câblé en T9). Les erreurs sont avalées.</param>
-    /// <param name="debounce">Délai de regroupement ; <see cref="DefaultDebounce"/> si null.</param>
+    /// <param name="window">Tracked window (UI thread).</param>
+    /// <param name="save">Writes the placement (e.g. PreferencesUpdater). Errors are swallowed.</param>
+    /// <param name="debounce">Batching delay; <see cref="DefaultDebounce"/> if null.</param>
     public WindowPlacementTracker(Window window, Func<WindowPlacement, Task> save, TimeSpan? debounce = null)
     {
         _window = window ?? throw new ArgumentNullException(nameof(window));
@@ -46,17 +46,17 @@ public sealed class WindowPlacementTracker : IDisposable
         _window.Closed += OnWindowClosed;
     }
 
-    /// <summary>Dernière sauvegarde lancée (à attendre avant de quitter si besoin) ; tâche terminée sinon.</summary>
+    /// <summary>Last save started (to await before quitting if needed); completed task otherwise.</summary>
     public Task PendingSave { get; private set; } = Task.CompletedTask;
 
     /// <summary>
-    /// Indique le placement déjà connu du stockage (ex. celui restauré au démarrage)
-    /// pour éviter une écriture inutile s'il n'a pas changé.
+    /// Reports the placement already known to the storage (e.g. the one restored at startup)
+    /// to avoid a useless write if it did not change.
     /// </summary>
     public void SetKnownPlacement(WindowPlacement? placement) =>
         _lastSaved = placement is null ? null : ScreenRect.FromPlacement(placement);
 
-    /// <summary>Enregistre immédiatement le placement en attente, s'il y en a un.</summary>
+    /// <summary>Immediately saves the pending placement, if any.</summary>
     public Task FlushAsync()
     {
         _timer.Stop();
@@ -81,7 +81,7 @@ public sealed class WindowPlacementTracker : IDisposable
     private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
     {
         if (!args.DidPositionChange && !args.DidSizeChange && !args.DidPresenterChange) return;
-        if (!IsRestored(sender)) return; // maximisée ou réduite : on garde le dernier placement normal
+        if (!IsRestored(sender)) return; // maximized or minimized: keep the last normal placement
 
         var pos = sender.Position;
         var size = sender.Size;
@@ -101,7 +101,7 @@ public sealed class WindowPlacementTracker : IDisposable
         Dispose();
     }
 
-    // Plein écran / superposition compacte : pas de placement « normal » à mémoriser.
+    // Full screen / compact overlay: no "normal" placement to remember.
     private static bool IsRestored(AppWindow appWindow) =>
         appWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored };
 
@@ -113,7 +113,7 @@ public sealed class WindowPlacementTracker : IDisposable
         }
         catch (Exception)
         {
-            // Placement non enregistré : sans gravité, la fenêtre reprendra sa taille par défaut.
+            // Placement not saved: harmless, the window will return to its default size.
         }
     }
 }

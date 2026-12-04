@@ -6,7 +6,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 7b §2.5 : volet « History ».</summary>
+/// <summary>"History" pane.</summary>
 public sealed class ConversionHistoryViewModelTests : IDisposable
 {
     private static readonly CultureInfo EnUs = CultureInfo.GetCultureInfo("en-US");

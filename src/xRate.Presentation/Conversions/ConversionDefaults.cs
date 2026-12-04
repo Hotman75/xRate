@@ -4,7 +4,7 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.Conversions;
 
 /// <summary>
-/// Defaults of a free-text conversion (clipboard shortcut, quick convert, phase 7b §2.3 and §2.4): currency of an
+/// Defaults of a free-text conversion (clipboard shortcut, quick convert): currency of an
 /// amount typed without code, target when none is named, date of the rates when the text has no date clause.
 /// </summary>
 /// <param name="Source">Currency of a term without code (board source).</param>

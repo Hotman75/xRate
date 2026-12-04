@@ -17,15 +17,15 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// History chart card (3.4): pair, current rate, trend pill, range segments, collapse toggle (remembered by the
+/// History chart card: pair, current rate, trend pill, range segments, collapse toggle (remembered by the
 /// ViewModel) and <see cref="HistoryChart"/>. Set <see cref="ViewModel"/> after creation; the host shows the card
 /// according to <see cref="ChartViewModel.IsVisible"/>.
 /// Code-behind: chart events → ChartViewModel (Resize, HoverAt, MoveHover, ClearHover), range → SelectRange,
 /// resting reading on the last point. The left-to-right reveal is played by <see cref="HistoryChart"/> on new data,
 /// following <see cref="AnimationPreference"/>.
-/// Phase 7b (T21): « Custom » segment → <see cref="CustomRangeFlyout"/> (Flyout created on first use), legend
-/// Low / High / Avg and « Export CSV » (ChartViewModel.ExportCsvCommand, hidden in demo mode).
-/// Phase 11 (T36-T38): four rows (header with the Compare toggle; ranges + « Reset zoom »; plot; legend or Compare chips).
+/// "Custom" segment → <see cref="CustomRangeFlyout"/> (Flyout created on first use), legend
+/// Low / High / Avg and "Export CSV" (ChartViewModel.ExportCsvCommand, hidden in demo mode).
+/// Four rows (header with the Compare toggle; ranges + "Reset zoom"; plot; legend or Compare chips).
 /// Selection band, Ctrl+wheel, keys + / - / 0, Esc and double-click of the plots → ChartViewModel zoom (ZoomToDatesAsync,
 /// StepRange, ZoomIn / ZoomOut / ResetZoom commands). <see cref="ComparisonChart"/> replaces <see cref="HistoryChart"/>
 /// in Compare mode (own size: value gutter). Compare chips: <see cref="ChartViewModel.CompareChips"/> in an ItemsControl of <see cref="ComparisonChip"/> (lot C3).
@@ -106,7 +106,7 @@ public sealed partial class ChartCard : UserControl
         nameof(IsHeaderOnly), typeof(bool), typeof(ChartCard), new PropertyMetadata(false));
 
     /// <summary>
-    /// RETOURS-TESTS §7 R1: height of the card reduced to its header (collapsed or header only), card paddings and border
+    /// Height of the card reduced to its header (collapsed or header only), card paddings and border
     /// included, from the laid out header (follows the Windows text scale); 0 while the header was never laid out.
     /// </summary>
     public double HeaderOnlyHeight
@@ -144,7 +144,7 @@ public sealed partial class ChartCard : UserControl
     {
         // New series (Hover reset to null right after Layout) or reading cleared: back to the last point.
         if (e.PropertyName is nameof(ChartViewModel.Hover) or nameof(ChartViewModel.Layout)) ScheduleRestingReading();
-        // Phase 11: back to the single chart (series served by the cache, Layout may not change) or to the Compare
+        // Back to the single chart (series served by the cache, Layout may not change) or to the Compare
         // chart (its plot keeps the size measured last time it was shown: no SizeChanged).
         if (e.PropertyName is nameof(ChartViewModel.IsCompare))
         {
@@ -154,7 +154,7 @@ public sealed partial class ChartCard : UserControl
     }
 
     /// <summary>
-    /// Resting reading on the last point (mockup: the bubble is always shown). Deferred: the ViewModel resets
+    /// Resting reading on the last point (the bubble is always shown). Deferred: the ViewModel resets
     /// Hover after publishing a new Layout, within the same call. Skipped once the card left the tree: hiding the
     /// window at exit clears the reading (pointer exited), and the callback may run after the window closed, its
     /// ViewModel disposed and XAML stopped (the chart would then start work that fails on a dead UI thread).
@@ -167,7 +167,7 @@ public sealed partial class ChartCard : UserControl
         {
             _restPending = false;
             if (!IsLoaded) return;
-            // Phase 11: single chart only (the Compare chips show the change over the window when nothing is read).
+            // Single chart only (the Compare chips show the change over the window when nothing is read).
             if (_observed is { IsCompare: false, Hover: null, Layout.IsEmpty: false } vm)
             {
                 vm.RestHoverOnLastPoint();
@@ -203,7 +203,7 @@ public sealed partial class ChartCard : UserControl
         _viewModel?.ClearHover();
     }
 
-    // ---------- Compare chart (phase 11) ----------
+    // ---------- Compare chart ----------
 
     private void OnComparisonPlotSizeChanged(ComparisonChart sender, Size size)
     {
@@ -226,7 +226,7 @@ public sealed partial class ChartCard : UserControl
 
     private void OnComparisonHoverCleared(ComparisonChart sender, object? args) => _viewModel?.Comparison.ClearHover();
 
-    // ---------- Zoom (phase 11) ----------
+    // ---------- Zoom ----------
 
     /// <summary>Selection band released: zoom on its dates (any order; widened to 7 days by the ViewModel).</summary>
     private void OnRangeSelected(object sender, PlotDateRange range) => _ = _viewModel?.ZoomToDatesAsync(range.From, range.To);
@@ -254,14 +254,14 @@ public sealed partial class ChartCard : UserControl
     private void OnSelectedRangeChanged(object? sender, HistoryRange range)
     {
         // The one-way x:Bind of SelectedRange echoes the ViewModel value back: ignore it.
-        // Phase 7b: the same preset while a free range is shown is a real change (leaves the free range).
+        // The same preset while a free range is shown is a real change (leaves the free range).
         if (_viewModel is null || (_viewModel.Range == range && !_viewModel.IsCustomRange)) return;
         if (_viewModel.SelectRangeCommand is { } command && command.CanExecute(range)) command.Execute(range);
     }
 
-    // ---------- Custom range (phase 7b) ----------
+    // ---------- Custom range ----------
 
-    /// <summary>« Custom » segment activated: opens the free range editor under it.</summary>
+    /// <summary>"Custom" segment activated: opens the free range editor under it.</summary>
     private void OnCustomRangeRequested(object? sender, EventArgs e)
     {
         if (_viewModel is not { IsCustomRangeAvailable: true }) return;
@@ -306,7 +306,7 @@ public sealed partial class ChartCard : UserControl
     internal static bool ShowLoading(bool isLoading, bool hasData) => isLoading && !hasData;
 
     /// <summary>
-    /// Phase 11: ring of the chart shown, after 150 ms of loading (IsLoadingIndicatorVisible) and with nothing to show
+    /// Ring of the chart shown, after 150 ms of loading (IsLoadingIndicatorVisible) and with nothing to show
     /// (a reload keeps the previous curves).
     /// </summary>
     internal static bool RingActive(bool compare, bool indicator, bool hasData, bool compareIndicator, bool compareHasData) =>
@@ -317,18 +317,18 @@ public sealed partial class ChartCard : UserControl
         !isLoading && (series is null || series.Points.Count < 2) ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
-    /// Phase 11: "History unavailable" of the chart shown (Compare: no series with valid points could be loaded,
+    /// "History unavailable" of the chart shown (Compare: no series with valid points could be loaded,
     /// <see cref="ComparisonViewModel.HasSeries"/>, independent of the plot size).
     /// </summary>
     internal static Visibility EmptyVisibilityFor(bool compare, bool isLoading, RateSeries? series, bool compareLoading, bool compareHasSeries) =>
         !compare ? EmptyVisibility(isLoading, series)
         : !compareLoading && !compareHasSeries ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>Phase 11: Compare chips under the plot, in place of the legend.</summary>
+    /// <summary>Compare chips under the plot, in place of the legend.</summary>
     internal static Visibility ChipsVisibility(bool expanded, bool headerOnly, bool compare) =>
         expanded && !headerOnly && compare ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>Phase 7b: legend row shown with the plot, when it has statistics or the export button.</summary>
+    /// <summary>Legend row shown with the plot, when it has statistics or the export button.</summary>
     internal static Visibility LegendVisibility(bool expanded, bool headerOnly, bool hasStatistics, bool exportAvailable) =>
         expanded && !headerOnly && (hasStatistics || exportAvailable) ? Visibility.Visible : Visibility.Collapsed;
 }

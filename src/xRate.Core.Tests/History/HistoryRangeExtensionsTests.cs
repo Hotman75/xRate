@@ -4,7 +4,7 @@ using xRate.Core.Rates;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 11 : début et regroupement de chaque plage, 3M et Max compris.</summary>
+/// <summary>Start and grouping of each range, 3M and Max included.</summary>
 public sealed class HistoryRangeExtensionsTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

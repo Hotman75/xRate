@@ -4,7 +4,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Settings;
 
-/// <summary><see cref="SharedFavoritesEditor"/> (phase 7, T4). Toujours sur un dossier temporaire.</summary>
+/// <summary><see cref="SharedFavoritesEditor"/>: always on a temporary folder.</summary>
 public sealed class SharedFavoritesEditorTests : IDisposable
 {
     private static readonly string[] TwelveCodes =
@@ -228,7 +228,7 @@ public sealed class SharedFavoritesEditorTests : IDisposable
 
         Assert.Equal(SharedFavoriteEditResult.Removed, await CreateEditor().RemoveAsync("GBP", Ct));
 
-        // Même règle que FavoritesManager.Remove : la sélection disparue revient à la première favorite.
+        // Same rule as FavoritesManager.Remove: a vanished selection falls back to the first favorite.
         var expected = new AppPreferences { SourceCurrency = "EUR", Favorites = ["USD", "GBP", "JPY"], SelectedFavorite = "GBP" };
         new FavoritesManager(expected).Remove("GBP");
 

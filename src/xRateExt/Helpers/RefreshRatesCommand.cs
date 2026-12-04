@@ -15,7 +15,7 @@ namespace xRateExt.Helpers;
 /// Runs in the background so the palette stays responsive.
 /// </summary>
 /// <remarks>
-/// Phase 11 (V5): a failed refresh (offline, HTTP error, exception) is reported by a toast; a failure of the redraw is
+/// A failed refresh (offline, HTTP error, exception) is reported by a toast; a failure of the redraw is
 /// caught (never an unobserved exception on the thread pool). Success stays silent (v1): the page shows the new rates.
 /// </remarks>
 internal sealed partial class RefreshRatesCommand : InvokableCommand
@@ -26,7 +26,7 @@ internal sealed partial class RefreshRatesCommand : InvokableCommand
     private readonly IPaletteTexts _texts;
 
     /// <param name="texts">Texts of the failure toast; null: the extension resources.</param>
-    /// <param name="onSucceeded">Runs after a successful refresh only, before the redraw (phase 11 review: the page drops
+    /// <param name="onSucceeded">Runs after a successful refresh only, before the redraw (the page drops
     /// its fetched dated rates and 7-day series so they are fetched again).</param>
     public RefreshRatesCommand(CurrencyService currencyService, Action onRefreshed, IPaletteTexts? texts = null, Action? onSucceeded = null)
     {

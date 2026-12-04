@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette;
 
-/// <summary>Phase 11 V11 : candidats d'une devise ambiguë (« Did you mean … ? »).</summary>
+/// <summary>Candidates of an ambiguous currency ("Did you mean ...?").</summary>
 public class PaletteAmbiguityCandidatesTests
 {
     [Theory]

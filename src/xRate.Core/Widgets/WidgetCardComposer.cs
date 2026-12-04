@@ -31,7 +31,7 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
     private readonly Func<CultureInfo> _culture;
 
     /// <param name="time">Clock; <see cref="TimeProvider.System"/> by default.</param>
-    /// <param name="texts">Card texts (phase 8); <see cref="WidgetTexts.English"/> by default.</param>
+    /// <param name="texts">Card texts; <see cref="WidgetTexts.English"/> by default.</param>
     public WidgetCardComposer(
         IPreferencesService preferences,
         IRatesService rates,

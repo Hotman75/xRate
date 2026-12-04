@@ -6,8 +6,8 @@ using Windows.System;
 namespace xRateExt.Helpers;
 
 /// <summary>
-/// Whether the desktop app handles <c>xrate://</c>, known in advance so a command can answer at once (phase 11, V7:
-/// no blocking query on the COM thread). The answer is cached and refreshed in the background when older than
+/// Whether the desktop app handles <c>xrate://</c>, known in advance so a command can answer at once
+/// (no blocking query on the COM thread). The answer is cached and refreshed in the background when older than
 /// <see cref="MaxAge"/>. Thread-safe, never throws.
 /// </summary>
 internal static class AppPresence

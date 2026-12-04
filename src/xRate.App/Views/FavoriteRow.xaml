@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Ligne de favorite (3.3, 3.10, 3.11), contenu d'un ListViewItem (FavoriteRowItemStyle) :
-    drapeau 32, code + disque Compare 8 px (courbe active) + nom, étoile + croix (temporaire), mini-courbe (si ShowSparkline), bouton copier (survol ou sélection ; place toujours réservée),
-    montant ou champ d'édition (RowAmountEdit), variation ▲▼.
-    Affordance d'édition sur la ligne sélectionnée : soulignement pointillé, curseur texte,
-    info-bulle « Click to edit amount  F2 » (maquette A-edition-survol.png).
-    Lié à FavoriteRowViewModel par x:Bind compilé ; gestes et focus dans le code-behind.
+    Favorite row, content of a ListViewItem (FavoriteRowItemStyle):
+    flag 32, code + 8 px Compare disc (active curve) + name, star + cross (temporary), sparkline (if ShowSparkline), copy button (hover or selection; room always reserved),
+    amount or edit field (RowAmountEdit), change ▲▼.
+    Edit affordance on the selected row: dotted underline, text cursor,
+    "Click to edit amount  F2" tooltip.
+    Bound to FavoriteRowViewModel by compiled x:Bind; gestures and focus in the code-behind.
 -->
 <UserControl
     x:Class="xRate.App.Views.FavoriteRow"
@@ -38,7 +38,7 @@
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
-            <!-- Disque Compare (8 px apres le code) : couleur de la serie (rang 1 = selection, bleu ; 2 a 4 = ChartSeries2..4). -->
+            <!-- Compare disc (8 px after the code): series color (rank 1 = selection, blue; 2 to 4 = ChartSeries2..4). -->
             <VisualStateGroup x:Name="CompareStates">
                 <VisualState x:Name="CompareOff" />
                 <VisualState x:Name="CompareSlot1">
@@ -84,7 +84,7 @@
             Code="{x:Bind ViewModel.Code.Value}"
             Diameter="32" />
 
-        <!-- Marge droite : le nom (tronqué par « … ») ne touche jamais la mini-courbe (« Dólar estadounidense »). -->
+        <!-- Right margin: the name (truncated by "…") never touches the sparkline ("Dólar estadounidense"). -->
         <StackPanel
             Grid.Column="1"
             Margin="0,0,4,0"
@@ -94,7 +94,7 @@
                     VerticalAlignment="Center"
                     Style="{StaticResource RowCodeTextStyle}"
                     Text="{x:Bind ViewModel.Code.Value}" />
-                <!-- Disque Compare : visible seulement pour une courbe active (rang 1 à 4), hors arbre d'accessibilité. -->
+                <!-- Compare disc: visible only for an active curve (rank 1 to 4), outside the accessibility tree. -->
                 <Ellipse
                     x:Name="DotEllipse"
                     Width="8"
@@ -105,8 +105,8 @@
                     IsHitTestVisible="False"
                     Visibility="Collapsed" />
                 <!--
-                    Devise temporaire : etoile (ajouter aux favorites) puis croix (fermer), a droite du code. Toujours en place
-                    (aucun deplacement au survol) ; 24 px dont 3 px de marge negative en haut et en bas : la hauteur de la ligne ne change pas.
+                    Temporary currency: star (add to favorites) then cross (close), to the right of the code. Always in place
+                    (no shift on hover); 24 px including 3 px of negative margin at the top and bottom: the row height does not change.
                 -->
                 <StackPanel
                     x:Name="TemporaryActions"

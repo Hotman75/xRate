@@ -6,7 +6,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 7b, T5 : taux à une date passée (fenêtre de 10 jours, LRU, requêtes partagées).</summary>
+/// <summary>Rates at a past date (10-day window, LRU, shared requests).</summary>
 public class HistoricalRateServiceTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);

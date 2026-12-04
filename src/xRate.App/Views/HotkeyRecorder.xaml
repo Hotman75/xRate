@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Enregistreur de raccourci global (T14) : affiche le raccourci (Text), passe en écoute au clic
-    (« Press a shortcut… », Échap annule), capte la combinaison et lève HotkeyRecorded ; contour d'erreur quand HasError.
+    Global shortcut recorder: displays the shortcut (Text), switches to listening on click
+    ("Press a shortcut…", Esc cancels), captures the combination and raises HotkeyRecorded; error outline when HasError.
 -->
 <UserControl
     x:Class="xRate.App.Views.HotkeyRecorder"
@@ -70,7 +70,7 @@
             </StackPanel>
         </Button>
 
-        <!-- Contour d'erreur par-dessus le bouton (conflit ou échec d'enregistrement). -->
+        <!-- Error outline over the button (conflict or registration failure). -->
         <Border
             x:Name="ErrorStroke"
             BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"

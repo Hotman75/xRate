@@ -46,7 +46,7 @@ public class CurrencyPickerViewModelTests
     {
         var vm = new CurrencyPickerViewModel(_catalog) { SearchText = "DOLLAR" };
 
-        // L'alias « dollar » désigne USD : en tête, puis les autres dollars dans l'ordre du catalogue.
+        // The alias "dollar" designates USD: first, then the other dollars in catalog order.
         Assert.Equal(["USD", "AUD", "CAD"], Codes(vm));
     }
 
@@ -93,7 +93,7 @@ public class CurrencyPickerViewModelTests
     {
         var vm = new CurrencyPickerViewModel(_catalog) { SearchText = "ol" };
 
-        // Aucun code ni nom ne commence par « ol » : noms qui le contiennent, dans l'ordre du catalogue.
+        // No code or name starts with "ol": names containing it, in catalog order.
         Assert.Equal(["AUD", "CAD", "USD", "XAU"], Codes(vm));
     }
 

@@ -6,15 +6,15 @@ using xRate.Presentation.Abstractions;
 namespace xRate.App.Tray;
 
 /// <summary>
-/// <see cref="ITrayIcon"/> par Shell_NotifyIconW (NOTIFYICON_VERSION_4), identifiée par hWnd + uID (pas de GUID :
-/// un GUID lie l'icône au chemin de l'exécutable, fragile avec MSIX). Messages reçus sur la <see cref="HiddenWindow"/>,
-/// donc sur le thread UI. Ré-ajoutée sur « TaskbarCreated » (redémarrage d'explorer) si elle est visible.
-/// L'icône (HICON) n'appartient pas à cette classe : voir <see cref="TrayIconImage"/>.
-/// Thread UI uniquement.
+/// <see cref="ITrayIcon"/> through Shell_NotifyIconW (NOTIFYICON_VERSION_4), identified by hWnd + uID (no GUID:
+/// a GUID ties the icon to the executable path, fragile with MSIX). Messages received on the <see cref="HiddenWindow"/>,
+/// hence on the UI thread. Re-added on "TaskbarCreated" (explorer restart) if it is visible.
+/// The icon (HICON) does not belong to this class: see <see cref="TrayIconImage"/>.
+/// UI thread only.
 /// </summary>
 public sealed class TrayIcon : ITrayIcon, IDisposable
 {
-    /// <summary>Message de rappel de l'icône (WM_APP + 1).</summary>
+    /// <summary>Icon callback message (WM_APP + 1).</summary>
     public const uint CallbackMessage = 0x8000 + 1;
 
     private const uint NIM_ADD = 0x0, NIM_MODIFY = 0x1, NIM_DELETE = 0x2, NIM_SETVERSION = 0x4;
@@ -34,9 +34,9 @@ public sealed class TrayIcon : ITrayIcon, IDisposable
     private bool _added;
     private bool _disposed;
 
-    /// <param name="window">Fenêtre cachée qui reçoit les messages de l'icône.</param>
-    /// <param name="iconHandle">HICON affiché (non possédé, à libérer par l'appelant après <see cref="Dispose"/>).</param>
-    /// <param name="id">Identifiant de l'icône pour cette fenêtre.</param>
+    /// <param name="window">Hidden window that receives the icon messages.</param>
+    /// <param name="iconHandle">Displayed HICON (not owned, to be released by the caller after <see cref="Dispose"/>).</param>
+    /// <param name="id">Icon identifier for this window.</param>
     public TrayIcon(HiddenWindow window, nint iconHandle, uint id = 1)
     {
         _window = window ?? throw new ArgumentNullException(nameof(window));
@@ -51,8 +51,8 @@ public sealed class TrayIcon : ITrayIcon, IDisposable
     public event EventHandler<ScreenPoint>? MenuRequested;
 
     /// <summary>
-    /// État souhaité. Si l'ajout échoue (barre des tâches absente au démarrage), l'icône sera ajoutée à la
-    /// prochaine diffusion « TaskbarCreated ».
+    /// Desired state. If the add fails (taskbar missing at startup), the icon will be added on the
+    /// next "TaskbarCreated" broadcast.
     /// </summary>
     public bool IsVisible
     {
@@ -80,7 +80,7 @@ public sealed class TrayIcon : ITrayIcon, IDisposable
         Shell_NotifyIconW(NIM_MODIFY, ref data);
     }
 
-    /// <summary>Remplace l'icône affichée (changement de ppp ou de thème). HICON non possédé.</summary>
+    /// <summary>Replaces the displayed icon (DPI or theme change). HICON not owned.</summary>
     public void SetIcon(nint iconHandle)
     {
         _icon = iconHandle;
@@ -91,7 +91,7 @@ public sealed class TrayIcon : ITrayIcon, IDisposable
         Shell_NotifyIconW(NIM_MODIFY, ref data);
     }
 
-    /// <summary>Retire l'icône (NIM_DELETE) et se désabonne de la fenêtre. À appeler avant de libérer la fenêtre.</summary>
+    /// <summary>Removes the icon (NIM_DELETE) and unsubscribes from the window. Call before releasing the window.</summary>
     public void Dispose()
     {
         if (_disposed) return;
@@ -132,15 +132,15 @@ public sealed class TrayIcon : ITrayIcon, IDisposable
     {
         if (e.Message == _taskbarCreatedMessage && _taskbarCreatedMessage != 0)
         {
-            // Explorer redémarré : l'ancienne icône a disparu avec lui.
+            // Explorer restarted: the old icon disappeared with it.
             _added = false;
             if (_visible) Add();
-            return; // message diffusé : on laisse DefWindowProc
+            return; // broadcast message: let DefWindowProc handle it
         }
 
         if (e.Message != CallbackMessage) return;
 
-        // Version 4 : LOWORD(lParam) = événement, HIWORD(lParam) = uID, wParam = point d'ancrage (x, y) écran.
+        // Version 4: LOWORD(lParam) = event, HIWORD(lParam) = uID, wParam = anchor point (x, y) on screen.
         uint notification = (uint)(e.LParam & 0xFFFF);
         uint iconId = (uint)((e.LParam >> 16) & 0xFFFF);
         if (iconId != _id) return;
@@ -148,8 +148,8 @@ public sealed class TrayIcon : ITrayIcon, IDisposable
         e.Handled = true;
         switch (notification)
         {
-            // Un clic gauche envoie WM_LBUTTONDOWN, WM_LBUTTONUP puis NIN_SELECT : on ne réagit qu'à NIN_SELECT
-            // pour ne pas lever Activated deux fois. NIN_KEYSELECT = Espace / Entrée au clavier.
+            // A left click sends WM_LBUTTONDOWN, WM_LBUTTONUP then NIN_SELECT: we only react to NIN_SELECT
+            // so as not to raise Activated twice. NIN_KEYSELECT = Space / Enter on the keyboard.
             case NIN_SELECT:
             case NIN_KEYSELECT:
                 Activated?.Invoke(this, EventArgs.Empty);

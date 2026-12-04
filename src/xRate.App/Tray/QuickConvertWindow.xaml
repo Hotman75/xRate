@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Fenêtre « Quick convert » de l'icône de notification (phase 7b §2.4, T18) : 300 px de large, sans barre de titre,
-    acrylique (AlwaysActiveAcrylicBackdrop posé dans le code-behind, repli sur un fond uni), toujours au premier plan,
-    fermée à la perte d'activation et sur Échap. Coquille seulement : l'intégration met QuickConvertView dans
+    "Quick convert" window of the notification icon: 300 px wide, no title bar,
+    acrylic (AlwaysActiveAcrylicBackdrop set in the code-behind, solid background fallback), always on top,
+    closed when it loses activation and on Esc. Shell only: the integration puts QuickConvertView in
     PopupContent.
 -->
 <Window
@@ -12,7 +12,7 @@
     Title="xRate">
 
     <Grid x:Name="WindowRoot">
-        <!-- Repli quand l'acrylique n'est pas pris en charge (affiché par le code-behind). -->
+        <!-- Fallback when acrylic is not supported (shown by the code-behind). -->
         <Border
             x:Name="FallbackBackground"
             Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"

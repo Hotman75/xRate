@@ -1,13 +1,13 @@
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Découpe une fiche Markdown (docs/store/README.md) :
+/// Splits a Markdown listing:
 /// <list type="bullet">
-/// <item>une section commence à une ligne <c>## Nom</c> ; ce qui précède la première est ignoré (commentaire libre) ;</item>
-/// <item>texte de la section : ses lignes, fins de ligne normalisées en <c>\n</c>, rogné au début et à la fin ;</item>
-/// <item>éléments de liste : lignes commençant par <c>- </c> (après espaces), sans le tiret, rognés.</item>
+/// <item>a section starts at a <c>## Name</c> line; what precedes the first one is ignored (free comment);</item>
+/// <item>section text: its lines, line endings normalized to <c>\n</c>, trimmed at the start and end;</item>
+/// <item>list items: lines starting with <c>- </c> (after spaces), without the dash, trimmed.</item>
 /// </list>
-/// Un <c>###</c> n'ouvre pas de section. Aucune interprétation Markdown de plus (gras, liens restent tels quels).
+/// A <c>###</c> does not open a section. No further Markdown interpretation (bold, links stay as they are).
 /// </summary>
 internal static class StoreListingParser
 {
@@ -40,10 +40,10 @@ internal static class StoreListingParser
         return new StoreListing(sections);
     }
 
-    /// <summary>Lit le fichier en UTF-8 puis <see cref="Parse"/>.</summary>
+    /// <summary>Reads the file as UTF-8 then <see cref="Parse"/>.</summary>
     public static StoreListing ParseFile(string path) => Parse(File.ReadAllText(path));
 
-    /// <summary>« <c>01-main: texte</c> » → (<c>01-main</c>, <c>texte</c>) ; false sans « : » ou avec une partie vide.</summary>
+    /// <summary>"<c>01-main: text</c>" -> (<c>01-main</c>, <c>text</c>); false without ": " or with an empty part.</summary>
     public static bool TryParseCaption(string item, out StoreCaption caption)
     {
         caption = null!;
@@ -56,7 +56,7 @@ internal static class StoreListingParser
         return true;
     }
 
-    /// <summary>Lignes non vides qui ne sont pas des éléments « - » (contrôle des sections en liste).</summary>
+    /// <summary>Non-empty lines that are not "- " items (check of the list sections).</summary>
     public static IReadOnlyList<string> NonItemLines(StoreListingSection section) =>
         section.Text.Split('\n')
             .Where(l => l.Trim().Length > 0 && !l.TrimStart().StartsWith(ItemPrefix, StringComparison.Ordinal))

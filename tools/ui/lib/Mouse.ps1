@@ -1,6 +1,6 @@
-# xRate UI tests : souris (survol d'un element). A charger par dot-sourcing, apres Window.ps1 et Read.ps1.
-# Le survol WinUI n'est pris en compte que si la fenetre est active et que le curseur bouge reellement :
-# fenetre TOPMOST + SetForegroundWindow, puis approche en deux temps avec mouse_event (cf. _probe_p10/probe4.ps1).
+# xRate UI tests: mouse (hovering an element). To be dot-sourced, after Window.ps1 and Read.ps1.
+# WinUI hover is only taken into account if the window is active and the cursor really moves:
+# TOPMOST window + SetForegroundWindow, then a two-step approach with mouse_event.
 if (-not ('XrUiMouse' -as [type])) {
   Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
@@ -18,7 +18,7 @@ function Get-UiCursor {
 }
 
 function Move-UiMouse {
-  # Deplace le curseur en (X, Y) pixels ecran avec un vrai mouvement relatif (MOUSEEVENTF_MOVE) avant et apres.
+  # Moves the cursor to (X, Y) screen pixels with a real relative movement (MOUSEEVENTF_MOVE) before and after.
   param([Parameter(Mandatory)][int]$X, [Parameter(Mandatory)][int]$Y)
   [void][XrUiMouse]::SetCursorPos($X - 4, $Y); Start-Sleep -Milliseconds 120
   [XrUiMouse]::mouse_event(1, 2, 0, 0, [UIntPtr]::Zero)
@@ -28,20 +28,20 @@ function Move-UiMouse {
 }
 
 function Invoke-UiHover {
-  # Survole l'element (Id, Within, Raw) au point relatif (FracX, FracY) de son rectangle. Renvoie le point ecran.
+  # Hovers the element (Id, Within, Raw) at the relative point (FracX, FracY) of its rectangle. Returns the screen point.
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw,
         [double]$FracX = 0.5, [double]$FracY = 0.5, [int]$SettleMs = 300)
   Set-UiForeground -ProcessId $ProcessId -Topmost
   $e = Wait-UiTarget -ProcessId $ProcessId -Id $Id -Within $Within -Raw:$Raw
   $b = $e.Current.BoundingRectangle
-  if ($b.IsEmpty -or [double]::IsInfinity($b.Width)) { throw "Element '$Id' sans rectangle (hors ecran) : survol impossible." }
+  if ($b.IsEmpty -or [double]::IsInfinity($b.Width)) { throw "Element '$Id' has no rectangle (off-screen): cannot hover." }
   $x = [int]($b.X + $b.Width * $FracX); $y = [int]($b.Y + $b.Height * $FracY)
   Move-UiMouse -X $x -Y $y
   Start-Sleep -Milliseconds $SettleMs
   [pscustomobject]@{ X = $x; Y = $y }
 }
 
-# --- Entrees synthetiques (SendInput) : appui/relachement, molette, touche Ctrl. Verbes drag, wheel, doubleclick. ---
+# --- Synthetic input (SendInput): press/release, wheel, Ctrl key. Verbs drag, wheel, doubleclick. ---
 if (-not ('XrUiInput' -as [type])) {
   Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
@@ -67,19 +67,19 @@ public static class XrUiInput {
 $script:XrLeftDown = 0x0002; $script:XrLeftUp = 0x0004; $script:XrWheel = 0x0800; $script:XrVkControl = 0x11
 
 function Get-UiElementPoint {
-  # Point ecran (fractions FracX, FracY du rectangle) de l'element (Id, Within, Raw), fenetre au premier plan.
+  # Screen point (fractions FracX, FracY of the rectangle) of the element (Id, Within, Raw), window in the foreground.
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw,
         [double]$FracX = 0.5, [double]$FracY = 0.5)
   Set-UiForeground -ProcessId $ProcessId -Topmost
   $e = Wait-UiTarget -ProcessId $ProcessId -Id $Id -Within $Within -Raw:$Raw
   $b = $e.Current.BoundingRectangle
-  if ($b.IsEmpty -or [double]::IsInfinity($b.Width)) { throw "Element '$Id' sans rectangle (hors ecran) : action souris impossible." }
+  if ($b.IsEmpty -or [double]::IsInfinity($b.Width)) { throw "Element '$Id' has no rectangle (off-screen): cannot perform the mouse action." }
   [pscustomobject]@{ X = [int]($b.X + $b.Width * $FracX); Y = [int]($b.Y + $b.Height * $FracY) }
 }
 
 function Invoke-UiDrag {
-  # Appui gauche en (FromX, FromY), deplacement progressif (Steps etapes, StepMs de pause) jusqu'en (ToX, ToY), relachement.
-  # Fractions du rectangle de l'element. Le bouton est toujours relache, meme en cas d'erreur.
+  # Left press at (FromX, FromY), progressive move (Steps steps, StepMs pause) to (ToX, ToY), release.
+  # Fractions of the element rectangle. The button is always released, even on error.
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw,
         [double]$FromX = 0.5, [double]$FromY = 0.5, [double]$ToX = 0.5, [double]$ToY = 0.5,
         [ValidateRange(1, 200)][int]$Steps = 12, [int]$StepMs = 15, [int]$SettleMs = 300)
@@ -93,8 +93,8 @@ function Invoke-UiDrag {
     Start-Sleep -Milliseconds 80
     for ($i = 1; $i -le $Steps; $i++) {
       $x = [int][math]::Round($a.X + ($b.X - $a.X) * $i / $Steps); $y = [int][math]::Round($a.Y + ($b.Y - $a.Y) * $i / $Steps)
-      # MOVE relatif reel : SetCursorPos + MOVE sans delta ne produit pas de PointerMoved bouton enfonce (XAML).
-      # Delta recalcule depuis la position courante a chaque etape : l'acceleration du pointeur ne fait pas deriver.
+      # Real relative MOVE: SetCursorPos + MOVE without delta does not produce a PointerMoved with the button down (XAML).
+      # Delta recomputed from the current position at each step: pointer acceleration does not cause drift.
       $cur = Get-UiCursor
       [XrUiMouse]::mouse_event(1, $x - $cur.X, $y - $cur.Y, 0, [UIntPtr]::Zero)
       Start-Sleep -Milliseconds $StepMs
@@ -107,7 +107,7 @@ function Invoke-UiDrag {
 }
 
 function Invoke-UiWheel {
-  # Crans de molette (positif = vers l'avant) au-dessus de l'element ; -Ctrl maintient VK_CONTROL (relache meme en cas d'erreur).
+  # Wheel clicks (positive = forward) over the element; -Ctrl holds VK_CONTROL (released even on error).
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw,
         [double]$FracX = 0.5, [double]$FracY = 0.5, [Parameter(Mandatory)][int]$Clicks, [switch]$Ctrl,
         [int]$StepMs = 60, [int]$SettleMs = 300)
@@ -126,7 +126,7 @@ function Invoke-UiWheel {
 }
 
 function Invoke-UiDoubleClick {
-  # Double-clic gauche au point (FracX, FracY) de l'element ; l'intervalle reste sous le delai systeme de double-clic.
+  # Left double-click at the (FracX, FracY) point of the element; the interval stays below the system double-click time.
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw,
         [double]$FracX = 0.5, [double]$FracY = 0.5, [int]$SettleMs = 400)
   $p = Get-UiElementPoint -ProcessId $ProcessId -Id $Id -Within $Within -Raw:$Raw -FracX $FracX -FracY $FracY
@@ -141,7 +141,7 @@ function Invoke-UiDoubleClick {
 }
 
 function Invoke-UiClick {
-  # Clic gauche simple au point (FracX, FracY) de l'element ; le champ prend le focus au pointeur (FocusState.Pointer).
+  # Single left click at the (FracX, FracY) point of the element; the field takes focus by pointer (FocusState.Pointer).
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw,
         [double]$FracX = 0.5, [double]$FracY = 0.5, [int]$SettleMs = 400)
   $p = Get-UiElementPoint -ProcessId $ProcessId -Id $Id -Within $Within -Raw:$Raw -FracX $FracX -FracY $FracY

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Rampe typographique de la maquette A (docs/maquettes/src/a-main.html).
-    Styles À CLÉ uniquement (aucun style implicite) : les styles Ubuntu implicites d'App.xaml (v1.1)
-    restent en place jusqu'à la phase 3.
-    Polices : Segoe UI Variable Text (texte), Segoe UI Variable Display (grands chiffres).
-    Montants et taux : chiffres tabulaires (Typography.NumeralAlignment = Tabular).
-    CharacterSpacing est en 1/1000 em : letter-spacing -0.6px à 40px → -15.
+    Type ramp.
+    KEYED styles only (no implicit style): the implicit Ubuntu styles of App.xaml (v1.1)
+    stay in place.
+    Fonts: Segoe UI Variable Text (text), Segoe UI Variable Display (large numbers).
+    Amounts and rates: tabular figures (Typography.NumeralAlignment = Tabular).
+    CharacterSpacing is in 1/1000 em: letter-spacing -0.6px at 40px → -15.
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -14,7 +14,7 @@
     <FontFamily x:Key="AppTextFontFamily">Segoe UI Variable Text</FontFamily>
     <FontFamily x:Key="NumberFontFamily">Segoe UI Variable Display</FontFamily>
 
-    <!-- Base commune -->
+    <!-- Common base -->
     <Style x:Key="AppTextBaseStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AppTextFontFamily}" />
         <Setter Property="FontSize" Value="14" />
@@ -28,12 +28,12 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
-    <!-- Barre de titre (.titlebar 12px) -->
+    <!-- Title bar (12px) -->
     <Style x:Key="TitleBarTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="12" />
     </Style>
 
-    <!-- Phase 11 (A1) : marque « xRate » en Ubuntu Medium 14 px (barre de titre, accueil). Même URI que UbuntuMedium (App.xaml). -->
+    <!-- Brand "xRate" in Ubuntu Medium 14 px (title bar, welcome). Same URI as UbuntuMedium (App.xaml). -->
     <FontFamily x:Key="BrandFontFamily">ms-appx:///Assets/Fonts/Ubuntu-Medium.ttf#Ubuntu</FontFamily>
 
     <Style x:Key="BrandWordmarkStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
@@ -43,7 +43,7 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
     </Style>
 
-    <!-- Carte source : code et nom de la devise (.picker .code 15/600, .name 13) -->
+    <!-- Source card: currency code and name (code 15/600, name 13) -->
     <Style x:Key="SourceCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -55,7 +55,7 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
 
-    <!-- Montant source (.amount .v 40/600, -0.6px, interligne 52) -->
+    <!-- Source amount (40/600, -0.6px, line height 52) -->
     <Style x:Key="AmountDisplayTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppNumberBaseStyle}">
         <Setter Property="FontSize" Value="40" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -64,13 +64,13 @@
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
     </Style>
 
-    <!-- Symbole à droite du montant (.amount .sym 20/400, t3) -->
+    <!-- Symbol to the right of the amount (20/400, t3) -->
     <Style x:Key="AmountSymbolTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="20" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
     </Style>
 
-    <!-- En-tête de section (.sect h2 14/600, .count 12 t3) -->
+    <!-- Section header (title 14/600, count 12 t3) -->
     <Style x:Key="SectionTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -82,7 +82,7 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
     </Style>
 
-    <!-- Lignes de favorites (.item .lbl b 14/600, span 12 t2 ; .val b 15/600, small 12 t2) -->
+    <!-- Favorite rows (label 14/600, secondary text 12 t2; value 15/600, small text 12 t2) -->
     <Style x:Key="RowCodeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -104,13 +104,13 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
 
-    <!-- Variation (.chg 12, chiffres tabulaires ; couleur donnée par UpBrush / DownBrush) -->
+    <!-- Change (12, tabular figures; color given by UpBrush / DownBrush) -->
     <Style x:Key="ChangeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppNumberBaseStyle}">
         <Setter Property="FontFamily" Value="{StaticResource AppTextFontFamily}" />
         <Setter Property="FontSize" Value="12" />
     </Style>
 
-    <!-- Graphe (.pair 12 t2, .rate b 22/600 -0.2px, .axis 11 t3) -->
+    <!-- Chart (pair 12 t2, rate 22/600 -0.2px, axis 11 t3) -->
     <Style x:Key="ChartPairTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -128,47 +128,47 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
     </Style>
 
-    <!-- Segments de période (.seg span 12 t2 ; sélection 600) -->
+    <!-- Period segments (12 t2; selected 600) -->
     <Style x:Key="SegmentTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
-    <!-- Bulle du graphe (.badge 12) -->
+    <!-- Chart bubble (12) -->
     <Style x:Key="BadgeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppNumberBaseStyle}">
         <Setter Property="FontFamily" Value="{StaticResource AppTextFontFamily}" />
         <Setter Property="FontSize" Value="12" />
     </Style>
 
-    <!-- Bouton texte d'action (.addbtn 13/600, accent) -->
+    <!-- Text action button (13/600, accent) -->
     <Style x:Key="ActionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- Pied de page : statut de synchro (.foot .status 12 t2) -->
+    <!-- Footer: sync status (12 t2) -->
     <Style x:Key="StatusTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
 
-    <!-- Écran v2 (phase 3) -->
+    <!-- v2 screen -->
 
-    <!-- « from USD » à droite du montant source pendant l'édition d'une ligne (.pin 11, t3) -->
+    <!-- "from USD" to the right of the source amount while a row is edited (11, t3) -->
     <Style x:Key="DriverHintTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="Foreground" Value="{ThemeResource DriverHintTextBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Segment de période sélectionné (.seg span.on 12/600, t1) -->
+    <!-- Selected period segment (12/600, t1) -->
     <Style x:Key="SegmentSelectedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SegmentTextStyle}">
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{ThemeResource SegmentSelectedTextBrush}" />
     </Style>
 
-    <!-- Info-bulle « Click to edit amount » et toast « Copied » (.tip 12 ; kbd 11 t2) -->
+    <!-- "Click to edit amount" tooltip and "Copied" toast (12; key cap 11 t2) -->
     <Style x:Key="TipTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="12" />
     </Style>
@@ -178,7 +178,7 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
 
-    <!-- État vide des favorites (titre 14/600, aide 12 t2 sur plusieurs lignes) -->
+    <!-- Favorites empty state (title 14/600, hint 12 t2 over several lines) -->
     <Style x:Key="EmptyStateTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppTextBaseStyle}">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -194,7 +194,7 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
-    <!-- Saisie d'un montant (carte source, édition dans la ligne) -->
+    <!-- Amount input (source card, in-row edit) -->
     <Style x:Key="AmountTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
         <Setter Property="FontFamily" Value="{StaticResource NumberFontFamily}" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />

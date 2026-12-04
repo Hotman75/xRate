@@ -7,7 +7,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Rate alert editor (T17), bound to <see cref="AlertEditorViewModel"/> with compiled x:Bind. Enter saves
+/// Rate alert editor, bound to <see cref="AlertEditorViewModel"/> with compiled x:Bind. Enter saves
 /// (when <see cref="AlertEditorViewModel.CanSave"/>), Escape cancels; the threshold box takes the focus when the
 /// view loads and whenever a ViewModel is assigned (<see cref="FocusThreshold"/>). The owner (section or presenter)
 /// closes the view on <see cref="AlertEditorViewModel.Closed"/>.

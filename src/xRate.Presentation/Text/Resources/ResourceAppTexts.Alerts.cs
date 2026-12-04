@@ -2,7 +2,7 @@ using xRate.Core.Alerts;
 
 namespace xRate.Presentation.Text.Resources;
 
-/// <summary>Rate alerts: editor, list and notifications (phase 6).</summary>
+/// <summary>Rate alerts: editor, list and notifications.</summary>
 public sealed partial class ResourceAppTexts
 {
     public string AlertEditorTitle(string baseCode, string quoteCode) =>

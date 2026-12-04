@@ -5,7 +5,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.Fees;
 
-/// <summary>Lot E (E9) : formulaire des frais de l'extension.</summary>
+/// <summary>Extension fee form.</summary>
 public class FeeSubmissionTests
 {
     [Theory]

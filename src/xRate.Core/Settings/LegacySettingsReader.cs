@@ -6,42 +6,42 @@ using xRate.Core.Services;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Lecture seule de settings.json v1 pour la création des préférences v2 (premier lancement).
-/// Contrairement à <see cref="SettingsService.GetSettings"/> (EUR → USD dès que le fichier est illisible), distingue
-/// « fichier lisible » de « fichier illisible » : un contenu vide, tronqué, <c>null</c> ou mal typé vient souvent
-/// d'une écriture non atomique de l'ancienne extension (1.0.2, <c>FileMode.Create</c>) en cours. La lecture est
-/// réessayée brièvement, puis le fichier est traité comme absent (null) : la migration prend alors les défauts
-/// régionaux au lieu de présenter EUR → USD comme le choix de l'utilisateur.
-/// Ne modifie jamais le fichier ; <see cref="SettingsService"/> reste inchangé pour ses autres appelants.
+/// Read-only access to the v1 settings.json for creating the v2 preferences (first launch).
+/// Unlike <see cref="SettingsService.GetSettings"/> (EUR → USD as soon as the file is unreadable), it distinguishes
+/// "readable file" from "unreadable file": empty, truncated, <c>null</c> or mistyped content often comes
+/// from a non-atomic write in progress by the old extension (1.0.2, <c>FileMode.Create</c>). The read is
+/// briefly retried, then the file is treated as missing (null): the migration then takes the regional
+/// defaults instead of presenting EUR → USD as the user's choice.
+/// Never modifies the file; <see cref="SettingsService"/> is unchanged for its other callers.
 /// </summary>
 internal static class LegacySettingsReader
 {
-    /// <summary>Nombre de lectures avant d'abandonner (fichier en cours d'écriture).</summary>
+    /// <summary>Number of reads before giving up (file being written).</summary>
     internal const int DefaultMaxAttempts = 5;
 
-    /// <summary>Attente de base entre deux lectures (multipliée par le numéro d'essai : 50, 100, 150, 200 ms).</summary>
+    /// <summary>Base wait between two reads (multiplied by the attempt number: 50, 100, 150, 200 ms).</summary>
     internal static readonly TimeSpan DefaultRetryDelay = TimeSpan.FromMilliseconds(50);
 
-    /// <summary>Durée totale maximale des relectures (attentes comprises), mesurée depuis la première lecture.</summary>
+    /// <summary>Maximum total duration of the re-reads (waits included), measured from the first read.</summary>
     internal static readonly TimeSpan DefaultRetryBudget = TimeSpan.FromMilliseconds(500);
 
     /// <summary>
-    /// Réglages v1 validés comme <see cref="SettingsService"/> (codes inconnus → EUR / USD), ou null si le fichier
-    /// est absent, ne peut pas être lu (E/S : <see cref="AtomicFile.TryReadAllText"/> a déjà réessayé), ou reste
-    /// non désérialisable après <see cref="DefaultMaxAttempts"/> lectures ou <see cref="DefaultRetryBudget"/>.
+    /// v1 settings validated like <see cref="SettingsService"/> (unknown codes → EUR / USD), or null if the file
+    /// is missing, cannot be read (I/O: <see cref="AtomicFile.TryReadAllText"/> already retried), or remains
+    /// undeserializable after <see cref="DefaultMaxAttempts"/> reads or <see cref="DefaultRetryBudget"/>.
     /// </summary>
     public static UserSettings? TryRead(string path) => TryRead(path, DefaultMaxAttempts, DefaultRetryDelay);
 
-    /// <summary><see cref="TryRead(string)"/> avec essais et attente explicites (tests unitaires).</summary>
+    /// <summary><see cref="TryRead(string)"/> with explicit attempts and wait (unit tests).</summary>
     internal static UserSettings? TryRead(string path, int maxAttempts, TimeSpan retryDelay) =>
         TryRead(path, maxAttempts, retryDelay, DefaultRetryBudget, Thread.Sleep);
 
     /// <summary>
-    /// <see cref="TryRead(string)"/> avec essais, attente, budget et fonction d'attente explicites : les tests passent
-    /// un <paramref name="wait"/> qui compte les essais ou termine une écriture en cours, sans dormir.
+    /// <see cref="TryRead(string)"/> with explicit attempts, wait, budget and wait function: tests pass
+    /// a <paramref name="wait"/> that counts the attempts or finishes a write in progress, without sleeping.
     /// </summary>
-    /// <param name="wait">Attente entre deux lectures (<see cref="Thread.Sleep(TimeSpan)"/> en production), bornée au budget restant.</param>
-    /// <param name="clock">Mesure du budget ; null = <see cref="TimeProvider.System"/> (horodatage <see cref="Stopwatch"/>).</param>
+    /// <param name="wait">Wait between two reads (<see cref="Thread.Sleep(TimeSpan)"/> in production), capped at the remaining budget.</param>
+    /// <param name="clock">Budget measurement; null = <see cref="TimeProvider.System"/> (<see cref="Stopwatch"/> timestamps).</param>
     internal static UserSettings? TryRead(
         string path, int maxAttempts, TimeSpan retryDelay, TimeSpan retryBudget, Action<TimeSpan> wait, TimeProvider? clock = null)
     {
@@ -54,12 +54,12 @@ internal static class LegacySettingsReader
         {
             if (!File.Exists(path)) return null;
 
-            // Échec d'E/S (verrou persistant, accès refusé, fichier supprimé) : AtomicFile a déjà réessayé, inutile d'attendre.
+            // I/O failure (persistent lock, access denied, file deleted): AtomicFile already retried, no point waiting.
             if (!AtomicFile.TryReadAllText(path, out var json)) return null;
 
             if (TryParse(json, out var settings)) return settings;
 
-            // Contenu non désérialisable (écriture non atomique en cours) : relecture, dans la limite du budget.
+            // Undeserializable content (non-atomic write in progress): re-read, within the budget.
             if (attempt == maxAttempts) break;
             var remaining = retryBudget - clock.GetElapsedTime(start);
             if (remaining <= TimeSpan.Zero) break;
@@ -72,8 +72,8 @@ internal static class LegacySettingsReader
     }
 
     /// <summary>
-    /// Vrai si <paramref name="json"/> est un objet de réglages v1 désérialisable (non null) ; les codes sont alors
-    /// validés par <see cref="SettingsService.Validate"/>. Faux pour un contenu vide, tronqué, <c>null</c> ou mal typé.
+    /// True if <paramref name="json"/> is a deserializable (non-null) v1 settings object; the codes are then
+    /// validated by <see cref="SettingsService.Validate"/>. False for empty, truncated, <c>null</c> or mistyped content.
     /// </summary>
     internal static bool TryParse(string json, out UserSettings settings)
     {

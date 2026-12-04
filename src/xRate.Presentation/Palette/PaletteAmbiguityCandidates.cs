@@ -6,7 +6,7 @@ namespace xRate.Presentation.Palette;
 
 /// <summary>
 /// Currencies an ambiguous word may mean ("peso" → MXN, ARS…), shown as "Did you mean …?" under the
-/// <see cref="PaletteErrorKind.AmbiguousCurrency"/> error (docs/v2/PHASE11-EXT.md V11). Pure, no I/O.
+/// <see cref="PaletteErrorKind.AmbiguousCurrency"/> error. Pure, no I/O.
 /// </summary>
 /// <remarks>
 /// Covers the words that <see cref="CurrencyAliases.IsAmbiguous"/> refuses on purpose; same normalization (case and

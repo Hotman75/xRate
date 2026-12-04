@@ -4,7 +4,7 @@
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- Phase 8 : LibraryImport d'icu.dll (noms de devises localisés) ; le code de marshalling généré est unsafe. -->
+    <!-- LibraryImport of icu.dll (localized currency names); the generated marshalling code is unsafe. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Gabarits Adaptive Card du widget (WidgetTemplates). -->
+    <!-- Adaptive Card templates of the widget (WidgetTemplates). -->
     <EmbeddedResource Include="Widgets\Templates\*.json" LogicalName="xRate.Core.Widgets.Templates.%(Filename)%(Extension)" />
   </ItemGroup>
 

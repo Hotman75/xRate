@@ -39,7 +39,7 @@ public class WidgetVerbsTests
     [InlineData(WidgetSize.Medium)]
     public void Templates_EveryActionIsExecute(WidgetSize size)
     {
-        // Action.Submit / OpenUrl ne sont pas transmis au fournisseur de widgets.
+        // Action.Submit / OpenUrl are not forwarded to the widget provider.
         Assert.All(SelectActions(size), a => Assert.Equal("Action.Execute", a.GetProperty("type").GetString()));
     }
 

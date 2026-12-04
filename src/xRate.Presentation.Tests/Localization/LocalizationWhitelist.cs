@@ -2,39 +2,39 @@ using System.Text.RegularExpressions;
 
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Valeurs qui restent légitimement identiques à l'anglais ou en dur (PHASE8 §11).</summary>
+/// <summary>Values that legitimately stay identical to English or hard-coded.</summary>
 internal static partial class LocalizationWhitelist
 {
-    /// <summary>Textes qui ne se traduisent pas (marque, formats, noms propres).</summary>
+    /// <summary>Texts that are not translated (brand, formats, proper names).</summary>
     private static readonly HashSet<string> Invariant = new(StringComparer.Ordinal)
     {
         "xRate", "CSV", "JSON", "Frankfurter", "Visa", "Mastercard", "Microsoft Store", "F2", "F5",
     };
 
-    /// <summary>Noms de touches et mots internationaux identiques dans toutes les langues (glossaire §2, §3.3).</summary>
+    /// <summary>Key names and international words identical in all languages.</summary>
     private static readonly HashSet<string> SharedIdentical = new(StringComparer.Ordinal)
     {
         "Ctrl", "Alt", "Shift", "Win", "Fiat", "Total",
     };
 
-    /// <summary>Mots identiques à l'anglais dans une langue donnée (même mot, même sens).</summary>
+    /// <summary>Words identical to English in a given language (same word, same meaning).</summary>
     private static readonly Dictionary<string, HashSet<string>> IdenticalByLanguage = new(StringComparer.OrdinalIgnoreCase)
     {
-        // Phase 11: "Max" / "Maximum" (range segment) are the same words in French and German; "3M" as "1M" in German.
+        // "Max" / "Maximum" (range segment) are the same words in French and German; "3M" as "1M" in German.
         ["fr-FR"] = new(StringComparer.Ordinal) { "Code", "Source", "Max", "Maximum" },
         ["de-DE"] = new(StringComparer.Ordinal) { "Code", "Name · Symbol", "System", "Bank", "Offline", "1W", "1M", "3M", "Max", "Maximum" },
         ["pt-BR"] = new(StringComparer.Ordinal) { "Offline", "Backup" },
     };
 
-    /// <summary>Vrai si une valeur traduite identique à l'anglais est acceptable.</summary>
+    /// <summary>True if a translated value identical to English is acceptable.</summary>
     public static bool IsAllowedIdenticalToEnglish(string value) => IsInvariant(value) || SharedIdentical.Contains(value.Trim());
 
-    /// <summary>Vrai si une valeur traduite identique à l'anglais est acceptable pour la langue <paramref name="tag"/>.</summary>
+    /// <summary>True if a translated value identical to English is acceptable for the language <paramref name="tag"/>.</summary>
     public static bool IsAllowedIdenticalToEnglish(string value, string tag) =>
         IsAllowedIdenticalToEnglish(value)
         || (IdenticalByLanguage.TryGetValue(tag, out var words) && words.Contains(value.Trim()));
 
-    /// <summary>Vrai si un littéral XAML n'a pas à passer par une ressource.</summary>
+    /// <summary>True if a XAML literal does not have to go through a resource.</summary>
     public static bool IsAllowedHardcoded(string value) => IsInvariant(value);
 
     private static bool IsInvariant(string value)
@@ -44,7 +44,7 @@ internal static partial class LocalizationWhitelist
             || v.StartsWith('{')                       // {x:Bind}, {Binding}, {ThemeResource}, {StaticResource}...
             || Invariant.Contains(v)
             || IsoCode().IsMatch(v)                    // USD, EUR...
-            || !v.Any(char.IsLetter);                  // %, middle dot, glyphes d'icône, nombres, symboles
+            || !v.Any(char.IsLetter);                  // %, middle dot, icon glyphs, numbers, symbols
     }
 
     [GeneratedRegex("^[A-Z]{3}$")]

@@ -12,7 +12,7 @@ public interface IHistoryService
     Task<IReadOnlyDictionary<string, RateSeries>> GetSparklinesAsync(CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, CancellationToken ct);
 
     /// <summary>
-    /// Phase 11 (Compare mode): series of several pairs on the same <paramref name="range"/>, per quote code (uppercase);
+    /// Compare mode: series of several pairs on the same <paramref name="range"/>, per quote code (uppercase);
     /// quotes without data (or equal to the base) are absent. Never throws for a missing series.
     /// </summary>
     Task<IReadOnlyDictionary<string, RateSeries>> GetSeriesManyAsync(

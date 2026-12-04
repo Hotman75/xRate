@@ -5,7 +5,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Hosting;
 
-/// <summary>Une session démo est déterministe et ne modifie aucun fichier réel de l'utilisateur.</summary>
+/// <summary>A demo session is deterministic and modifies no real file of the user.</summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class DemoSessionIsolationTests : IDisposable
 {
@@ -79,7 +79,7 @@ public sealed class DemoSessionIsolationTests : IDisposable
     [Fact]
     public void DemoCatalog_IsFrozenBuiltInList()
     {
-        WriteRealFiles(); // cache réel ne contenant que EUR : ignoré en démo
+        WriteRealFiles(); // real cache containing only EUR: ignored in demo
 
         var services = CreateDemo();
 

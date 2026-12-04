@@ -6,7 +6,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Favorites du tableau (ajout, retrait, déplacement, persistance) et rafraîchissement conditionnel.</summary>
+/// <summary>Board favorites (add, remove, move, persistence) and conditional refresh.</summary>
 public class BoardControllerFavoritesTests
 {
     private static readonly CurrencyCode Cad = CurrencyCode.Parse("CAD");
@@ -30,7 +30,7 @@ public class BoardControllerFavoritesTests
         await ctx.Updater.FlushAsync();
         Assert.Equal(["USD", "GBP", "JPY", "CHF", "CAD"], ctx.Preferences.Current.Favorites);
         Assert.Equal("USD", ctx.Preferences.Current.SelectedFavorite);
-        Assert.Equal(0, ctx.TakeCount()); // Changed de notre propre écriture : aucun effet
+        Assert.Equal(0, ctx.TakeCount()); // Changed from our own write: no effect
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public class BoardControllerFavoritesTests
         Assert.False(ctx.Updater.HasPendingChanges);
     }
 
-    // ---- Déplacement ----
+    // ---- Move ----
 
     [Fact]
     public async Task MoveFavorite_ReordersAndPersists()
@@ -246,7 +246,7 @@ public class BoardControllerFavoritesTests
     public async Task MoveFavorite_PersistsByCode_WhenFileHasIgnoredEntries()
     {
         var prefs = DefaultPreferences();
-        prefs.Favorites = ["USD", "EUR", "GBP", "JPY", "CHF"]; // EUR = source, écartée de l'affichage
+        prefs.Favorites = ["USD", "EUR", "GBP", "JPY", "CHF"]; // EUR = source, left out of the display
         using var ctx = new BoardTestContext(prefs);
         var board = ctx.Create();
         Assert.Equal([Usd, Gbp, Jpy, Chf], Codes(board.State));
@@ -285,14 +285,14 @@ public class BoardControllerFavoritesTests
         Assert.False(ctx.Updater.HasPendingChanges);
     }
 
-    // ---- Rafraîchissement conditionnel ----
+    // ---- Conditional refresh ----
 
     [Theory]
-    [InlineData(-120, true)]   // 2 h : périmé
+    [InlineData(-120, true)]   // 2 h: stale
     [InlineData(-60, true)]    // StaleAfter atteint
     [InlineData(-59, false)]
     [InlineData(-10, false)]
-    [InlineData(10, true)]     // horodatage trop dans le futur (horloge décalée)
+    [InlineData(10, true)]     // timestamp too far in the future (skewed clock)
     public async Task RefreshIfStaleAsync_RefreshesOnlyWhenStale(int ageMinutes, bool expected)
     {
         using var ctx = new BoardTestContext();

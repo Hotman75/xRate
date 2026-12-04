@@ -133,7 +133,7 @@ public class SettingsServiceTests
     [Fact]
     public void SourceGeneratedContext_SerializesIndentedWithExistingPropertyNames()
     {
-        // Génération de source (compatible PublishTrimmed) : même format que l'ancien fichier.
+        // Source generation (PublishTrimmed-compatible): same format as the old file.
         string json = System.Text.Json.JsonSerializer.Serialize(
             new UserSettings { DefaultFrom = "CHF", DefaultTo = "JPY" },
             SettingsJsonContext.Default.UserSettings);

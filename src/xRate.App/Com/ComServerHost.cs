@@ -12,8 +12,8 @@ using xRate.Presentation.Launch;
 namespace xRate.App.Com;
 
 /// <summary>
-/// Headless COM server modes of xRate.App.exe (Shmuelie.WinRTServer, as src/xRateExt/Program.cs and
-/// prototypes/WidgetProto): widget provider and background task. Called by Program.Main right after
+/// Headless COM server modes of xRate.App.exe (Shmuelie.WinRTServer, as src/xRateExt/Program.cs):
+/// widget provider and background task. Called by Program.Main right after
 /// <c>InitializeComWrappers</c>, before the single instance and any UI; runs on a dedicated MTA thread because
 /// Main is STA (required by WinUI). Blocks until the server exits.
 /// </summary>

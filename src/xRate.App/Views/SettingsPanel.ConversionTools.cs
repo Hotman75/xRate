@@ -5,7 +5,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Phase 7b sections of the settings panel: "Fees" and "Backup" (hidden while their ViewModel is null) and the texts
+/// Conversion tools sections of the settings panel: "Fees" and "Backup" (hidden while their ViewModel is null) and the texts
 /// of the "Convert clipboard shortcut" section (its ViewModel follows <see cref="ViewModel"/>).
 /// </summary>
 public sealed partial class SettingsPanel

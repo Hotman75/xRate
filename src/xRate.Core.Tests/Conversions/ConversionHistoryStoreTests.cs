@@ -3,7 +3,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Conversions;
 
-/// <summary>Phase 7b, T7 : historique des conversions dans conversions.json.</summary>
+/// <summary>Conversion history in conversions.json.</summary>
 public sealed class ConversionHistoryStoreTests : IDisposable
 {
     private static readonly DateTimeOffset At = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);

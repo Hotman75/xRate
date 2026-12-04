@@ -13,7 +13,7 @@ namespace xRateExt.Items;
 /// cryptos have an emoji that is prefixed to the title (same logic as the v1 page).
 /// </summary>
 /// <remarks>
-/// Phase 11 (V8): one dictionary per process (code → emoji or flag path) and one listing of Assets\Flags, built on first
+/// One dictionary per process (code → emoji or flag path) and one listing of Assets\Flags, built on first
 /// use, instead of a linear search and a <see cref="File.Exists(string)"/> per row. Codes outside the v1 list (KPW, XCG…)
 /// take their flag from <see cref="CurrencyMapper.GetFlagCode"/> when it is shipped; units without a flag (XDR, CMD) keep
 /// the glyph.

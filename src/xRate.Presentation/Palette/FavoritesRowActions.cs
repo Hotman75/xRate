@@ -3,13 +3,13 @@ using xRate.Core.Currencies;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Lot E actions of the favorites rows, appended after their existing menu (Ctrl+Enter and the phase 7 order stay
-/// unchanged): History of the pair (E2), then Move up / Move down (E6) for the favorites of preferences.json when the
+/// Additional actions of the favorites rows, appended after their existing menu (Ctrl+Enter and the existing order stay
+/// unchanged): History of the pair, then Move up / Move down for the favorites of preferences.json when the
 /// file can be edited (not at the top for Move up, not at the bottom for Move down). Pure, no I/O.
 /// </summary>
 public static class FavoritesRowActions
 {
-    /// <summary><paramref name="rows"/> with the Lot E actions added to each favorite row.</summary>
+    /// <summary><paramref name="rows"/> with the extra actions added to each favorite row.</summary>
     public static IReadOnlyList<PaletteRow> Apply(IReadOnlyList<PaletteRow> rows, PaletteFavoritesState favorites, PaletteContext context)
     {
         ArgumentNullException.ThrowIfNull(rows);

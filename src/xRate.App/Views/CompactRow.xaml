@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Ligne de la fenêtre compacte (R5, docs/v2/RETOURS-TESTS.md §7) : une devise affichée par ligne, 34 px
-    (CompactLayout.RowHeight), plus dense que la fenêtre principale : drapeau 16, code, montant converti (rétrécit
-    quand la place manque), variation 7 j ▲▼. Toute la ligne est un bouton : clic = copie du montant.
-    Devise cible (sélectionnée, sinon la 1re) : fond discret + indicateur d'accent à gauche.
-    Lié à CompactRowViewModel par x:Bind compilé ; états (tendance, cible) et AutomationId dans le code-behind.
+    Row of the compact window: one displayed currency per row, 34 px
+    (CompactLayout.RowHeight), denser than the main window: flag 16, code, converted amount (shrinks
+    when space runs out), 7-day change ▲▼. The whole row is a button: click = copy the amount.
+    Target currency (selected, otherwise the first): subtle background + accent indicator on the left.
+    Bound to CompactRowViewModel by compiled x:Bind; states (trend, target) and AutomationId in the code-behind.
 -->
 <UserControl
     x:Class="xRate.App.Views.CompactRow"
@@ -13,7 +13,7 @@
     xmlns:controls="using:xRate.App.Controls"
     IsTabStop="False">
     <UserControl.Resources>
-        <!-- Bouton pleine ligne : survol discret (AppIconButtonStyle), contenu étiré. -->
+        <!-- Full-row button: subtle hover (AppIconButtonStyle), stretched content. -->
         <Style
             x:Key="CompactRowButtonStyle"
             BasedOn="{StaticResource AppIconButtonStyle}"
@@ -60,7 +60,7 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <!-- Cible : fond (comme une ligne sélectionnée) et barre d'accent 3×16 à gauche. -->
+        <!-- Target: background (like a selected row) and 3×16 accent bar on the left. -->
         <Border
             x:Name="SelectionBackground"
             Background="{ThemeResource SubtleFillColorSecondaryBrush}"
@@ -108,7 +108,7 @@
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource AppTextBaseStyle}" />
 
-                <!-- Montant : à droite, rétrécit (Viewbox DownOnly) quand la place manque, jamais au-delà de 14. -->
+                <!-- Amount: on the right, shrinks (Viewbox DownOnly) when space runs out, never beyond 14. -->
                 <Viewbox
                     Grid.Column="2"
                     HorizontalAlignment="Right"
@@ -122,7 +122,7 @@
                         Text="{x:Bind ViewModel.AmountText, Mode=OneWay, FallbackValue=''}" />
                 </Viewbox>
 
-                <!-- Variation 7 jours (▲▼ + pourcentage), couleur par TrendStates. -->
+                <!-- 7-day change (▲▼ + percentage), colored by TrendStates. -->
                 <StackPanel
                     Grid.Column="3"
                     HorizontalAlignment="Right"

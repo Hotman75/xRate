@@ -4,8 +4,8 @@ using xRate.Core.History;
 namespace xRate.Presentation.Tests.Fakes;
 
 /// <summary>
-/// Taux datés scriptés. <see cref="Rates"/> : clé « EUR|USD|2024-03-01 » → taux (effectif = date demandée, sauf
-/// <see cref="Effective"/>). <see cref="Hold"/> : les chargements attendent <see cref="ReleaseAll"/> (chargement en cours).
+/// Scripted dated rates. <see cref="Rates"/>: key "EUR|USD|2024-03-01" -> rate (effective = requested date, except
+/// <see cref="Effective"/>). <see cref="Hold"/>: loads wait for <see cref="ReleaseAll"/> (load in progress).
 /// </summary>
 internal sealed class FakeHistoricalRates : IHistoricalRates
 {
@@ -15,22 +15,22 @@ internal sealed class FakeHistoricalRates : IHistoricalRates
 
     public Dictionary<string, double> Cached { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>Date effective rendue pour toutes les paires (taux d'un jour antérieur) ; null = date demandée.</summary>
+    /// <summary>Effective date returned for all pairs (rate of an earlier day); null = requested date.</summary>
     public DateOnly? Effective { get; set; }
 
-    /// <summary>True : chaque chargement attend <see cref="ReleaseAll"/>.</summary>
+    /// <summary>True: every load waits for <see cref="ReleaseAll"/>.</summary>
     public bool Hold { get; set; }
 
     public List<string> Requests { get; } = [];
 
-    /// <summary>Paires (clé <see cref="Key"/>) dont le chargement échoue (réseau, fichier) avec cette exception.</summary>
+    /// <summary>Pairs (key <see cref="Key"/>) whose load fails (network, file) with this exception.</summary>
     public Dictionary<string, Exception> Failures { get; } = new(StringComparer.Ordinal);
 
     public static string Key(string @base, string quote, DateOnly date) => $"{@base}|{quote}|{date:yyyy-MM-dd}";
 
     /// <summary>
-    /// Termine les chargements retenus, un par un, sur un thread sans contexte de synchronisation : chaque fin
-    /// s'exécute tout de suite et dans l'ordre (sur le thread du test, les continuations partiraient dans le pool).
+    /// Completes the held loads, one by one, on a thread without a synchronization context: each completion
+    /// runs right away and in order (on the test thread, the continuations would go to the pool).
     /// </summary>
     public void ReleaseAll()
     {

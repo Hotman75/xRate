@@ -5,7 +5,7 @@ using xRate.Core.History;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// 7-day change of the favorites (Lot E, E1): adds the tag "+1.24% 7d" to each favorite row whose 7-day series is
+/// 7-day change of the favorites: adds the tag "+1.24% 7d" to each favorite row whose 7-day series is
 /// known (<see cref="IHistoryService.GetSparklinesAsync"/>, <see cref="TrendCalculator.ComputeWeek"/>, same rule as
 /// the app). Applied by the extension after <see cref="FavoritesAdjustment"/>, so the favorites rows stay unchanged
 /// without series. Pure, no I/O.

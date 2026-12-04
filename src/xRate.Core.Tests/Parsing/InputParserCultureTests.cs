@@ -63,8 +63,8 @@ public class InputParserCultureTests
     }
 
     /// <summary>
-    /// Dépend de l'extension de <see cref="CurrencyService.IsValidCurrencyCode"/> aux codes de 4–5 lettres
-    /// (travail du module Devises, en parallèle) : ignoré tant que USDT n'est pas reconnu.
+    /// Depends on <see cref="CurrencyService.IsValidCurrencyCode"/> accepting 4-5 letter codes
+    /// (skipped as long as USDT is not recognized).
     /// </summary>
     [Fact]
     public void FourLetterCode_Usdt_IsRecognised()

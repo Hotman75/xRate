@@ -16,7 +16,7 @@ public class ExpressionEvaluatorTests
     [InlineData("((1+2)*(3", 9)]
     [InlineData("7/2", 3.5)]
     [InlineData("2^10", 1024)]
-    [InlineData("2^3^2", 512)]   // associatif à droite
+    [InlineData("2^3^2", 512)]   // right-associative
     [InlineData("-2^2", -4)]
     [InlineData("2^-1", 0.5)]
     [InlineData("-5", -5)]
@@ -37,13 +37,13 @@ public class ExpressionEvaluatorTests
     [InlineData("10+5%", 10.5)]       // A + B% = A + A*B/100
     [InlineData("100 + 10%", 110)]
     [InlineData("100 - 10%", 90)]
-    [InlineData("2*10+5%", 20.5)]     // A = nombre écrit juste avant l'opérateur
+    [InlineData("2*10+5%", 20.5)]     // A = number typed right before the operator
     [InlineData("1+2+3%", 3.06)]
-    [InlineData("1+2%+3%", 1.05)]     // la 2e règle s'applique au reste
+    [InlineData("1+2%+3%", 1.05)]     // the 2nd rule applies to the remainder
     [InlineData("50%", 0.5)]
     [InlineData("200*10%", 20)]
     [InlineData("-5+10%", -4.5)]
-    [InlineData("(100)+10%", 100.1)]  // ')' n'est pas un nombre : B/100
+    [InlineData("(100)+10%", 100.1)]  // ')' is not a number: B/100
     public void Percent_KeepsHistoricalSemantics(string expression, double expected)
     {
         var result = ExpressionEvaluator.Evaluate(expression, EnUs);

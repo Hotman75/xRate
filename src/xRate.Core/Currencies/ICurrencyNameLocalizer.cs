@@ -1,7 +1,7 @@
 namespace xRate.Core.Currencies;
 
 /// <summary>
-/// Display name of a currency in an interface language (docs/v2/PHASE8.md T10). Applied when the catalog is read
+/// Display name of a currency in an interface language. Applied when the catalog is read
 /// (<see cref="LocalizedCurrencyCatalog"/>), never stored in currencies.json (<see cref="CatalogCacheFile"/>, shared
 /// with the extension). Implementations never throw.
 /// </summary>

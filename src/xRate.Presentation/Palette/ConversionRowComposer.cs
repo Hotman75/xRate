@@ -6,7 +6,7 @@ namespace xRate.Presentation.Palette;
 
 /// <summary>
 /// Rows of the main page (home, pending, result, error). Pure, no I/O.
-/// v1 rows are kept (titles, subtitles, copy commands, menu order); phase 7 adds actions after the v1 menu
+/// v1 rows are kept (titles, subtitles, copy commands, menu order); extra actions are added after the v1 menu
 /// (Ctrl+Enter still runs "Supported Currencies"): Copy with code, Copy raw value (v1 copy), Open in xRate,
 /// Add/Remove from favorites, Favorites.
 /// </summary>
@@ -71,7 +71,7 @@ public static class ConversionRowComposer
         Result(intent, computation, context, favorites, []);
 
     /// <summary>
-    /// Result rows with <paramref name="tags"/> (phase 7b: fee, custom rate, rate date; see
+    /// Result rows with <paramref name="tags"/> (fee, custom rate, rate date; see
     /// <see cref="PaletteAdjustments.Tags"/>) on the result and rate rows. A missing rate of a dated query reads
     /// "No rate for BTC on Mar 1, 2024" (<see cref="PaletteErrorKind.MissingDatedRate"/>).
     /// </summary>
@@ -130,8 +130,8 @@ public static class ConversionRowComposer
 
     /// <summary>
     /// Error row of an error <paramref name="intent"/>: same title as
-    /// <see cref="Error(PaletteErrorKind, string?, PaletteContext)"/>, plus "Did you mean MXN, ARS…?" as subtitle when
-    /// the intent carries <see cref="PaletteIntent.Candidates"/> (ambiguous currency, phase 11 V11).
+    /// <see cref="Error(PaletteErrorKind, string?, PaletteContext)"/>, plus "Did you mean MXN, ARS...?" as subtitle when
+    /// the intent carries <see cref="PaletteIntent.Candidates"/> (ambiguous currency).
     /// </summary>
     public static IReadOnlyList<PaletteRow> Error(PaletteIntent intent, PaletteContext context)
     {

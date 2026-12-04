@@ -3,7 +3,7 @@ using xRate.Core.Parsing;
 
 namespace xRate.Core.Tests.Parsing;
 
-/// <summary>Phase 7b, T3 : branchement de la clause de date dans <see cref="QueryParser"/>.</summary>
+/// <summary>Wiring of the date clause into <see cref="QueryParser"/>.</summary>
 public class QueryParserDateTests
 {
     private static readonly DateOnly Today = new(2026, 12, 1);

@@ -7,7 +7,7 @@ namespace xRate.App.Notifications;
 /// <summary>
 /// Runs an action on a single-threaded apartment thread. <c>AppNotificationManager.Show()</c> fails with
 /// 0x80070032 on an MTA thread (COM server modes: background task, widget provider), but works on STA
-/// (verified in prototypes/WidgetProto).
+/// (verified).
 /// </summary>
 internal static class StaThreadRunner
 {

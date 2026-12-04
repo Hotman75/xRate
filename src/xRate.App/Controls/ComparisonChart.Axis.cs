@@ -9,13 +9,13 @@ namespace xRate.App.Controls;
 
 /// <summary>
 /// Axes of <see cref="ComparisonChart"/>: date labels placed in code at their X (as HistoryChart), % labels right-aligned
-/// in the fixed left gutter, 6 px before the plot, centered on their Y (mockup: "+5 %", "0 %", "−5 %").
+/// in the fixed left gutter, 6 px before the plot, centered on their Y ("+5 %", "0 %", "−5 %").
 /// </summary>
 public sealed partial class ComparisonChart
 {
     private const double ValueLabelGap = 6;
 
-    /// <summary>Width of the % gutter (first column of ComparisonChart.xaml, mockup padLeft 38).</summary>
+    /// <summary>Width of the % gutter (first column of ComparisonChart.xaml, 38 px).</summary>
     private const double ValueGutterWidth = 38;
 
     private readonly List<TextBlock> _axisBlocks = [];

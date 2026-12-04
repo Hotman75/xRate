@@ -45,7 +45,7 @@ public static class CoreServicesFactory
         ArgumentNullException.ThrowIfNull(paths);
 
         bool demo = options.DemoMode;
-        // Phase 9: demo options (null = fixed seed); never read outside the demo mode.
+        // Demo options (null = fixed seed); never read outside the demo mode.
         DemoProfile? profile = demo ? options.DemoProfile : null;
         bool samples = profile is { IncludeSamples: true };
         TimeProvider time = options.TimeProvider ?? (demo ? DemoRateProvider.Clock : TimeProvider.System);
@@ -60,8 +60,8 @@ public static class CoreServicesFactory
         IRateProvider provider = rateProvider ?? (demo ? new DemoRateProvider() : CreateDefaultProvider(online, time));
         var rates = new CurrencyService(paths.RatesCache, provider, online, time);
         var history = new HistoryService(provider, new HistoryStore(paths.HistoryDirectory), time);
-        //    Phase 9, demo --samples: sample alerts in memory (no alerts.json read or written).
-        //    Phase 11 review: the extension (BackUpCorruptPreferences false) never moves alerts.json to alerts.json.bak.
+        //    Demo --samples: sample alerts in memory (no alerts.json read or written).
+        //    The extension (BackUpCorruptPreferences false) never moves alerts.json to alerts.json.bak.
         IAlertStore alerts = samples
             ? new DemoAlertStore(DemoSampleData.CreateAlerts(profile!))
             : new AlertStore(paths.Alerts, backUpCorruptFile: options.BackUpCorruptPreferences);
@@ -74,26 +74,26 @@ public static class CoreServicesFactory
             : new PreferencesService(paths.Preferences, paths.LegacySettings, time,
                 backUpCorruptFile: options.BackUpCorruptPreferences);
         _ = preferences.Current;
-        // Phase 7: writes by the other process (app <-> Command Palette extension) are reloaded at once and raise
+        // Writes by the other process (app <-> Command Palette extension) are reloaded at once and raise
         // Changed. Never creates the file nor its folder (no watching when the folder is missing).
         if (preferences is PreferencesService watched) watched.StartWatching();
 
-        // 4. Phase 6: UI alert edits, cache-only alert check, widget cards.
+        // 4. UI alert edits, cache-only alert check, widget cards.
         var alertManager = new AlertManager(alerts);
         var cacheAlertChecker = new AlertChecker(alerts, CachedAlertRates.From(rates), time);
-        //    Phase 8: card texts from the options (English when not given).
-        //    Currency names in the language of the texts (T10), read time only.
+        //    Card texts from the options (English when not given).
+        //    Currency names in the language of the texts, read time only.
         ICurrencyCatalog widgetCatalog = options.WidgetTexts?.CurrencyNamesLanguage is { Length: > 0 } namesLanguage
             ? new LocalizedCurrencyCatalog(catalog, namesLanguage)
             : catalog;
         var widgetComposer = new WidgetCardComposer(preferences, rates, history, widgetCatalog, time, options.WidgetTexts);
 
-        // 5. Phase 7: targeted favorites edit of preferences.json (never creates it). Demo: nothing is written.
+        // 5. Targeted favorites edit of preferences.json (never creates it). Demo: nothing is written.
         ISharedFavoritesEditor sharedFavorites = demo
             ? UnavailableSharedFavoritesEditor.Instance
             : new SharedFavoritesEditor(paths.Preferences);
 
-        // 6. Phase 7b: dated rates and free ranges on the shared rate source (in memory only; the demo provider serves
+        // 6. Dated rates and free ranges on the shared rate source (in memory only; the demo provider serves
         //    its frozen series), stateless backup. Conversion history in conversions.json next to preferences.json;
         //    demo: in memory, nothing written.
         IHistoricalRates historicalRates = new HistoricalRateService(provider, time);
@@ -103,7 +103,7 @@ public static class CoreServicesFactory
             : new ConversionHistoryStore(ConversionsPath(paths), () => preferences.Current.KeepConversionHistory);
         ISettingsBackup backup = new SettingsBackup();
 
-        // 7. Lot E (PHASE11-EXT): targeted fee edit of preferences.json (never creates it) and conversion history and alerts re-read
+        // 7. Targeted fee edit of preferences.json (never creates it) and conversion history and alerts re-read
         //    on each call (never written). Demo: nothing read from nor written to the user's files.
         ISharedFeeEditor sharedFees = demo ? UnavailableSharedFeeEditor.Instance : new SharedFeeEditor(paths.Preferences);
         IConversionHistoryReader conversionHistoryReader = demo

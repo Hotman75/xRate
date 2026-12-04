@@ -3,8 +3,8 @@ using xRate.Presentation.Tests.Localization;
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Fiches Store (PHASE9 §6) : présence des fiches livrées (<see cref="StoreLanguages"/>), forme et limites
-/// (<see cref="StoreListingValidator"/>), noms de fichiers. Verts sans aucune fiche livrée.
+/// Store listings: presence of the delivered listings (<see cref="StoreLanguages"/>), form and limits
+/// (<see cref="StoreListingValidator"/>), file names. Green without any delivered listing.
 /// </summary>
 [Trait("Store", "true")]
 public class StoreListingTests
@@ -12,13 +12,14 @@ public class StoreListingTests
     [Fact]
     public void DeliveredListings_ExistAndAreValid()
     {
+        StoreDocsGuard.RequireStoreDocs();
         var problems = new List<string>();
         foreach (var (product, tag) in StoreLanguages.AllListings())
         {
             string path = RepoPaths.StoreListing(product.Folder(), tag);
             if (!File.Exists(path))
             {
-                problems.Add($"{RepoPaths.Relative(path)} : fiche déclarée livrée mais absente");
+                problems.Add($"{RepoPaths.Relative(path)} : listing declared as shipped but missing");
                 continue;
             }
 
@@ -32,6 +33,7 @@ public class StoreListingTests
     [Fact]
     public void DeliveredListings_SameCaptionScenesAcrossLanguages()
     {
+        StoreDocsGuard.RequireStoreDocs();
         var problems = new List<string>();
         foreach (var product in StoreProducts.All)
         {
@@ -45,7 +47,7 @@ public class StoreListingTests
             var reference = scenesByTag[0];
             foreach (var other in scenesByTag.Skip(1).Where(o => o.scenes != reference.scenes))
             {
-                problems.Add($"{product.Folder()}/{other.tag} : légendes [{other.scenes}] au lieu de [{reference.scenes}] ({reference.tag})");
+                problems.Add($"{product.Folder()}/{other.tag} : captions [{other.scenes}] instead of [{reference.scenes}] ({reference.tag})");
             }
         }
 
@@ -55,6 +57,7 @@ public class StoreListingTests
     [Fact]
     public void ListingFiles_HavePlannedLanguageNames()
     {
+        StoreDocsGuard.RequireStoreDocs();
         var problems = new List<string>();
         foreach (var product in StoreProducts.All)
         {
@@ -65,7 +68,7 @@ public class StoreListingTests
                 string name = Path.GetFileName(file);
                 bool planned = name.EndsWith(".md", StringComparison.Ordinal)
                     && StoreLanguages.Planned.Contains(Path.GetFileNameWithoutExtension(name), StringComparer.Ordinal);
-                if (!planned) problems.Add($"{RepoPaths.Relative(file)} : nom attendu <étiquette>.md parmi {string.Join(", ", StoreLanguages.Planned)}");
+                if (!planned) problems.Add($"{RepoPaths.Relative(file)} : expected name <tag>.md among {string.Join(", ", StoreLanguages.Planned)}");
             }
         }
 
@@ -81,15 +84,15 @@ public class StoreListingTests
     }
 
     [Theory]
-    [InlineData("xRate: Currency Converter", "xRate - Quick Currency Converter", "nom réservé")]
+    [InlineData("xRate: Currency Converter", "xRate - Quick Currency Converter", "reserved name")]
     [InlineData("## Copyright", "## Rights", "sections [")]
-    [InlineData("Version 2.0.", "", "« What's new » vide")]
-    [InlineData("- currency converter", "- currency converter\n- currency converter", "mot-clé en double")]
-    [InlineData("- currency converter", "- a very long keyword that exceeds thirty", "caractères (max 30)")]
-    [InlineData("- 01-main: Every currency at a glance", "- 01-main Every currency", "légende mal formée")]
-    [InlineData("- 01-main:", "- 11-unknown:", "scène inconnue")]
-    [InlineData("- Convert between currencies", "Convert between currencies", "ligne hors liste")]
-    [InlineData("A fast currency converter for Windows,", "A fast tool. A currency converter for Windows,", "1re phrase")]
+    [InlineData("Version 2.0.", "", "« What's new » empty")]
+    [InlineData("- currency converter", "- currency converter\n- currency converter", "duplicate keyword")]
+    [InlineData("- currency converter", "- a very long keyword that exceeds thirty", "characters (max 30)")]
+    [InlineData("- 01-main: Every currency at a glance", "- 01-main Every currency", "malformed caption")]
+    [InlineData("- 01-main:", "- 11-unknown:", "unknown scene")]
+    [InlineData("- Convert between currencies", "Convert between currencies", "line outside list")]
+    [InlineData("A fast currency converter for Windows,", "A fast tool. A currency converter for Windows,", "1st sentence")]
     public void Validator_DetectsProblem(string oldText, string newText, string expected)
     {
         var problems = StoreListingValidator.Validate(StoreSampleListing.With(oldText, newText), StoreProduct.App, "en-US");
@@ -104,10 +107,10 @@ public class StoreListingTests
         string longShort = "A currency converter. " + new string('x', StoreListingLimits.ShortDescriptionProjectMax);
         string tooManyWords = string.Join('\n', Enumerable.Range(0, 7).Select(i => $"- w{i}a w{i}b w{i}c w{i}d"));
 
-        Assert.Contains(Validate("Every currency at a glance", longCaption), p => p.Contains("légende 01-main", StringComparison.Ordinal));
+        Assert.Contains(Validate("Every currency at a glance", longCaption), p => p.Contains("caption 01-main", StringComparison.Ordinal));
         Assert.Contains(Validate("A fast currency converter for Windows, with daily exchange rates.", longShort),
             p => p.Contains("« Short description »", StringComparison.Ordinal));
-        Assert.Contains(Validate("- currency converter\n- exchange rates", tooManyWords), p => p.Contains("mots distincts", StringComparison.Ordinal));
+        Assert.Contains(Validate("- currency converter\n- exchange rates", tooManyWords), p => p.Contains("distinct words", StringComparison.Ordinal));
 
         static IReadOnlyList<string> Validate(string oldText, string newText) =>
             StoreListingValidator.Validate(StoreSampleListing.With(oldText, newText), StoreProduct.App, "en-US");

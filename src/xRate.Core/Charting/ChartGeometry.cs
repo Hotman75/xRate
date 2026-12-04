@@ -4,7 +4,7 @@ namespace xRate.Core.Charting;
 
 /// <summary>
 /// Projects a rate series into chart coordinates: X by date (weekend gaps keep their width), Y between min and max
-/// widened by a value margin, curve smoothed like the mockups (k = 0.18), filled area and axis ticks.
+/// widened by a value margin, curve smoothed like the reference design (k = 0.18), filled area and axis ticks.
 /// Pure code, no UI dependency.
 /// </summary>
 public static class ChartGeometry

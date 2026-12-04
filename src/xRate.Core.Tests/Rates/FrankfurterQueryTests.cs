@@ -3,7 +3,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>URLs Frankfurter v2 et lecture des messages d'erreur 422.</summary>
+/// <summary>Frankfurter v2 URLs and reading of 422 error messages.</summary>
 public class FrankfurterQueryTests
 {
     [Fact]

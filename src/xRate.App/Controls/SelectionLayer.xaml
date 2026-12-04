@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Phase 11 (§3.3, maquette a-chart-zoom.html ?state=select) : bande de sélection du zoom posée sur la zone de tracé
-    (HistoryChart, ComparisonChart). Fond ChartSelectionFillBrush, bords verticaux 1,5 px ChartSelectionStrokeBrush,
-    bulle « 12 Nov – 3 Dec » (BadgeBackgroundBrush, contour de la bande) centrée au-dessus, gardée dans la zone.
-    Visuel seulement (aucun test de frappe, hors de l'arbre UIA) : le graphe propriétaire pilote Show / Hide.
+    Zoom selection band placed over the plot area
+    (HistoryChart, ComparisonChart). Background ChartSelectionFillBrush, 1.5 px vertical edges ChartSelectionStrokeBrush,
+    "12 Nov – 3 Dec" bubble (BadgeBackgroundBrush, band outline) centered above, kept inside the area.
+    Visual only (no hit testing, outside the UIA tree): the owning chart drives Show / Hide.
 -->
 <UserControl
     x:Class="xRate.App.Controls.SelectionLayer"

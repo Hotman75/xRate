@@ -11,12 +11,12 @@ using xRateExt.Search;
 namespace xRateExt.Fallback;
 
 /// <summary>
-/// Conversion shown outside the xRate page, in the Command Palette root results (§2 "Autres"): only a valid
+/// Conversion shown outside the xRate page, in the Command Palette root results: only a valid
 /// conversion that names a currency itself ("100 usd", "1 btc to eur"), computed from the shared cache alone.
 /// <see cref="UpdateQuery"/> runs on each keystroke of the root search: no network call, no write.
 /// Enter copies the result (same text as "Copy Result").
-/// Phase 7b: fee and custom rates of preferences.json applied (named in the subtitle); a dated query is shown only
-/// when its dated rates are already in memory, never with today's rate. Lot E (E5): those dated rates are fetched in the
+/// Fee and custom rates of preferences.json applied (named in the subtitle); a dated query is shown only
+/// when its dated rates are already in memory, never with today's rate. Those dated rates are fetched in the
 /// background once typing pauses (<see cref="FallbackDatedPrefetch"/>), then the item shows the conversion.
 /// </summary>
 internal sealed partial class ConversionFallbackItem : FallbackCommandItem
@@ -27,7 +27,7 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
     private readonly PaletteHost _host;
     private readonly object _gate = new();
     private long? _lastCacheCheck; // Environment.TickCount64 of the last cache-file check (null: never); guarded by _gate
-    private FallbackDatedPrefetch? _prefetch; // Lot E (E5), created on the first dated query; guarded by _gate
+    private FallbackDatedPrefetch? _prefetch; // created on the first dated query; guarded by _gate
     private string _query = string.Empty; // current root search; guarded by _gate
     private bool _prefetchScheduled; // set by TryShow; guarded by _gate
 
@@ -83,7 +83,7 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         var rates = _host.Acquirer.FromCache(intent, context);
         if (rates.AsOf is not null && !rates.IsComplete)
         {
-            // Lot E (E5): fetched once typing pauses, then shown by OnDatedRatesLoaded.
+            // Fetched once typing pauses, then shown by OnDatedRatesLoaded.
             _prefetch ??= new FallbackDatedPrefetch(_host.Acquirer, OnDatedRatesLoaded);
             _prefetch.Schedule(query ?? string.Empty, intent, context);
             _prefetchScheduled = true;
@@ -116,7 +116,7 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         return true;
     }
 
-    /// <summary>Lot E (E5): dated rates of <paramref name="query"/> now in memory; shown if it is still the root search.</summary>
+    /// <summary>Dated rates of <paramref name="query"/> now in memory; shown if it is still the root search.</summary>
     private void OnDatedRatesLoaded(string query)
     {
         try

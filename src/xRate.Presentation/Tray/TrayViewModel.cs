@@ -9,24 +9,24 @@ using xRate.Presentation.Shell;
 namespace xRate.Presentation.Tray;
 
 /// <summary>
-/// Icône de la zone de notification : visibilité selon <see cref="ShellCoordinator.IsTrayIconNeeded"/>,
-/// infobulle, clic → principale, menu (Open xRate, Compact mode, séparateur, Quit xRate) et choix d'un élément.
-/// Phase 7b (surcharge avec le tableau) : infobulle vivante (<see cref="TrayToolTipBuilder"/>, mise à jour si elle
-/// change) et, avec une fenêtre <see cref="ITrayPopup"/>, entrée « Quick convert » ancrée au dernier clic droit.
-/// À appeler sur le thread UI.
+/// Notification area icon: visibility according to <see cref="ShellCoordinator.IsTrayIconNeeded"/>,
+/// tooltip, click -> main window, menu (Open xRate, Compact mode, separator, Quit xRate) and choice of an item.
+/// With the board overload: live tooltip (<see cref="TrayToolTipBuilder"/>, updated when it
+/// changes) and, with an <see cref="ITrayPopup"/> window, a "Quick convert" entry anchored at the last right click.
+/// Call on the UI thread.
 /// </summary>
 public sealed class TrayViewModel : IDisposable
 {
-    /// <summary>« Open xRate ».</summary>
+    /// <summary>"Open xRate".</summary>
     public const int OpenId = 1;
 
-    /// <summary>« Compact mode ».</summary>
+    /// <summary>"Compact mode".</summary>
     public const int CompactModeId = 2;
 
-    /// <summary>« Quit xRate ».</summary>
+    /// <summary>"Quit xRate".</summary>
     public const int QuitId = 3;
 
-    /// <summary>« Quick convert » (phase 7b : entrée du menu avec la surcharge qui reçoit un <see cref="ITrayPopup"/>).</summary>
+    /// <summary>"Quick convert" (menu entry with the overload that receives an <see cref="ITrayPopup"/>).</summary>
     public const int QuickConvertId = 4;
 
     private readonly ITrayIcon _icon;
@@ -41,10 +41,10 @@ public sealed class TrayViewModel : IDisposable
     private ScreenPoint _anchor;
     private bool _disposed;
 
-    /// <param name="icon">Icône de notification.</param>
-    /// <param name="menu">Affichage du menu ; le choix revient par <see cref="OnMenuItemChosen"/>.</param>
-    /// <param name="shell">Coordinateur des fenêtres.</param>
-    /// <param name="texts">Textes du menu et de l'infobulle.</param>
+    /// <param name="icon">Notification icon.</param>
+    /// <param name="menu">Menu display; the choice comes back through <see cref="OnMenuItemChosen"/>.</param>
+    /// <param name="shell">Window coordinator.</param>
+    /// <param name="texts">Menu and tooltip texts.</param>
     public TrayViewModel(ITrayIcon icon, ITrayMenuPresenter menu, ShellCoordinator shell, IAppTexts texts)
     {
         _icon = icon ?? throw new ArgumentNullException(nameof(icon));
@@ -63,18 +63,18 @@ public sealed class TrayViewModel : IDisposable
     }
 
     /// <summary>
-    /// Phase 7b : infobulle vivante (taux du tableau, date des taux, hors ligne) et, si <paramref name="popup"/> est
-    /// fourni, entrée « Quick convert » (Open xRate / Compact mode / Quick convert / — / Quit xRate).
+    /// Live tooltip (board rates, rates date, offline) and, if <paramref name="popup"/> is
+    /// provided, a "Quick convert" entry (Open xRate / Compact mode / Quick convert / separator / Quit xRate).
     /// </summary>
-    /// <param name="icon">Icône de notification.</param>
-    /// <param name="menu">Affichage du menu.</param>
-    /// <param name="shell">Coordinateur des fenêtres.</param>
+    /// <param name="icon">Notification icon.</param>
+    /// <param name="menu">Menu display.</param>
+    /// <param name="shell">Window coordinator.</param>
     /// <param name="texts">Textes.</param>
-    /// <param name="board">Tableau partagé (taux affichés, frais compris).</param>
-    /// <param name="rates">État de synchronisation (date des taux, hors ligne).</param>
-    /// <param name="dispatcher">Thread UI (l'état de synchronisation peut changer ailleurs).</param>
-    /// <param name="popup">Fenêtre Quick convert ; null = pas d'entrée.</param>
-    /// <param name="culture">Culture des nombres et des dates ; null = <see cref="UserCulture.Current"/>.</param>
+    /// <param name="board">Shared board (displayed rates, fees included).</param>
+    /// <param name="rates">Sync state (rates date, offline).</param>
+    /// <param name="dispatcher">UI thread (the sync state may change elsewhere).</param>
+    /// <param name="popup">Quick convert window; null = no entry.</param>
+    /// <param name="culture">Culture of numbers and dates; null = <see cref="UserCulture.Current"/>.</param>
     public TrayViewModel(
         ITrayIcon icon,
         ITrayMenuPresenter menu,
@@ -99,13 +99,13 @@ public sealed class TrayViewModel : IDisposable
         UpdateToolTip();
     }
 
-    /// <summary>Éléments du menu, dans l'ordre d'affichage.</summary>
+    /// <summary>Menu items, in display order.</summary>
     public IReadOnlyList<TrayMenuItem> MenuItems { get; }
 
-    /// <summary>Infobulle de l'icône (« xRate » ; vivante avec la surcharge du tableau).</summary>
+    /// <summary>Icon tooltip ("xRate"; live with the board overload).</summary>
     public string ToolTip { get; private set; }
 
-    /// <summary>Élément choisi dans le menu ; false pour un identifiant inconnu (menu fermé sans choix : 0).</summary>
+    /// <summary>Item chosen in the menu; false for an unknown identifier (menu closed without a choice: 0).</summary>
     public bool OnMenuItemChosen(int id)
     {
         if (_disposed) return false;
@@ -128,7 +128,7 @@ public sealed class TrayViewModel : IDisposable
         }
     }
 
-    /// <summary>Retire l'icône et cesse de suivre le coordinateur.</summary>
+    /// <summary>Removes the icon and stops following the coordinator.</summary>
     public void Dispose()
     {
         if (_disposed) return;
@@ -167,7 +167,7 @@ public sealed class TrayViewModel : IDisposable
         else _dispatcher.Post(UpdateToolTip);
     }
 
-    /// <summary>Recalcule l'infobulle ; ne la pousse à l'icône que si elle a changé.</summary>
+    /// <summary>Recomputes the tooltip; only pushes it to the icon if it changed.</summary>
     private void UpdateToolTip()
     {
         if (_disposed || _board is null || _rates is null) return;

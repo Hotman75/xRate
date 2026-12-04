@@ -6,7 +6,6 @@ namespace xRate.Core.Currencies;
 /// <summary>
 /// <c>ucurr_getName</c> of the ICU shipped with Windows (<c>icu.dll</c>, Windows 10 1903 and later), by
 /// <see cref="LibraryImportAttribute"/>: source-generated marshalling, compatible with AOT and trimming, no reflection.
-/// Probe of docs/v2/PHASE8.md (Lot 0, T0.f).
 /// </summary>
 internal static partial class IcuCurrencyNative
 {

@@ -1,7 +1,7 @@
 namespace xRate.Core.Helpers;
 
 /// <summary>
-/// Public read of a file shared between the app and the extension (phase 11 review): the same read as
+/// Public read of a file shared between the app and the extension: the same read as
 /// <see cref="AtomicFile.TryReadAllText"/> (opened shared, short retries while the other process replaces the file),
 /// for the projects that do not see the internals of Core (extension). Never throws for a missing or locked file.
 /// </summary>

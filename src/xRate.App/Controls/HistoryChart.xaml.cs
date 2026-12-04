@@ -15,7 +15,7 @@ using xRate.Presentation.Formatting;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// History chart (taken from prototypes/VisualProto/Controls/HistoryChart): smoothed curve and gradient area of
+/// History chart: smoothed curve and gradient area of
 /// <see cref="Layout"/>, 3 dashed grid lines, date axis (<see cref="AxisLabels"/>), reading of <see cref="Hover"/>
 /// (vertical line, dot, bubble <see cref="HoverText"/>) gliding over 110 ms, left-to-right reveal on new data
 /// (<see cref="ChartRevealAnimation"/>). No ViewModel: the view forwards <see cref="PlotSizeChanged"/> to
@@ -23,7 +23,7 @@ namespace xRate.App.Controls;
 /// <see cref="HoverCleared"/> to ClearHover. Keyboard: ← → move the reading, Home / End jump to the ends,
 /// Esc clears it. Mouse, pen and touch (press and drag). Animations follow <see cref="AnimationPreference"/>.
 /// Split in partials: this file (inputs, geometry, reading, glide), HistoryChart.Input.cs (pointer, keyboard,
-/// focus), HistoryChart.Selection.cs (phase 11 zoom: band, double-click, Ctrl+wheel, « + » « - » « 0 »),
+/// focus), HistoryChart.Selection.cs (zoom: band, double-click, Ctrl+wheel, "+" "-" "0"),
 /// HistoryChart.Axis.cs (date axis).
 /// </summary>
 /// <remarks>
@@ -40,7 +40,7 @@ public sealed partial class HistoryChart : UserControl
     public static readonly DependencyProperty HoverTextProperty = DependencyProperty.Register(
         nameof(HoverText), typeof(string), typeof(HistoryChart), new PropertyMetadata(string.Empty, OnHoverTextChanged));
 
-    // Constants of the prototype (mockup: padTop 34 / padBottom 6 come with ChartPadding.HistoryChart).
+    // Chart constants (padTop 34 / padBottom 6 come with ChartPadding.HistoryChart).
     private const double HoverTop = 30, BadgeBaseline = 26, HaloSize = 18, DotSize = 11;
     private static readonly TimeSpan GlideDuration = TimeSpan.FromMilliseconds(110);
 
@@ -102,7 +102,7 @@ public sealed partial class HistoryChart : UserControl
         }
     }
 
-    /// <summary>Bubble text "12 nov. · 1,0942" (ChartViewModel.HoverText); also the accessible help text.</summary>
+    /// <summary>Bubble text "Nov 12 · 1.0942" (ChartViewModel.HoverText); also the accessible help text.</summary>
     public string HoverText { get => (string)GetValue(HoverTextProperty); set => SetValue(HoverTextProperty, value); }
 
     // ---------- Lifetime ----------

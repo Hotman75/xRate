@@ -7,7 +7,7 @@ using xRate.Presentation.Formatting;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// <c>NumberBox.NumberFormatter</c> of the app (phase 8 §2.8, T7): thin WinUI wrapper over
+/// <c>NumberBox.NumberFormatter</c> of the app: thin WinUI wrapper over
 /// <see cref="CultureNumberText"/>. Numbers in the culture of the numbers (<see cref="UserCulture.Current"/>, set by
 /// <c>StartupCulture</c>), not in the WinUI default <c>DecimalFormatter</c> (app language, refuses "1.5" in fr-FR,
 /// rounds to 0.001). Both "1,5" and "1.5" read 1.5 in fr-FR; no rounding below 10 significant digits.

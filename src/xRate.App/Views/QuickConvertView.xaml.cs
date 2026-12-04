@@ -7,7 +7,7 @@ using xRate.Presentation.Quick;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Content of the « Quick convert » window (phase 7b §2.4, T22). The owner sets <see cref="ViewModel"/>, puts the view in
+/// Content of the "Quick convert" window. The owner sets <see cref="ViewModel"/>, puts the view in
 /// <c>QuickConvertWindow.PopupContent</c>, calls <see cref="QuickConvertViewModel.Reset"/> then <see cref="FocusInput"/>
 /// on <c>Opened</c>, and hides the window on <see cref="QuickConvertViewModel.CloseRequested"/>. Fixed height (one
 /// result line, one details or error line) so the window measured when shown does not need to grow.
@@ -49,7 +49,7 @@ public sealed partial class QuickConvertView : UserControl
 
     // ---------- x:Bind functions (one per use) ----------
 
-    /// <summary>Copy glyph, check mark while « Copied » is shown.</summary>
+    /// <summary>Copy glyph, check mark while "Copied" is shown.</summary>
     internal static string CopyGlyph(bool copied) => copied ? "" : "";
 
     internal static string ResultOf(bool hasResult, string? result) => hasResult ? result ?? string.Empty : string.Empty;

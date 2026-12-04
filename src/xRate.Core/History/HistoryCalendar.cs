@@ -1,11 +1,11 @@
 namespace xRate.Core.History;
 
 /// <summary>
-/// Single source of "today" for the history (phase 11): fixed ranges (<see cref="HistoryService"/>), free ranges and
+/// Single source of "today" for the history: fixed ranges (<see cref="HistoryService"/>), free ranges and
 /// zoom (<see cref="HistoryRangeService"/>, <see cref="ZoomWindow"/>), historical rates and the chart ViewModels.
 /// <list type="bullet">
 /// <item><see cref="Today"/>: the user's local date, as the rest of the app (board, conversions, date pickers). The API
-/// answers a date not published yet with no points (200 <c>[]</c>, docs/v2/api-notes.md §1.5), never an error.</item>
+/// answers a date not published yet with no points (200 <c>[]</c>), never an error.</item>
 /// <item><see cref="LatestDate"/>: upper bound accepted for a requested date, tolerant to the UTC date (a caller or a
 /// point dated by the UTC day while the local day is still the previous one).</item>
 /// </list>

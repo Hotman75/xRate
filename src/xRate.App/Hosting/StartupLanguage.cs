@@ -25,7 +25,7 @@ public static class StartupLanguage
     private static string? _previousOverride;
 
     /// <summary>
-    /// Language override in effect for this launch (phase 8: texts and culture of the numbers), set by
+    /// Language override in effect for this launch (texts and culture of the numbers), set by
     /// <see cref="ApplyBeforeStart"/>: the preference, the demo <c>--lang</c>, or in a demo without <c>--lang</c> the
     /// override left by Windows; null = system languages.
     /// </summary>

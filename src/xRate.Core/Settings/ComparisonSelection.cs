@@ -1,7 +1,7 @@
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Rules of the Compare mode of the history chart (docs/v2/RETOURS-TESTS.md §1.2), on currency codes (case ignored).
+/// Rules of the Compare mode of the history chart, on currency codes (case ignored).
 /// <list type="bullet">
 /// <item><b>Wanted</b>: a favorite is wanted when there is no explicit choice (<see cref="ComparisonChoice.Favorites"/>
 /// null) or when the choice holds it; a temporary currency is wanted unless it was turned off

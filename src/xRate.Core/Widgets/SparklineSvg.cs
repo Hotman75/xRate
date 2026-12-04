@@ -6,12 +6,12 @@ using xRate.Core.History;
 namespace xRate.Core.Widgets;
 
 /// <summary>
-/// 7-day sparkline as SVG, encoded as a data-URI for an Adaptive Card (ported from prototypes/WidgetProto),
-/// in the style of mockup A: brand blue line, light area underneath, dot on the last value.
+/// 7-day sparkline as SVG, encoded as a data-URI for an Adaptive Card (ported from the widget prototype),
+/// in the style of the reference design: brand blue line, light area underneath, dot on the last value.
 /// </summary>
 public static class SparklineSvg
 {
-    /// <summary>Brand blue of mockup A on the dark widget board.</summary>
+    /// <summary>Brand blue of the reference design on the dark widget board.</summary>
     public const string BrandColor = "#4CA8FF";
 
     public const int Width = 64;

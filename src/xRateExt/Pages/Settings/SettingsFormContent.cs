@@ -12,7 +12,7 @@ using xRateExt.Hosting;
 namespace xRateExt.Pages.Settings;
 
 /// <summary>
-/// Settings form (default pair of settings.json v1, format unchanged). Phase 11 (V1, V2): choices from the localized
+/// Settings form (default pair of settings.json v1, format unchanged). Choices from the localized
 /// catalog (<see cref="SettingsChoices"/>), submission validated (<see cref="SettingsSubmission"/>). The save runs in the
 /// background (<see cref="SafeInvoke.RunInBackground"/>, the COM thread is never blocked) and its outcome is announced by
 /// a toast (<see cref="StatusToast"/>); the form stays open (no navigation is possible from the background).
@@ -67,7 +67,7 @@ internal sealed partial class SettingsFormContent : FormContent
         SettingsSubmission submission = SettingsSubmission.Parse(inputs, _choices);
         if (!submission.IsValid) return Toast(submission.ErrorMessage(texts) ?? texts.SettingsSaveFailed, CommandResult.KeepOpen());
 
-        // Phase 11 review: the COM thread is never blocked on the file. The form stays open (the SDK offers no
+        // The COM thread is never blocked on the file. The form stays open (the SDK offers no
         // navigation from the background, so no GoHome after the save); the outcome is announced by a toast.
         CurrencyCode from = submission.DefaultFrom;
         CurrencyCode to = submission.DefaultTo;

@@ -2,7 +2,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Sélection de la ligne (paire du graphe) : projection, clic, flèches ↑↓.</summary>
+/// <summary>Row selection (chart pair): projection, click, up/down arrows.</summary>
 public class SelectionTests
 {
     [Fact]

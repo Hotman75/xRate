@@ -7,10 +7,10 @@ using System.Threading;
 namespace xRate.App.Interop;
 
 /// <summary>
-/// Fenêtre Win32 de premier niveau, jamais affichée, qui reçoit les messages du raccourci global (WM_HOTKEY),
-/// de l'icône de notification (message de rappel) et la diffusion « TaskbarCreated » (d'où le choix d'une
-/// fenêtre de premier niveau : une fenêtre HWND_MESSAGE ne reçoit pas les messages diffusés).
-/// À créer, utiliser et libérer sur le thread UI : les messages sont alors distribués sur ce thread.
+/// Top-level Win32 window, never shown, that receives the global shortcut messages (WM_HOTKEY),
+/// the notification icon messages (callback message) and the "TaskbarCreated" broadcast (hence the choice of a
+/// top-level window: an HWND_MESSAGE window does not receive broadcast messages).
+/// Create, use and release on the UI thread: messages are then dispatched on that thread.
 /// </summary>
 public sealed class HiddenWindow : IDisposable
 {
@@ -20,7 +20,7 @@ public sealed class HiddenWindow : IDisposable
 
     private static int s_instanceCounter;
 
-    // Délégué natif gardé vivant par ce champ tant que la fenêtre existe.
+    // Native delegate kept alive by this field as long as the window exists.
     private readonly WndProcDelegate _wndProc;
     private readonly string _className;
     private readonly nint _instance;
@@ -32,7 +32,7 @@ public sealed class HiddenWindow : IDisposable
     {
         _wndProc = WindowProc;
         _instance = GetModuleHandleW(null);
-        // Nom unique : plusieurs instances possibles dans le processus (tests, fenêtres futures).
+        // Unique name: several instances possible in the process (tests, future windows).
         _className = $"xRate.HiddenWindow.{Environment.ProcessId}.{Interlocked.Increment(ref s_instanceCounter)}";
 
         nint classNamePtr = Marshal.StringToHGlobalUni(_className);
@@ -51,7 +51,7 @@ public sealed class HiddenWindow : IDisposable
         }
         finally
         {
-            // RegisterClassEx copie le nom : le tampon peut être libéré tout de suite.
+            // RegisterClassEx copies the name: the buffer can be freed right away.
             Marshal.FreeHGlobal(classNamePtr);
         }
 
@@ -66,16 +66,16 @@ public sealed class HiddenWindow : IDisposable
         }
     }
 
-    /// <summary>Handle de la fenêtre (0 après <see cref="Dispose"/>).</summary>
+    /// <summary>Handle of the window (0 after <see cref="Dispose"/>).</summary>
     public nint Handle => _hwnd;
 
     /// <summary>
-    /// Chaque message reçu (thread UI). Les exceptions des abonnés sont interceptées et journalisées :
-    /// elles ne doivent jamais traverser la frontière native.
+    /// Every received message (UI thread). Exceptions from subscribers are caught and logged:
+    /// they must never cross the native boundary.
     /// </summary>
     public event EventHandler<HiddenWindowMessageEventArgs>? MessageReceived;
 
-    /// <summary>Détruit la fenêtre et désenregistre sa classe. À appeler sur le thread UI.</summary>
+    /// <summary>Destroys the window and unregisters its class. Call on the UI thread.</summary>
     public void Dispose()
     {
         if (_disposed) return;

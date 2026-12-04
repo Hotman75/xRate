@@ -7,9 +7,9 @@ using xRate.Presentation.Abstractions;
 namespace xRate.App.Interop;
 
 /// <summary>
-/// <see cref="IGlobalHotkey"/> par RegisterHotKey sur la <see cref="HiddenWindow"/> (MOD_NOREPEAT toujours ajouté).
-/// <see cref="Pressed"/> est levé sur le thread de la fenêtre cachée, c'est-à-dire le thread UI.
-/// Thread UI uniquement.
+/// <see cref="IGlobalHotkey"/> through RegisterHotKey on the <see cref="HiddenWindow"/> (MOD_NOREPEAT always added).
+/// <see cref="Pressed"/> is raised on the hidden window thread, i.e. the UI thread.
+/// UI thread only.
 /// </summary>
 public sealed class GlobalHotkeyService : IGlobalHotkey, IDisposable
 {
@@ -17,7 +17,7 @@ public sealed class GlobalHotkeyService : IGlobalHotkey, IDisposable
     private const uint MOD_NOREPEAT = 0x4000;
     private const int ERROR_HOTKEY_ALREADY_REGISTERED = 1409;
 
-    // Plage autorisée aux applications pour l'identifiant de RegisterHotKey.
+    // Range allowed to applications for the RegisterHotKey identifier.
     private const int MaxApplicationId = 0xBFFF;
 
     private const HotkeyModifiers KnownModifiers =
@@ -36,8 +36,8 @@ public sealed class GlobalHotkeyService : IGlobalHotkey, IDisposable
     public event EventHandler<int>? Pressed;
 
     /// <summary>
-    /// Enregistre ou remplace le raccourci <paramref name="id"/>. L'éventuel enregistrement précédent est retiré
-    /// avant la tentative : en cas d'échec, c'est à l'appelant de restaurer l'ancien (HotkeyController).
+    /// Registers or replaces shortcut <paramref name="id"/>. Any previous registration is removed
+    /// before the attempt: on failure, the caller must restore the old one (HotkeyController).
     /// </summary>
     public HotkeyRegistration Register(int id, HotkeyModifiers modifiers, int key)
     {
@@ -64,7 +64,7 @@ public sealed class GlobalHotkeyService : IGlobalHotkey, IDisposable
         if (_window.Handle != 0) UnregisterHotKey(_window.Handle, id);
     }
 
-    /// <summary>Retire tous les raccourcis et se désabonne de la fenêtre (ne libère pas la fenêtre).</summary>
+    /// <summary>Removes all shortcuts and unsubscribes from the window (does not release the window).</summary>
     public void Dispose()
     {
         if (_disposed) return;
@@ -75,7 +75,7 @@ public sealed class GlobalHotkeyService : IGlobalHotkey, IDisposable
         _disposed = true;
     }
 
-    /// <summary>HotkeyModifiers → MOD_* (mêmes valeurs) + MOD_NOREPEAT ; les bits inconnus sont ignorés.</summary>
+    /// <summary>HotkeyModifiers → MOD_* (same values) + MOD_NOREPEAT; unknown bits are ignored.</summary>
     internal static uint ToNativeModifiers(HotkeyModifiers modifiers) =>
         (uint)(modifiers & KnownModifiers) | MOD_NOREPEAT;
 

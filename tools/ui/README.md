@@ -1,104 +1,105 @@
-# Tests d'interface (tools/ui)
+# UI tests (tools/ui)
 
-Campagne PowerShell UI Automation de l'app xRate, rejouable, **toujours en mode démo** (instance distincte, préférences en mémoire, taux figés). Plan : `docs/v2/PHASE10.md` §2 10.1 et §12.
+Replayable PowerShell UI Automation campaign for the xRate app, **always in demo mode** (separate instance, preferences in memory, frozen rates).
 
-Le moteur charge `tools/store/lib` (lancement démo, UIA, captures, verbes hérités) **sans le modifier**.
+The engine is self-contained: app launch and stop, UI Automation helpers, window capture and the inherited verbs live in `tools/ui/lib` (`DemoApp.ps1`, `Uia.ps1`, `WindowShot.ps1`, `Popups.ps1`, `Steps.ps1`).
 
-## Lancer
+## Run
 
 ```powershell
-pwsh tools/ui/Run-UiTests.ps1                                   # tous les scénarios, exe Debug x64
-pwsh tools/ui/Run-UiTests.ps1 -Scenarios 00-smoke -Repeat 3     # un scénario, 3 passes
-pwsh tools/ui/Run-UiTests.ps1 -ExePath <dossier publié>\xRate.App.exe -OutDir artifacts/ui/trim
+pwsh tools/ui/Run-UiTests.ps1                                   # all scenarios, Debug x64 exe
+pwsh tools/ui/Run-UiTests.ps1 -Scenarios 00-smoke -Repeat 3     # one scenario, 3 passes
+pwsh tools/ui/Run-UiTests.ps1 -ExePath <published folder>\xRate.App.exe -OutDir artifacts/ui/trim
 ```
 
-| Paramètre | Rôle |
+| Parameter | Purpose |
 |---|---|
-| `-Scenarios` | ids, préfixes (`01` → `01-input`) ou chemins de `.psd1`, séparés par des virgules ; absent = tous |
-| `-ExePath` | exe à tester ; défaut : dernier `xRate.App.exe` sous `src/xRate.App/bin/x64/Debug` (build lancé s'il manque) |
-| `-SkipBuild` | échoue au lieu de lancer le build si l'exe Debug manque |
-| `-OutDir` | défaut `artifacts/ui/<aaaaMMjj-HHmmss>/` (ignoré par git) |
-| `-Repeat` | nombre de passes complètes (stabilité : 3) |
+| `-Scenarios` | ids, prefixes (`01` -> `01-input`) or `.psd1` paths, comma-separated; absent = all |
+| `-ExePath` | exe to test; default: latest `xRate.App.exe` under `src/xRate.App/bin/x64/Debug` (the build is run if it is missing) |
+| `-SkipBuild` | fails instead of running the build when the Debug exe is missing |
+| `-OutDir` | default `artifacts/ui/<yyyyMMdd-HHmmss>/` (ignored by git) |
+| `-Repeat` | number of complete passes (stability: 3) |
 
-Sorties : `report.md`, `report.json`, `shots/*.png` (une capture à chaque KO, plus les étapes `shot`). Code de sortie **1 dès un KO**.
+Output: `report.md`, `report.json`, `shots/*.png` (a screenshot on each failure, plus the `shot` steps). Exit code **1 as soon as one step fails**.
 
-Règles de sûreté : l'app est arrêtée **par PID** uniquement, une instance réelle n'est jamais touchée ; `--demo` est ajouté d'office s'il manque ; la campagne finit par `Reset-DemoLanguage` ; le presse-papiers est sauvegardé avant chaque scénario et restauré s'il a changé ; le curseur est remis à sa place. Ne pas utiliser le PC pendant la campagne (souris, clavier, premier plan).
+Safety rules: the app is stopped **by PID** only, a real instance is never touched; `--demo` is added automatically if missing; the campaign ends with `Reset-DemoLanguage`; the clipboard is saved before each scenario and restored if it changed; the cursor is put back. Do not use the PC during the campaign (mouse, keyboard, foreground window).
 
-## Statuts
+## Statuses
 
-- **OK** : toutes les étapes jouées (les étapes IGNORÉES n'empêchent pas OK).
-- **KO** : une étape échoue (ou le lancement) ; le scénario s'arrête à cette étape, capture `shots/pN-<id>-NN-KO-etapeK.png`.
-- **IGNORÉ** : précondition non remplie (scénario ou étape), avec motif. Ex. `hotkey` en démo.
+- **OK**: all steps played (SKIPPED steps do not prevent OK).
+- **FAIL**: a step fails (or the launch); the scenario stops at that step, screenshot `shots/pN-<id>-NN-FAIL-stepK.png`.
+- **SKIP**: precondition not met (scenario or step), with a reason. E.g. `hotkey` in demo mode.
 
-## Format d'un scénario
+## Scenario format
 
-Un fichier `scenarios/NN-nom.psd1` par scénario :
+One file `scenarios/NN-name.psd1` per scenario:
 
 ```powershell
 @{
   Id       = '01-input'
-  Title    = 'Saisie'
-  Args     = @('--lang=en-US', '--theme=light')      # options de démo (docs/v2/PHASE9.md §12.1), --demo implicite
-  Requires = @('Interactive')                         # Interactive, Clipboard, NotDemo, @{ MinScreen = '1920x1080' }, @{ Blocked = 'motif' } (bug connu : IGNORÉ)
+  Title    = 'Input'
+  Args     = @('--lang=en-US', '--theme=light')      # demo options of the app, --demo implicit
+  Requires = @('Interactive')                         # Interactive, Clipboard, NotDemo, @{ MinScreen = '1920x1080' }, @{ Blocked = 'reason' } (known bug: SKIP)
   Steps    = @( @{ Do = '...'; ... } )
 }
 ```
 
-### Cible d'une étape
+### Step target
 
-`Id` (AutomationId), `Within` (AutomationId d'un ancêtre, pour les ids répétés comme `AmountText` dans `FavoriteRow_USD`), `Raw = $true` (vue Raw : éléments `AccessibilityView="Raw"`, ex. `Sparkline`), `Prop` (propriété lue : `Name` par défaut, `HelpText`, `Value`, `Toggle`, `Selected`, `Enabled`, `Offscreen`, `ItemStatus`), ou `Clipboard = $true` (texte du presse-papiers). `Timeout` (s, défaut 5) : les assertions sondent jusqu'au succès ou au délai.
+`Id` (AutomationId), `Within` (AutomationId of an ancestor, for repeated ids such as `AmountText` in `FavoriteRow_USD`), `Raw = $true` (Raw view: `AccessibilityView="Raw"` elements, e.g. `Sparkline`), `Prop` (property read: `Name` by default, `HelpText`, `Value`, `Toggle`, `Selected`, `Enabled`, `Offscreen`, `ItemStatus`), or `Clipboard = $true` (clipboard text). `Timeout` (s, default 5): assertions poll until success or timeout.
 
-### Verbes hérités (tools/store, `Invoke-SceneStep`)
+### Inherited verbs (`lib/Steps.ps1`, `Invoke-SceneStep`)
 
-`invoke`, `select`, `toggle` (`State`), `value` (`Value`, jetons `{nom}`), `range`, `scroll` (`Percent`), `scrollto` (`Target`), `pick` (`Within`, `Name`), `focus`, `wait` (`Ms`). Ils ne prennent ni `Within` ni `Raw`.
+`invoke`, `select`, `toggle` (`State`), `value` (`Value`, `{name}` tokens), `range`, `scroll` (`Percent`), `scrollto` (`Target`), `pick` (`Within`, `Name`), `focus`, `wait` (`Ms`). They accept neither `Within` nor `Raw`.
 
-### Nouveaux verbes
+### Newer verbs
 
-| Verbe | Paramètres | Vérifie / fait |
+| Verb | Parameters | Checks / does |
 |---|---|---|
-| `assert-text` | cible + `Equals` / `NotEquals` / `Contains` / `Regex` (au moins un), `Save` | texte lu conforme ; `Save = 'x'` mémorise la valeur pour `{x}` |
-| `assert-exists` | cible | élément présent |
-| `assert-absent` | cible | élément absent (attend qu'il disparaisse) |
-| `assert-toggle` | cible + `State` (`On`, `Off`) | état du TogglePattern |
-| `assert-inside` | cible + `Margin` (DIP) | rectangle entièrement dans le cadre visible de la fenêtre |
-| `assert-ratio` | `Num`, `Den`, `Expected`, `Tolerance` (relative, défaut 0,005) | `Num / Den ≈ Expected`. `Num`/`Den` : cible (table) ou texte à jetons (`'{usd1250}'`) ; `Expected` : nombre ou paire `@('{a}', '{b}')`. Nombres lus quel que soit le format régional (`1 371,12`, `1,371.12`, `¥205,312`) |
-| `assert-disjoint` | `A`, `B` (cibles : table `@{ Id; Within; Raw }`), `Gap` (px, défaut 0) | les deux rectangles ne se chevauchent pas |
-| `assert-luminance` | `Mode` (`Light` > 0,6, `Dark` < 0,4, `System` = thème des applications Windows), `X`, `Y` (fractions du cadre de la fenêtre, défaut 0,02 / 0,5 = marge gauche) | luminance du fond lue à l'écran (fenêtre au premier plan) |
-| `hover` | cible + `X`, `Y` (fractions du rectangle, défaut 0,5) | fenêtre TOPMOST au premier plan, curseur posé avec un vrai mouvement |
-| `drag` | cible + `FromX`, `FromY`, `ToX`, `ToY` (fractions du rectangle, défaut 0,5) | appui gauche en From, déplacement progressif (12 étapes de 15 ms) jusqu'à To, relâchement (toujours relâché, même en erreur) |
-| `wheel` | cible + `Clicks` (entier, positif = vers l'avant, 1 cran = 120), `Modifier` (`'ctrl'`, facultatif), `X`, `Y` (fractions, défaut 0,5) | molette au-dessus de l'élément ; avec `ctrl`, VK_CONTROL enfoncé pendant la molette puis relâché (même en erreur) |
-| `click` | cible + `X`, `Y` (fractions, défaut 0,5 = centre) | clic gauche simple (appui 40 ms) ; sert à tester le focus au pointeur (curseur en fin de texte) |
-| `doubleclick` | cible + `X`, `Y` (fractions, défaut 0,5 = centre) | double-clic gauche (intervalle 100 ms, sous le délai système) |
-| `resize` | `Width`, `Height` (DIP) | redimensionne, attend la stabilité ; jetons `{width}` `{height}` = taille obtenue |
-| `hotkey` | `Combo` (`Ctrl+Alt+X`) | **IGNORÉ en démo** (raccourci jamais enregistré) |
-| `keys` | `Keys` (syntaxe SendKeys), cible facultative (focus), `Ms` | frappe clavier, fenêtre au premier plan |
-| `shot` | `Name`, `Popups` | capture dans `shots/` |
+| `assert-text` | target + `Equals` / `NotEquals` / `Contains` / `Regex` (at least one), `Save` | text read matches; `Save = 'x'` remembers the value for `{x}` |
+| `assert-exists` | target | element present |
+| `assert-absent` | target | element absent (waits for it to disappear) |
+| `assert-toggle` | target + `State` (`On`, `Off`) | TogglePattern state |
+| `assert-inside` | target + `Margin` (DIP) | rectangle entirely inside the visible frame of the window |
+| `assert-ratio` | `Num`, `Den`, `Expected`, `Tolerance` (relative, default 0.005) | `Num / Den ~ Expected`. `Num`/`Den`: target (table) or token text (`'{usd1250}'`); `Expected`: number or pair `@('{a}', '{b}')`. Numbers read whatever the regional format (`1 371,12`, `1,371.12`, `¥205,312`) |
+| `assert-disjoint` | `A`, `B` (targets: table `@{ Id; Within; Raw }`), `Gap` (px, default 0) | the two rectangles do not overlap |
+| `assert-luminance` | `Mode` (`Light` > 0.6, `Dark` < 0.4, `System` = Windows app theme), `X`, `Y` (fractions of the window frame, default 0.02 / 0.5 = left margin) | background luminance read on screen (window in the foreground) |
+| `hover` | target + `X`, `Y` (fractions of the rectangle, default 0.5) | TOPMOST window in the foreground, cursor placed with a real movement |
+| `drag` | target + `FromX`, `FromY`, `ToX`, `ToY` (fractions of the rectangle, default 0.5) | left press at From, progressive move (12 steps of 15 ms) to To, release (always released, even on error) |
+| `wheel` | target + `Clicks` (integer, positive = forward, 1 click = 120), `Modifier` (`'ctrl'`, optional), `X`, `Y` (fractions, default 0.5) | wheel over the element; with `ctrl`, VK_CONTROL held during the wheel then released (even on error) |
+| `click` | target + `X`, `Y` (fractions, default 0.5 = center) | single left click (40 ms press); used to test pointer focus (caret at end of text) |
+| `doubleclick` | target + `X`, `Y` (fractions, default 0.5 = center) | left double-click (100 ms interval, below the system delay) |
+| `resize` | `Width`, `Height` (DIP) | resizes, waits for stability; tokens `{width}` `{height}` = size obtained |
+| `hotkey` | `Combo` (`Ctrl+Alt+X`) | **SKIPPED in demo mode** (hotkey never registered) |
+| `keys` | `Keys` (SendKeys syntax), optional target (focus), `Ms` | keyboard input, window in the foreground |
+| `shot` | `Name`, `Popups` | screenshot in `shots/` |
 
-Toute étape accepte `Requires` (précondition propre, sinon IGNORÉ) et `Note` (libellé du rapport).
+Every step accepts `Requires` (its own precondition, otherwise SKIP) and `Note` (report label).
 
-## Fichiers
+## Files
 
-- `Run-UiTests.ps1` : sélection, exe, boucle passes × scénarios, presse-papiers, rapport, code de sortie.
-- `lib/Read.ps1` : recherche (`Within`, vue Raw), propriétés, nombres localisés, presse-papiers.
-- `lib/Assert.ps1` : assertions à attente active.
-- `lib/Window.ps1` : premier plan, TOPMOST, taille en DIP, cadre visible.
-- `lib/Mouse.ps1` : survol, glisser (`drag`), molette (`wheel`), double-clic (`doubleclick`) via SendInput ; clic simple (`click`).
-- `lib/Hotkey.ps1` : raccourci global (et motif d'IGNORÉ en démo).
-- `lib/Layout.ps1` : chevauchement de deux éléments, luminance d'un point du fond.
-- `lib/TestSteps.ps1` : répartition des verbes, préconditions, captures.
-- `lib/Report.ps1` : statuts, `report.md`, `report.json`.
-- `scenarios/00-smoke.psd1` : témoin du moteur.
-- `scenarios/03-chart.psd1` (plages dont 3M et Max, 360 px), `03b-chart-zoom.psd1` (glisser, double-clic, Ctrl+molette, 0, Échap), `03c-chart-compare.psd1` (`--compare`, puces `CompareChip_{CODE}`, plafond de 4 courbes), `02c-temporary.psd1` (devises temporaires : cible tapee, sélecteur, étoile, croix). `04-visibility.psd1` vérifie aussi `StartWithWindowsToggle` absent en démo.
+- `Run-UiTests.ps1`: selection, exe, passes x scenarios loop, clipboard, report, exit code.
+- `lib/DemoApp.ps1`, `lib/Uia.ps1`, `lib/WindowShot.ps1`, `lib/Popups.ps1`, `lib/Steps.ps1`: demo launch, UI Automation by AutomationId, window capture, inherited verbs.
+- `lib/Read.ps1`: lookup (`Within`, Raw view), properties, localized numbers, clipboard.
+- `lib/Assert.ps1`: assertions with active waiting.
+- `lib/Window.ps1`: foreground, TOPMOST, size in DIP, visible frame.
+- `lib/Mouse.ps1`: hover, drag (`drag`), wheel (`wheel`), double-click (`doubleclick`) through SendInput; single click (`click`).
+- `lib/Hotkey.ps1`: global hotkey (and skip reason in demo mode).
+- `lib/Layout.ps1`: overlap of two elements, luminance of a background point.
+- `lib/TestSteps.ps1`: verb dispatch, preconditions, screenshots.
+- `lib/Report.ps1`: statuses, `report.md`, `report.json`.
+- `scenarios/00-smoke.psd1`: engine reference scenario.
+- `scenarios/03-chart.psd1` (ranges including 3M and Max, 360 px), `03b-chart-zoom.psd1` (drag, double-click, Ctrl+wheel, 0, Escape), `03c-chart-compare.psd1` (`--compare`, `CompareChip_{CODE}` chips, cap of 4 curves), `02c-temporary.psd1` (temporary currencies: typed target, picker, star, cross). `04-visibility.psd1` also checks that `StartWithWindowsToggle` is absent in demo mode.
 
-## Pièges connus
+## Known pitfalls
 
-- `drag`, `wheel`, `click`, `doubleclick` utilisent la souris réelle (SendInput) : fenêtre au premier plan, PC inutilisable pendant l'étape. Exemples : `@{ Do = 'drag'; Id = 'ChartCard'; Raw = $true; FromX = 0.3; FromY = 0.5; ToX = 0.7; ToY = 0.5 }`, `@{ Do = 'wheel'; Id = 'ChartCard'; Clicks = 3; Modifier = 'ctrl' }`.
-- Survol et clavier exigent la fenêtre active : `hover` et `keys` la mettent au premier plan (TOPMOST pour `hover`).
-- `ChartCard.HelpText` porte une valeur avant tout survol (dernier point) : vérifier qu'elle **change** (`NotEquals = '{avant}'`).
-- Les ids des lignes de favorites sont répétés (`AmountText`) : toujours préciser `Within`.
-- Une fenêtre trop petite laisse des éléments hors écran (sans rectangle) : `scrollto` avant `assert-inside` ou `hover`.
-- Un élément `Visibility="Collapsed"` n'existe pas pour UIA (`assert-absent` réussit).
-- `FavoritesEmptyState`, `CustomRangeEditor` (StackPanel sans peer UIA) ne sont pas exposés : tester l'absence de la liste, ou `CustomRangeFrom/To/Apply`.
-- `-Scenarios 02` ne retient que `02-favorites` ; `02b-favorites-cap` se désigne en entier.
-- Premier lancement d'un exe fraichement publie (`artifacts/publish/App-x64`) : la fenetre peut ne pas apparaitre en 40 s (2 KO « Fenetre principale non apparue » sur 00-smoke et 01-input, aucun plantage dans l'observateur d'evenements, passe suivante verte). Relancer la campagne avant de conclure a un plantage ; un vrai plantage trime se reproduit a chaque lancement.
-- `--compare` : trois series (USD selectionnee + GBP, JPY) ; ChartLow, ChartCard et les statistiques n existent pas tant que `ComparisonChart` est affiche.
+- `drag`, `wheel`, `click`, `doubleclick` use the real mouse (SendInput): window in the foreground, PC unusable during the step. Examples: `@{ Do = 'drag'; Id = 'ChartCard'; Raw = $true; FromX = 0.3; FromY = 0.5; ToX = 0.7; ToY = 0.5 }`, `@{ Do = 'wheel'; Id = 'ChartCard'; Clicks = 3; Modifier = 'ctrl' }`.
+- Hover and keyboard need the active window: `hover` and `keys` bring it to the foreground (TOPMOST for `hover`).
+- `ChartCard.HelpText` carries a value before any hover (last point): check that it **changes** (`NotEquals = '{before}'`).
+- Favorite row ids are repeated (`AmountText`): always specify `Within`.
+- A window that is too small leaves elements off-screen (no rectangle): `scrollto` before `assert-inside` or `hover`.
+- An element with `Visibility="Collapsed"` does not exist for UIA (`assert-absent` succeeds).
+- `FavoritesEmptyState` and `CustomRangeEditor` (StackPanel without a UIA peer) are not exposed: test the absence of the list, or `CustomRangeFrom/To/Apply`.
+- `-Scenarios 02` only selects `02-favorites`; `02b-favorites-cap` must be named in full.
+- First launch of a freshly published exe (`artifacts/publish/App-x64`): the window may not appear within 40 s (2 failures "Main window did not appear" on 00-smoke and 01-input, no crash in the event viewer, next pass green). Rerun the campaign before concluding to a crash; a real trimmed crash reproduces on every launch.
+- `--compare`: three series (USD selected + GBP, JPY); ChartLow, ChartCard and the statistics do not exist while `ComparisonChart` is shown.

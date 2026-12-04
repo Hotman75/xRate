@@ -22,12 +22,12 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Windows of the process (PHASE4-5 §2): <see cref="IShellWindows"/> for the <see cref="ShellCoordinator"/>
+/// Windows of the process: <see cref="IShellWindows"/> for the <see cref="ShellCoordinator"/>
 /// (main and compact windows shown / hidden, never closed before the exit), hidden window, global shortcut and
 /// notification area icon (not in demo), X of the windows intercepted (hide), welcome dialog on the first display,
 /// rating prompt on activation, single exit <see cref="ExitAsync"/>. Preferences flushed on every hide.
-/// Phase 6: rate alerts (<see cref="AppAlertServices"/>, <see cref="AlertsViewModel"/>) and <see cref="OpenPair"/>.
-/// Phase 7b (WindowCoordinator.ConversionTools.cs): clipboard shortcut, "Quick convert" popup, conversion tools.
+/// Rate alerts (<see cref="AppAlertServices"/>, <see cref="AlertsViewModel"/>) and <see cref="OpenPair"/>.
+/// Clipboard shortcut, "Quick convert" popup, conversion tools.
 /// UI thread only.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -77,7 +77,7 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// <param name="host">Process services.</param>
     /// <param name="launch">Launch options (demo, screen, size).</param>
     /// <param name="startedByStartupTask">
-    /// Phase 11: launched by "start with Windows" (<see cref="StartupActivation"/>); with "Keep in tray" on and the
+    /// Launched by "start with Windows" (<see cref="StartupActivation"/>); with "Keep in tray" on and the
     /// welcome completed (never in demo), <see cref="Start"/> keeps the main window hidden behind the tray icon.
     /// </param>
     public WindowCoordinator(AppHost host, LaunchOptions launch, bool startedByStartupTask)
@@ -97,7 +97,7 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// <summary>
     /// Creates the services and the main window, shows the start window (main; compact for the demo screen
     /// <see cref="DemoScreen.Compact"/>), then the notification icon (after a window is visible: no flash).
-    /// Phase 11: started by "start with Windows" (<see cref="StartupWindowPolicy"/>): no window, icon only; main
+    /// Started by "start with Windows" (<see cref="StartupWindowPolicy"/>): no window, icon only; main
     /// window shown anyway when the icon could not be added.
     /// </summary>
     public void Start()
@@ -125,7 +125,7 @@ public sealed partial class WindowCoordinator : IShellWindows
             }
         }
 
-        // 1b. Phase 7b: conversion history recorder and engine; clipboard shortcut (id 2) when the shell is native.
+        // 1b. conversion history recorder and engine; clipboard shortcut (id 2) when the shell is native.
         StartConversionServices();
 
         // 2. ViewModels shared with the main window.
@@ -147,7 +147,7 @@ public sealed partial class WindowCoordinator : IShellWindows
         _announcerTargets = new AnnouncerTargetSwitcher(_host.Announcer);
         _announcerTargets.Track(_main, _main.Screen.LiveRegion);
 
-        // 3b. Rate alerts (phase 6): notifications, background task, widget push (null implementations in demo),
+        // 3b. Rate alerts: notifications, background task, widget push (null implementations in demo),
         // ViewModel of the Settings section and of "Create alert…" in the favorite menu.
         try
         {
@@ -162,10 +162,10 @@ public sealed partial class WindowCoordinator : IShellWindows
             Debug.WriteLine($"WindowCoordinator: rate alerts unavailable: {ex.Message}");
         }
 
-        // 3c. Phase 7b: conversion history, fees, custom rates, backup on the main screen.
+        // 3c. conversion history, fees, custom rates, backup on the main screen.
         AttachConversionTools();
 
-        // 3d. Phase 8: "Language" settings section (demo: the --lang in use, nothing written).
+        // 3d. "Language" settings section (demo: the --lang in use, nothing written).
         try
         {
             _language = ShellViewModelsFactory.CreateLanguage(_host, StartupLanguage.EffectiveOverride);
@@ -185,7 +185,7 @@ public sealed partial class WindowCoordinator : IShellWindows
         _welcomePending = OnboardingViewModel.ShouldShow(_host.Core.Preferences.Current, _launch);
         if (_welcomePending) _main.Screen.Loaded += OnMainScreenLoaded;
 
-        // 5. Start window. Phase 11: launched by "start with Windows" with "Keep in tray" on and the welcome completed
+        // 5. Start window. launched by "start with Windows" with "Keep in tray" on and the welcome completed
         // (never in demo): no window, only the icon (step 6); the shortcuts started above work as usual.
         var startPrefs = _host.Core.Preferences.Current;
         bool startHidden = _native is not null && StartupWindowPolicy.ShouldStartHidden(
@@ -204,7 +204,7 @@ public sealed partial class WindowCoordinator : IShellWindows
             {
                 _native.CreateTray(_mainHwnd);
                 _native.TrayMenu!.ItemInvoked += OnTrayItemInvoked;
-                // Phase 7b: live tooltip and "Quick convert" (id 4) when its window could be created.
+                // Live tooltip and "Quick convert" (id 4) when its window could be created.
                 _tray = ShellViewModelsFactory.CreateTray(_host, _native.TrayIcon!, _native.TrayMenu, _shell, CreateQuickConvert());
             }
             catch (Exception ex)
@@ -213,12 +213,12 @@ public sealed partial class WindowCoordinator : IShellWindows
             }
         }
 
-        // 6b. Phase 11: hidden start but no icon (creation failed, taskbar not ready): normal window, never an
+        // 6b. hidden start but no icon (creation failed, taskbar not ready): normal window, never an
         // invisible process.
         if (startHidden && _native?.TrayIcon?.IsAdded != true) _shell.ActivateMain();
     }
 
-    // ---------- Rate alerts (phase 6) ----------
+    // ---------- Rate alerts ----------
 
     /// <summary>
     /// A check while open rewrote alerts.json (one-shot alerts turned off) without IAlertManager.Changed: reload
@@ -230,7 +230,7 @@ public sealed partial class WindowCoordinator : IShellWindows
             if (!_exiting && _alerts is { } alerts) _ = alerts.LoadAsync();
         });
 
-    // ---------- Activation (phase 6) ----------
+    // ---------- Activation ----------
 
     /// <summary>
     /// <c>xrate://pair</c>, widget or notification click: main window shown and activated, then the pair opened

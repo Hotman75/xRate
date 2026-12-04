@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Launch;
 
-/// <summary>Écran affiché au démarrage en mode démo (captures reproductibles).</summary>
+/// <summary>Screen shown at startup in demo mode (reproducible screenshots).</summary>
 public enum DemoScreen
 {
     Main,

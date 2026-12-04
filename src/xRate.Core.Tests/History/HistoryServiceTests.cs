@@ -472,7 +472,7 @@ public class HistoryServiceTests
         Assert.Equal(Start.AddDays(2), h.Store.Load(Eur, Usd)!.LastAccessUtc);
     }
 
-    // ---- Phase 11: several series on the same range (Compare mode) ----
+    // ---- Several series on the same range (Compare mode) ----
 
     [Fact]
     public async Task SeriesMany_ReturnsOneSeriesPerQuote_SameAsSingleCalls()

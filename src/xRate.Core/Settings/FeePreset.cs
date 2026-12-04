@@ -1,6 +1,6 @@
 namespace xRate.Core.Settings;
 
-/// <summary>"Preset" of the fee (phase 7b §2.1); values in <see cref="Rates.Adjustments.FeePresets"/>. Persisted by name.</summary>
+/// <summary>"Preset" of the fee; values in <see cref="Rates.Adjustments.FeePresets"/>. Persisted by name.</summary>
 public enum FeePreset
 {
     /// <summary>No preset selected.</summary>

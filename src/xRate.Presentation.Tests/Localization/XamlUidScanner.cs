@@ -2,7 +2,7 @@ using System.Xml.Linq;
 
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Un élément XAML relevé : fichier, ligne, x:Uid éventuel et attributs sans espace de noms.</summary>
+/// <summary>A XAML element found: file, line, optional x:Uid and attributes without namespace.</summary>
 internal sealed record XamlElement(
     string File,
     int Line,
@@ -13,12 +13,12 @@ internal sealed record XamlElement(
     public string Location => $"{File}:{Line}";
 }
 
-/// <summary>Relevé des x:Uid et des attributs de texte d'un .xaml.</summary>
+/// <summary>Scan of the x:Uid and text attributes of a .xaml.</summary>
 internal static class XamlUidScanner
 {
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    /// <summary>Attributs portant du texte visible ou annoncé.</summary>
+    /// <summary>Attributes carrying visible or announced text.</summary>
     public static readonly IReadOnlySet<string> TextAttributes = new HashSet<string>(StringComparer.Ordinal)
     {
         "Text", "Content", "Header", "PlaceholderText", "ToolTipService.ToolTip",
@@ -26,7 +26,7 @@ internal static class XamlUidScanner
         "OnContent", "OffContent", "Description", "CloseButtonText", "PrimaryButtonText", "SecondaryButtonText",
     };
 
-    /// <summary>Tous les éléments d'un fichier, avec leurs attributs (hors xmlns, x:…).</summary>
+    /// <summary>All the elements of a file, with their attributes (excluding xmlns, x:...).</summary>
     public static IReadOnlyList<XamlElement> ScanElements(string path)
     {
         var doc = XDocument.Load(path, LoadOptions.SetLineInfo);
@@ -45,10 +45,10 @@ internal static class XamlUidScanner
         return result;
     }
 
-    /// <summary>Éléments portant un x:Uid.</summary>
+    /// <summary>Elements carrying an x:Uid.</summary>
     public static IEnumerable<XamlElement> ScanUids(string path) => ScanElements(path).Where(e => e.Uid is not null);
 
-    /// <summary>Attributs de texte d'un élément, avec leur valeur littérale.</summary>
+    /// <summary>Text attributes of an element, with their literal value.</summary>
     public static IEnumerable<KeyValuePair<string, string>> TextAttributesOf(XamlElement element) =>
         element.Attributes.Where(a => TextAttributes.Contains(a.Key));
 }

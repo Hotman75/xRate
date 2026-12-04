@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Carte du graphe (3.4 ; maquette a-main.html .chartcard) : paire « EUR → USD », taux 22 px, pastille de variation,
-    segments 1W / 1M / 1Y / 5Y, bouton de repli, graphe d'historique (Controls/HistoryChart) avec chargement et état vide.
-    Phase 7b (T21) : segment « Custom » + CustomRangeFlyout, légende Low / High / Avg, bouton « Export CSV ».
-    Phase 11 (T36) : quatre lignes. En-tête (paire, taux, pastille, bascule Compare, repli) ; ligne des plages (RangeSelector
-    + « Reset zoom » visible seulement zoomé ; masquée en mode en-tête seul et carte repliée, R4) ; graphe (HistoryChart
-    ou ComparisonChart en mode Compare) ; légende Low / High / Avg, ou puces à bascule (une par devise) en mode Compare.
-    Styles des nouvelles commandes : Themes/ChartControls.xaml (fusionné dans App.xaml).
-    Lié à ChartViewModel par x:Bind compilé (propriété ViewModel). La visibilité de la carte entière
-    (ChartViewModel.IsVisible) est gérée par l'hôte (MainView).
+    Chart card: "EUR → USD" pair, 22 px rate, change pill,
+    1W / 1M / 1Y / 5Y segments, collapse button, history chart (Controls/HistoryChart) with loading and empty state.
+    "Custom" segment + CustomRangeFlyout, Low / High / Avg legend, "Export CSV" button.
+    Four rows. Header (pair, rate, pill, Compare toggle, collapse); ranges row (RangeSelector
+    + "Reset zoom" visible only when zoomed; hidden in header-only mode and when the card is collapsed); plot (HistoryChart
+    or ComparisonChart in Compare mode); Low / High / Avg legend, or toggle chips (one per currency) in Compare mode.
+    Styles of the new commands: Themes/ChartControls.xaml (merged in App.xaml).
+    Bound to ChartViewModel by compiled x:Bind (ViewModel property). The visibility of the whole card
+    (ChartViewModel.IsVisible) is handled by the host (MainView).
 -->
 <UserControl
     x:Class="xRate.App.Views.ChartCard"
@@ -21,8 +21,8 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <!--
-                Bouton de repli : bouton bascule habillé comme AppIconButtonStyle (32×32, survol par calque),
-                sans fond d'accent à l'état coché (l'état est porté par le chevron et par le motif Toggle).
+                Collapse button: toggle button styled like AppIconButtonStyle (32×32, hover through a layer),
+                without accent background in the checked state (the state is carried by the chevron and the Toggle pattern).
             -->
             <Style x:Key="ChartExpandToggleStyle" TargetType="ToggleButton">
                 <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
@@ -114,7 +114,7 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- En-tête (.ch-head) : paire, taux + pastille ; bascule Compare ; repli -->
+            <!-- Header: pair, rate + pill; Compare toggle; collapse -->
             <Grid
                 x:Name="HeaderGrid"
                 Grid.Row="0"
@@ -130,7 +130,7 @@
                         x:Name="PairTextBlock"
                         Style="{StaticResource ChartPairTextStyle}"
                         Text="{x:Bind ViewModel.PairText, Mode=OneWay}" />
-                    <!-- La pastille passe sous le taux plutôt que d'être coupée quand la place manque (« ▼ -4.06% » en ja). -->
+                    <!-- The pill moves under the rate rather than being clipped when space runs out ("▼ -4.06%" in ja). -->
                     <controls:WrapRowPanel
                         Margin="0,2,0,0"
                         Spacing="6">
@@ -147,7 +147,7 @@
                     </controls:WrapRowPanel>
                 </StackPanel>
 
-                <!-- Phase 11 (§3.4, .tbtn) : bascule Compare, désactivée avec moins de deux favorites. -->
+                <!-- Compare toggle, disabled with fewer than two favorites. -->
                 <ToggleButton
                     x:Name="CompareToggle"
                     Grid.Column="1"
@@ -159,7 +159,7 @@
                     Style="{StaticResource ChartCompareToggleStyle}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.CompareText, Mode=OneWay}" />
 
-                <!-- Textes dynamiques (Show chart / Hide chart) : IAppTexts, pas de x:Uid. Masqué en mode en-tête seul. -->
+                <!-- Dynamic texts (Show chart / Hide chart): IAppTexts, no x:Uid. Hidden in header-only mode. -->
                 <ToggleButton
                     x:Name="ExpandToggle"
                     Grid.Column="2"
@@ -179,10 +179,10 @@
             </Grid>
 
             <!--
-                Phase 11 (§3.3, .ranges) : plages 1W 1M 3M 1Y 5Y Max Custom à gauche, « Reset zoom » (.resetbtn) à droite,
-                visible seulement quand une fenêtre zoomée est affichée. RETOURS-TESTS §7 R4 : affichée avec le graphe seulement,
-                masquée en mode en-tête seul et carte repliée.
-                Phase 7b : segment « Custom » (plage libre) si le ViewModel la propose ; éditeur ouvert par le code-behind.
+                Ranges 1W 1M 3M 1Y 5Y Max Custom on the left, "Reset zoom" on the right,
+                visible only when a zoomed window is shown. Shown with the plot only,
+                hidden in header-only mode and when the card is collapsed.
+                "Custom" segment (free range) if the ViewModel offers it; editor opened by the code-behind.
             -->
             <Grid
                 x:Name="RangeRow"
@@ -221,8 +221,8 @@
             </Grid>
 
             <!--
-                Graphe (.plot + .axis), état de chargement et état vide. Phase 11 : HistoryChart en mode simple,
-                ComparisonChart (variation en %, jusqu'à 4 séries) en mode Compare ; même surface.
+                Plot and axis, loading state and empty state. HistoryChart in single mode,
+                ComparisonChart (change in %, up to 4 series) in Compare mode; same surface.
             -->
             <Grid
                 Grid.Row="2"
@@ -272,8 +272,8 @@
             </Grid>
 
             <!--
-                Phase 7b (§2.6) : légende 12 px Low / High / Avg (série complète, calculée par le ViewModel) et « Export CSV » (E896,
-                masqué en démo), « Saved » après un export. Affichée avec la courbe ; une colonne par valeur, Low / High sur deux lignes (valeur, date).
+                Low / High / Avg legend, 12 px (full series, computed by the ViewModel) and "Export CSV" (E896,
+                hidden in demo), "Saved" after an export. Shown with the curve; one column per value, Low / High on two lines (value, date).
             -->
             <Grid
                 x:Name="LegendRow"
@@ -288,9 +288,9 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <!--
-                    Low / High sur deux lignes (valeur, puis date entière en dessous) : une date ne se coupe jamais,
-                    quelles que soient la langue et la plage. Chaque ligne est tronquée par « … » au pire.
-                    Le nom accessible garde le texte sur une ligne (« Low 1.0712 · Mar 3 »).
+                    Low / High on two lines (value, then full date below): a date is never split,
+                    whatever the language and range. Each line is truncated by "…" at worst.
+                    The accessible name keeps the text on one line ("Low 1.0712 · Mar 3").
                 -->
                 <TextBlock
                     x:Name="LowLabel"
@@ -353,9 +353,9 @@
             </Grid>
 
             <!--
-                Lot C3 (RETOURS-TESTS §1.2) : en mode Compare, une puce par devise affichée (provisoires puis favorites, source
-                exclue) qui allume / éteint sa courbe (4 au plus). Hauteur bornée à deux lignes, défilement vertical au-delà ;
-                texte d'aide sous les puces quand plus de 4 devises sont affichées. Une seule étape de tabulation (Once), flèches.
+                In Compare mode, one chip per displayed currency (temporary then favorites, source
+                excluded) that turns its curve on / off (4 at most). Height capped at two rows, vertical scrolling beyond;
+                hint text under the chips when more than 4 currencies are displayed. A single tab stop (Once), arrows.
             -->
             <StackPanel
                 x:Name="ChipsRow"

@@ -5,7 +5,7 @@ using xRate.Core.Currencies;
 namespace xRateExt.Commands;
 
 /// <summary>
-/// Lot E pages reachable from the rows (home links, row menus), resolved on use so that the pages may build the
+/// Extra pages reachable from the rows (home links, row menus), resolved on use so that the pages may build the
 /// factory themselves (no construction cycle).
 /// </summary>
 /// <param name="History">History page of a pair (OpenHistory): base, quote.</param>

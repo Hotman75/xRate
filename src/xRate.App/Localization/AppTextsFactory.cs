@@ -10,7 +10,7 @@ using xRate.Presentation.Text.Resources;
 namespace xRate.App.Localization;
 
 /// <summary>
-/// Builds the resw-backed texts of the app (phase 8, T6) for the window process (<c>App.OnLaunched</c>) and the
+/// Builds the resw-backed texts of the app for the window process (<c>App.OnLaunched</c>) and the
 /// headless COM processes (<c>HeadlessHost</c>): <see cref="ResourceAppTexts"/> and <see cref="ResourceSyncTexts"/>
 /// over <see cref="MrtStringSource"/>, each missing key falling back to <see cref="EnglishAppTexts"/> /
 /// <see cref="EnglishSyncTexts"/>. Never throws: English texts when the resources cannot be read.
@@ -56,7 +56,7 @@ public static class AppTextsFactory
     {
         ArgumentNullException.ThrowIfNull(app);
         ArgumentNullException.ThrowIfNull(sync);
-        // Currency names follow the language of the texts (T10), like the board and the picker.
+        // Currency names follow the language of the texts, like the board and the picker.
         return new WidgetTexts(app.WidgetEquals, app.WidgetEmpty, app.WidgetRefresh, sync)
         {
             CurrencyNamesLanguage = TextsLanguage.Of(app),

@@ -1,68 +1,68 @@
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Source unique des limites des fiches Store (PHASE9 §2.1). Comptage en <see cref="string.Length"/>.
+/// Single source of the Store listing limits. Counted in <see cref="string.Length"/>.
 /// </summary>
 /// <remarks>
-/// T0.1 (2026-12-02) : confirmé sur learn.microsoft.com (« add-and-edit-store-listing-info » : description, description courte,
-/// fonctionnalités, What's new ; « screenshots-and-images » : captures, légendes). Mots-clés et copyright ne sont pas
-/// documentés en ligne : valeurs prudentes (Partner Center accepte 7 termes de 40 caractères, 21 mots ; on garde 30).
-/// Les « règles projet » sont plus strictes que Partner Center, par choix éditorial (lisibilité, débordement ja/zh/de).
+/// Confirmed (2026-12-02) on learn.microsoft.com ("add-and-edit-store-listing-info": description, short description,
+/// features, What's new; "screenshots-and-images": screenshots, captions). Keywords and copyright are not
+/// documented online: cautious values (Partner Center accepts 7 terms of 40 characters, 21 words; we keep 30).
+/// The "project rules" are stricter than Partner Center, by editorial choice (readability, ja/zh/de overflow).
 /// </remarks>
 internal static class StoreListingLimits
 {
-    /// <summary>Description courte : limite Partner Center (confirmé).</summary>
+    /// <summary>Short description: Partner Center limit (confirmed).</summary>
     public const int ShortDescriptionMax = 1_000;
 
-    /// <summary>Description courte : règle projet (visible sans « Plus »).</summary>
+    /// <summary>Short description: project rule (visible without "More").</summary>
     public const int ShortDescriptionProjectMax = 270;
 
-    /// <summary>Description (confirmé).</summary>
+    /// <summary>Description (confirmed).</summary>
     public const int DescriptionMax = 10_000;
 
-    /// <summary>Nombre de fonctionnalités (confirmé).</summary>
+    /// <summary>Number of features (confirmed).</summary>
     public const int FeatureCountMax = 20;
 
-    /// <summary>Longueur d'une fonctionnalité (confirmé).</summary>
+    /// <summary>Length of a feature (confirmed).</summary>
     public const int FeatureLengthMax = 200;
 
-    /// <summary>Nombre de mots-clés (« search terms », non documenté : valeur prudente).</summary>
+    /// <summary>Number of keywords ("search terms", undocumented: cautious value).</summary>
     public const int KeywordCountMax = 7;
 
-    /// <summary>Longueur d'un mot-clé (non documenté : prudent, Partner Center accepte 40).</summary>
+    /// <summary>Length of a keyword (undocumented: cautious, Partner Center accepts 40).</summary>
     public const int KeywordLengthMax = 30;
 
-    /// <summary>Mots distincts sur l'ensemble des mots-clés (non documenté).</summary>
+    /// <summary>Distinct words across all keywords (undocumented).</summary>
     public const int KeywordDistinctWordsMax = 21;
 
-    /// <summary>« What's new » (confirmé).</summary>
+    /// <summary>"What's new" (confirmed).</summary>
     public const int WhatsNewMax = 1_500;
 
-    /// <summary>Copyright (non documenté : valeur prudente).</summary>
+    /// <summary>Copyright (undocumented: cautious value).</summary>
     public const int CopyrightMax = 200;
 
-    /// <summary>Légende de capture : limite Partner Center (confirmé).</summary>
+    /// <summary>Screenshot caption: Partner Center limit (confirmed).</summary>
     public const int CaptionMax = 200;
 
-    /// <summary>Légende de capture : règle projet (titre de planche, débordement ja/zh/de).</summary>
+    /// <summary>Screenshot caption: project rule (sheet title, ja/zh/de overflow).</summary>
     public const int CaptionProjectMax = 60;
 
-    /// <summary>Taille d'une capture PNG (confirmé).</summary>
+    /// <summary>Size of a PNG screenshot (confirmed).</summary>
     public const long ScreenshotMaxBytes = 50L * 1024 * 1024;
 
-    /// <summary>Dimensions minimales d'une capture bureau (confirmé).</summary>
+    /// <summary>Minimum dimensions of a desktop screenshot (confirmed).</summary>
     public const int ScreenshotMinWidth = 1366;
 
     /// <inheritdoc cref="ScreenshotMinWidth"/>
     public const int ScreenshotMinHeight = 768;
 
-    /// <summary>Dimensions maximales d'une capture bureau (confirmé).</summary>
+    /// <summary>Maximum dimensions of a desktop screenshot (confirmed).</summary>
     public const int ScreenshotMaxWidth = 3840;
 
     /// <inheritdoc cref="ScreenshotMaxWidth"/>
     public const int ScreenshotMaxHeight = 2160;
 
-    /// <summary>Nombre de captures par fiche et par langue (confirmé).</summary>
+    /// <summary>Number of screenshots per listing and per language (confirmed).</summary>
     public const int ScreenshotCountMin = 1;
 
     /// <inheritdoc cref="ScreenshotCountMin"/>

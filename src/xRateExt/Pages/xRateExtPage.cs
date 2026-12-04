@@ -68,7 +68,7 @@ internal sealed partial class xRateExtPage : DynamicListPage
     }
 
     /// <summary>
-    /// Lot E (E4): replaces the search box text ("Swap currencies") and searches it. Setting <see cref="DynamicListPage.SearchText"/>
+    /// Replaces the search box text ("Swap currencies") and searches it. Setting <see cref="DynamicListPage.SearchText"/>
     /// updates the host box; the search runs here if that did not call <see cref="UpdateSearchText"/> back.
     /// </summary>
     private void SetQuery(string query)

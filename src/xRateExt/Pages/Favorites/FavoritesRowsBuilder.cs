@@ -14,9 +14,9 @@ using xRateExt.Hosting;
 namespace xRateExt.Pages.Favorites;
 
 /// <summary>
-/// Rows of the favorites page with the Lot E additions: past dates over dated rates (E5, "Loading rates…" while they
-/// load, fetched once per query), the 7-day change tag (E1, <see cref="IHistoryService.GetSparklinesAsync"/>, fetched
-/// once per source and favorites list per day), History and Move up / Move down (E2, E6). <paramref name="redraw"/>
+/// Rows of the favorites page with extra rows: past dates over dated rates ("Loading rates…" while they
+/// load, fetched once per query), the 7-day change tag (<see cref="IHistoryService.GetSparklinesAsync"/>, fetched
+/// once per source and favorites list per day), History and Move up / Move down. <paramref name="redraw"/>
 /// of the constructor runs when a background fetch ends. Errors of <see cref="Build"/> reach the page redraw, which logs them.
 /// </summary>
 internal sealed class FavoritesRowsBuilder
@@ -33,7 +33,7 @@ internal sealed class FavoritesRowsBuilder
     }
 
     /// <summary>
-    /// Phase 11 review: after a successful "Refresh rates", the dated rates and 7-day series of the current query are
+    /// After a successful "Refresh rates", the dated rates and 7-day series of the current query are
     /// fetched again on the next build (previous rows shown meanwhile).
     /// </summary>
     public void InvalidateFetches()

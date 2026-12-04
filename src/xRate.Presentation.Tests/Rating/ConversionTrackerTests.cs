@@ -84,7 +84,7 @@ public class ConversionTrackerTests
 
         _board.Publish(WithAmount(250, "250"));
         _time.Advance(TimeSpan.FromSeconds(1));
-        _board.Publish(WithAmount(250, "250") with { Selected = Code("USD") }); // taux / sélection : même conversion
+        _board.Publish(WithAmount(250, "250") with { Selected = Code("USD") }); // rates / selection: same conversion
         _time.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal(1, _preferences.UpdateCount);
 
@@ -187,7 +187,7 @@ public class ConversionTrackerTests
         prompt.LaterCommand.Execute(null);
         Assert.False(prompt.TryShowOnActivation(isEditing: false, isWelcomeOpen: false));
 
-        // Une fois demandée, plus aucune conversion n'est comptée.
+        // Once requested, no conversion is counted anymore.
         int count = _preferences.UpdateCount;
         _board.Publish(WithAmount(999, "999"));
         _time.Advance(TimeSpan.FromSeconds(3));

@@ -5,7 +5,7 @@ using xRateExt.Hosting;
 namespace xRateExt;
 
 /// <summary>
-/// Commands of the extension: "xRate" (v1 command, unchanged), "xRate favorites" (phase 7) and the conversion
+/// Commands of the extension: "xRate" (v1 command, unchanged), "xRate favorites" and the conversion
 /// fallback shown in the Command Palette root results. Building it reads no file (Core services are lazy).
 /// </summary>
 public partial class xRateExtCommandsProvider : CommandProvider
@@ -26,7 +26,7 @@ public partial class xRateExtCommandsProvider : CommandProvider
             new ListItem(composition.Main)
             {
                 Title = "xRate",
-                Subtitle = composition.Host.Texts.MainCommandSubtitle, // phase 11 V13
+                Subtitle = composition.Host.Texts.MainCommandSubtitle,
                 Icon = icon
             },
             new ListItem(composition.Favorites)

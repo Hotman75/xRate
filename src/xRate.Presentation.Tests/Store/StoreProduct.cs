@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Tests.Store;
 
-/// <summary>Les deux produits Store (mêmes produits, identité inchangée : PHASE9 §9).</summary>
+/// <summary>The two Store products (same products, identity unchanged).</summary>
 internal enum StoreProduct
 {
     /// <summary>Application WinUI 3 (<c>OthmanAMOR.55979B0A02F44</c>).</summary>
@@ -10,12 +10,12 @@ internal enum StoreProduct
     Ext,
 }
 
-/// <summary>Données fixes de chaque produit : dossier sous <c>docs/store</c>, nom réservé dans Partner Center.</summary>
+/// <summary>Fixed data of each product: folder under <c>store</c>, name reserved in Partner Center.</summary>
 internal static class StoreProducts
 {
     public static readonly IReadOnlyList<StoreProduct> All = [StoreProduct.App, StoreProduct.Ext];
 
-    /// <summary>Dossier du produit dans <c>docs/store/listings</c> et <c>docs/store/screenshots</c>.</summary>
+    /// <summary>Product folder in <c>listings</c> and <c>screenshots</c>.</summary>
     public static string Folder(this StoreProduct product) => product switch
     {
         StoreProduct.App => "app",
@@ -23,7 +23,7 @@ internal static class StoreProducts
         _ => throw new ArgumentOutOfRangeException(nameof(product)),
     };
 
-    /// <summary>Nom réservé le 30/11/2026 (TASKS 9.4) : la section « Title » doit l'égaler exactement.</summary>
+    /// <summary>Name reserved on 2026-11-30: the "Title" section must equal it exactly.</summary>
     public static string ReservedName(this StoreProduct product) => product switch
     {
         StoreProduct.App => "xRate: Currency Converter",

@@ -1,5 +1,5 @@
-# Certificat de test auto-signé pour signer les MSIX de WACK. Dot-sourcé par Build-Msix.ps1 et Run-Wack.ps1.
-# Aucune élévation : le certificat vit dans Cert:\CurrentUser\My (utiliser pwsh 7, le lecteur Cert: est cassé en 5.1).
+# Self-signed test certificate used to sign the WACK MSIX packages. Dot-sourced by Build-Msix.ps1 and Run-Wack.ps1.
+# No elevation: the certificate lives in Cert:\CurrentUser\My (use pwsh 7, the Cert: drive is broken in 5.1).
 
 function Get-ManifestPublisher {
     param([Parameter(Mandatory)][string]$ManifestPath)
@@ -7,8 +7,8 @@ function Get-ManifestPublisher {
     return $xml.Package.Identity.Publisher
 }
 
-# Nom attribué au certificat créé ici ; seul un certificat portant ce nom est réutilisé (jamais un autre certificat
-# de l'utilisateur au même sujet, ex. un vrai certificat de signature).
+# Friendly name given to the certificate created here; only a certificate with this name is reused (never another certificate
+# of the user with the same subject, e.g. a real signing certificate).
 $script:XRateTestCertFriendlyName = 'xRate test (WACK)'
 
 function Get-OrNewTestCertificate {
@@ -21,7 +21,7 @@ function Get-OrNewTestCertificate {
         Where-Object { $_.FriendlyName -ceq $script:XRateTestCertFriendlyName -and $_.Subject -ceq $Subject -and $_.HasPrivateKey -and $_.NotAfter -gt $now.AddDays(7) } |
         Sort-Object NotAfter -Descending | Select-Object -First 1
     if (-not $cert) {
-        Write-Host "Création du certificat de test : $Subject"
+        Write-Host "Creating the test certificate: $Subject"
         $cert = New-SelfSignedCertificate -Type Custom -Subject $Subject -KeyUsage DigitalSignature `
             -FriendlyName $script:XRateTestCertFriendlyName -CertStoreLocation 'Cert:\CurrentUser\My' `
             -KeyExportPolicy NonExportable -NotAfter $now.AddYears(1) `
@@ -39,5 +39,5 @@ function Get-SignToolPath {
     if ($found) { return $found }
     $cmd = Get-Command signtool.exe -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
-    throw 'signtool.exe introuvable (Windows SDK).'
+    throw 'signtool.exe not found (Windows SDK).'
 }

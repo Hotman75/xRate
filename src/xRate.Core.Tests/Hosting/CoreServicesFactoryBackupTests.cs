@@ -7,7 +7,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Hosting;
 
-/// <summary>Phase 11 (PHASE11-EXT V14) : l'option BackUpCorruptPreferences arrive jusqu'au service des préférences.</summary>
+/// <summary>The BackUpCorruptPreferences option reaches the preferences service.</summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class CoreServicesFactoryBackupTests : IDisposable
 {

@@ -7,7 +7,7 @@ namespace xRate.Presentation.Tests.Palette;
 
 public class PaletteInterpreterTests
 {
-    // §2 examples, en-US and fr-FR.
+    // Examples, en-US and fr-FR.
 
     public static TheoryData<string, string, string> Section2 => new()
     {

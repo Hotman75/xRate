@@ -5,7 +5,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette;
 
-/// <summary>Phase 11 V3 : frais et taux perso sur la page Favorites, identiques à la page principale.</summary>
+/// <summary>Fees and custom rates on the Favorites page, identical to the main page.</summary>
 public class FavoritesAdjustmentTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);
@@ -21,7 +21,7 @@ public class FavoritesAdjustmentTests
             intent, PaletteFixtures.Favorites("USD", "GBP", "JPY"), context, rates ?? Rates, adjustment, catalog: null);
     }
 
-    /// <summary>Ce que la page principale affiche pour <paramref name="query"/> (même chaîne que AdjustedResult de l'extension).</summary>
+    /// <summary>What the main page shows for <paramref name="query"/> (same string as AdjustedResult of the extension).</summary>
     private static PaletteRow MainPage(string query, RateAdjustment adjustment, CurrencyCode from, CurrencyCode to)
     {
         PaletteContext context = Context();

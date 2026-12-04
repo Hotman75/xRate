@@ -4,7 +4,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Settings;
 
-/// <summary><see cref="SharedFavoritesEditor.MoveAsync"/> (Lot E, E6). Toujours sur un dossier temporaire.</summary>
+/// <summary><see cref="SharedFavoritesEditor.MoveAsync"/>: always on a temporary folder.</summary>
 public sealed class SharedFavoritesEditorMoveTests : IDisposable
 {
     private readonly TempDirectory _temp = new();

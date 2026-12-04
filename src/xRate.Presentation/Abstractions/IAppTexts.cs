@@ -6,12 +6,12 @@ using xRate.Core.Text;
 namespace xRate.Presentation.Abstractions;
 
 /// <summary>
-/// Textes d'interface localisés (fichiers resw côté app). Contrat à compléter au fil des ViewModels.
-/// Référence anglaise : <see cref="Text.EnglishAppTexts"/>.
+/// Localized UI texts (resw files on the app side). Contract extended as view models need new texts.
+/// English reference: <see cref="Text.EnglishAppTexts"/>.
 /// </summary>
 public interface IAppTexts
 {
-    /// <summary>Textes de la ligne de synchro et des badges (partagés avec le Core).</summary>
+    /// <summary>Texts of the sync line and of the badges (shared with the Core).</summary>
     ISyncTexts Sync { get; }
 
     /// <summary>"Copied" (confirmation after a copy).</summary>
@@ -47,7 +47,7 @@ public interface IAppTexts
     /// <summary>"Copy rate" (row context menu).</summary>
     string CopyRate { get; }
 
-    // ---------- Écran v2 (phase 3) ----------
+    // ---------- Main screen ----------
 
     /// <summary>"Favorites" (title of the favorites section).</summary>
     string FavoritesHeader { get; }
@@ -139,7 +139,7 @@ public interface IAppTexts
     /// <summary>"History unavailable" (chart card empty state: no series for the pair).</summary>
     string HistoryUnavailable { get; }
 
-    // ---------- Compact, raccourci, zone de notification (phase 4) ----------
+    // ---------- Compact window, hotkey, notification area ----------
 
     /// <summary>"Compact mode" (main title bar button, tray menu item).</summary>
     string CompactMode { get; }
@@ -183,7 +183,7 @@ public interface IAppTexts
     /// <summary>"Ctrl" / "Alt" / "Shift" / "Win" (name of a single modifier key; empty for None or a combination).</summary>
     string ModifierKeyName(HotkeyModifiers modifier);
 
-    // ---------- Accueil et demande de note (phase 5) ----------
+    // ---------- Welcome and rating prompt ----------
 
     /// <summary>"Welcome to xRate" (welcome dialog title).</summary>
     string WelcomeTitle { get; }
@@ -212,7 +212,7 @@ public interface IAppTexts
     /// <summary>"Later" (rating prompt button).</summary>
     string RatingLater { get; }
 
-    // ---------- Alertes de taux et widget (phase 6) ----------
+    // ---------- Rate alerts and widget ----------
 
     /// <summary>"Alert for EUR to USD" (alert editor title).</summary>
     string AlertEditorTitle(string baseCode, string quoteCode);
@@ -298,7 +298,7 @@ public interface IAppTexts
     /// <summary>"Refresh" (widget refresh button).</summary>
     string WidgetRefresh { get; }
 
-    // ---------- Phase 7b (texts of §11; dates and percents already formatted by the caller) ----------
+    // ---------- Fees, dated rates, history, backup (dates and percents already formatted by the caller) ----------
 
     /// <summary>"Fees and custom rates…" (settings entry).</summary>
     string FeesAndCustomRates { get; }
@@ -423,7 +423,7 @@ public interface IAppTexts
     /// <summary>"Saved" (toast after an export).</summary>
     string Saved { get; }
 
-    // ---------- Phase 11: zoom and Compare mode (chart) ----------
+    // ---------- Chart zoom and Compare mode ----------
 
     /// <summary>"Reset zoom" (chart reset zoom button: accessible name and tooltip).</summary>
     string ChartResetZoom { get; }
@@ -480,7 +480,7 @@ public interface IAppTexts
     /// language in use).</summary>
     string LanguageRestartRequired { get; }
 
-    // ---------- Phase 11: start with Windows (settings) ----------
+    // ---------- Start with Windows (settings) ----------
 
     /// <summary>"Start with Windows" (settings switch).</summary>
     string StartWithWindows { get; }

@@ -25,7 +25,7 @@ internal enum PlotSelectionStep
 }
 
 /// <summary>
-/// Pure state machine of the zoom selection band (phase 11 §3.3), shared by HistoryChart and ComparisonChart: left mouse
+/// Pure state machine of the zoom selection band, shared by HistoryChart and ComparisonChart: left mouse
 /// press, then a horizontal move of more than <see cref="Threshold"/> px starts the band (the caller captures the pointer
 /// only then; under the threshold the hover reading is unchanged), release commits it. Touch and pen never select (their
 /// press-and-drag stays the reading). Positions are X in plot coordinates, clamped to [0, width]. No WinUI dependency.

@@ -7,7 +7,7 @@ using Windows.Foundation;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Zoom selection band of a chart plot area (phase 11 §3.3): filled band between two X, vertical edges, bubble with
+/// Zoom selection band of a chart plot area: filled band between two X, vertical edges, bubble with
 /// the dates above it (kept inside the plot). Purely visual; the owning chart calls <see cref="Show"/> while the band
 /// moves and <see cref="Hide"/> when it ends.
 /// </summary>

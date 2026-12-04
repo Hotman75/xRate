@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Temporary currency row (docs/v2/RETOURS-TESTS.md §1.3): star (add to favorites) and cross (close) instead of the
+/// Temporary currency row: star (add to favorites) and cross (close) instead of the
 /// mini curve, no Move up / Move down, accessible name suffixed with "not in favorites".
 /// </summary>
 public sealed partial class FavoriteRowViewModel

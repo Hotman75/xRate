@@ -4,14 +4,14 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Message d'erreur de la saisie source selon sa cause (<see cref="BoardState.ErrorKind"/>, qualifiée par le contrôleur).
+/// Error message of the source input according to its cause (<see cref="BoardState.ErrorKind"/>, qualified by the controller).
 /// </summary>
 internal static class SourceInputErrors
 {
     /// <summary>
-    /// Texte localisé selon la cause (montant trop élevé, division par zéro, expression illisible) ;
-    /// sans cause qualifiée, <see cref="BoardState.Error"/> tel que fourni par le contrôleur.
-    /// Null sans erreur ou quand une ligne pilote.
+    /// Localized text according to the cause (amount too high, division by zero, unreadable expression);
+    /// without a qualified cause, <see cref="BoardState.Error"/> as provided by the controller.
+    /// Null without an error or when a row drives.
     /// </summary>
     public static string? MessageOf(BoardState state, IAppTexts texts)
     {

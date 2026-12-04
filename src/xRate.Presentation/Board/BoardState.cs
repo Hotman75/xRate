@@ -3,15 +3,15 @@ using xRate.Core.Currencies;
 
 namespace xRate.Presentation.Board;
 
-/// <summary>État immuable du tableau de conversion.</summary>
+/// <summary>Immutable state of the conversion board.</summary>
 /// <param name="Source">Devise source.</param>
-/// <param name="SourceText">Texte saisi pour le montant source.</param>
-/// <param name="Amount">Montant source interprété ; null si la saisie est invalide.</param>
-/// <param name="Driver">Ce qui pilote le montant (source ou ligne épinglée).</param>
+/// <param name="SourceText">Text typed for the source amount.</param>
+/// <param name="Amount">Interpreted source amount; null if the input is invalid.</param>
+/// <param name="Driver">What drives the amount (source or pinned row).</param>
 /// <param name="Quotes">Rows: temporary currencies first (most recent first), then the favorites.</param>
-/// <param name="Selected">Devise sélectionnée (détail, courbe) ; null si aucune.</param>
-/// <param name="Error">Message d'erreur à afficher ; null si aucun.</param>
-/// <param name="ErrorKind">Cause de <paramref name="Error"/> ; <see cref="BoardInputError.None"/> sans erreur.</param>
+/// <param name="Selected">Selected currency (detail, curve); null if none.</param>
+/// <param name="Error">Error message to display; null if none.</param>
+/// <param name="ErrorKind">Cause of <paramref name="Error"/>; <see cref="BoardInputError.None"/> without error.</param>
 public sealed record BoardState(
     CurrencyCode Source,
     string SourceText,
@@ -22,15 +22,15 @@ public sealed record BoardState(
     string? Error,
     BoardInputError ErrorKind = BoardInputError.None)
 {
-    /// <summary>Phase 7b : contexte des taux (frais, date passée) ; <see cref="BoardRateContext.None"/> par défaut.</summary>
+    /// <summary>Rates context (fees, past date); <see cref="BoardRateContext.None"/> by default.</summary>
     public BoardRateContext Context { get; init; } = BoardRateContext.None;
 
-    /// <summary>Phase 7b : total multi-devises saisi dans le montant source ; null pour une saisie simple.</summary>
+    /// <summary>Multi-currency total typed in the source amount; null for a simple input.</summary>
     public BoardQuerySummary? Query { get; init; }
 
     /// <summary>
     /// True when a target typed in the source text could not be shown: temporary currencies full
-    /// (docs/v2/RETOURS-TESTS.md §1.3). Cleared when the typed target changes or a temporary currency leaves.
+    /// Cleared when the typed target changes or a temporary currency leaves.
     /// </summary>
     public bool TemporaryLimitReached { get; init; }
 

@@ -4,8 +4,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Alerts;
 
 /// <summary>
-/// <see cref="AlertListReader"/> (Lot E, E7) : lecture seule pour l'extension ; contrairement à
-/// <see cref="AlertStore.LoadAsync"/>, un fichier corrompu n'est jamais déplacé en .bak.
+/// <see cref="AlertListReader"/>: read-only access for the extension; unlike
+/// <see cref="AlertStore.LoadAsync"/>, a corrupt file is never moved to .bak.
 /// </summary>
 public sealed class AlertListReaderTests : IDisposable
 {

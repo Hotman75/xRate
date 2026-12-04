@@ -1,19 +1,19 @@
-# Résolution de dotnet.exe et des projets publiables. Dot-sourcé par Publish-Trimmed.ps1.
+# Resolution of dotnet.exe and of the publishable projects. Dot-sourced by Publish-Trimmed.ps1.
 
 function Get-DotnetPath {
     $candidate = Join-Path $env:ProgramFiles 'dotnet\dotnet.exe'
     if (Test-Path -LiteralPath $candidate) { return $candidate }
     $cmd = Get-Command dotnet -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
-    throw 'dotnet.exe introuvable (ni dans Program Files, ni dans le PATH).'
+    throw 'dotnet.exe not found (neither in Program Files nor in PATH).'
 }
 
 function Get-RepoRoot {
-    # tools/release/lib -> racine du dépôt
+    # tools/release/lib -> repository root
     return (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 }
 
-# Table des cibles : projet, csproj, RID.
+# Target table: project, csproj, RID.
 function Get-PublishTarget {
     param(
         [Parameter(Mandatory)][ValidateSet('App', 'Ext')][string]$Project,

@@ -1,7 +1,7 @@
 namespace xRate.Core.Rates.Adjustments;
 
 /// <summary>
-/// Adjustments applied to the market rates of the displayed amounts (phase 7b §2.1): a fee in percent and custom
+/// Adjustments applied to the market rates of the displayed amounts: a fee in percent and custom
 /// rates per pair. Applied to amounts only (rows, compact, palette, quick convert, clipboard, tooltip), never to the
 /// chart, sparklines, change, alerts, widget or CSV.
 /// </summary>
@@ -17,7 +17,7 @@ public sealed record RateAdjustment(double FeePercent, IReadOnlyList<CustomRate>
 
     /// <summary>
     /// Adjustment for rates of the given date: with a past date (dated mode), custom rates are ignored and only the
-    /// dated market rate counts, the fee still applies (phase 7b review). Without a date, unchanged.
+    /// dated market rate counts, the fee still applies. Without a date, unchanged.
     /// </summary>
     public RateAdjustment ForDate(DateOnly? asOf) =>
         asOf is null || CustomRates.Count == 0 ? this : new(FeePercent, []);

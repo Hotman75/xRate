@@ -5,12 +5,12 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Machine d'état de l'édition dans la ligne (docs/v2/PHASE2.md §A).</summary>
+/// <summary>State machine of editing in the row.</summary>
 public class RowEditTests
 {
     private static MainViewModelFixture SelectedUsd() => new(Default(selected: "USD"));
 
-    // ---------- Entrée en édition ----------
+    // ---------- Entering edit ----------
 
     [Fact]
     public void BeginEdit_SelectedRow_ShowsFormattedAmountSelected_NoBoardCall()
@@ -188,7 +188,7 @@ public class RowEditTests
         Assert.Empty(f.Board.Calls);
     }
 
-    // ---------- Entrée (validation) ----------
+    // ---------- Enter (commit) ----------
 
     [Fact]
     public void Commit_Unchanged_EndsWithoutRecalculationOrAnnouncement()
@@ -280,7 +280,7 @@ public class RowEditTests
         Assert.Equal(["SetRowText:USD:50", "SetRowText:USD:50"], f.Board.Calls);
     }
 
-    // ---------- Échap ----------
+    // ---------- Escape ----------
 
     [Fact]
     public void Cancel_AfterChange_SourceDriver_RestoresSourceText()
@@ -312,8 +312,8 @@ public class RowEditTests
     }
 
     [Theory]
-    [InlineData(1.0 / 3, "0.3333333333333333")] // 16 chiffres : au-delà de l'ancien format à 15 décimales
-    [InlineData(0.00001, "0.00001")]            // jamais de notation « 1E-05 » (illisible par l'évaluateur)
+    [InlineData(1.0 / 3, "0.3333333333333333")] // 16 digits: beyond the former 15-decimal format
+    [InlineData(0.00001, "0.00001")]            // never "1E-05" notation (unreadable by the evaluator)
     public void Cancel_AfterChange_PinnedDriver_RestoresExactAmount(double amount, string expected)
     {
         var pinned = Default(selected: "GBP") with { Driver = AmountDriver.Row(Code("GBP"), amount) };
@@ -345,7 +345,7 @@ public class RowEditTests
         Assert.False(usd.IsEditing);
     }
 
-    // ---------- Perte de focus ----------
+    // ---------- Focus loss ----------
 
     [Fact]
     public void LoseFocus_ValidAndModified_Commits()
@@ -423,7 +423,7 @@ public class RowEditTests
         Assert.Equal(["Select:GBP"], f.Board.Calls);
     }
 
-    // ---------- Changements d'état pendant l'édition ----------
+    // ---------- State changes during editing ----------
 
     [Fact]
     public void StateChanged_WhileEditing_KeepsEditTextUpdatesOthers()
@@ -496,6 +496,6 @@ public class RowEditTests
         Assert.False(f.Favorites.IsEditing);
         Assert.Null(f.Favorites.Edit);
         Assert.Equal([usd], ended);
-        Assert.Equal(["SetRowText:USD:5"], f.Board.Calls); // aucun rappel du contrôleur pendant sa publication
+        Assert.Equal(["SetRowText:USD:5"], f.Board.Calls); // no controller callback during its publication
     }
 }

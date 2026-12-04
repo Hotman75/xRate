@@ -11,7 +11,7 @@ using xRateExt.Hosting;
 namespace xRateExt.Pages.Fees;
 
 /// <summary>
-/// Lot E (E9): fee form. Prefilled from preferences.json (<see cref="FeeChoices"/>), submission validated
+/// Fee form. Prefilled from preferences.json (<see cref="FeeChoices"/>), submission validated
 /// (<see cref="FeeSubmission"/>), saved by the targeted editor of the Fees node (<see cref="ISharedFeeEditor"/>: only
 /// that node is rewritten, unknown fields kept, the file is never created) in the background (the COM thread is never
 /// blocked), then confirmed or reported by a toast (<see cref="StatusToast"/>); the form stays open.
@@ -56,7 +56,7 @@ internal sealed partial class FeesFormContent : FormContent
         FeeSubmission submission = FeeSubmission.Parse(inputs);
         if (!submission.IsValid) return Toast(submission.ErrorMessage(texts, Culture()) ?? texts.FeeSaveFailed, CommandResult.KeepOpen());
 
-        // Phase 11 review: the COM thread is never blocked on preferences.json. The form stays open (the SDK offers no
+        // The COM thread is never blocked on preferences.json. The form stays open (the SDK offers no
         // navigation from the background, so no GoHome after the save); the outcome is announced by a toast.
         ISharedFeeEditor editor = _host.Services.SharedFees;
         return SafeInvoke.RunInBackground(

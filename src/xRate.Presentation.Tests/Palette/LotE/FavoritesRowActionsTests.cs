@@ -3,7 +3,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E2, E6) : Historique et Monter / Descendre sur les favoris, après le menu existant.</summary>
+/// <summary>History and Move up / Move down on the favorites, after the existing menu.</summary>
 public class FavoritesRowActionsTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

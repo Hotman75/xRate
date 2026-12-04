@@ -5,7 +5,7 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.Formatting;
 
 /// <summary>
-/// Number typed in an edit box (custom rate, fee in percent: <c>NumberBox</c> of the app, phase 8 §2.8), in the
+/// Number typed in an edit box (custom rate, fee in percent: <c>NumberBox</c> of the app), in the
 /// culture of the numbers:
 /// <list type="bullet">
 /// <item><see cref="Format"/>: no digit grouping, decimal separator of the culture, up to

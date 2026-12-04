@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E1) : étiquette 7 jours sur les favoris.</summary>
+/// <summary>7-day tag on the favorites.</summary>
 public class FavoritesTrendComposerTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

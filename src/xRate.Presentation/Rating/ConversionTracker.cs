@@ -6,17 +6,17 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.Rating;
 
 /// <summary>
-/// Compte les conversions réussies pour la demande de note (<see cref="RatingPolicy.RecordConversion"/>) :
-/// une conversion = un montant resté stable <see cref="StableDelay"/> (anti-rebond pendant la frappe),
-/// non nul, sans erreur de saisie, avec au moins un montant converti affiché. La même conversion
-/// (source, montant, ligne épinglée) n'est comptée qu'une fois, et le premier état comptable (montant mémorisé,
-/// même complété par des taux arrivés après la construction) sert de référence sans être compté.
-/// Rien en démo ni une fois la note demandée.
-/// Écoute <see cref="IBoardController.StateChanged"/> (thread UI) ; la minuterie vient du <see cref="TimeProvider"/>.
+/// Counts successful conversions for the rating prompt (<see cref="RatingPolicy.RecordConversion"/>):
+/// a conversion = an amount that stayed stable for <see cref="StableDelay"/> (debounce while typing),
+/// non-zero, without an input error, with at least one converted amount displayed. The same conversion
+/// (source, amount, pinned row) is counted only once, and the first countable state (remembered amount,
+/// even completed by rates that arrived after construction) serves as a reference without being counted.
+/// Nothing in demo nor once the rating has been requested.
+/// Listens to <see cref="IBoardController.StateChanged"/> (UI thread); the timer comes from the <see cref="TimeProvider"/>.
 /// </summary>
 public sealed class ConversionTracker : IDisposable
 {
-    /// <summary>Durée pendant laquelle le montant doit rester inchangé pour compter une conversion.</summary>
+    /// <summary>How long the amount must stay unchanged to count a conversion.</summary>
     public static readonly TimeSpan StableDelay = TimeSpan.FromSeconds(2);
 
     private readonly IBoardController _board;
@@ -34,11 +34,11 @@ public sealed class ConversionTracker : IDisposable
     private ITimer? _timer;
     private bool _disposed;
 
-    /// <param name="board">Tableau observé.</param>
-    /// <param name="preferences">Lecture de l'état de la note (déjà demandée ?).</param>
-    /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
-    /// <param name="time">Horloge et minuterie (jour local de la conversion).</param>
-    /// <param name="isDemo">Mode démo : rien n'est compté.</param>
+    /// <param name="board">Observed board.</param>
+    /// <param name="preferences">Reads the rating state (already requested?).</param>
+    /// <param name="updatePreferences">Only write point for the preferences (PreferencesUpdater.UpdateAsync on the app side).</param>
+    /// <param name="time">Clock and timer (local day of the conversion).</param>
+    /// <param name="isDemo">Demo mode: nothing is counted.</param>
     public ConversionTracker(
         IBoardController board,
         IPreferencesService preferences,
@@ -62,7 +62,7 @@ public sealed class ConversionTracker : IDisposable
         _board.StateChanged += OnBoardStateChanged;
     }
 
-    /// <summary>Tâche de la dernière écriture lancée (tests, attente avant fermeture).</summary>
+    /// <summary>Task of the last write started (tests, wait before closing).</summary>
     internal Task LastWrite { get; private set; } = Task.CompletedTask;
 
     public void Dispose()
@@ -94,11 +94,11 @@ public sealed class ConversionTracker : IDisposable
             }
             if (key is null || key == _lastCounted)
             {
-                // Saisie invalide, vide, ou retour à la conversion déjà comptée : rien en attente.
+                // Invalid or empty input, or back to the conversion already counted: nothing pending.
                 CancelPending();
                 return;
             }
-            if (key == _pending) return; // Simple rafraîchissement (taux, courbes) : l'attente continue.
+            if (key == _pending) return; // Simple refresh (rates, curves): the wait continues.
 
             _pending = key;
             if (_timer is null) _timer = _time.CreateTimer(OnStable, null, StableDelay, Timeout.InfiniteTimeSpan);
@@ -143,7 +143,7 @@ public sealed class ConversionTracker : IDisposable
         _timer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>Conversion représentée par <paramref name="state"/> ; null si elle ne compte pas.</summary>
+    /// <summary>Conversion represented by <paramref name="state"/>; null if it does not count.</summary>
     private static ConversionKey? KeyOf(BoardState state)
     {
         if (state.Error is not null || state.ErrorKind != BoardInputError.None) return null;

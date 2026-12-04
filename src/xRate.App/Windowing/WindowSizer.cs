@@ -10,12 +10,12 @@ using xRate.Presentation.Windowing;
 namespace xRate.App.Windowing;
 
 /// <summary>
-/// Taille minimale (WM_GETMINMAXINFO, recalculée au ppp courant de la fenêtre) et placement initial
-/// (placement enregistré restauré ou taille par défaut centrée) d'UNE fenêtre.
-/// Remplace WindowHelper.SetupWindow (branchement en T9) ; contrairement à lui, l'état est par instance.
-/// Choix : sous-classement de la procédure de fenêtre plutôt qu'OverlappedPresenter.PreferredMinimumWidth/Height
-/// (unités et comportement au changement de ppp non confirmés, voir docs/v2/PHASE2.md, Risques).
-/// Thread UI uniquement.
+/// Minimum size (WM_GETMINMAXINFO, recomputed at the window's current DPI) and initial placement
+/// (saved placement restored or centered default size) of ONE window.
+/// Replaces WindowHelper.SetupWindow; unlike it, the state is per instance.
+/// Choice: subclassing the window procedure rather than OverlappedPresenter.PreferredMinimumWidth/Height
+/// (units and behavior on DPI change not confirmed).
+/// UI thread only.
 /// </summary>
 public sealed class WindowSizer : IDisposable
 {
@@ -23,8 +23,8 @@ public sealed class WindowSizer : IDisposable
     private const uint WM_GETMINMAXINFO = 0x0024;
     private const uint WM_NCDESTROY = 0x0082;
 
-    // Garde les instances en vie tant que leur procédure est installée : le délégué natif ne doit pas être collecté
-    // même si l'appelant ne conserve pas de référence.
+    // Keeps instances alive as long as their procedure is installed: the native delegate must not be collected
+    // even if the caller keeps no reference.
     private static readonly HashSet<WindowSizer> s_alive = [];
 
     private readonly Window _window;
@@ -45,10 +45,10 @@ public sealed class WindowSizer : IDisposable
         s_alive.Add(this);
     }
 
-    /// <summary>Tailles par défaut et minimales (pixels logiques).</summary>
+    /// <summary>Default and minimum sizes (logical pixels).</summary>
     public WindowSizeSpec Spec { get; }
 
-    /// <summary>Facteur d'échelle courant de la fenêtre (ppp / 96).</summary>
+    /// <summary>Current scale factor of the window (DPI / 96).</summary>
     public double Scale
     {
         get
@@ -59,8 +59,8 @@ public sealed class WindowSizer : IDisposable
     }
 
     /// <summary>
-    /// Place la fenêtre : <paramref name="saved"/> s'il touche encore un écran, sinon taille par
-    /// défaut centrée sur l'écran principal. Ne restaure jamais d'état maximisé.
+    /// Places the window: <paramref name="saved"/> if it still touches a screen, otherwise default size
+    /// centered on the primary screen. Never restores a maximized state.
     /// </summary>
     public void ApplyInitialPlacement(WindowPlacement? saved)
     {
@@ -70,8 +70,8 @@ public sealed class WindowSizer : IDisposable
     }
 
     /// <summary>
-    /// Retire la taille minimale. Sans effet si une autre procédure a été installée par-dessus
-    /// (la chaîne serait cassée) : la nôtre reste alors active jusqu'à la destruction de la fenêtre.
+    /// Removes the minimum size. No effect if another procedure was installed on top
+    /// (the chain would break): ours then stays active until the window is destroyed.
     /// </summary>
     public void Dispose()
     {
@@ -91,7 +91,7 @@ public sealed class WindowSizer : IDisposable
     {
         var list = new List<ScreenRect>();
         var all = DisplayArea.FindAll();
-        // Accès par index : l'énumération de cette collection a posé problème avec CsWinRT.
+        // Access by index: enumerating this collection caused problems with CsWinRT.
         for (int i = 0; i < all.Count; i++)
             list.Add(ToScreenRect(all[i].WorkArea));
 
@@ -114,7 +114,7 @@ public sealed class WindowSizer : IDisposable
 
         var result = CallWindowProc(_previousWndProc, hWnd, msg, wParam, lParam);
 
-        // Dernier message de la fenêtre : on se désinstalle et on libère l'instance.
+        // Last message of the window: uninstall ourselves and release the instance.
         if (msg == WM_NCDESTROY && _previousWndProc != IntPtr.Zero) Uninstall();
 
         return result;

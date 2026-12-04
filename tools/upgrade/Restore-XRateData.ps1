@@ -1,12 +1,12 @@
 ﻿<#
 .SYNOPSIS
-  Restaure le dossier de données xRate depuis une sauvegarde de Backup-XRateData.ps1.
+  Restores the xRate data folder from a backup made by Backup-XRateData.ps1.
 .DESCRIPTION
-  Refuse si xRate tourne (Get-Process en lecture seule ; n'arrête rien : fermez xRate vous-même).
-  Avant d'écraser, copie l'état courant dans <BackupRoot>\pre-restore-<horodatage>. Puis le dossier cible devient
-  identique à la sauvegarde : fichiers copiés, fichiers absents de la sauvegarde supprimés (ex. preferences.json
-  créé par la v2 quand on rejoue un état v1), sauf avec -NoDelete. Vérifie les SHA256 après restauration.
-  Supporte -WhatIf.
+  Refuses to run while xRate is running (read-only Get-Process; stops nothing: close xRate yourself).
+  Before overwriting, copies the current state to <BackupRoot>\pre-restore-<timestamp>. Then the target folder becomes
+  identical to the backup: files copied, files absent from the backup deleted (e.g. preferences.json
+  created by v2 when a v1 state is replayed), unless -NoDelete is given. Verifies the SHA256 hashes after restoring.
+  Supports -WhatIf.
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -14,61 +14,61 @@ param(
     [string]$DataDir,
     [string]$BackupRoot = (Join-Path $env:USERPROFILE 'xRate-backups'),
     [switch]$NoDelete,
-    [string[]]$ProcessName   # réservé aux essais : noms de processus à surveiller (défaut xRate.App, xRateExt)
+    [string[]]$ProcessName   # reserved for tests: process names to watch (default xRate.App, xRateExt)
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\DataDir.ps1')
 
 $backup = (Resolve-Path -LiteralPath $BackupDir).Path.TrimEnd('\')
 $manifestPath = Join-Path $backup 'backup-manifest.json'
-if (-not (Test-Path -LiteralPath $manifestPath)) { throw "Pas de backup-manifest.json dans $backup : ce n'est pas une sauvegarde de Backup-XRateData.ps1." }
+if (-not (Test-Path -LiteralPath $manifestPath)) { throw "No backup-manifest.json in ${backup}: this is not a Backup-XRateData.ps1 backup." }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-# Entrées du manifeste, chemins normalisés au format Windows (ConvertTo-ManifestPath) ; tableau vide si Files l'est.
+# Manifest entries, paths normalized to the Windows format (ConvertTo-ManifestPath); empty array if Files is empty.
 $entries = @(@($manifest.Files) | Where-Object { $null -ne $_ } |
     ForEach-Object { [pscustomobject]@{ Path = (ConvertTo-ManifestPath $_.Path); Sha256 = $_.Sha256 } })
 
 $running = if ($ProcessName) { Get-XRateRunningProcess -Name $ProcessName } else { Get-XRateRunningProcess }
 if ($running.Count -gt 0) {
-    throw "xRate tourne ($(($running | ForEach-Object { "$($_.ProcessName) PID $($_.Id)" }) -join ', ')). Fermez-le puis relancez ; ce script n'arrête aucun processus."
+    throw "xRate is running ($(($running | ForEach-Object { "$($_.ProcessName) PID $($_.Id)" }) -join ', ')). Close it and run again; this script stops no process."
 }
 
-# La sauvegarde elle-même doit être intacte.
+# The backup itself must be intact.
 $bad = @()
 foreach ($f in $entries) {
     $p = Join-Path $backup $f.Path
-    if (-not (Test-Path -LiteralPath $p)) { $bad += "manquant : $($f.Path)"; continue }
+    if (-not (Test-Path -LiteralPath $p)) { $bad += "missing: $($f.Path)"; continue }
     $h = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
-    if ($h -ne $f.Sha256) { $bad += "altéré : $($f.Path)" }
+    if ($h -ne $f.Sha256) { $bad += "altered: $($f.Path)" }
 }
-if ($bad.Count -gt 0) { throw "Sauvegarde corrompue :`n  $($bad -join "`n  ")" }
+if ($bad.Count -gt 0) { throw "Corrupted backup:`n  $($bad -join "`n  ")" }
 
 $dest = Resolve-XRateDataDir -DataDir $DataDir
 $destFull = [IO.Path]::GetFullPath($dest).TrimEnd('\')
 
-# Chaque Path du manifeste, une fois résolu, doit rester sous le dossier cible et sous la sauvegarde (pas de '..\', pas de chemin absolu).
+# Each manifest Path, once resolved, must stay under the target folder and under the backup (no '..\', no absolute path).
 foreach ($f in $entries) {
     foreach ($base in $destFull, $backup) {
         $full = [IO.Path]::GetFullPath((Join-Path $base $f.Path))
         if (-not $full.StartsWith($base + '\', [StringComparison]::OrdinalIgnoreCase)) {
-            throw "Manifeste refusé : le chemin '$($f.Path)' sort de $base."
+            throw "Manifest rejected: the path '$($f.Path)' escapes $base."
         }
     }
 }
-if (-not $PSCmdlet.ShouldProcess($destFull, "Restaurer depuis $backup")) { return }
+if (-not $PSCmdlet.ShouldProcess($destFull, "Restore from $backup")) { return }
 
-# Filet de sécurité : état courant copié avant écrasement.
+# Safety net: current state copied before overwriting.
 if (Test-Path -LiteralPath $destFull) {
     $safety = Join-Path $BackupRoot ("pre-restore-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Path $safety | Out-Null
     Copy-Item -Path (Join-Path $destFull '*') -Destination $safety -Recurse -Force -ErrorAction Stop
-    # La copie doit correspondre à la source AVANT tout écrasement ou suppression.
-    # Compare-ManifestLines : un dossier courant vide (donc une copie vide) ne fait pas échouer Compare-Object.
+    # The copy must match the source BEFORE any overwrite or deletion.
+    # Compare-ManifestLines : an empty current folder (hence an empty copy) does not make Compare-Object fail.
     $srcM = ConvertTo-ManifestLines (Get-DirectoryManifest -Dir $destFull)
     $cpyM = ConvertTo-ManifestLines (Get-DirectoryManifest -Dir $safety)
-    if (@(Compare-ManifestLines $srcM $cpyM).Count -gt 0 -or @($srcM | Where-Object { $_ -like '*|ILLISIBLE' }).Count -gt 0) {
-        throw "Copie de sécurité non conforme à la source (ou fichier illisible) : $safety. Rien n'a été modifié."
+    if (@(Compare-ManifestLines $srcM $cpyM).Count -gt 0 -or @($srcM | Where-Object { $_ -like '*|UNREADABLE' }).Count -gt 0) {
+        throw "Safety copy does not match the source (or unreadable file): $safety. Nothing was modified."
     }
-    Write-Host "État courant conservé : $safety"
+    Write-Host "Current state kept: $safety"
 } else {
     New-Item -ItemType Directory -Path $destFull | Out-Null
 }
@@ -85,16 +85,16 @@ if (-not $NoDelete) {
         $rel = ConvertTo-ManifestPath $f.FullName.Substring($destFull.Length + 1)
         if (-not $wanted.ContainsKey($rel.ToLowerInvariant())) {
             Remove-Item -LiteralPath $f.FullName -Force
-            Write-Host "Supprimé (absent de la sauvegarde) : $rel"
+            Write-Host "Deleted (absent from the backup): $rel"
         }
     }
 }
 
-# Vérification SHA256.
+# SHA256 verification.
 $ko = @()
 foreach ($f in $entries) {
     $h = (Get-FileHash -LiteralPath (Join-Path $destFull $f.Path) -Algorithm SHA256).Hash
     if ($h -ne $f.Sha256) { $ko += $f.Path }
 }
-if ($ko.Count -gt 0) { throw "Restauration non conforme : $($ko -join ', ')" }
-Write-Host "Restauration OK : $destFull ($($entries.Count) fichier(s) vérifié(s))"
+if ($ko.Count -gt 0) { throw "Restore mismatch: $($ko -join ', ')" }
+Write-Host "Restore OK: $destFull ($($entries.Count) file(s) verified)"

@@ -3,7 +3,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E2, E4) : Historique et Inverser la paire sur un résultat à une paire.</summary>
+/// <summary>History and Swap pair on a single-pair result.</summary>
 public class PairResultActionsTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

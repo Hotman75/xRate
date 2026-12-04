@@ -15,7 +15,7 @@ public class Program
     public static void Main(string[] args)
     {
         PathHelper.Initialize();
-        ExtensionLanguage.Initialize(); // phase 11 V10: language chosen in the app (read only)
+        ExtensionLanguage.Initialize(); // language chosen in the app (read only)
 
         if (args.Length > 0 && args[0] == "-RegisterProcessAsComServer")
         {

@@ -4,7 +4,7 @@ using xRate.Core.History;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Session memory cache of the chart series (phase 11 T22), per <see cref="ChartLoadKey"/> (pair + preset range or free
+/// Session memory cache of the chart series, per <see cref="ChartLoadKey"/> (pair + preset range or free
 /// window): coming back to a pair or a range already seen shows its curve at once instead of the empty state. Shared by
 /// the single chart and the Compare chart (same series for the same key). Never returns the curve of another pair: an
 /// entry whose series does not match its key is refused. Least recently used entries are dropped beyond

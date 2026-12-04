@@ -10,8 +10,8 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Mode Compare de la carte graphe (docs/v2/RETOURS-TESTS.md §1.2) : toutes les devises affichées dans l'ordre de la
-/// liste, 4 courbes au plus, bascule par les puces seulement, statistiques masquées.
+/// Compare mode of the chart card: all displayed currencies in list order,
+/// at most 4 curves, toggled by the chips only, statistics hidden.
 /// </summary>
 public sealed class ChartViewModelCompareTests : IDisposable
 {
@@ -38,7 +38,7 @@ public sealed class ChartViewModelCompareTests : IDisposable
 
     public void Dispose() => _culture.Dispose();
 
-    /// <summary>Tableau EUR ; un code préfixé de « ~ » est une devise temporaire.</summary>
+    /// <summary>EUR board; a code prefixed with "~" is a temporary currency.</summary>
     private static BoardState State(string? selected, params string[] codes) => new(
         Eur, "1", 1, AmountDriver.Source,
         codes.Select(c => new FavoriteQuote(StubCurrencyCatalog.Info(c.TrimStart('~'), c.TrimStart('~')), null, null, null, null)

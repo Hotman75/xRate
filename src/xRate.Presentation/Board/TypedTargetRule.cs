@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Keystroke rule of the typed target (docs/v2/RETOURS-TESTS.md D4): a temporary currency created by typing stays
+/// Keystroke rule of the typed target: a temporary currency created by typing stays
 /// provisional while the text keeps extending the text that created it ("usd" → "usdt", "kr" → "krw",
 /// "dollar" → "dollar canadien"); a new target then replaces it. Deterministic, no timer.
 /// </summary>

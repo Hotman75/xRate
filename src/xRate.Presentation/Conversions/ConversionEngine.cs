@@ -10,7 +10,7 @@ using xRate.Presentation.Palette.Search;
 namespace xRate.Presentation.Conversions;
 
 /// <summary>
-/// Free-text conversion of the app outside the board (clipboard shortcut §2.3, quick convert §2.4): palette engine
+/// Free-text conversion of the app outside the board (clipboard shortcut, quick convert): palette engine
 /// (shared <c>QueryParser</c>, v1 fallback, date clause), board defaults, fee and custom rates of the preferences.
 /// <list type="bullet">
 /// <item>Rates: <see cref="PaletteRateAcquirer.AcquireAsync"/> (dated query: historical rates only, never today's).</item>

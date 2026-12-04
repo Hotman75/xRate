@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Lot C3 (docs/v2/RETOURS-TESTS.md §1.2, maquette a-chart-compare.html .chip) : puce Compare sous le graphe, une par
-    devise affichée, qui allume ou éteint sa courbe. Bouton bascule 26 px de haut, rayon 4, contour carte.
-    Active : fond carte secondaire, repère de couleur de la courbe (disque 10 px ; échantillon de trait 20 px en contraste
-    élevé), code 600 et valeur t2 (« from Mar 2021 » / « unavailable » t3 11 px). Inactive : contour seul, code atténué.
-    Désactivée (limite de 4 courbes) : opacité 0,38. La couleur suit les états visuels Slot0 à Slot4 (ThemeResource).
-    Tout l'état vient de CompareChipViewModel, appliqué par le code-behind (aucune liaison x:Bind : chemins nullables).
+    Compare chip under the chart, one per displayed currency, which turns its curve on or off.
+    Toggle button 26 px high, radius 4, card outline.
+    Active: secondary card background, curve color marker (10 px disc; 20 px stroke sample in high contrast),
+    code 600 and t2 value ("from Mar 2021" / "unavailable" t3 11 px). Inactive: outline only, muted code.
+    Disabled (4-curve limit): opacity 0.38. The color follows the visual states Slot0 to Slot4 (ThemeResource).
+    All state comes from CompareChipViewModel, applied by the code-behind (no x:Bind: nullable paths).
 -->
 <UserControl
     x:Class="xRate.App.Controls.ComparisonChip"

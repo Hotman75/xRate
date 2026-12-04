@@ -25,7 +25,7 @@ public class PlacementCalculatorTests
         var r = PlacementCalculator.Compute(null, [Primary], Primary, 1.5, Spec);
 
         Assert.Equal(660, r.Width);
-        Assert.Equal(1040, r.Height); // 1116 borné à la hauteur de la zone de travail
+        Assert.Equal(1040, r.Height); // 1116 clamped to the work area height
         Assert.Equal(0, r.Y);
         Assert.Equal((1920 - 660) / 2, r.X);
     }
@@ -99,7 +99,7 @@ public class PlacementCalculatorTests
     [Fact]
     public void Compute_SavedSpanningScreens_UsesScreenWithLargestOverlap()
     {
-        // 100 px sur le principal, 500 px sur le secondaire.
+        // 100 px on the primary, 500 px on the secondary.
         var r = PlacementCalculator.Compute(P(1820, 100, 600, 800), [Primary, Secondary], Primary, 1.0, Spec);
 
         Assert.Equal(new ScreenRect(1920, 100, 600, 800), r);

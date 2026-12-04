@@ -1,8 +1,8 @@
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Annonces au lecteur d'écran (Narrateur), implémentées côté app.</summary>
+/// <summary>Screen reader announcements (Narrator), implemented by the app.</summary>
 public interface IAnnouncer
 {
-    /// <summary>Annonce <paramref name="message"/> ; sans effet si le texte est vide.</summary>
+    /// <summary>Announces <paramref name="message"/>; no effect when the text is empty.</summary>
     void Announce(string message);
 }

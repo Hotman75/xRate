@@ -3,7 +3,7 @@ using static xRate.Core.Tests.Charting.MultiChartTestData;
 
 namespace xRate.Core.Tests.Charting;
 
-/// <summary>Phase 11 §3.4 : graphe Comparer (X sur l'union des dates, Y en % incluant 0, série tardive).</summary>
+/// <summary>Compare chart (X over the union of the dates, Y in % including 0, late-starting series).</summary>
 public class MultiChartGeometryTests
 {
     private const double Tolerance = 1e-9;
@@ -140,8 +140,8 @@ public class MultiChartGeometryTests
     }
 
     [Theory]
-    [InlineData(30, 260)]   // largeur ≤ marges
-    [InlineData(440, 50)]   // hauteur ≤ marges
+    [InlineData(30, 260)]   // width ≤ margins
+    [InlineData(440, 50)]   // height ≤ margins
     [InlineData(double.NaN, 260)]
     public void SurfaceTooSmall_EmptyLayoutWithOneSlotPerSeries(double width, double height)
     {

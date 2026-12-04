@@ -5,7 +5,7 @@ using xRate.Presentation.Palette;
 
 namespace xRateExt.Commands;
 
-/// <summary>Lot E (E4): replaces the search text of the page ("Swap currencies"); the palette stays open on the new query.</summary>
+/// <summary>Replaces the search text of the page ("Swap currencies"); the palette stays open on the new query.</summary>
 internal sealed partial class ReplaceQueryCommand : InvokableCommand
 {
     private readonly string _query;

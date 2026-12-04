@@ -10,20 +10,20 @@ using xRate.Presentation.Tray;
 
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Contrôle 8.3, tests 9 et 10 (PHASE8 §6).</summary>
+/// <summary>Shared key and manifest checks.</summary>
 [Trait("Localization", "true")]
 public class SharedKeyTests
 {
-    /// <summary>ST_DisplayName des manifestes (AppxManifestTypes.xsd) : 1 à 256 caractères.</summary>
+    /// <summary>ST_DisplayName of the manifests (AppxManifestTypes.xsd): 1 to 256 characters.</summary>
     private const int ManifestDisplayNameMax = 256;
 
-    /// <summary>ST_Description des manifestes (AppxManifestTypes.xsd) : 1 à 2048 caractères.</summary>
+    /// <summary>ST_Description of the manifests (AppxManifestTypes.xsd): 1 to 2048 characters.</summary>
     private const int ManifestDescriptionMax = 2048;
 
-    /// <summary>Date la plus longue en toutes lettres (mercredi, septembre, deux chiffres au jour).</summary>
+    /// <summary>Longest spelled-out date (Wednesday, September, two-digit day).</summary>
     private static readonly DateOnly LongestDate = new(2026, 9, 30);
 
-    /// <summary>9. Les clés partagées app/extension (Sync*, NoRatesBefore) ont la même valeur, pour chaque langue.</summary>
+    /// <summary>9. The app/extension shared keys (Sync*, NoRatesBefore) have the same value, for each language.</summary>
     [Theory]
     [MemberData(nameof(Languages))]
     public void SharedKeys_HaveSameValueInAppAndExtension(string tag)
@@ -41,8 +41,8 @@ public class SharedKeyTests
     }
 
     /// <summary>
-    /// 10a. Infobulle de l'icône : titre, trois lignes de taux usuelles et la ligne d'état la plus longue tiennent
-    /// en 127 caractères sans que <see cref="TrayToolTipBuilder"/> ait à retirer de ligne, pour chaque langue.
+    /// 10a. Icon tooltip: title, three usual rate lines and the longest status line fit
+    /// in 127 characters without <see cref="TrayToolTipBuilder"/> having to remove a line, for each language.
     /// </summary>
     [Theory]
     [MemberData(nameof(Languages))]
@@ -73,7 +73,7 @@ public class SharedKeyTests
         }
     }
 
-    /// <summary>10b. Valeurs <c>Manifest_*</c> non vides et dans les limites du schéma des manifestes, pour chaque langue.</summary>
+    /// <summary>10b. <c>Manifest_*</c> values non-empty and within the manifest schema limits, for each language.</summary>
     [Theory]
     [MemberData(nameof(Matrix))]
     public void ManifestValues_RespectSchemaLimits(string surface, string tag)
@@ -90,7 +90,7 @@ public class SharedKeyTests
         Assert.True(problems.Count == 0, $"{surface}/{tag} : {string.Join(" ; ", problems)}");
     }
 
-    /// <summary>10c. Chaque <c>ms-resource:</c> des manifestes a son entrée dans le resw du même projet (en-US).</summary>
+    /// <summary>10c. Each <c>ms-resource:</c> of the manifests has its entry in the resw of the same project (en-US).</summary>
     [Fact]
     public void ManifestReferences_ExistInTheirResw()
     {

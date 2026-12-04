@@ -8,7 +8,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// One row of the compact window list (R5): flag, code, converted amount, 7-day change; click copies the amount.
+/// One row of the compact window list: flag, code, converted amount, 7-day change; click copies the amount.
 /// The target row (<see cref="CompactRowViewModel.IsTarget"/>) is highlighted and keeps the AutomationIds of the
 /// former main line (<c>CompactCopyButton</c>, <c>TargetAmountText</c>, used by tools/ui/scenarios/07-compact.psd1);
 /// the other rows use <c>CompactRowCopyButton</c> / <c>CompactRowAmountText</c>.

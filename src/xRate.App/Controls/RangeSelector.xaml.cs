@@ -6,11 +6,11 @@ using xRate.Core.History;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Range segments of the history chart (phase 11: 1W / 1M / 3M / 1Y / 5Y / Max, order of HistoryRangeLadder.Steps). <see cref="SelectedRange"/> reflects the value
+/// Range segments of the history chart (1W / 1M / 3M / 1Y / 5Y / Max, order of HistoryRangeLadder.Steps). <see cref="SelectedRange"/> reflects the value
 /// (bind it OneWay to ChartViewModel.Range); <see cref="SelectedRangeChanged"/> is raised only when the user
 /// picks another segment (forward it to the range command). Setting <see cref="SelectedRange"/> from code
 /// does not raise the event.
-/// Phase 7b (T21): optional « Custom » segment (<see cref="IsCustomAvailable"/>, hidden by default). While
+/// Optional "Custom" segment (<see cref="IsCustomAvailable"/>, hidden by default). While
 /// <see cref="IsCustom"/> is true it is the checked segment and picking any preset (even the current one) raises
 /// <see cref="SelectedRangeChanged"/>; a click on it raises <see cref="CustomRequested"/> (the owner opens its editor at
 /// <see cref="CustomAnchor"/> and calls <see cref="SyncSelection"/> if the editor closes without applying).
@@ -48,7 +48,7 @@ public sealed partial class RangeSelector : UserControl
     /// <summary>Raised with the new range when the user selects a segment (click, touch, keyboard).</summary>
     public event EventHandler<HistoryRange>? SelectedRangeChanged;
 
-    /// <summary>Phase 7b: raised when the user activates the « Custom » segment (click, touch, Space).</summary>
+    /// <summary>Raised when the user activates the "Custom" segment (click, touch, Space).</summary>
     public event EventHandler? CustomRequested;
 
     /// <summary>Selected range (Month by default).</summary>
@@ -58,28 +58,28 @@ public sealed partial class RangeSelector : UserControl
         set => SetValue(SelectedRangeProperty, value);
     }
 
-    /// <summary>Phase 7b: shows the « Custom » segment (false by default: four segments, as before).</summary>
+    /// <summary>Shows the "Custom" segment (false by default: four segments, as before).</summary>
     public bool IsCustomAvailable
     {
         get => (bool)GetValue(IsCustomAvailableProperty);
         set => SetValue(IsCustomAvailableProperty, value);
     }
 
-    /// <summary>Phase 7b: a free range is shown (bind it OneWay to ChartViewModel.IsCustomRange).</summary>
+    /// <summary>A free range is shown (bind it OneWay to ChartViewModel.IsCustomRange).</summary>
     public bool IsCustom
     {
         get => (bool)GetValue(IsCustomProperty);
         set => SetValue(IsCustomProperty, value);
     }
 
-    /// <summary>Phase 7b: accessible name and tooltip of the « Custom » segment.</summary>
+    /// <summary>Accessible name and tooltip of the "Custom" segment.</summary>
     public string CustomText
     {
         get => (string)GetValue(CustomTextProperty);
         set => SetValue(CustomTextProperty, value);
     }
 
-    /// <summary>Phase 7b: element under which the free range editor opens (the « Custom » segment).</summary>
+    /// <summary>Element under which the free range editor opens (the "Custom" segment).</summary>
     public FrameworkElement CustomAnchor => CustomSegment;
 
     /// <summary>Checks the segment matching <see cref="IsCustom"/> and <see cref="SelectedRange"/> again (editor closed without applying).</summary>
@@ -110,7 +110,7 @@ public sealed partial class RangeSelector : UserControl
         }
     }
 
-    /// <summary>Segment of each preset range (phase 11: exhaustive, no fallback segment); null for an unknown value.</summary>
+    /// <summary>Segment of each preset range (exhaustive, no fallback segment); null for an unknown value.</summary>
     private RadioButton? SegmentFor(HistoryRange range) => range switch
     {
         HistoryRange.Week => WeekSegment,
@@ -122,7 +122,7 @@ public sealed partial class RangeSelector : UserControl
         _ => null,
     };
 
-    /// <summary>Preset range of a segment (phase 11: exhaustive); null for any other sender.</summary>
+    /// <summary>Preset range of a segment (exhaustive); null for any other sender.</summary>
     private HistoryRange? RangeOf(object sender) =>
         ReferenceEquals(sender, WeekSegment) ? HistoryRange.Week
         : ReferenceEquals(sender, MonthSegment) ? HistoryRange.Month
@@ -144,9 +144,9 @@ public sealed partial class RangeSelector : UserControl
     private void OnSegmentChecked(object sender, RoutedEventArgs e)
     {
         if (_syncing || RangeOf(sender) is not { } range) return;
-        // Phase 7b: leaving a free range for the remembered preset is a change too.
+        // Leaving a free range for the remembered preset is a change too.
         if (range == SelectedRange && !IsCustom) return;
-        // Phase 7b: leaves the free range locally too; the segment just checked is already the right one.
+        // Leaves the free range locally too; the segment just checked is already the right one.
         _holdSync = true;
         try
         {

@@ -1,8 +1,8 @@
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Répare un <see cref="AppPreferences"/> désérialisé (fichier modifié à la main, autre version) :
-/// objets null, enums hors plage, nombres hors bornes, favorites invalides.
+/// Repairs a deserialized <see cref="AppPreferences"/> (hand-edited file, other version):
+/// null objects, out-of-range enums, out-of-bounds numbers, invalid favorites.
 /// </summary>
 internal static class PreferencesSanitizer
 {
@@ -17,7 +17,7 @@ internal static class PreferencesSanitizer
         if (!Enum.IsDefined(p.Theme)) p.Theme = defaults.Theme;
 
         p.Compact ??= new CompactPreferences();
-        p.Compact.RowCount = Math.Clamp(p.Compact.RowCount, 1, AppPreferences.MaxFavorites); // obsolete (R5), still kept sane for older versions
+        p.Compact.RowCount = Math.Clamp(p.Compact.RowCount, 1, AppPreferences.MaxFavorites); // obsolete, still kept sane for older versions
         const HotkeyModifiers allModifiers = HotkeyModifiers.Alt | HotkeyModifiers.Control | HotkeyModifiers.Shift | HotkeyModifiers.Win;
         p.Compact.HotkeyModifiers &= allModifiers;
 
@@ -26,7 +26,7 @@ internal static class PreferencesSanitizer
         if (p.Rating.ConversionCount < 0) p.Rating.ConversionCount = 0;
         if (p.Rating.ActiveDays < 0) p.Rating.ActiveDays = 0;
 
-        // Phase 7b.
+        // Fees, custom rates, clipboard shortcut, history.
         p.Fees ??= new FeePreferences();
         p.Fees.Percent = double.IsFinite(p.Fees.Percent)
             ? Math.Clamp(p.Fees.Percent, FeePreferences.MinPercent, FeePreferences.MaxPercent)
@@ -39,7 +39,7 @@ internal static class PreferencesSanitizer
         p.ClipboardHotkey.Modifiers &= allModifiers;
         if (p.ClipboardHotkey.Key is <= 0 or > 0xFF) p.ClipboardHotkey.Key = ClipboardHotkeyPreferences.DefaultKey;
 
-        // Phase 11 (after the favorites are normalized). Null (no explicit choice) is kept.
+        // Chart range, theme, compare (after the favorites are normalized). Null (no explicit choice) is kept.
         p.CompareSelection = SanitizeCompareSelection(p.CompareSelection, p.Favorites);
 
         return p;

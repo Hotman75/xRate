@@ -10,12 +10,12 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Zoom of the chart card (phase 11 §3.3): the zoom reloads the sub-window through the free range path
+/// Zoom of the chart card: the zoom reloads the sub-window through the free range path
 /// (<see cref="IHistoryRangeService"/>), never by scaling the drawn geometry. Floor of 7 days, bounds MinDate and today
 /// (<see cref="ZoomWindow"/>); the range shown before the first zoom is remembered (<see cref="ResetZoomCommand"/> goes
 /// back to it); a range segment or the Custom flyout clears the zoomed state; never persisted. Ctrl+wheel steps through
 /// the preset ranges (<see cref="StepRange"/>, persisted like a click). Same zoom in Compare mode. Each zoom is
-/// announced (« Showing 12 Nov to 3 Dec 2026 »), as the reset (« Zoom reset »). Available with the phase 7b constructor.
+/// announced ("Showing 12 Nov to 3 Dec 2026"), as the reset ("Zoom reset"). Available with the extended constructor.
 /// </summary>
 public sealed partial class ChartViewModel
 {
@@ -27,21 +27,21 @@ public sealed partial class ChartViewModel
     // Hover is the automatic resting reading (last point), not a point read by the user: it is no zoom pivot.
     private bool _hoverAtRest;
 
-    /// <summary>The zoom is offered (phase 7b constructor: the zoom goes through the free range).</summary>
+    /// <summary>The zoom is offered (extended constructor: the zoom goes through the free range).</summary>
     public bool IsZoomAvailable => _rangeService is not null;
 
-    /// <summary>True while a zoomed window is shown (« Reset zoom » button visible).</summary>
+    /// <summary>True while a zoomed window is shown ("Reset zoom" button visible).</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ResetZoomCommand))]
     public partial bool IsZoomed { get; private set; }
 
-    /// <summary>« Reset zoom » (button: accessible name and tooltip).</summary>
+    /// <summary>"Reset zoom" (button: accessible name and tooltip).</summary>
     public string ResetZoomText => _texts.ChartResetZoom;
 
-    /// <summary>« + » enabled: the window shown can still be halved (floor of 7 days).</summary>
+    /// <summary>"+" enabled: the window shown can still be halved (floor of 7 days).</summary>
     public bool CanZoomIn => IsZoomAvailable && Quote is not null && CurrentWindow().CanZoomIn;
 
-    /// <summary>« - » enabled: the window shown can still be widened (bounds MinDate and today).</summary>
+    /// <summary>"-" enabled: the window shown can still be widened (bounds MinDate and today).</summary>
     public bool CanZoomOut => IsZoomAvailable && Quote is not null && CurrentWindow().CanZoomOut(Today);
 
     /// <summary>
@@ -77,15 +77,15 @@ public sealed partial class ChartViewModel
         return true;
     }
 
-    /// <summary>« + » / « = »: window halved around the point read (or its center).</summary>
+    /// <summary>"+" / "=": window halved around the point read (or its center).</summary>
     [RelayCommand(CanExecute = nameof(CanZoomIn), AllowConcurrentExecutions = true)]
     private Task<bool> ZoomInAsync() =>
         CanZoomIn ? ApplyZoomAsync(CurrentWindow().ZoomIn(ZoomAnchor, Today)) : Task.FromResult(false);
 
     /// <summary>
-    /// « - »: window doubled around the point read (or its center), symmetric of « + ». Once the doubled window covers
+    /// "-": window doubled around the point read (or its center), symmetric of "+". Once the doubled window covers
     /// the range shown before the first zoom (which itself contains the window shown), the zoom is left: back to that
-    /// range, as « Reset zoom ». A further « - » widens again from it.
+    /// range, as "Reset zoom". A further "-" widens again from it.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanZoomOut), AllowConcurrentExecutions = true)]
     private async Task<bool> ZoomOutAsync()
@@ -104,7 +104,7 @@ public sealed partial class ChartViewModel
 
     /// <summary>
     /// Resting reading on the last point (shown at rest by the card): same reading as <see cref="HoverIndex"/> on the last
-    /// point, but not a zoom pivot (« + » / « - » then scale around the center of the window).
+    /// point, but not a zoom pivot ("+" / "-" then scale around the center of the window).
     /// </summary>
     public void RestHoverOnLastPoint()
     {
@@ -123,7 +123,7 @@ public sealed partial class ChartViewModel
     private ZoomWindow OriginWindow(ZoomOrigin origin) =>
         origin is { From: { } from, To: { } to } ? new ZoomWindow(from, to) : ZoomWindow.ForRange(origin.Range, Today);
 
-    /// <summary>« 0 », double-click, Esc or « Reset zoom »: back to the range shown before the first zoom.</summary>
+    /// <summary>"0", double-click, Esc or "Reset zoom": back to the range shown before the first zoom.</summary>
     [RelayCommand(CanExecute = nameof(IsZoomed), AllowConcurrentExecutions = true)]
     private async Task ResetZoomAsync()
     {
@@ -155,7 +155,7 @@ public sealed partial class ChartViewModel
 
     /// <summary>
     /// Date of the point read (Compare chart in Compare mode), the zoom pivot; null without reading or when the reading is
-    /// the resting one (<see cref="RestHoverOnLastPoint"/>): otherwise the pivot would stick to the right edge and « - »
+    /// the resting one (<see cref="RestHoverOnLastPoint"/>): otherwise the pivot would stick to the right edge and "-"
     /// would only widen to the left, never coming back to the range shown before the zoom.
     /// </summary>
     private DateOnly? ZoomAnchor => IsCompare ? Comparison.Hover?.Date : _hoverAtRest ? null : Hover?.Sample.Date;

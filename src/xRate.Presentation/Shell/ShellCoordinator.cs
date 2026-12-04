@@ -5,10 +5,10 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.Shell;
 
 /// <summary>
-/// Cycle de vie des fenêtres (tableau §2 de PHASE4-5) : bascule principale / compacte, raccourci global,
-/// X d'une fenêtre (masquer ≠ fermer), activation venue d'ailleurs, sortie ; et besoin de l'icône de notification
-/// (<see cref="IsTrayIconNeeded"/> : <c>StayInTray</c> ou aucune fenêtre visible, jamais en démo).
-/// Logique pure sur <see cref="IShellWindows"/> ; à appeler sur le thread UI.
+/// Window lifecycle: main / compact switch, global hotkey,
+/// a window's X (hide != close), activation coming from elsewhere, exit; and the need for the notification icon
+/// (<see cref="IsTrayIconNeeded"/>: <c>StayInTray</c> or no visible window, never in demo).
+/// Pure logic over <see cref="IShellWindows"/>; call on the UI thread.
 /// </summary>
 public sealed partial class ShellCoordinator : ObservableObject, IDisposable
 {
@@ -18,12 +18,12 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
     private readonly Func<bool> _isTrayAvailable;
     private bool _disposed;
 
-    /// <param name="windows">Fenêtres de l'application.</param>
-    /// <param name="preferences">Préférences (<see cref="AppPreferences.StayInTray"/>, relue à chaque décision).</param>
-    /// <param name="dispatcher">Thread UI (les changements de préférences peuvent arriver d'ailleurs).</param>
-    /// <param name="demoMode">Mode démo : jamais d'icône, sortie à la fermeture de la dernière fenêtre.</param>
-    /// <param name="isTrayAvailable">Icône réellement présente dans la zone de notification (null : toujours vrai).
-    /// Indisponible : <c>StayInTray</c> est ignoré à la fermeture, pour ne jamais laisser de processus fantôme.</param>
+    /// <param name="windows">Application windows.</param>
+    /// <param name="preferences">Preferences (<see cref="AppPreferences.StayInTray"/>, reread at each decision).</param>
+    /// <param name="dispatcher">UI thread (preference changes may arrive from elsewhere).</param>
+    /// <param name="demoMode">Demo mode: never an icon, exit when the last window closes.</param>
+    /// <param name="isTrayAvailable">Icon really present in the notification area (null: always true).
+    /// Unavailable: <c>StayInTray</c> is ignored on close, so as never to leave a ghost process.</param>
     public ShellCoordinator(
         IShellWindows windows,
         IPreferencesService preferences,
@@ -41,17 +41,17 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
         _preferences.Changed += OnPreferencesChanged;
     }
 
-    /// <summary>Mode démo (ni icône, ni raccourci).</summary>
+    /// <summary>Demo mode (neither icon nor hotkey).</summary>
     public bool IsDemoMode { get; }
 
-    /// <summary>True après <see cref="Quit"/> ou une sortie par fermeture : plus aucune commande n'a d'effet.</summary>
+    /// <summary>True after <see cref="Quit"/> or an exit by closing: no command has any effect anymore.</summary>
     public bool HasExited { get; private set; }
 
-    /// <summary>Icône de notification nécessaire : <c>StayInTray</c> ou aucune fenêtre visible ; toujours false en démo.</summary>
+    /// <summary>Notification icon needed: <c>StayInTray</c> or no visible window; always false in demo.</summary>
     [ObservableProperty]
     public partial bool IsTrayIconNeeded { get; private set; }
 
-    /// <summary>Bouton « Compact mode » (principale, menu de l'icône) : masque la principale, affiche la compacte.</summary>
+    /// <summary>"Compact mode" button (main, icon menu): hides the main window, shows the compact one.</summary>
     public void ShowCompactMode()
     {
         if (!CanAct()) return;
@@ -60,7 +60,7 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
         Refresh();
     }
 
-    /// <summary>Bouton « Agrandir » de la compacte : masque la compacte, affiche la principale.</summary>
+    /// <summary>"Expand" button of the compact window: hides the compact window, shows the main one.</summary>
     public void Expand()
     {
         if (!CanAct()) return;
@@ -69,7 +69,7 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
         Refresh();
     }
 
-    /// <summary>Raccourci global : affiche la compacte, ou la masque si elle est visible (la principale n'est pas touchée).</summary>
+    /// <summary>Global hotkey: shows the compact window, or hides it if it is visible (the main one is untouched).</summary>
     public void ToggleCompact()
     {
         if (!CanAct()) return;
@@ -79,10 +79,10 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// X de <paramref name="window"/> : la masque ; sortie si plus aucune fenêtre n'est visible et que
-    /// <c>StayInTray</c> est désactivé (toujours en démo : pas d'icône, jamais de processus fantôme).
+    /// X of <paramref name="window"/>: hides it; exit if no window is visible anymore and
+    /// <c>StayInTray</c> is off (always in demo: no icon, never a ghost process).
     /// </summary>
-    /// <returns>True si l'application sort.</returns>
+    /// <returns>True if the application exits.</returns>
     public bool CloseWindow(ShellWindow window)
     {
         if (!CanAct()) return false;
@@ -105,7 +105,7 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
         return false;
     }
 
-    /// <summary>Seconde instance, lien <c>xrate://</c>, clic sur l'icône, « Open xRate » : affiche et active la principale.</summary>
+    /// <summary>Second instance, <c>xrate://</c> link, click on the icon, "Open xRate": shows and activates the main window.</summary>
     public void ActivateMain()
     {
         if (!CanAct()) return;
@@ -113,7 +113,7 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
         Refresh();
     }
 
-    /// <summary>« Quit xRate » : sortie unique (<see cref="IShellWindows.Exit"/>), une seule fois.</summary>
+    /// <summary>"Quit xRate": single exit (<see cref="IShellWindows.Exit"/>), only once.</summary>
     public void Quit()
     {
         if (_disposed || HasExited) return;
@@ -122,7 +122,7 @@ public sealed partial class ShellCoordinator : ObservableObject, IDisposable
         _windows.Exit();
     }
 
-    /// <summary>Recalcule <see cref="IsTrayIconNeeded"/> (visibilité changée hors du coordinateur).</summary>
+    /// <summary>Recomputes <see cref="IsTrayIconNeeded"/> (visibility changed outside the coordinator).</summary>
     public void Refresh()
     {
         if (_disposed || HasExited) return;

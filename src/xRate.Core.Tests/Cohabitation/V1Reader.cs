@@ -3,12 +3,12 @@ using System.Text.Json;
 namespace xRate.Core.Tests.Cohabitation;
 
 /// <summary>
-/// Lecteur v1 (defc04d) : <c>File.ReadAllText</c> (partage lecture seule), désérialisation sans validation,
-/// toute erreur → défauts (settings) ou cache vide. Sert à vérifier que la v1 relit ce que la v2 écrit.
+/// v1 reader (defc04d): <c>File.ReadAllText</c> (read-only sharing), deserialization without validation,
+/// any error → defaults (settings) or empty cache. Used to check that v1 re-reads what v2 writes.
 /// </summary>
 internal static class V1Reader
 {
-    /// <summary>Copie de <c>SettingsService.GetSettings</c> v1 : défauts EUR / USD si absent ou illisible.</summary>
+    /// <summary>Copy of v1 <c>SettingsService.GetSettings</c>: EUR / USD defaults if missing or unreadable.</summary>
     public static V1UserSettings ReadSettings(string path)
     {
         if (!File.Exists(path)) return new V1UserSettings();
@@ -23,7 +23,7 @@ internal static class V1Reader
         }
     }
 
-    /// <summary>Cache tel que lu par l'extension 1.0.2 ; null si absent ou illisible (la v1 gardait alors un cache vide).</summary>
+    /// <summary>Cache as read by the 1.0.2 extension; null if missing or unreadable (v1 then kept an empty cache).</summary>
     public static V1GlobalCache? ReadCache(string path)
     {
         if (!File.Exists(path)) return null;
@@ -37,7 +37,7 @@ internal static class V1Reader
         }
     }
 
-    /// <summary>Cache tel que lu par la v1.1 / app 1.2 (avec RatesDate).</summary>
+    /// <summary>Cache as read by v1.1 / app 1.2 (with RatesDate).</summary>
     public static V11GlobalCache? ReadCacheV11(string path)
     {
         if (!File.Exists(path)) return null;

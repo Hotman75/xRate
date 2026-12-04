@@ -2,7 +2,7 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Dispatcher de test : exécute immédiatement, sur le thread appelant.</summary>
+/// <summary>Test dispatcher: runs immediately, on the calling thread.</summary>
 internal sealed class ImmediateDispatcher : IUiDispatcher
 {
     public bool HasThreadAccess => true;

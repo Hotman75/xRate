@@ -3,7 +3,7 @@ using xRate.Presentation.Board;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Typed target read by <see cref="AmountInputEvaluator.EvaluateBoard"/> (docs/v2/RETOURS-TESTS.md §1.3, D3).</summary>
+/// <summary>Typed target read by <see cref="AmountInputEvaluator.EvaluateBoard"/>.</summary>
 public class AmountInputEvaluatorTargetTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

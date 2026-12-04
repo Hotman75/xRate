@@ -4,7 +4,7 @@ using xRate.Core.Currencies;
 namespace xRate.Core.Parsing;
 
 /// <summary>
-/// Month names of the date clause (phase 7b §2.2): English and French, full and abbreviated, plus the names of the
+/// Month names of the date clause: English and French, full and abbreviated, plus the names of the
 /// query culture (<see cref="DateTimeFormatInfo.MonthNames"/>, genitive and abbreviated forms). Compared case- and
 /// accent-insensitively, a final period ignored ("Mar.", "févr.").
 /// </summary>

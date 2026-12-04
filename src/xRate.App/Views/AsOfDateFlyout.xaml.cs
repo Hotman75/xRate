@@ -9,8 +9,8 @@ using xRate.Presentation.Text;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Past date editor (phase 7b §2, T19), content of a Flyout opened by « Convert at a past date… » (source card menu)
-/// or the « Rates of … » pill of <see cref="RateContextBar"/>. Dates from <see cref="QueryDateParser.MinDate"/>
+/// Past date editor, content of a Flyout opened by "Convert at a past date…" (source card menu)
+/// or the "Rates of …" pill of <see cref="RateContextBar"/>. Dates from <see cref="QueryDateParser.MinDate"/>
 /// (Jan 4, 1999) to today. The owner sets <see cref="SelectedDate"/> (BoardState.Context.AsOf) before showing it,
 /// calls <see cref="FocusPicker"/> on Opened and handles <see cref="DateApplied"/> (IBoardController.SetAsOf, then
 /// hides the Flyout). Today is reported as null (current rates).
@@ -27,7 +27,7 @@ public sealed partial class AsOfDateFlyout : UserControl
         SyncPicker();
     }
 
-    /// <summary>Raised by « Apply » with the date chosen; null = today (current rates).</summary>
+    /// <summary>Raised by "Apply" with the date chosen; null = today (current rates).</summary>
     public event EventHandler<DateOnly?>? DateApplied;
 
     /// <summary>Interface texts; English by default and when set to null.</summary>
@@ -97,7 +97,7 @@ public sealed partial class AsOfDateFlyout : UserControl
 
     // ---------- x:Bind functions (one per use) ----------
 
-    /// <summary>« Convert at a past date… » without its ellipsis.</summary>
+    /// <summary>"Convert at a past date…" without its ellipsis.</summary>
     internal static string TitleOf(IAppTexts? texts) => WithoutEllipsis(texts?.ConvertAtPastDate);
 
     internal static string PickerName(IAppTexts? texts) => WithoutEllipsis(texts?.ConvertAtPastDate);

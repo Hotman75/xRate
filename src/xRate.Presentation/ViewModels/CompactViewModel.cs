@@ -15,7 +15,7 @@ using xRate.Presentation.Windowing;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Compact window (docs/v2/RETOURS-TESTS.md §7 R5): editable source amount (same parsing and errors as the source
+/// Compact window: editable source amount (same parsing and errors as the source
 /// card), then a vertical list of every displayed currency (<see cref="Rows"/>: temporaries then favorites, same order
 /// as the main list), the target currency (<see cref="BoardTarget"/>: selected, otherwise the first) highlighted;
 /// at most <see cref="MaxVisibleRows"/> visible lines, the list scrolls beyond. Pin on top
@@ -25,7 +25,7 @@ namespace xRate.Presentation.ViewModels;
 /// </summary>
 public sealed partial class CompactViewModel : ObservableObject, IDisposable
 {
-    /// <summary>Largest number of visible lines; the list scrolls beyond (R5).</summary>
+    /// <summary>Largest number of visible lines; the list scrolls beyond.</summary>
     public const int MaxVisibleRows = CompactLayout.MaxVisibleRows;
 
     private readonly IBoardController _board;
@@ -245,7 +245,7 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
         LoadPreferences(_preferences.Current);
     }
 
-    /// <summary>Pin only: <see cref="CompactPreferences.RowCount"/> is ignored since R5 (every currency is listed).</summary>
+    /// <summary>Pin only: <see cref="CompactPreferences.RowCount"/> is ignored (every currency is listed).</summary>
     private void LoadPreferences(AppPreferences p)
     {
         var compact = p.Compact ?? new CompactPreferences();

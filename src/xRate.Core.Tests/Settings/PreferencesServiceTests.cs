@@ -63,7 +63,7 @@ public class PreferencesServiceTests
             LastAmountText = "12,5",
             ShowSparklines = false,
             ShowHistoryChart = false,
-            IsChartExpanded = true, // non-default since R3 (collapsed by default): an existing file keeps its value
+            IsChartExpanded = true, // non-default (collapsed by default): an existing file keeps its value
             ChartRange = HistoryRange.FiveYears,
             Theme = AppTheme.Dark,
             UseWindowsAccent = true,
@@ -101,7 +101,7 @@ public class PreferencesServiceTests
     [Fact]
     public async Task Save_WritesChartExpandedEvenAtDefault()
     {
-        // R3: the default became false; the value is always written, so a file saved before keeps its own.
+        // The default became false; the value is always written, so a file saved before keeps its own.
         using var temp = new TempDirectory();
 
         await Create(temp).SaveAsync(new AppPreferences(), TestContext.Current.CancellationToken);
@@ -159,7 +159,7 @@ public class PreferencesServiceTests
     [InlineData("null")]
     [InlineData("")]
     [InlineData("[1, 2]")]
-    [InlineData("{ \"Favorites\": 5 }")]   // phase 11 : remplace { "Theme": "Neon" }, désormais lu comme System (AppThemeJsonConverter)
+    [InlineData("{ \"Favorites\": 5 }")]   // replaces { "Theme": "Neon" }, now read as System (AppThemeJsonConverter)
     public void InvalidContent_FallsBackToDefaults(string content)
     {
         using var temp = new TempDirectory();
@@ -226,7 +226,7 @@ public class PreferencesServiceTests
         File.WriteAllText(path, """{ "SourceCurrency": "CHF", "Favorites": ["EUR"] }""");
         File.SetLastWriteTimeUtc(path, new DateTime(2026, 11, 30, 13, 0, 0, DateTimeKind.Utc));
 
-        // Contrôle limité dans le temps : pas encore relu.
+        // Time-limited check: not re-read yet.
         Assert.Equal("EUR", service.Current.SourceCurrency);
 
         clock.Advance(PreferencesService.ReloadCheckInterval);

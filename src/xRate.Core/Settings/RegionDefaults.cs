@@ -4,8 +4,8 @@ using xRate.Core.Services;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Devise source et 3 favorites suggérées selon la région Windows (premier lancement).
-/// Table pour une trentaine de pays ; repli sur la devise de la région + USD/EUR/GBP.
+/// Source currency and 3 suggested favorites by Windows region (first launch).
+/// Table for about thirty countries; falls back to the region's currency + USD/EUR/GBP.
 /// </summary>
 public static class RegionDefaults
 {
@@ -45,7 +45,7 @@ public static class RegionDefaults
         ["UA"] = new("UAH", ["USD", "EUR", "PLN"]),
         ["RU"] = new("RUB", ["USD", "EUR", "CNY"]),
 
-        // Amériques.
+        // Americas.
         ["US"] = new("USD", ["EUR", "GBP", "CAD"]),
         ["CA"] = new("CAD", ["USD", "EUR", "GBP"]),
         ["MX"] = new("MXN", ["USD", "EUR", "CAD"]),
@@ -67,7 +67,7 @@ public static class RegionDefaults
         ["AU"] = new("AUD", ["USD", "NZD", "EUR"]),
         ["NZ"] = new("NZD", ["AUD", "USD", "EUR"]),
 
-        // Moyen-Orient et Afrique.
+        // Middle East and Africa.
         ["AE"] = new("AED", ["USD", "EUR", "INR"]),
         ["SA"] = new("SAR", ["USD", "EUR", "AED"]),
         ["IL"] = new("ILS", ["USD", "EUR", "GBP"]),

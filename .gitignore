@@ -417,13 +417,10 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# Captures Store brutes automatiques
-docs/store/screenshots/_raw/
-
-# Scripts de publication (exception à [Rr]elease/)
+# Publish scripts (exception to [Rr]elease/)
 !tools/release/
 
-# Code source des sauvegardes (exception à Backup*/ : dossiers Backup de tout projet sous src/)
+# Backup source code (exception to Backup*/: Backup folders of any project under src/)
 !src/**/Backup/
 
 # Private companion repository (xRate-internal) and local Claude Code files

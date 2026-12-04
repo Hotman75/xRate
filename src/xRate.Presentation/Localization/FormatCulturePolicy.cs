@@ -3,9 +3,9 @@ using System.Globalization;
 namespace xRate.Presentation.Localization;
 
 /// <summary>
-/// Culture of numbers and dates (docs/v2/PHASE8.md §2.2): no forced language → Windows regional format; forced
+/// Culture of numbers and dates: no forced language -> Windows regional format; forced
 /// language of the same language as the regional format → regional format (keeps the user's choices, e.g. fr-CH);
-/// forced language different → culture of that language (consistent screens, phase 9 screenshots).
+/// forced language different -> culture of that language (consistent screens, reproducible screenshots).
 /// </summary>
 public static class FormatCulturePolicy
 {

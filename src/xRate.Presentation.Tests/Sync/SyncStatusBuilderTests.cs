@@ -5,7 +5,7 @@ using xRate.Presentation.Sync;
 
 namespace xRate.Presentation.Tests.Sync;
 
-/// <summary>Parité avec SyncStatusPresenter (app v1.1) : mêmes textes, badges et seuil d'obsolescence.</summary>
+/// <summary>Parity with SyncStatusPresenter (app v1.1): same texts, badges and staleness threshold.</summary>
 public class SyncStatusBuilderTests
 {
     private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-US");

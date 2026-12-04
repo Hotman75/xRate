@@ -3,7 +3,7 @@ using xRate.Core.Currencies;
 namespace xRate.Core.History;
 
 /// <summary>
-/// Several pairs of one base over one free range (phase 11: Compare mode with a Custom range or a zoom).
+/// Several pairs of one base over one free range (Compare mode with a Custom range or a zoom).
 /// <list type="bullet">
 /// <item>Pairs already in memory are served from the LRU cache.</item>
 /// <item>Two or more missing pairs and a provider implementing <see cref="IMultiSeriesProvider"/>: one grouped request

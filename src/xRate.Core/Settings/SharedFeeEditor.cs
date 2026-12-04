@@ -4,18 +4,18 @@ using xRate.Core.Rates.Adjustments;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Édition ciblée des frais de preferences.json (extension Command Palette, Lot E, E9).
+/// Targeted edit of the fees of preferences.json (Command Palette extension).
 /// <list type="bullet">
-/// <item>Relit le fichier à chaque édition (<see cref="SharedPreferencesDocument"/>) ; absent, illisible, refusé par le
-/// désérialiseur de l'app ou <c>SchemaVersion</c> trop récent : <see cref="SharedFeeEditResult.Unavailable"/>, fichier
-/// intact. <b>Ne crée jamais preferences.json.</b></item>
-/// <item>Seul le nœud <c>Fees</c> est réécrit, et dans ce nœud seulement <c>Enabled</c>, <c>Percent</c> et
-/// <c>Preset</c> (sous-champs inconnus conservés) ; les autres champs du document restent tels quels.</item>
-/// <item>Mêmes valeurs que le panneau des frais de l'app : <c>Percent</c> = pourcentage effectif, <c>Preset</c>,
+/// <item>Re-reads the file on each edit (<see cref="SharedPreferencesDocument"/>); missing, unreadable, rejected by the
+/// app's deserializer or <c>SchemaVersion</c> too recent: <see cref="SharedFeeEditResult.Unavailable"/>, file
+/// untouched. <b>Never creates preferences.json.</b></item>
+/// <item>Only the <c>Fees</c> node is rewritten, and within it only <c>Enabled</c>, <c>Percent</c> and
+/// <c>Preset</c> (unknown sub-fields kept); the other fields of the document stay as they are.</item>
+/// <item>Same values as the app's fees panel: <c>Percent</c> = effective percentage, <c>Preset</c>,
 /// <c>Enabled = Percent != 0</c>.</item>
 /// </list>
-/// Verrou partagé avec <see cref="SharedFavoritesEditor"/> ; entre process, mutex nommé de preferences.json
-/// (<see cref="PreferencesFileLock"/>, revue phase 11, repli non bloquant). Aucune réflexion (AOT).
+/// Lock shared with <see cref="SharedFavoritesEditor"/>; across processes, named mutex of preferences.json
+/// (<see cref="PreferencesFileLock"/>, non-blocking fallback). No reflection (AOT).
 /// </summary>
 internal sealed class SharedFeeEditor : ISharedFeeEditor
 {
@@ -51,7 +51,7 @@ internal sealed class SharedFeeEditor : ISharedFeeEditor
         await SharedPreferencesDocument.EditLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            // Phase 11 review: the app's writes and this edit never interleave between read and write (null: proceed).
+            // The app's writes and this edit never interleave between read and write (null: proceed).
             using IDisposable? crossProcess = await SharedPreferencesDocument.AcquireCrossProcessLockAsync(_lockName, _lockTimeout, ct).ConfigureAwait(false);
 
             if (!SharedPreferencesDocument.TryRead(_preferencesPath, nameof(SharedFeeEditor), out var root, out var typed))
@@ -63,7 +63,7 @@ internal sealed class SharedFeeEditor : ISharedFeeEditor
 
             ct.ThrowIfCancellationRequested();
 
-            // Sous-champs inconnus du nœud conservés ; nœud absent, nul ou d'un autre type : remplacé par un objet.
+            // Unknown sub-fields of the node kept; node missing, null or of another type: replaced by an object.
             if (root[FeesNode] is not JsonObject fees)
             {
                 fees = new JsonObject();

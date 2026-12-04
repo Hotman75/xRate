@@ -4,22 +4,22 @@ using xRate.Core.Helpers;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Édition ciblée des favorites de preferences.json (extension Command Palette, phase 7).
+/// Targeted edit of the favorites of preferences.json (Command Palette extension).
 /// <list type="bullet">
-/// <item>Relit le fichier à chaque édition ; absent, illisible, refusé par le désérialiseur de l'app ou
-/// <c>SchemaVersion</c> &gt; <see cref="AppPreferences.CurrentSchemaVersion"/> : <see cref="SharedFavoriteEditResult.Unavailable"/>,
-/// fichier intact. <b>Ne crée jamais preferences.json.</b></item>
-/// <item>Règles de <see cref="FavoritesManager"/> appliquées sur les valeurs brutes du fichier (pas de normalisation
-/// de la liste existante : l'app la répare à sa lecture avec son propre catalogue).</item>
-/// <item>Seuls les nœuds <c>Favorites</c> et <c>SelectedFavorite</c> sont réécrits, au niveau du document
-/// <see cref="JsonNode"/> : les autres champs, connus ou non, sont conservés tels quels. Écriture par <see cref="AtomicFile"/>.</item>
+/// <item>Re-reads the file on each edit; missing, unreadable, rejected by the app's deserializer or
+/// <c>SchemaVersion</c> &gt; <see cref="AppPreferences.CurrentSchemaVersion"/>: <see cref="SharedFavoriteEditResult.Unavailable"/>,
+/// file untouched. <b>Never creates preferences.json.</b></item>
+/// <item>Rules of <see cref="FavoritesManager"/> applied on the raw values of the file (no normalization
+/// of the existing list: the app repairs it when reading, with its own catalog).</item>
+/// <item>Only the <c>Favorites</c> and <c>SelectedFavorite</c> nodes are rewritten, at the <see cref="JsonNode"/>
+/// document level: the other fields, known or not, are kept as is. Written through <see cref="AtomicFile"/>.</item>
 /// </list>
-/// Aucune réflexion (AOT) : <see cref="JsonNode"/> et <see cref="PreferencesJsonContext"/> (génération de source).
-/// Lecture et écriture par <see cref="SharedPreferencesDocument"/> (verrou partagé avec <see cref="SharedFeeEditor"/>).
-/// Lot E (E6) : <see cref="MoveAsync"/> réordonne les favorites (règle de <see cref="FavoritesManager.Move"/>).
-/// Éditions sérialisées dans le process ; entre process (app ↔ extension), revue phase 11 : cycle lecture → écriture
-/// sous le mutex nommé de preferences.json (<see cref="PreferencesFileLock"/>, partagé avec les écritures de l'app),
-/// repli non bloquant (mutex non obtenu à temps : l'édition continue, fenêtre de quelques millisecondes comme avant).
+/// No reflection (AOT): <see cref="JsonNode"/> and <see cref="PreferencesJsonContext"/> (source generation).
+/// Read and write through <see cref="SharedPreferencesDocument"/> (lock shared with <see cref="SharedFeeEditor"/>).
+/// <see cref="MoveAsync"/> reorders the favorites (rule of <see cref="FavoritesManager.Move"/>).
+/// Edits are serialized within the process; across processes (app ↔ extension): read → write cycle
+/// under the named mutex of preferences.json (<see cref="PreferencesFileLock"/>, shared with the app's writes),
+/// non-blocking fallback (mutex not obtained in time: the edit continues, a window of a few milliseconds as before).
 /// </summary>
 internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
 {
@@ -65,7 +65,7 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
 
     public Task<SharedFavoriteEditResult> RemoveAsync(string? code, CancellationToken ct = default)
     {
-        // Retrait : forme de code suffisante (une favorite inconnue du catalogue courant doit rester retirable).
+        // Removal: code shape is enough (a favorite unknown to the current catalog must stay removable).
         if (!Currencies.CurrencyCode.TryParse(code, out var parsed))
             return Task.FromResult(SharedFavoriteEditResult.InvalidCode);
 
@@ -75,7 +75,7 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
 
     public Task<SharedFavoriteEditResult> MoveAsync(string? code, int offset, CancellationToken ct = default)
     {
-        // Déplacement : forme de code suffisante, comme le retrait (favorite inconnue du catalogue courant comprise).
+        // Move: code shape is enough, like removal (including a favorite unknown to the current catalog).
         if (!Currencies.CurrencyCode.TryParse(code, out var parsed))
             return Task.FromResult(SharedFavoriteEditResult.InvalidCode);
 
@@ -108,7 +108,7 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
         await EditLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            // Phase 11 review: the app's writes and this edit never interleave between read and write (null: proceed).
+            // The app's writes and this edit never interleave between read and write (null: proceed).
             using IDisposable? crossProcess = await SharedPreferencesDocument.AcquireCrossProcessLockAsync(_lockName, _lockTimeout, ct).ConfigureAwait(false);
 
             if (!TryReadDocument(out var root, out var scratch)) return SharedFavoriteEditResult.Unavailable;
@@ -153,7 +153,7 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
         scratch = null!;
         if (!SharedPreferencesDocument.TryRead(_preferencesPath, nameof(SharedFavoritesEditor), out root, out var typed)) return false;
 
-        // Nœuds absents ou nuls : valeurs par défaut de l'app (désérialisation typée).
+        // Missing or null nodes: app defaults (typed deserialization).
         scratch = new AppPreferences
         {
             SourceCurrency = typed.SourceCurrency ?? new AppPreferences().SourceCurrency,

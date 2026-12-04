@@ -12,18 +12,18 @@ using xRate.Presentation.Preferences;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Contrôleur du tableau de conversion (docs/v2/PHASE2.md, section A).
+/// Controller of the conversion board.
 /// <list type="bullet">
-/// <item>Un seul pilote : la source, ou une ligne épinglée (code + montant exact saisi).</item>
-/// <item>Une seule fonction de recalcul : <see cref="BoardBuilder.ApplyRowEdit"/> si épingle, sinon <see cref="BoardBuilder.Build"/>.</item>
-/// <item>L'épingle tombe : saisie dans la source, changement de source, Intervertir, édition d'une autre ligne,
-/// retrait de la favorite (ou taux devenu inconnu). Elle survit au rafraîchissement des taux.</item>
-/// <item>Au plus un <see cref="StateChanged"/> par commande, et seulement si l'état a changé.</item>
-/// <item>Écritures via <see cref="PreferencesUpdater"/> ; l'épingle n'est pas persistée (LastAmountText = texte source, sans clause de date).</item>
+/// <item>A single driver: the source, or a pinned row (code + exact typed amount).</item>
+/// <item>A single recalculation function: <see cref="BoardBuilder.ApplyRowEdit"/> when pinned, otherwise <see cref="BoardBuilder.Build"/>.</item>
+/// <item>The pin is dropped by: typing in the source, changing the source, Swap, editing another row,
+/// removing the favorite (or the rate becoming unknown). It survives a rate refresh.</item>
+/// <item>At most one <see cref="StateChanged"/> per command, and only if the state changed.</item>
+/// <item>Writes go through <see cref="PreferencesUpdater"/>; the pin is not persisted (LastAmountText = source text, without date clause).</item>
 /// </list>
-/// Les commandes s'appellent sur le thread UI ; les événements des services y sont ramenés.
-/// Parmi les changements externes de préférences, seuls ceux des favorites sont suivis ; ceux reçus pendant
-/// une écriture du contrôleur sont appliqués à la fin de celle-ci (le fichier peut être en retard sur l'affichage).
+/// Commands are called on the UI thread; service events are brought back to it.
+/// Of the external preference changes, only those of the favorites are followed; those received during
+/// a controller write are applied at the end of it (the file may lag behind the display).
 /// </summary>
 public sealed partial class BoardController : IBoardController, IDisposable
 {
@@ -45,15 +45,15 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private PinnedRow? _pin;
     private List<CurrencyInfo> _favorites;
     private CurrencyCode? _selected;
-    // Phase 7b : date des taux demandée (mode de session, jamais persisté) ; null = taux courants.
+    // Requested rates date (session mode, never persisted); null = current rates.
     private DateOnly? _asOf;
-    // Phase 7b : la date vient de la clause de la saisie (une saisie sans clause la retire) ; false = SetAsOf.
+    // The date comes from the input clause (an input without a clause removes it); false = SetAsOf.
     private bool _asOfFromInput;
-    // Phase 7b : taux de la date demandée (voir BoardController.Rates.cs).
+    // Rates of the requested date (see BoardController.Rates.cs).
     private readonly DatedRatesSession _dated;
-    // Phase 7b : frais et taux personnalisés des préférences.
+    // Fees and custom rates from the preferences.
     private RateAdjustment _adjustment;
-    // Phase 7b : requête multi-devises saisie (« 100 usd + 50 gbp ») ; son total est recalculé à chaque état.
+    // Typed multi-currency query ("100 usd + 50 gbp"); its total is recomputed on every state.
     private ConversionQuery? _query;
     private IReadOnlyDictionary<string, RateSeries>? _sparklines;
     private int _sparklineVersion;
@@ -63,21 +63,21 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private bool _sparklinesActive;
     private bool _disposed;
 
-    // Écritures des favorites lancées par le contrôleur et pas encore terminées (incrément sur le thread UI,
-    // décrément au retour de l'écriture). Tant qu'il y en a, les Changed sont différés : le fichier peut ne pas
-    // encore contenir les dernières commandes. Un Changed différé est rattrapé à la fin de la dernière écriture.
+    // Favorites writes started by the controller and not yet finished (incremented on the UI thread,
+    // decremented when the write returns). While there are any, Changed events are deferred: the file may not
+    // yet contain the latest commands. A deferred Changed is caught up at the end of the last write.
     private int _writesInFlight;
     private bool _preferencesChangeDeferred;
 
-    // 1 quand le fichier a refusé une de nos mutations de favorites (ajout, déplacement) : l'écriture peut alors
-    // ne lever aucun Changed, et l'affichage serait décalé. Positionné par la mutation (thread de l'updater),
-    // consommé par EndWrite qui recale l'affichage sur le fichier.
+    // 1 when the file refused one of our favorites mutations (add, move): the write may then
+    // raise no Changed, and the display would be out of step. Set by the mutation (updater thread),
+    // consumed by EndWrite, which realigns the display with the file.
     private int _favoritesPersistRejected;
 
-    // 1 pendant un RefreshAsync (RefreshIfStaleAsync ne relance pas).
+    // 1 during a RefreshAsync (RefreshIfStaleAsync does not start another).
     private int _refreshing;
 
-    /// <summary>Contrôleur sans taux datés : en mode daté (<see cref="SetAsOf"/>), toute paire est introuvable.</summary>
+    /// <summary>Controller without dated rates: in dated mode (<see cref="SetAsOf"/>), every pair is not found.</summary>
     public BoardController(
         IRatesService rates,
         IPreferencesService preferences,
@@ -90,8 +90,8 @@ public sealed partial class BoardController : IBoardController, IDisposable
     {
     }
 
-    /// <summary>Phase 7b : contrôleur avec les taux d'une date passée (<see cref="SetAsOf"/>, clause « … on 2024-03-01 »).</summary>
-    /// <param name="historicalRates">Taux datés ; null = aucun (toute paire introuvable en mode daté).</param>
+    /// <summary>Controller with the rates of a past date (<see cref="SetAsOf"/>, clause "... on 2024-03-01").</summary>
+    /// <param name="historicalRates">Dated rates; null = none (every pair not found in dated mode).</param>
     public BoardController(
         IRatesService rates,
         IPreferencesService preferences,
@@ -127,7 +127,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         _lastFavoriteSelected = _selected;
         _adjustment = RateAdjustmentFactory.FromPreferences(p);
         _dated = new DatedRatesSession(historicalRates, RunOnUi, OnDatedRateLoaded, _lifetime.Token);
-        // Revue phase 7b : jamais de retour en mode daté au relancement (un ancien texte mémorisé perd sa clause).
+        // Never back in dated mode on relaunch (an old remembered text loses its clause).
         _sourceText = StripDateClause(p.LastAmountText ?? _options.DefaultAmountText);
         _persistedAmountText = _sourceText;
         var startInput = EvaluateBoard(_sourceText);
@@ -138,15 +138,15 @@ public sealed partial class BoardController : IBoardController, IDisposable
 
         _rates.SyncStateChanged += OnSyncStateChanged;
         _preferences.Changed += OnPreferencesChanged;
-        // Courbes 7 j chargées paresseusement (réseau + cache history/) : au premier abonné à StateChanged,
-        // ou à la première commande RefreshAsync. Un contrôleur que personne n'affiche ne charge rien.
+        // 7-day curves loaded lazily (network + history/ cache): on the first StateChanged subscriber,
+        // or on the first RefreshAsync command. A controller nobody displays loads nothing.
     }
 
     public BoardState State => _state;
 
     /// <summary>
-    /// Changement d'état. Le premier abonnement déclenche le chargement des courbes 7 jours.
-    /// Abonnement sur le thread UI, comme les commandes.
+    /// State change. The first subscription triggers the loading of the 7-day curves.
+    /// Subscribe on the UI thread, like the commands.
     /// </summary>
     public event EventHandler? StateChanged
     {
@@ -168,8 +168,8 @@ public sealed partial class BoardController : IBoardController, IDisposable
         _sourceText = text;
         var input = EvaluateBoard(text);
 
-        // v1.1 : une devise tapée dans le texte (« 100 usd ») devient la source.
-        // Phase 7b : pas pour une requête multi-devises (la source ne change pas, §2.7).
+        // v1.1: a currency typed in the text ("100 usd") becomes the source.
+        // Not for a multi-currency query (the source does not change).
         bool sourceChanged = input.Query is null
             && input.Source.Currency is { } typed
             && FavoritesManager.NormalizeCode(typed) is { } code
@@ -177,7 +177,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
             && ChangeSource(code);
 
         ApplyBoardInput(input);
-        // Retours 2.0 §1.3: the typed target selects its row or shows a temporary currency; one publication.
+        // The typed target selects its row or shows a temporary currency; one publication.
         bool temporaryAdded = ApplyTypedTarget(input.Target, text);
         Publish();
         if (sourceChanged || temporaryAdded) StartSparklines();
@@ -213,8 +213,8 @@ public sealed partial class BoardController : IBoardController, IDisposable
 
     public void Swap()
     {
-        // v1.1 (SwapButton_Click) : la source et la devise d'arrivée s'échangent, le texte source est conservé
-        // et redevient pilote. Ici la devise d'arrivée est la favorite sélectionnée.
+        // v1.1 (SwapButton_Click): the source and the target currency swap, the source text is kept
+        // and drives again. Here the target currency is the selected favorite.
         if (_disposed) return;
         if (_selected is { } selected) SetSource(selected);
     }
@@ -222,7 +222,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
     public void Select(CurrencyCode code)
     {
         if (_disposed || !IsRow(code)) return;
-        // Clicked by the user: a provisional temporary is adopted (D4), even when already selected.
+        // Clicked by the user: a provisional temporary is adopted, even when already selected.
         ConfirmProvisional(code);
         if (_selected == code) return;
 
@@ -231,16 +231,16 @@ public sealed partial class BoardController : IBoardController, IDisposable
     }
 
     /// <summary>
-    /// Phase 7b : taux d'une date passée (aujourd'hui = taux courants). Les taux de la date sont chargés par
-    /// <see cref="DatedRatesSession"/> ; tant qu'ils manquent, les lignes n'ont pas de montant (jamais le taux du jour).
-    /// Une date future ou antérieure au 4 janvier 1999 est signalée dans <see cref="BoardRateContext.DatedError"/>.
+    /// Rates of a past date (today = current rates). The rates of the date are loaded by
+    /// <see cref="DatedRatesSession"/>; while they are missing, rows have no amount (never today's rate).
+    /// A future date or one before Jan 4, 1999 is reported in <see cref="BoardRateContext.DatedError"/>.
     /// </summary>
     public void SetAsOf(DateOnly? date)
     {
         if (_disposed) return;
 
-        // Revue phase 7b : une date venue de la saisie est désormais pilotée par la pastille ; sa clause quitte le
-        // texte (le « × » retire la date ET la clause), puis le texte est republié.
+        // A date coming from the input is now driven by the chip; its clause leaves the
+        // text (the "x" removes the date AND the clause), then the text is republished.
         bool textChanged = _asOfFromInput && _pin is null && StripClauseFromSourceText();
         _asOfFromInput = false;
         if (SetAsOfCore(date) | textChanged) Publish();
@@ -249,7 +249,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
     public async Task RefreshAsync(CancellationToken ct)
     {
         if (_disposed) return;
-        // Commande explicite : les courbes suivront désormais les changements de source / favorites.
+        // Explicit command: the curves will now follow source / favorites changes.
         _sparklinesActive = true;
         Interlocked.Increment(ref _refreshing);
         try
@@ -266,7 +266,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            return; // File UI arrêtée (fermeture de l'app) : plus rien à afficher.
+            return; // UI queue shut down (app closing): nothing left to display.
         }
         await LoadSparklinesAsync(ct).ConfigureAwait(false);
     }
@@ -281,9 +281,9 @@ public sealed partial class BoardController : IBoardController, IDisposable
         _lifetime.Dispose();
     }
 
-    // ---- Calcul et publication ----
+    // ---- Computation and publication ----
 
-    /// <summary>Recalcule l'état ; lève <see cref="StateChanged"/> s'il a changé. Thread UI.</summary>
+    /// <summary>Recomputes the state; raises <see cref="StateChanged"/> if it changed. UI thread.</summary>
     private bool Publish()
     {
         var next = ComputeState();
@@ -309,8 +309,8 @@ public sealed partial class BoardController : IBoardController, IDisposable
                 _query = null;
                 _sourceAmount = edit.SourceAmount;
                 _sourceText = _formatAmount(edit.SourceAmount);
-                // Revue phase 7b : la clause quitte le texte, la date reste mais n'est plus liée à la saisie
-                // (comme après le « × » ou la pastille : seul SetAsOf la change désormais).
+                // The clause leaves the text, the date stays but is no longer tied to the input
+                // (as after the "x" or the chip: only SetAsOf changes it now).
                 _asOfFromInput = false;
                 _error = null;
                 _errorKind = BoardInputError.None;
@@ -321,7 +321,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
                 };
             }
 
-            // Taux devenu inconnu : la source reprend la main avec le dernier montant calculé.
+            // Rate became unknown: the source takes over again with the last computed amount.
             _pin = null;
         }
 
@@ -337,7 +337,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         };
     }
 
-    // ---- Pilote et source ----
+    // ---- Driver and source ----
 
     private static SourceInput EvaluateSource(string text) => AmountInputEvaluator.EvaluateSource(text, UserCulture.Current);
 
@@ -345,7 +345,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
 
     private string StripDateClause(string text) => AmountInputEvaluator.StripDateClause(text, UserCulture.Current, Today());
 
-    /// <summary>Retire la clause de date du texte source et relit la saisie (même montant) ; true si le texte a changé.</summary>
+    /// <summary>Removes the date clause from the source text and rereads the input (same amount); true if the text changed.</summary>
     private bool StripClauseFromSourceText()
     {
         string stripped = StripDateClause(_sourceText);
@@ -374,9 +374,9 @@ public sealed partial class BoardController : IBoardController, IDisposable
     }
 
     /// <summary>
-    /// Phase 7b : lecture v1 (<see cref="ApplyInput"/>), requête multi-devises (total recalculé par <see cref="ComputeState"/>)
-    /// et date de la clause finale (une saisie sans clause retire la date venue d'une saisie précédente, pas celle
-    /// choisie par <see cref="SetAsOf"/>). The typed target (« … to jpy ») is handled by <see cref="ApplyTypedTarget"/>.
+    /// V1 reading (<see cref="ApplyInput"/>), multi-currency query (total recomputed by <see cref="ComputeState"/>)
+    /// and date of the final clause (an input without a clause removes the date coming from a previous input, not the one
+    /// chosen by <see cref="SetAsOf"/>). The typed target ("... to jpy") is handled by <see cref="ApplyTypedTarget"/>.
     /// </summary>
     private void ApplyBoardInput(BoardInput input)
     {
@@ -396,8 +396,8 @@ public sealed partial class BoardController : IBoardController, IDisposable
     }
 
     /// <summary>
-    /// Startup only: « … to jpy » of the remembered multi-currency query selects JPY when it is a favorite (phase 7b
-    /// behavior kept; never a temporary currency at startup, D3).
+    /// Startup only: "... to jpy" of the remembered multi-currency query selects JPY when it is a favorite (behavior
+    /// kept; never a temporary currency at startup).
     /// </summary>
     private void SelectQueryTargetFavorite(BoardInput input)
     {
@@ -407,7 +407,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private static bool IsDateError(BoardInputError error) =>
         error is BoardInputError.InvalidDate or BoardInputError.DateInFuture or BoardInputError.DateTooOld;
 
-    /// <summary>La source redevient pilote ; son montant est relu depuis le texte affiché (sans changer de devise).</summary>
+    /// <summary>The source drives again; its amount is reread from the displayed text (without changing currency).</summary>
     private void DropPin()
     {
         if (_pin is null) return;
@@ -418,9 +418,9 @@ public sealed partial class BoardController : IBoardController, IDisposable
     }
 
     /// <summary>
-    /// Change la source selon <see cref="FavoritesManager.SetSource"/> (une favorite devenue source est remplacée
-    /// par l'ancienne source, la sélection suit) et persiste le changement.
-    /// Retours 2.0 D9: a temporary currency that becomes the source leaves its place to the old source, which becomes
+    /// Changes the source according to <see cref="FavoritesManager.SetSource"/> (a favorite that became the source is replaced
+    /// by the old source, the selection follows) and persists the change.
+    /// A temporary currency that becomes the source leaves its place to the old source, which becomes
     /// temporary (the selection follows). A selected temporary currency stays selected.
     /// </summary>
     private bool ChangeSource(string code)
@@ -506,7 +506,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         if (favorites.Select(f => f.Code).SequenceEqual(_favorites.Select(f => f.Code))) return false;
 
         _favorites = favorites;
-        // Retours 2.0 §1.3: a temporary currency that became a favorite elsewhere leaves the temporaries (still shown).
+        // A temporary currency that became a favorite elsewhere leaves the temporaries (still shown).
         PruneTemporaries();
         if (promotions is { Count: > 0 }) RestoreRefusedPromotions(promotions);
         if (_pin is { } pin && !IsRow(pin.Code)) DropPin();
@@ -523,7 +523,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
 
     // ---- Persistance ----
 
-    /// <summary>Mémorise le texte source sans sa clause de date (revue phase 7b : jamais de mode daté au relancement).</summary>
+    /// <summary>Remembers the source text without its date clause (never dated mode on relaunch).</summary>
     private void PersistAmountTextIfChanged()
     {
         string text = StripDateClause(_sourceText);
@@ -532,16 +532,16 @@ public sealed partial class BoardController : IBoardController, IDisposable
         Persist(p => p.LastAmountText = text);
     }
 
-    /// <summary>Écriture sans effet sur la liste des favorites (texte saisi, sélection).</summary>
+    /// <summary>Write with no effect on the favorites list (typed text, selection).</summary>
     private void Persist(Action<AppPreferences> mutate) => Persist(mutate, changesFavorites: false);
 
-    /// <summary>Écriture qui modifie la liste des favorites (ajout, retrait, déplacement, changement de source).</summary>
+    /// <summary>Write that modifies the favorites list (add, remove, move, source change).</summary>
     private void PersistFavorites(Action<AppPreferences> mutate) => Persist(mutate, changesFavorites: true);
 
     /// <param name="changesFavorites">
-    /// True : tant que l'écriture n'est pas terminée, les Changed sont différés (voir <see cref="_writesInFlight"/>).
-    /// Les autres écritures ne gênent pas <see cref="SyncFavoritesFromPreferences"/>, qui ne lit que les favorites :
-    /// un changement externe reste alors appliqué tout de suite, même pendant la frappe.
+    /// True: until the write is finished, Changed events are deferred (see <see cref="_writesInFlight"/>).
+    /// Other writes do not hinder <see cref="SyncFavoritesFromPreferences"/>, which only reads the favorites:
+    /// an external change is then applied immediately, even while typing.
     /// </param>
     private void Persist(Action<AppPreferences> mutate, bool changesFavorites)
     {
@@ -553,7 +553,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         }
         catch (Exception ex)
         {
-            // Updater fermé (fin de l'app) : rien ne sera écrit.
+            // Updater closed (app ending): nothing will be written.
             System.Diagnostics.Debug.WriteLine($"BoardController: preferences update refused: {ex.Message}");
             if (changesFavorites) EndWrite();
             return;
@@ -568,7 +568,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
                 }
                 if (state is BoardController controller)
                 {
-                    // Favorites non écrites (fichier verrouillé, accès refusé…) : l'affichage est recalé sur le fichier.
+                    // Favorites not written (file locked, access denied...): the display is realigned with the file.
                     if (t.IsFaulted) controller.MarkFavoritesPersistRejected();
                     controller.EndWrite();
                 }
@@ -580,9 +580,9 @@ public sealed partial class BoardController : IBoardController, IDisposable
     }
 
     /// <summary>
-    /// Fin d'une écriture du contrôleur. À la dernière, un changement de préférences ignoré entre-temps est
-    /// rattrapé : le fichier contient alors nos commandes, et toute modification externe intervenue entre-temps
-    /// (l'updater relit les préférences avant d'appliquer nos mutations).
+    /// End of a controller write. On the last one, a preferences change ignored in the meantime is
+    /// caught up: the file then contains our commands, and any external modification made in the meantime
+    /// (the updater rereads the preferences before applying our mutations).
     /// </summary>
     private void EndWrite()
     {
@@ -600,14 +600,14 @@ public sealed partial class BoardController : IBoardController, IDisposable
     }
 
     /// <summary>
-    /// Mutation de favorites refusée par le fichier (modifié entre-temps) : la fin de l'écriture recalera
-    /// l'affichage sur les préférences, même si aucun Changed n'est levé. Appelé depuis la mutation.
+    /// Favorites mutation refused by the file (modified in the meantime): the end of the write will realign
+    /// the display with the preferences, even if no Changed is raised. Called from the mutation.
     /// </summary>
     private void MarkFavoritesPersistRejected() => Volatile.Write(ref _favoritesPersistRejected, 1);
 
     // ---- Courbes 7 jours ----
 
-    /// <summary>Premier abonné : charge les courbes une fois, puis les suit (source, favorites).</summary>
+    /// <summary>First subscriber: loads the curves once, then follows them (source, favorites).</summary>
     private void ActivateSparklines()
     {
         if (_sparklinesActive || _disposed) return;
@@ -615,7 +615,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         StartSparklines();
     }
 
-    /// <summary>Recharge les courbes, seulement une fois activées (voir <see cref="StateChanged"/>).</summary>
+    /// <summary>Reloads the curves, only once enabled (see <see cref="StateChanged"/>).</summary>
     private void StartSparklines()
     {
         if (!_sparklinesActive || _disposed) return;
@@ -640,11 +640,11 @@ public sealed partial class BoardController : IBoardController, IDisposable
         }
         catch (OperationCanceledException)
         {
-            // Contrôleur fermé ou rafraîchissement annulé.
+            // Controller closed or refresh cancelled.
         }
         catch (Exception ex)
         {
-            // Les courbes sont accessoires : le tableau reste utilisable sans elles.
+            // The curves are secondary: the board stays usable without them.
             System.Diagnostics.Debug.WriteLine($"BoardController: sparklines unavailable: {ex.Message}");
         }
     }
@@ -659,10 +659,10 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private void OnPreferencesChanged(object? sender, EventArgs e) => RunOnUi(() =>
     {
         if (_disposed) return;
-        // Phase 7b : frais et taux personnalisés suivis tout de suite (le contrôleur ne les écrit jamais).
+        // Fees and custom rates followed immediately (the controller never writes them).
         bool adjusted = RefreshAdjustment();
-        // Une de nos écritures est en attente ou en cours : le fichier peut être en retard sur l'affichage
-        // (commande arrivée pendant l'écriture). Rattrapé par EndWrite à la fin de la dernière écriture.
+        // One of our writes is pending or running: the file may lag behind the display
+        // (command arrived during the write). Caught up by EndWrite at the end of the last write.
         if (Volatile.Read(ref _writesInFlight) > 0)
         {
             _preferencesChangeDeferred = true;
@@ -707,14 +707,14 @@ public sealed partial class BoardController : IBoardController, IDisposable
                 tcs.SetException(ex);
             }
         });
-        // File UI arrêtée (fermeture de l'app) : l'action ne s'exécutera jamais, on n'attend pas indéfiniment.
+        // UI queue shut down (app closing): the action will never run, so we do not wait indefinitely.
         if (!queued) tcs.TrySetCanceled();
         return tcs.Task;
     }
 
     private static bool IsSame(string a, CurrencyCode b) => string.Equals(a, b.Value, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Ligne épinglée : code, montant exact et texte saisis.</summary>
+    /// <summary>Pinned row: code, exact amount and text typed.</summary>
     private sealed record PinnedRow(CurrencyCode Code, double Amount, string Text);
 
     private sealed record SparklineRequest(int Version, CurrencyCode Source, CurrencyCode[] Quotes);

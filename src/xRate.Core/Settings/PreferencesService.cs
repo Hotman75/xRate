@@ -6,26 +6,26 @@ using xRate.Core.Services;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Lecture / écriture de preferences.json, partagé entre l'app et l'extension.
-/// - Fichier absent : préférences créées depuis settings.json v1 (lu seulement, jamais modifié) et la région.
-/// - Fichier corrompu : copie en « preferences.json.bak » (app seulement : jamais par l'extension, phase 11) puis mêmes
-///   préférences initiales.
-/// - Écriture atomique (<see cref="AtomicFile"/>) ; relecture quand la date de modification change
-///   (écriture par l'autre process), vérifiée au plus une fois par <see cref="ReloadCheckInterval"/>.
-/// - Phase 7 : <see cref="StartWatching()"/> surveille le fichier (<see cref="PreferencesFileWatcher"/>, anti-rebond
-///   <see cref="ExternalChangeDebounce"/>) : une écriture par l'autre process est rechargée tout de suite et lève
-///   <see cref="Changed"/>. Nos propres écritures sont ignorées : leur date (relevée par <see cref="AtomicFile"/>)
-///   est mémorisée et la date du fichier n'a donc pas changé. <see cref="ReadLatest"/> relit sans attendre
-///   l'intervalle (lecture juste avant une écriture regroupée, pour ne pas écraser l'autre process).
-/// - Thread-safe ; <see cref="Changed"/> est levé hors verrou, sur le thread qui a constaté le changement.
-/// - Revue phase 11 : <see cref="AcquireEditLockAsync"/> fournit le verrou inter-process de preferences.json
-///   (<see cref="PreferencesFileLock"/>), à tenir autour d'un cycle ReadLatest → SaveAsync (PreferencesUpdater).
+/// Reads / writes preferences.json, shared between the app and the extension.
+/// - File missing: preferences created from the v1 settings.json (read only, never modified) and the region.
+/// - Corrupt file: copied to "preferences.json.bak" (app only: never by the extension), then the same
+///   initial preferences.
+/// - Atomic write (<see cref="AtomicFile"/>); re-read when the modification date changes
+///   (write by the other process), checked at most once per <see cref="ReloadCheckInterval"/>.
+/// - <see cref="StartWatching()"/> watches the file (<see cref="PreferencesFileWatcher"/>, debounce
+///   <see cref="ExternalChangeDebounce"/>): a write by the other process is reloaded right away and raises
+///   <see cref="Changed"/>. Our own writes are ignored: their date (taken by <see cref="AtomicFile"/>)
+///   is remembered, so the file date has not changed. <see cref="ReadLatest"/> re-reads without waiting for
+///   the interval (read just before a batched write, so as not to overwrite the other process).
+/// - Thread-safe; <see cref="Changed"/> is raised outside the lock, on the thread that noticed the change.
+/// - <see cref="AcquireEditLockAsync"/> provides the cross-process lock of preferences.json
+///   (<see cref="PreferencesFileLock"/>), to hold around a ReadLatest → SaveAsync cycle (PreferencesUpdater).
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001",
-    Justification = "Dispose libère la surveillance du fichier (watcher + minuterie). _saveLock (SemaphoreSlim sans AvailableWaitHandle, aucune ressource native) n'est volontairement pas libéré : une sauvegarde en cours peut encore le relâcher après Dispose ; service de durée de vie = process.")]
+    Justification = "Dispose releases the file watching (watcher + timer). _saveLock (SemaphoreSlim without AvailableWaitHandle, no native resource) is deliberately not disposed: a save in progress may still release it after Dispose; the service lives as long as the process.")]
 public sealed class PreferencesService : IPreferencesService, IDisposable
 {
-    /// <summary>Anti-rebond de la surveillance du fichier (rafale d'événements d'une écriture atomique).</summary>
+    /// <summary>Debounce of the file watching (burst of events from an atomic write).</summary>
     internal static readonly TimeSpan ExternalChangeDebounce = TimeSpan.FromMilliseconds(250);
 
     /// <summary>Minimum delay between two checks of the file modification date.</summary>
@@ -83,7 +83,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
     internal bool BacksUpCorruptFile => _backUpCorruptFile;
 
     /// <summary>
-    /// Phase 11 review: cross-process lock of preferences.json (<see cref="PreferencesFileLock"/>, shared with the
+    /// Cross-process lock of preferences.json (<see cref="PreferencesFileLock"/>, shared with the
     /// targeted editors of the extension), held by the caller around ReadLatest + SaveAsync. Null when not acquired in
     /// time (non-blocking fallback). Never taken by this service itself.
     /// </summary>
@@ -181,7 +181,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
             lock (_gate)
             {
                 _current = p;
-                // Écriture échouée : on garde l'ancienne date pour ne pas relire un fichier qui n'est pas le nôtre.
+                // Write failed: keep the old date so as not to re-read a file that is not ours.
                 if (stampUtc is { } stamp) _fileStampTicks = stamp.Ticks;
                 _nextCheckUtc = _timeProvider.GetUtcNow() + ReloadCheckInterval;
             }
@@ -218,7 +218,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
 
     private void Load()
     {
-        // Date relevée AVANT la lecture : une écriture concurrente sera vue au prochain contrôle.
+        // Date taken BEFORE the read: a concurrent write will be seen at the next check.
         _fileStampTicks = ReadFileStampTicks() ?? _fileStampTicks;
         _nextCheckUtc = _timeProvider.GetUtcNow() + ReloadCheckInterval;
 
@@ -234,7 +234,7 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
                 System.Diagnostics.Debug.WriteLine($"PreferencesService: invalid preferences.json: {ex.Message}");
             }
 
-            // Phase 11: the extension never writes the backup (it belongs to the app, PHASE11-EXT V14).
+            // The extension never writes the backup (it belongs to the app).
             if (loaded == null && _backUpCorruptFile) BackUpCorruptFile(json);
         }
 
@@ -252,9 +252,9 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
 
     private AppPreferences CreateInitialPreferences()
     {
-        // Lecture seule. Phase 10 : un settings.json illisible (vide, tronqué, null, mal typé : souvent une écriture
-        // non atomique de l'ancienne extension en cours) est relu brièvement, puis traité comme absent (défauts
-        // régionaux) au lieu de graver EUR → USD comme s'il s'agissait du choix de l'utilisateur.
+        // Read only. An unreadable settings.json (empty, truncated, null, mistyped: often a non-atomic write
+        // by the old extension in progress) is briefly re-read, then treated as missing (regional
+        // defaults) instead of engraving EUR → USD as if it were the user's choice.
         UserSettings? legacy = _readLegacySettings(_legacySettingsPath);
 
         return PreferencesMigrator.FromLegacy(legacy, _region ?? GetWindowsRegion());

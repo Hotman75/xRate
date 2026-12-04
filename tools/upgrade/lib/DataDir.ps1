@@ -1,11 +1,11 @@
-﻿# Dossier de données d'xRate et empreintes. Dot-sourcé par les scripts de tools/upgrade (lecture seule ici).
+﻿# xRate data folder and file hashes. Dot-sourced by the tools/upgrade scripts (read-only here).
 
 $script:XRatePackageNames = 'OthmanAMOR.55979B0A02F44', 'OthmanAMOR.xRate-CommandPaletteExtension'
 $script:XRateProcessNames = 'xRate.App', 'xRateExt'
 
-# Comme PathHelper.Initialize : GetPublisherCacheFolder("xrate") = %LOCALAPPDATA%\Publishers\<publisherId>\xrate,
-# repli %LOCALAPPDATA%\xrate. Le publisherId vient du paquet installé (Get-AppxPackage), pas de l'identité du manifeste :
-# paquet Store et paquet de test n'ont pas le même. Plusieurs dossiers candidats = ambigu : passer -DataDir.
+# Like PathHelper.Initialize: GetPublisherCacheFolder("xrate") = %LOCALAPPDATA%\Publishers\<publisherId>\xrate,
+# fallback %LOCALAPPDATA%\xrate. The publisherId comes from the installed package (Get-AppxPackage), not from the manifest identity:
+# the Store package and the test package do not share the same one. Several candidate folders = ambiguous: pass -DataDir.
 function Resolve-XRateDataDir {
     param([string]$DataDir)
     if ($DataDir) { return [IO.Path]::GetFullPath($DataDir) }
@@ -19,14 +19,14 @@ function Resolve-XRateDataDir {
         }
     } catch { }
     if ($candidates.Count -eq 0 -and (Test-Path -LiteralPath $publishers)) {
-        # Paquet absent (désinstallé) : dossiers xrate existants sous Publishers\.
+        # Package missing (uninstalled): existing xrate folders under Publishers.
         foreach ($d in Get-ChildItem -LiteralPath $publishers -Directory -ErrorAction SilentlyContinue) {
             $p = Join-Path $d.FullName 'xrate'
             if (Test-Path -LiteralPath $p) { $candidates.Add($p) }
         }
     }
     if ($candidates.Count -gt 1) {
-        throw "Plusieurs dossiers de données xRate possibles :`n  $($candidates -join "`n  ")`nPrécisez -DataDir."
+        throw "Several possible xRate data folders:`n  $($candidates -join "`n  ")`nSpecify -DataDir."
     }
     if ($candidates.Count -eq 1) { return $candidates[0] }
     return (Join-Path $env:LOCALAPPDATA 'xrate')
@@ -37,7 +37,7 @@ function Get-XRateRunningProcess {
     return @(Get-Process -Name $Name -ErrorAction SilentlyContinue)
 }
 
-# Liste récursive { Path (relatif) ; Size ; Sha256 } ; lecture seule, partage lecture/écriture autorisé.
+# Recursive list { Path (relative) ; Size ; Sha256 }; read-only, read/write sharing allowed.
 function Get-DirectoryManifest {
     param([Parameter(Mandatory)][string]$Dir, [string[]]$ExcludeNames = @())
     $root = (Resolve-Path -LiteralPath $Dir).Path.TrimEnd('\')
@@ -48,27 +48,27 @@ function Get-DirectoryManifest {
             $fs = [IO.File]::Open($f.FullName, 'Open', 'Read', 'ReadWrite,Delete')
             try { $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($fs)).Replace('-', '') }
             finally { $fs.Dispose() }
-        } catch { $hash = 'ILLISIBLE' }
+        } catch { $hash = 'UNREADABLE' }
         [pscustomobject]@{ Path = $f.FullName.Substring($root.Length + 1); Size = $f.Length; Sha256 = $hash }
     }
     return @($items | Sort-Object Path)
 }
 
-# Chemin relatif d'un manifeste au format Windows ('/' -> '\') : un manifeste édité ou produit ailleurs reste comparable
-# aux chemins de Get-DirectoryManifest (sinon un fichier restauré serait vu comme « absent de la sauvegarde » et supprimé).
+# Relative path of a manifest in Windows format ('/' -> '\'): a manifest edited or produced elsewhere stays comparable
+# to the paths of Get-DirectoryManifest (otherwise a restored file would be seen as "absent from the backup" and deleted).
 function ConvertTo-ManifestPath {
     param([Parameter(Mandatory)][AllowEmptyString()][string]$Path)
     return ($Path -replace '/', '\')
 }
 
-# Lignes « Path|Sha256 » d'un manifeste (chemins normalisés), toujours un tableau (vide compris).
+# "Path|Sha256" lines of a manifest (normalized paths), always an array (possibly empty).
 function ConvertTo-ManifestLines {
     param([AllowNull()][AllowEmptyCollection()][object[]]$Files)
     return @(@($Files) | Where-Object { $null -ne $_ } | ForEach-Object { "$(ConvertTo-ManifestPath $_.Path)|$($_.Sha256)" })
 }
 
-# Compare-Object robuste aux listes vides ou nulles (Compare-Object refuse $null, et un tableau vide passé par le
-# pipeline devient $null). Renvoie les écarts (InputObject, SideIndicator) ; aucun écart si les deux sont vides.
+# Compare-Object robust to empty or null lists (Compare-Object rejects $null, and an empty array passed through the
+# pipeline becomes $null). Returns the differences (InputObject, SideIndicator); none if both are empty.
 function Compare-ManifestLines {
     param([AllowNull()][AllowEmptyCollection()][string[]]$Reference, [AllowNull()][AllowEmptyCollection()][string[]]$Difference)
     $ref = @(@($Reference) | Where-Object { $null -ne $_ })

@@ -2,25 +2,25 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Boîtes de dialogue de fichiers en mémoire : enregistrements reçus, fichier à « ouvrir », annulation.</summary>
+/// <summary>In-memory file dialogs: saves received, file to "open", cancellation.</summary>
 internal sealed class FakeFileDialogs : IFileDialogs
 {
-    /// <summary>Fichiers enregistrés (nom proposé, extension, contenu).</summary>
+    /// <summary>Files saved (suggested name, extension, content).</summary>
     public List<(string Name, string Ext, string Content)> Saved { get; } = [];
 
-    /// <summary>Résultat de <see cref="SaveTextAsync"/> (false : annulé ou échec).</summary>
+    /// <summary>Result of <see cref="SaveTextAsync"/> (false: cancelled or failed).</summary>
     public bool SaveResult { get; set; } = true;
 
-    /// <summary>Contenu renvoyé par <see cref="OpenTextAsync"/> (null : annulé ou illisible).</summary>
+    /// <summary>Content returned by <see cref="OpenTextAsync"/> (null: cancelled or unreadable).</summary>
     public string? OpenContent { get; set; }
 
-    /// <summary>Extensions demandées à l'ouverture.</summary>
+    /// <summary>Extensions requested on open.</summary>
     public List<string> OpenRequests { get; } = [];
 
-    /// <summary>Exception levée par <see cref="SaveTextAsync"/> ; null = pas d'échec.</summary>
+    /// <summary>Exception thrown by <see cref="SaveTextAsync"/>; null = no failure.</summary>
     public Exception? SaveFailure { get; set; }
 
-    /// <summary>Exception levée par <see cref="OpenTextAsync"/> ; null = pas d'échec.</summary>
+    /// <summary>Exception thrown by <see cref="OpenTextAsync"/>; null = no failure.</summary>
     public Exception? OpenFailure { get; set; }
 
     public Task<bool> SaveTextAsync(string name, string ext, string content)

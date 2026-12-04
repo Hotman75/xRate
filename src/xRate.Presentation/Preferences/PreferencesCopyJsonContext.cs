@@ -4,8 +4,8 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Preferences;
 
 /// <summary>
-/// Sérialisation de <see cref="AppPreferences"/> par génération de source (trim/AOT), utilisée
-/// uniquement pour copier les préférences en profondeur (mêmes options que preferences.json).
+/// Serialization of <see cref="AppPreferences"/> by source generation (trim/AOT), used
+/// only to deep copy the preferences (same options as preferences.json).
 /// </summary>
 [JsonSourceGenerationOptions(UseStringEnumConverter = true)]
 [JsonSerializable(typeof(AppPreferences))]

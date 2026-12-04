@@ -7,7 +7,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.Conversions;
 
-/// <summary>Phase 7b §2.5 : historique des conversions, règle des 2 s, « Garder l'historique ».</summary>
+/// <summary>Conversion history, the 2 s rule, "Keep history".</summary>
 public sealed class ConversionHistoryRecorderTests : IDisposable
 {
     private static readonly TimeSpan Stable = TimeSpan.FromSeconds(2);
@@ -36,7 +36,7 @@ public sealed class ConversionHistoryRecorderTests : IDisposable
     public void StableTimer_ReadsTheBoardOnTheUiThread()
     {
         var dispatcher = new QueuedDispatcher { HasThreadAccess = false };
-        // Tableau et historique propres : le recorder du constructeur (sans dispatcher) ne doit pas les voir.
+        // Clean board and history: the constructor's recorder (without dispatcher) must not see them.
         var board = new FakeBoardController(Default("USD"));
         var history = new FakeConversionHistory();
         using var recorder = new ConversionHistoryRecorder(board, history, _preferences, _clock, () => CultureInfo.InvariantCulture, dispatcher);
@@ -44,7 +44,7 @@ public sealed class ConversionHistoryRecorderTests : IDisposable
 
         _clock.Advance(Stable);
 
-        // Le minuteur ne lit pas l'état du tableau hors du thread UI.
+        // The timer does not read the board state off the UI thread.
         Assert.Empty(history.Items);
         Assert.Equal(1, dispatcher.Pending);
         dispatcher.RunAll();
@@ -55,7 +55,7 @@ public sealed class ConversionHistoryRecorderTests : IDisposable
     public void StableTimer_UiQueueClosed_RecordsNothing_WithoutThrowing()
     {
         var dispatcher = new QueuedDispatcher { HasThreadAccess = false, IsShutDown = true };
-        // Tableau et historique propres : le recorder du constructeur (sans dispatcher) ne doit pas les voir.
+        // Clean board and history: the constructor's recorder (without dispatcher) must not see them.
         var board = new FakeBoardController(Default("USD"));
         var history = new FakeConversionHistory();
         using var recorder = new ConversionHistoryRecorder(board, history, _preferences, _clock, () => CultureInfo.InvariantCulture, dispatcher);

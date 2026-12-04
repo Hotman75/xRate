@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Réglages (3.8) : Show sparklines, Show history chart, Theme, Accent. Lié à SettingsViewModel par x:Bind compilé.
-    Phase 4 (T14) : Global shortcut (activation, HotkeyRecorder, Reset, état) et Keep xRate in the notification area.
-    Phase 6 (T18) : section Rate alerts (AlertsSection), panneau défilant.
-    Phase 7b (T25) : Convert clipboard shortcut, Keep conversion history, Fees, Backup.
-    Phase 8 (T11) : Language (LanguageSection), après Theme et Accent.
+    Settings: Show sparklines, Show history chart, Theme, Accent. Bound to SettingsViewModel by compiled x:Bind.
+    Global shortcut (activation, HotkeyRecorder, Reset, status) and Keep xRate in the notification area.
+    Rate alerts section (AlertsSection), scrolling panel.
+    Convert clipboard shortcut, Keep conversion history, Fees, Backup.
+    Language (LanguageSection), after Theme and Accent.
 -->
 <UserControl
     x:Class="xRate.App.Views.SettingsPanel"
@@ -12,7 +12,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
-    <!-- Phase 6 : défilement vertical (la section des alertes peut dépasser la hauteur du Flyout, 640 max) -->
+    <!-- Vertical scrolling (the alerts section can exceed the Flyout height, 640 max) -->
     <ScrollViewer
         x:Name="PanelScroller"
         MaxHeight="640"
@@ -126,10 +126,10 @@
             </Border>
         </StackPanel>
 
-        <!-- Langue (phase 8, T9) : LanguageViewModel posé par MainView.AttachLanguage (masquée sans ViewModel) -->
+        <!-- Language: LanguageViewModel set by MainView.AttachLanguage (hidden without ViewModel) -->
         <local:LanguageSection x:Name="LanguageSectionView" Visibility="Collapsed" />
 
-        <!-- Raccourci global (phase 4) : activation, enregistreur, Reset, état (conflit, échec) -->
+        <!-- Global shortcut: activation, recorder, Reset, status (conflict, failure) -->
         <StackPanel Spacing="6">
             <TextBlock
                 x:Uid="SettingsPanel_HotkeyHeader"
@@ -188,10 +188,10 @@
                 Visibility="{x:Bind ViewModel.HasHotkeyProblem, Mode=OneWay, FallbackValue=Collapsed}" />
         </StackPanel>
 
-        <!-- Raccourci presse-papiers (phase 7b, id 2 : Ctrl+Alt+C, désactivé par défaut) : SettingsViewModel et textes posés par le code -->
+        <!-- Clipboard shortcut (id 2: Ctrl+Alt+C, off by default): SettingsViewModel and texts set by code -->
         <local:ClipboardShortcutSection x:Name="ClipboardShortcutView" />
 
-        <!-- Zone de notification (phase 4) -->
+        <!-- Notification area -->
         <ToggleSwitch
             x:Name="StayInTrayToggle"
             x:Uid="SettingsPanel_StayInTray"
@@ -202,7 +202,7 @@
             OffContent=""
             OnContent="" />
 
-        <!-- Démarrage avec Windows (phase 11) : état système relu à chaque ouverture ; masqué sans tâche (démo, sans identité) -->
+        <!-- Start with Windows: system state re-read on each open; hidden without a task (demo, no identity) -->
         <StackPanel
             x:Name="StartWithWindowsSection"
             Spacing="4"
@@ -233,7 +233,7 @@
                 Visibility="{x:Bind ViewModel.ShowStartupSettingsLink, Mode=OneWay, FallbackValue=Collapsed}" />
         </StackPanel>
 
-        <!-- Historique des conversions (phase 7b) -->
+        <!-- Conversion history -->
         <ToggleSwitch
             x:Name="KeepHistoryToggle"
             x:Uid="SettingsPanel_KeepHistory"
@@ -244,13 +244,13 @@
             OffContent=""
             OnContent="" />
 
-        <!-- Frais (phase 7b) : FeesViewModel posé par MainView (masquée sans ViewModel) -->
+        <!-- Fees: FeesViewModel set by MainView (hidden without ViewModel) -->
         <local:FeesSection x:Name="FeesSectionView" Visibility="Collapsed" />
 
-        <!-- Alertes de taux (phase 6) : AlertsViewModel posé par MainView (masquée sans ViewModel) -->
+        <!-- Rate alerts: AlertsViewModel set by MainView (hidden without ViewModel) -->
         <local:AlertsSection x:Name="AlertsSectionView" Visibility="Collapsed" />
 
-        <!-- Sauvegarde (phase 7b) : BackupViewModel posé par MainView (masquée sans ViewModel ; la section se masque en démo) -->
+        <!-- Backup: BackupViewModel set by MainView (hidden without ViewModel; the section hides itself in demo) -->
         <local:BackupSection x:Name="BackupSectionView" Visibility="Collapsed" />
     </StackPanel>
     </ScrollViewer>

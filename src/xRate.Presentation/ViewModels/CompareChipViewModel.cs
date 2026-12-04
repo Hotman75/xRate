@@ -7,11 +7,11 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// One chip under the Compare chart (docs/v2/RETOURS-TESTS.md §1.2), one per currency shown (favorites and temporary
+/// One chip under the Compare chart, one per currency shown (favorites and temporary
 /// currencies, source excluded), in list order: the only way to turn a curve on or off. Active: dot of the color of its
 /// curve, code and value (<see cref="Series"/>); inactive: code only. Beyond <see cref="ComparisonSelection.MaxSeries"/>
 /// active curves, the inactive chips are disabled (<see cref="CanToggle"/> false, <see cref="HelpText"/> explains why).
-/// The last active chip stays enabled but its click is refused (<see cref="IsLocked"/>, « At least one curve stays on. »):
+/// The last active chip stays enabled but its click is refused (<see cref="IsLocked"/>, "At least one curve stays on."):
 /// the view gives <c>IsChecked</c> back after the click. State set by <see cref="ChartViewModel"/>, synchronized in place
 /// by code. UI thread only.
 /// </summary>
@@ -60,7 +60,7 @@ public sealed partial class CompareChipViewModel : ObservableObject
     public partial string AccessibleName { get; private set; }
 
     /// <summary>
-    /// Tooltip and help text: « At least one curve stays on. » for the last active chip, « Up to 4 curves at a time… »
+    /// Tooltip and help text: "At least one curve stays on." for the last active chip, "Up to 4 curves at a time..."
     /// for a chip disabled by the limit, else empty.
     /// </summary>
     [ObservableProperty]

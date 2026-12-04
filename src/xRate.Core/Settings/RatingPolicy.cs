@@ -1,10 +1,10 @@
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Décide s'il faut afficher (une seule fois) la demande de note : au moins
-/// <see cref="MinConversions"/> conversions réussies sur au moins <see cref="MinActiveDays"/>
-/// jours distincts, jamais si déjà demandée, jamais en mode démo.
-/// Modifie l'état <see cref="RatingState"/> fourni (à sauvegarder par l'appelant).
+/// Decides whether to show (only once) the rating request: at least
+/// <see cref="MinConversions"/> successful conversions over at least <see cref="MinActiveDays"/>
+/// distinct days, never if already asked, never in demo mode.
+/// Modifies the supplied <see cref="RatingState"/> (to be saved by the caller).
 /// </summary>
 public sealed class RatingPolicy
 {
@@ -24,7 +24,7 @@ public sealed class RatingPolicy
     {
         if (_state.ConversionCount < int.MaxValue) _state.ConversionCount++;
 
-        // Seul un jour postérieur au dernier compté s'ajoute : un retour en arrière de l'horloge ne compte pas deux fois.
+        // Only a day later than the last counted one is added: a clock set back does not count twice.
         if (_state.LastActiveDay is not { } last || today > last)
         {
             if (_state.ActiveDays < int.MaxValue) _state.ActiveDays++;

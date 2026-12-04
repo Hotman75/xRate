@@ -11,8 +11,8 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Pastilles de couleur des lignes en mode Compare (docs/v2/RETOURS-TESTS.md §1.2, D6) : rang de la courbe, non
-/// interactives, indépendantes de la sélection.
+/// Color dots of the rows in Compare mode: rank of the curve, non-
+/// interactive, independent of the selection.
 /// </summary>
 public sealed class FavoritesViewModelCompareTests : IDisposable
 {
@@ -41,7 +41,7 @@ public sealed class FavoritesViewModelCompareTests : IDisposable
         _culture.Dispose();
     }
 
-    /// <summary>Lignes ; un code préfixé de « ~ » est une devise temporaire.</summary>
+    /// <summary>Rows; a code prefixed with "~" is a temporary currency.</summary>
     private static BoardState WithQuotes(params string[] codes) =>
         Default() with
         {

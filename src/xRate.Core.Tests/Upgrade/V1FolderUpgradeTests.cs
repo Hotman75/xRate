@@ -8,8 +8,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Upgrade;
 
 /// <summary>
-/// Phase 10.4 : mise à niveau de bout en bout, dossier de données v1 (fixtures T0.3 copiées en dossier temporaire)
-/// → <see cref="CoreServicesFactory"/>. Les fichiers v1 ne sont jamais modifiés (contrôle à l'octet et à la date).
+/// End-to-end upgrade, v1 data folder (fixtures copied to a temporary folder)
+/// → <see cref="CoreServicesFactory"/>. The v1 files are never modified (checked by byte content and date).
 /// </summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class V1FolderUpgradeTests : IDisposable

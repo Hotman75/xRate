@@ -4,7 +4,7 @@
 		<AssemblyName>xRateExt</AssemblyName>
 		<RootNamespace>xRateExt</RootNamespace>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<!-- WindowsSdkPackageVersion : commun, dans src/Directory.Build.props. -->
+		<!-- WindowsSdkPackageVersion: shared, in src/Directory.Build.props. -->
 		<TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
 		<TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
 		<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
@@ -49,11 +49,11 @@
 	</ItemGroup>
 
 	<!-- Strings\<lang>\Resources.resw are picked up by the MSIX tooling (PRIResource) and compiled into
-	     resources.pri, as in prototypes/LocProto: no extra setting needed. -->
+	     resources.pri: no extra setting needed. -->
 
 
 	<ItemGroup>
-		<!-- Also copied to the build output, so the Debug layout registered by hand (ExtHarness README) has its icons. -->
+		<!-- Also copied to the build output, so a Debug layout registered by hand has its icons. -->
 		<Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 

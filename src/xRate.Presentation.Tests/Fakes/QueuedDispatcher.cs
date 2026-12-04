@@ -2,15 +2,15 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Dispatcher de test « hors thread UI » : les actions attendent <see cref="RunAll"/>.</summary>
+/// <summary>Test "off UI thread" dispatcher: actions wait for <see cref="RunAll"/>.</summary>
 internal sealed class QueuedDispatcher : IUiDispatcher
 {
     private readonly Queue<Action> _queue = new();
 
-    /// <summary>Accès au thread UI simulé ; false = l'appelant est sur un autre thread.</summary>
+    /// <summary>Simulated UI thread access; false = the caller is on another thread.</summary>
     public bool HasThreadAccess { get; set; }
 
-    /// <summary>File arrêtée (fermeture de l'app simulée) : <see cref="Post"/> refuse les actions.</summary>
+    /// <summary>Queue shut down (simulated app closing): <see cref="Post"/> refuses actions.</summary>
     public bool IsShutDown { get; set; }
 
     public int Pending => _queue.Count;
@@ -23,7 +23,7 @@ internal sealed class QueuedDispatcher : IUiDispatcher
         return true;
     }
 
-    /// <summary>Exécute les actions en attente « sur le thread UI ».</summary>
+    /// <summary>Runs the pending actions "on the UI thread".</summary>
     public void RunAll()
     {
         bool previous = HasThreadAccess;

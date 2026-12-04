@@ -2,7 +2,7 @@ using xRate.Core.Helpers;
 
 namespace xRate.Core.Tests.Helpers;
 
-/// <summary>Revue phase 11 : lecture publique (extension) d'un fichier partagé, avec les reprises d'AtomicFile.</summary>
+/// <summary>Public read (extension) of a shared file, with AtomicFile's retries.</summary>
 public sealed class SharedFileReaderTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "xRateSharedReader_" + Guid.NewGuid().ToString("N"));

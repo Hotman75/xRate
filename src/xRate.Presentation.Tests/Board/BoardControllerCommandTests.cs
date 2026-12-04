@@ -7,7 +7,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Commandes du contrôleur : état initial, saisie source, Swap, sélection, taux inconnu, boucles, thread UI.</summary>
+/// <summary>Controller commands: initial state, source input, Swap, selection, unknown rate, loops, UI thread.</summary>
 public class BoardControllerCommandTests
 {
     private static FavoriteQuoteView Row(BoardState state, CurrencyCode code)
@@ -137,11 +137,11 @@ public class BoardControllerCommandTests
         Assert.Equal(1, ctx.TakeCount());
 
         await board.RefreshAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(0, ctx.TakeCount()); // taux inchangés : rien à republier
+        Assert.Equal(0, ctx.TakeCount()); // rates unchanged: nothing to republish
 
         await ctx.Updater.FlushAsync();
         Assert.Equal(1, ctx.Preferences.SaveCount);
-        Assert.Equal(0, ctx.TakeCount()); // Changed de notre propre écriture : aucun effet
+        Assert.Equal(0, ctx.TakeCount()); // Changed from our own write: no effect
 
         ctx.Rates.RaiseSyncStateChanged();
         Assert.Equal(0, ctx.TakeCount());
@@ -329,7 +329,7 @@ public class BoardControllerCommandTests
 
         board.Select(Gbp);
         board.Select(Gbp);
-        board.Select(Eur); // pas une favorite
+        board.Select(Eur); // not a favorite
 
         Assert.Equal(Gbp, board.State.Selected);
         Assert.Equal(1, ctx.StateChangedCount);
@@ -352,7 +352,7 @@ public class BoardControllerCommandTests
 
         board.SetSource(Gbp);
         Assert.Equal(2, ctx.History.SparklineRequests);
-        Assert.All(board.State.Quotes, q => Assert.Null(q.Sparkline)); // série EUR/USD ignorée pour la base GBP
+        Assert.All(board.State.Quotes, q => Assert.Null(q.Sparkline)); // EUR/USD series ignored for the GBP base
     }
 
     [Fact]
@@ -365,7 +365,7 @@ public class BoardControllerCommandTests
 
         Assert.True(board.RemoveFavorite(Gbp));
 
-        Assert.Equal(1, ctx.History.SparklineRequests); // les courbes déjà chargées suffisent
+        Assert.Equal(1, ctx.History.SparklineRequests); // the curves already loaded are enough
         Assert.NotNull(board.State.Quotes.Single(q => q.Currency.Code == Usd).Sparkline);
     }
 
@@ -378,17 +378,17 @@ public class BoardControllerCommandTests
 
         board.SetSource(Gbp);
         board.SetSource(Eur);
-        Assert.Equal(0, ctx.History.SparklineRequests); // personne n'affiche le tableau : ni réseau ni cache
+        Assert.Equal(0, ctx.History.SparklineRequests); // nobody displays the board: neither network nor cache
 
         board.StateChanged += (_, _) => { };
         Assert.Equal(1, ctx.History.SparklineRequests);
         Assert.NotNull(board.State.Quotes.Single(q => q.Currency.Code == Usd).Sparkline);
 
         board.StateChanged += (_, _) => { };
-        Assert.Equal(1, ctx.History.SparklineRequests); // un seul chargement initial
+        Assert.Equal(1, ctx.History.SparklineRequests); // a single initial load
 
         board.SetSource(Gbp);
-        Assert.Equal(2, ctx.History.SparklineRequests); // puis les courbes suivent la source
+        Assert.Equal(2, ctx.History.SparklineRequests); // then the curves follow the source
     }
 
     [Fact]
@@ -430,13 +430,13 @@ public class BoardControllerCommandTests
     {
         var dispatcher = new QueuedDispatcher { HasThreadAccess = false, IsShutDown = true };
         using var ctx = new BoardTestContext(dispatcher: dispatcher);
-        var board = ctx.Create(); // premier abonné : chargement des courbes, retour UI impossible
+        var board = ctx.Create(); // first subscriber: curves loading, UI return impossible
 
         var refresh = board.RefreshAsync(TestContext.Current.CancellationToken);
         var finished = await Task.WhenAny(refresh, Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
 
         Assert.Same(refresh, finished);
-        await refresh; // terminé sans exception
+        await refresh; // finished without exception
         Assert.Equal(0, ctx.History.SparklineRequests);
         Assert.Equal(0, dispatcher.Pending);
     }
@@ -450,7 +450,7 @@ public class BoardControllerCommandTests
         dispatcher.RunAll();
         ctx.TakeCount();
 
-        dispatcher.HasThreadAccess = false; // événements levés depuis un autre thread
+        dispatcher.HasThreadAccess = false; // events raised from another thread
         ctx.Rates.RatesFromEur["USD"] = 1.3;
         ctx.Rates.RaiseSyncStateChanged();
 

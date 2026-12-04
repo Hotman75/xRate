@@ -5,7 +5,7 @@ namespace xRate.Presentation.ViewModels;
 
 /// <summary>
 /// Series shown by the chart card: pair and preset range, or free range [<paramref name="From"/>, <paramref name="To"/>]
-/// (phase 7b §2.6). For a free range, <paramref name="Range"/> is the preset whose date formats describe it best.
+/// For a free range, <paramref name="Range"/> is the preset whose date formats describe it best.
 /// </summary>
 internal sealed record ChartLoadKey(CurrencyCode Base, CurrencyCode Quote, HistoryRange Range, DateOnly? From, DateOnly? To)
 {

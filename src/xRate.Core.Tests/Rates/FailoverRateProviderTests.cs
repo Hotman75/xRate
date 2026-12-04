@@ -5,7 +5,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Repli Frankfurter → fawazahmed0 uniquement en cas de panne. Aucun accès réseau.</summary>
+/// <summary>Frankfurter → fawazahmed0 fallback only on outage. No network access.</summary>
 public class FailoverRateProviderTests
 {
     private const string FawazEur = "/currencies/eur.min.json";
@@ -62,7 +62,7 @@ public class FailoverRateProviderTests
     [Fact]
     public async Task FrankfurterNoData_DoesNotFallBack()
     {
-        // 422 sur un code connu de l'app mais refusé par Frankfurter : « pas de données », pas une panne.
+        // 422 on a code known to the app but rejected by Frankfurter: "no data", not an outage.
         var handler = new RoutingHttpHandler()
             .On("quotes=VES", HttpStatusCode.UnprocessableEntity, """{"status":422,"message":"invalid currency: VES"}""")
             .On(IsFawazEur, _ => RoutingHttpHandler.Response(HttpStatusCode.OK, Fixture("fawaz-eur-latest.json")));
@@ -114,9 +114,9 @@ public class FailoverRateProviderTests
         clock.Advance(TimeSpan.FromMinutes(10));
         var during = await provider.GetLatestAsync(Code("EUR"), null, Ct);
         Assert.Equal(RateSourceNames.Fawaz, during!.Source);
-        Assert.Equal(1, handler.Count("frankfurter.invalid")); // Frankfurter pas réessayé pendant 15 min
+        Assert.Equal(1, handler.Count("frankfurter.invalid")); // Frankfurter not retried for 15 min
 
-        // Frankfurter rétabli, délai écoulé : il redevient la source.
+        // Frankfurter restored, delay elapsed: it becomes the source again.
         handler.On(IsAllRates, _ => RoutingHttpHandler.Response(HttpStatusCode.OK, Fixture("frankfurter-rates-latest.json")));
         clock.Advance(FailoverRateProvider.PrimaryRetryDelay);
         Assert.False(provider.IsPrimaryDown);
@@ -166,11 +166,11 @@ public class FailoverRateProviderTests
 
         var result = await provider.TryGetSeriesAsync(Code("EUR"), Code("USD"), new DateOnly(2026, 1, 1), new DateOnly(2026, 11, 30), SeriesGrouping.Week, Ct);
 
-        Assert.Equal(ProviderStatus.Unavailable, result.Status); // résultat du primaire, sans repli (fawaz n'a pas de séries)
+        Assert.Equal(ProviderStatus.Unavailable, result.Status); // primary's result, no fallback (fawaz has no series)
         Assert.False(provider.IsPrimaryDown);
         Assert.Equal(RateSourceNames.Frankfurter, provider.Name);
 
-        // Les derniers taux viennent toujours de Frankfurter.
+        // The latest rates always come from Frankfurter.
         var latest = await provider.GetLatestAsync(Code("EUR"), null, Ct);
         Assert.Equal(RateSourceNames.Frankfurter, latest!.Source);
         Assert.Equal(0, handler.Count(FawazEur));

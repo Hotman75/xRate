@@ -3,19 +3,19 @@ using xRate.Core.Currencies;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Ce qui pilote le montant du tableau : la devise source, ou une ligne épinglée
-/// (saisie dans une ligne) avec son code et son montant.
+/// What drives the board amount: the source currency, or a pinned row
+/// (typed in a row) with its code and amount.
 /// </summary>
-/// <param name="PinnedRow">Ligne épinglée ; null quand la source pilote.</param>
-/// <param name="PinnedAmount">Montant saisi dans la ligne épinglée ; null quand la source pilote.</param>
+/// <param name="PinnedRow">Pinned row; null when the source drives.</param>
+/// <param name="PinnedAmount">Amount typed in the pinned row; null when the source drives.</param>
 public sealed record AmountDriver(CurrencyCode? PinnedRow, double? PinnedAmount)
 {
-    /// <summary>La source pilote.</summary>
+    /// <summary>The source drives.</summary>
     public static AmountDriver Source { get; } = new(null, null);
 
-    /// <summary>True quand la source pilote.</summary>
+    /// <summary>True when the source drives.</summary>
     public bool IsSource => PinnedRow is null;
 
-    /// <summary>Une ligne épinglée pilote avec <paramref name="amount"/>.</summary>
+    /// <summary>A pinned row drives with <paramref name="amount"/>.</summary>
     public static AmountDriver Row(CurrencyCode row, double amount) => new(row, amount);
 }

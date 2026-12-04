@@ -12,7 +12,7 @@ using xRate.Core.Settings;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Global shortcut recorder (T14): shows <see cref="Text"/> ("Ctrl + Alt + X"); a click starts listening
+/// Global shortcut recorder: shows <see cref="Text"/> ("Ctrl + Alt + X"); a click starts listening
 /// ("Press a shortcut…"), Escape or losing the focus cancels; the first non-modifier key pressed with at least one
 /// modifier raises <see cref="HotkeyRecorded"/> (modifiers read with InputKeyboardSource.GetKeyStateForCurrentThread).
 /// <see cref="HasError"/> shows the error state (conflict or failed registration).

@@ -5,7 +5,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.App.Hosting;
 
-/// <summary>Builds the full main screen ViewModel (phase 3) from the process <see cref="AppHost"/>.</summary>
+/// <summary>Builds the full main screen ViewModel from the process <see cref="AppHost"/>.</summary>
 public static class MainViewModelFactory
 {
     /// <exception cref="InvalidOperationException">The host has no board controller (<see cref="AppHostOptions.BoardFactory"/>).</exception>
@@ -14,7 +14,7 @@ public static class MainViewModelFactory
         Create(host, defaultPairs, settings, fileDialogs: null);
 
     /// <summary>
-    /// Same, phase 7b: with <paramref name="fileDialogs"/> the chart gets the "Custom" range, its statistics and the
+    /// Same, with <paramref name="fileDialogs"/> the chart gets the "Custom" range, its statistics and the
     /// CSV export (free-range series of <c>CoreServices.HistoryRange</c>; export unavailable in demo).
     /// </summary>
     public static MainViewModel Create(
@@ -32,7 +32,7 @@ public static class MainViewModelFactory
             core.Preferences,
             // Lambda, not a method group: UpdateAsync has an optional CancellationToken.
             mutate => updater.UpdateAsync(mutate),
-            // Phase 8 (T10): currency names in the language of the texts (picker, source card), read time only.
+            // Currency names in the language of the texts (picker, source card), read time only.
             TextsLanguage.LocalizeCatalog(core.Catalog, host.Texts),
             defaultPairs)
         {

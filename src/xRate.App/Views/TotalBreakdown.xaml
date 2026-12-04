@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Détail d'un total multi-devises (phase 7b §2.7, T22) sous le montant de la carte source :
-    « 100 USD + 50 GBP = 151.20 EUR ». Masqué tant que Query est null (saisie à un seul terme).
-    Texte composé par TotalBreakdownText ; lié à BoardQuerySummary (propriété Query) par x:Bind compilé.
+    Detail of a multi-currency total under the source card amount:
+    "100 USD + 50 GBP = 151.20 EUR". Hidden while Query is null (single-term input).
+    Text composed by TotalBreakdownText; bound to BoardQuerySummary (Query property) by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.TotalBreakdown"
