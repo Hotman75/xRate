@@ -22,6 +22,8 @@ namespace xRate.App.Windowing;
 /// runs synchronously when the view is loaded (before its first frame), so the window does not visibly jump.
 /// Window size changes never trigger a fit by themselves (manual resizing stays free, no loop); a change under
 /// <see cref="ContentFitCalculator.Tolerance"/> is ignored. The saved placement follows through WindowPlacementTracker.
+/// <see cref="HoldMinimumClientHeight"/>: a modal dialog (welcome) taller than the fitted window keeps the window at least
+/// that tall until <see cref="ReleaseMinimumClientHeight"/>, then the window is fitted to its content again.
 /// UI thread only.
 /// </summary>
 public sealed class ContentHeightFitter : IDisposable
@@ -35,6 +37,7 @@ public sealed class ContentHeightFitter : IDisposable
     private bool _disposed;
     private bool _retryAllowed = true;
     private bool _retryArmed;
+    private double _heldClientHeight;
 
     /// <param name="window">Main window.</param>
     /// <param name="view">Main screen hosted under <paramref name="titleBar"/>.</param>
@@ -60,6 +63,39 @@ public sealed class ContentHeightFitter : IDisposable
     {
         if (_disposed || !IsEnabled || _queued) return;
         _queued = _window.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Fit);
+    }
+
+    /// <summary>
+    /// Keeps the client area at least <paramref name="clientHeight"/> logical pixels tall (clamped to the work area) until
+    /// <see cref="ReleaseMinimumClientHeight"/>: grows the window now when it is shorter, and every fit honours it
+    /// meanwhile. Never shrinks the window. Calls the window directly: not deferred by open popups (the dialog itself is
+    /// one). Ignored when disabled (demo <c>--size</c>: fixed size). While hidden, maximized, minimized or arranged,
+    /// applied by the next fit (window shown, restored or resized).
+    /// </summary>
+    public void HoldMinimumClientHeight(double clientHeight)
+    {
+        if (_disposed || !IsEnabled || !double.IsFinite(clientHeight) || clientHeight <= 0) return;
+        _heldClientHeight = clientHeight;
+
+        var appWindow = _window.AppWindow;
+        if (!CanResize(appWindow))
+        {
+            _pending = true;
+            return;
+        }
+        var current = CurrentRect(appWindow);
+        var target = DialogFitCalculator.EnsureClientHeight(
+            current, ReadWorkArea(appWindow), _sizer.Scale, current.Height - appWindow.ClientSize.Height, clientHeight);
+        if (ContentFitCalculator.IsSignificantChange(current, target))
+            appWindow.MoveAndResize(new RectInt32(target.X, target.Y, target.Width, target.Height));
+    }
+
+    /// <summary>Ends <see cref="HoldMinimumClientHeight"/>: the window is fitted to its content again.</summary>
+    public void ReleaseMinimumClientHeight()
+    {
+        if (_heldClientHeight <= 0) return;
+        _heldClientHeight = 0;
+        Schedule();
     }
 
     /// <summary>
@@ -113,9 +149,7 @@ public sealed class ContentHeightFitter : IDisposable
         if (_disposed || !IsEnabled) return;
 
         var appWindow = _window.AppWindow;
-        if (!appWindow.IsVisible
-            || appWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized or OverlappedPresenterState.Minimized }
-            || WindowArrangement.IsArranged((nint)Win32Interop.GetWindowFromWindowId(appWindow.Id)))
+        if (!CanResize(appWindow))
         {
             _pending = true;
             return;
@@ -143,17 +177,17 @@ public sealed class ContentHeightFitter : IDisposable
             ExpandedMinimumClientHeight = content.ExpandedMinimumClientHeight + titleBar,
         };
 
-        var position = appWindow.Position;
-        var size = appWindow.Size;
-        var current = new ScreenRect(position.X, position.Y, size.Width, size.Height);
-        int frameHeight = size.Height - appWindow.ClientSize.Height;
+        var current = CurrentRect(appWindow);
+        int frameHeight = current.Height - appWindow.ClientSize.Height;
         double scale = _sizer.Scale;
         var (_, minimumHeight) = PlacementCalculator.MinimumSize(scale, _sizer.Spec);
+        var workArea = ReadWorkArea(appWindow);
 
-        var result = ContentFitCalculator.Compute(content, current, ReadWorkArea(appWindow), scale, frameHeight, minimumHeight);
-        if (!ContentFitCalculator.IsSignificantChange(current, result.Window)) return;
+        var result = ContentFitCalculator.Compute(content, current, workArea, scale, frameHeight, minimumHeight);
+        // A held minimum (modal dialog open) wins over a shorter fitted height.
+        var target = DialogFitCalculator.EnsureClientHeight(result.Window, workArea, scale, frameHeight, _heldClientHeight);
+        if (!ContentFitCalculator.IsSignificantChange(current, target)) return;
 
-        var target = result.Window;
         appWindow.MoveAndResize(new RectInt32(target.X, target.Y, target.Width, target.Height));
     }
 
@@ -180,6 +214,19 @@ public sealed class ContentHeightFitter : IDisposable
         if (!_retryArmed) return;
         _retryArmed = false;
         _view.LayoutUpdated -= OnRetryLayoutUpdated;
+    }
+
+    /// <summary>False while hidden, maximized, minimized or snapped / arranged: the window keeps its size.</summary>
+    private static bool CanResize(AppWindow appWindow) =>
+        appWindow.IsVisible
+        && appWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Maximized or OverlappedPresenterState.Minimized }
+        && !WindowArrangement.IsArranged((nint)Win32Interop.GetWindowFromWindowId(appWindow.Id));
+
+    private static ScreenRect CurrentRect(AppWindow appWindow)
+    {
+        var position = appWindow.Position;
+        var size = appWindow.Size;
+        return new ScreenRect(position.X, position.Y, size.Width, size.Height);
     }
 
     /// <summary>Work area of the screen showing the window (empty when it can't be read: no bound).</summary>

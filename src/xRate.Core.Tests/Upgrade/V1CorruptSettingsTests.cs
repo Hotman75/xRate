@@ -43,7 +43,7 @@ public sealed class V1CorruptSettingsTests : IDisposable
 
         // Japan: JPY + regional suggestions, and not EUR + [USD] (SettingsService defaults).
         Assert.Equal("JPY", prefs.SourceCurrency);
-        Assert.Equal(["USD", "EUR", "CNY"], prefs.Favorites);
+        Assert.Equal(["USD", "EUR"], prefs.Favorites);
         Assert.Equal(V1Fixtures.Bytes(fixture), File.ReadAllBytes(settingsPath));
         Assert.Equal(stamp, File.GetLastWriteTimeUtc(settingsPath));
         Assert.False(File.Exists(_temp.File("preferences.json")));
@@ -187,7 +187,7 @@ public sealed class V1CorruptSettingsTests : IDisposable
         var prefs = CreateService("GB").Current;
 
         Assert.Equal("GBP", prefs.SourceCurrency);
-        Assert.Equal(["EUR", "USD", "CHF"], prefs.Favorites);
+        Assert.Equal(["EUR", "USD"], prefs.Favorites);
     }
 
     [Theory]

@@ -60,7 +60,27 @@ public class PreferencesMigratorTests
         var prefs = PreferencesMigrator.FromLegacy(null, new RegionInfo("GB"));
 
         Assert.Equal("GBP", prefs.SourceCurrency);
-        Assert.Equal(["EUR", "USD", "CHF"], prefs.Favorites);
+        Assert.Equal(["EUR", "USD"], prefs.Favorites);
+    }
+
+    [Fact]
+    public void FromLegacy_WithoutV1_KeepsFreshInstallCountInEveryRegion()
+    {
+        foreach (var region in RegionDefaults.KnownRegions)
+        {
+            var prefs = PreferencesMigrator.FromLegacy(null, new RegionInfo(region));
+
+            Assert.Equal(RegionDefaults.FreshInstallFavoriteCount, prefs.Favorites.Count);
+            Assert.Equal(RegionDefaults.For(region).Favorites.Take(RegionDefaults.FreshInstallFavoriteCount), prefs.Favorites);
+        }
+    }
+
+    [Fact]
+    public void FromLegacy_WithV1_KeepsV1FavoriteAndAllSuggestions()
+    {
+        var prefs = PreferencesMigrator.FromLegacy(new UserSettings { DefaultFrom = "GBP", DefaultTo = "JPY" }, new RegionInfo("FR"));
+
+        Assert.Equal(["JPY", "USD", "CHF"], prefs.Favorites);
     }
 
     [Fact]

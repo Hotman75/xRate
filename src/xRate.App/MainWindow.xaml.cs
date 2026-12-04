@@ -23,7 +23,7 @@ namespace xRate.App;
 /// The window lifecycle (hide on X, exit, preferences flush) belongs to <see cref="WindowCoordinator"/>.
 /// The v1.1 interface is kept unchanged in <see cref="Views.Legacy.V1MainView"/> (compiled, not displayed).
 /// </summary>
-public sealed partial class MainWindow : Window
+public sealed partial class MainWindow : Window, IModalHeightHost
 {
     private readonly AppHost _host;
     private readonly MainViewModel _viewModel;
@@ -107,6 +107,22 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Saves the pending placement now (before hiding / the preferences flush).</summary>
     public Task FlushPlacementAsync() => _placementTracker?.FlushAsync() ?? Task.CompletedTask;
+
+    /// <summary>
+    /// A modal dialog needs a client area at least <paramref name="clientHeight"/> logical pixels tall: the window grows
+    /// (within the work area) and keeps that height until <see cref="ReleaseMinimumClientHeight"/>. Nothing after
+    /// <see cref="ResizeTo"/> (fixed size).
+    /// </summary>
+    public void HoldMinimumClientHeight(double clientHeight)
+    {
+        if (!_isClosed) _contentFitter?.HoldMinimumClientHeight(clientHeight);
+    }
+
+    /// <summary>Ends <see cref="HoldMinimumClientHeight"/>: the height is fitted to the content again.</summary>
+    public void ReleaseMinimumClientHeight()
+    {
+        if (!_isClosed) _contentFitter?.ReleaseMinimumClientHeight();
+    }
 
     /// <summary>
     /// Resizes to <paramref name="width"/> × <paramref name="height"/> logical pixels, centered on the primary screen
