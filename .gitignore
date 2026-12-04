@@ -425,3 +425,8 @@ docs/store/screenshots/_raw/
 
 # Code source des sauvegardes (exception à Backup*/ : dossiers Backup de tout projet sous src/)
 !src/**/Backup/
+
+# Private companion repository (xRate-internal) and local Claude Code files
+internal/
+CLAUDE.local.md
+.claude/settings.local.json
