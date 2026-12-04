@@ -23,7 +23,9 @@ namespace xRate.App.Windowing;
 /// Window size changes never trigger a fit by themselves (manual resizing stays free, no loop); a change under
 /// <see cref="ContentFitCalculator.Tolerance"/> is ignored. The saved placement follows through WindowPlacementTracker.
 /// <see cref="HoldMinimumClientHeight"/>: a modal dialog (welcome) taller than the fitted window keeps the window at least
-/// that tall until <see cref="ReleaseMinimumClientHeight"/>, then the window is fitted to its content again.
+/// that tall until <see cref="ReleaseMinimumClientHeight"/>, then the window is fitted to its content again, from the top
+/// edge it had before the hold grew it (unless the user moved it meanwhile, see
+/// <see cref="DialogFitCalculator.RestoreAfterHold"/>).
 /// UI thread only.
 /// </summary>
 public sealed class ContentHeightFitter : IDisposable
@@ -38,6 +40,17 @@ public sealed class ContentHeightFitter : IDisposable
     private bool _retryAllowed = true;
     private bool _retryArmed;
     private double _heldClientHeight;
+
+    // Hold tracking (see ReleaseMinimumClientHeight): window before the first grow of the hold (empty: not grown), last
+    // rectangle applied while holding, and whether the user moved the window between two of them.
+    private ScreenRect _beforeHold;
+    private ScreenRect _lastHoldApplied;
+    private bool _movedDuringHold;
+
+    // Set on release when the window has to go back to its top edge before the hold: consumed by the next fit.
+    private bool _restorePending;
+    private ScreenRect _restoreBeforeHold;
+    private ScreenRect _restoreLastApplied;
 
     /// <param name="window">Main window.</param>
     /// <param name="view">Main screen hosted under <paramref name="titleBar"/>.</param>
@@ -75,6 +88,7 @@ public sealed class ContentHeightFitter : IDisposable
     public void HoldMinimumClientHeight(double clientHeight)
     {
         if (_disposed || !IsEnabled || !double.IsFinite(clientHeight) || clientHeight <= 0) return;
+        if (_heldClientHeight <= 0) StartHoldTracking();
         _heldClientHeight = clientHeight;
 
         var appWindow = _window.AppWindow;
@@ -87,15 +101,58 @@ public sealed class ContentHeightFitter : IDisposable
         var target = DialogFitCalculator.EnsureClientHeight(
             current, ReadWorkArea(appWindow), _sizer.Scale, current.Height - appWindow.ClientSize.Height, clientHeight);
         if (ContentFitCalculator.IsSignificantChange(current, target))
-            appWindow.MoveAndResize(new RectInt32(target.X, target.Y, target.Width, target.Height));
+            Apply(appWindow, current, target);
     }
 
-    /// <summary>Ends <see cref="HoldMinimumClientHeight"/>: the window is fitted to its content again.</summary>
+    /// <summary>
+    /// Ends <see cref="HoldMinimumClientHeight"/>: the window is fitted to its content again. When the hold grew the
+    /// window and the user did not move it meanwhile, the fit starts from the top edge the window had before the hold
+    /// (it goes back where it was, see <see cref="DialogFitCalculator.RestoreAfterHold"/>); otherwise from where it is.
+    /// </summary>
     public void ReleaseMinimumClientHeight()
     {
         if (_heldClientHeight <= 0) return;
         _heldClientHeight = 0;
+
+        _restorePending = !_beforeHold.IsEmpty && !_movedDuringHold;
+        _restoreBeforeHold = _beforeHold;
+        _restoreLastApplied = _lastHoldApplied;
+        ResetHoldTracking();
         Schedule();
+    }
+
+    /// <summary>A new hold starts: no grow recorded yet, and a restore left by a previous hold is dropped.</summary>
+    private void StartHoldTracking()
+    {
+        _restorePending = false;
+        ResetHoldTracking();
+    }
+
+    private void ResetHoldTracking()
+    {
+        _beforeHold = default;
+        _lastHoldApplied = default;
+        _movedDuringHold = false;
+    }
+
+    /// <summary>
+    /// Moves and resizes the window to <paramref name="target"/>. While a minimum height is held, records the window
+    /// before the first change (<see cref="ReleaseMinimumClientHeight"/> goes back to it) and notices a move by the user
+    /// between two changes (then the user's position is kept on release).
+    /// </summary>
+    private void Apply(AppWindow appWindow, ScreenRect current, ScreenRect target)
+    {
+        bool holding = _heldClientHeight > 0;
+        if (holding)
+        {
+            if (_beforeHold.IsEmpty) _beforeHold = current;
+            else if (DialogFitCalculator.WasMoved(_lastHoldApplied, current)) _movedDuringHold = true;
+        }
+
+        appWindow.MoveAndResize(new RectInt32(target.X, target.Y, target.Width, target.Height));
+
+        // The rectangle actually applied (the system may adjust it), compared on release to detect a move by the user.
+        if (holding) _lastHoldApplied = CurrentRect(appWindow);
     }
 
     /// <summary>
@@ -183,12 +240,21 @@ public sealed class ContentHeightFitter : IDisposable
         var (_, minimumHeight) = PlacementCalculator.MinimumSize(scale, _sizer.Spec);
         var workArea = ReadWorkArea(appWindow);
 
-        var result = ContentFitCalculator.Compute(content, current, workArea, scale, frameHeight, minimumHeight);
+        // First fit after a released hold: start from the top edge the window had before the hold grew it (kept as is
+        // when the user moved it meanwhile), in the same single move as the fit.
+        var start = current;
+        if (_restorePending)
+        {
+            _restorePending = false;
+            start = DialogFitCalculator.RestoreAfterHold(_restoreBeforeHold, _restoreLastApplied, current);
+        }
+
+        var result = ContentFitCalculator.Compute(content, start, workArea, scale, frameHeight, minimumHeight);
         // A held minimum (modal dialog open) wins over a shorter fitted height.
         var target = DialogFitCalculator.EnsureClientHeight(result.Window, workArea, scale, frameHeight, _heldClientHeight);
         if (!ContentFitCalculator.IsSignificantChange(current, target)) return;
 
-        appWindow.MoveAndResize(new RectInt32(target.X, target.Y, target.Width, target.Height));
+        Apply(appWindow, current, target);
     }
 
     /// <summary>

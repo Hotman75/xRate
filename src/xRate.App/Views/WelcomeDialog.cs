@@ -41,6 +41,14 @@ public static class WelcomeDialog
         AutomationProperties.SetAutomationId(dialog, "WelcomeDialog");
         AutomationProperties.SetName(dialog, viewModel.Texts.WelcomeTitle);
 
+        // The dialog lives in the popup root, outside the window content: it does not inherit the RequestedTheme the app
+        // sets on the window root (AppearanceService), so it would follow the Windows theme (dark dialog in a light app).
+        // It takes the root's actual theme, and follows it while open (theme changed in Windows or in the settings).
+        var themeSource = xamlRoot.Content as FrameworkElement;
+        void ApplyTheme() => dialog.RequestedTheme = themeSource?.ActualTheme ?? ElementTheme.Default;
+        void OnRootThemeChanged(FrameworkElement sender, object args) => ApplyTheme();
+        ApplyTheme();
+
         using var sizer = new WelcomeDialogSizer(xamlRoot, view, host);
 
         void OnFinished(object? sender, EventArgs e) => dialog.Hide();
@@ -57,6 +65,7 @@ public static class WelcomeDialog
         viewModel.Finished += OnFinished;
         dialog.Closing += OnClosing;
         dialog.Opened += OnOpened;
+        if (themeSource is not null) themeSource.ActualThemeChanged += OnRootThemeChanged;
         try
         {
             if (viewModel.IsFinished) return;
@@ -67,6 +76,7 @@ public static class WelcomeDialog
             viewModel.Finished -= OnFinished;
             dialog.Closing -= OnClosing;
             dialog.Opened -= OnOpened;
+            if (themeSource is not null) themeSource.ActualThemeChanged -= OnRootThemeChanged;
         }
     }
 }

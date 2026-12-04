@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using xRate.Core.Currencies;
 using xRate.Presentation.Onboarding;
+using xRate.Presentation.Windowing;
 
 namespace xRate.App.Views;
 
@@ -57,6 +58,22 @@ public sealed partial class WelcomeView : UserControl
             double height = HeaderPanel.ActualHeight + BodyPanel.ActualHeight + FooterPanel.ActualHeight
                 + 2 * MainPanel.RowSpacing;
             return Math.Min(height, DesignMaxHeight);
+        }
+    }
+
+    /// <summary>
+    /// Smallest view height keeping the header and the buttons whole (header + footer + 2 × row spacing, the body
+    /// scrolled down to nothing; see <see cref="DialogFitCalculator.MinimumContentHeightFor"/>).
+    /// <see cref="DialogFitCalculator.MinimumContentHeight"/> before the first layout or while the picker replaces the
+    /// main screen.
+    /// </summary>
+    public double MinimumContentHeight
+    {
+        get
+        {
+            if (MainPanel.Visibility != Visibility.Visible) return DialogFitCalculator.MinimumContentHeight;
+            return DialogFitCalculator.MinimumContentHeightFor(
+                HeaderPanel.ActualHeight, FooterPanel.ActualHeight, MainPanel.RowSpacing);
         }
     }
 

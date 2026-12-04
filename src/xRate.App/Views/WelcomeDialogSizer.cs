@@ -13,7 +13,8 @@ namespace xRate.App.Views;
 /// (<see cref="IModalHeightHost.HoldMinimumClientHeight"/>, work area permitting), again whenever the natural height
 /// changes (favorites added or removed), and released on <see cref="Dispose"/> (the content fit resumes);</item>
 /// <item>fallback when the window still is too short (small work area, fixed demo size): the view height is capped to
-/// the XamlRoot height minus the dialog chrome, so its body scrolls while the header and the buttons stay visible.</item>
+/// the XamlRoot height minus the dialog chrome, so its body scrolls while the header and the buttons stay visible
+/// (never under the measured header + footer, <see cref="WelcomeView.MinimumContentHeight"/>).</item>
 /// </list>
 /// No loop: resizing the window changes neither the natural height nor the chrome, only the cap. UI thread only.
 /// </summary>
@@ -87,9 +88,11 @@ internal sealed class WelcomeDialogSizer : IDisposable
         _host.HoldMinimumClientHeight(required);
     }
 
+    // Floor: the measured header + footer (buttons never clipped, even with a very small window).
     private void UpdateCap() =>
         _view.SetMaxContentHeight(
-            DialogFitCalculator.ContentMaxHeight(_xamlRoot.Size.Height, Chrome(), CapMargin, WelcomeView.DesignMaxHeight));
+            DialogFitCalculator.ContentMaxHeight(
+                _xamlRoot.Size.Height, Chrome(), CapMargin, WelcomeView.DesignMaxHeight, _view.MinimumContentHeight));
 
     /// <summary>Dialog box height minus its content (padding, borders), measured once laid out.</summary>
     private double Chrome()

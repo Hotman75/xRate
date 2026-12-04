@@ -4,14 +4,29 @@ namespace xRate.Presentation.Windowing;
 /// Pure arithmetic keeping a modal dialog (ContentDialog) whole inside the main window, without WinUI.
 /// <see cref="RequiredClientHeight"/>: client height the window needs to show the dialog at its natural height with a
 /// margin above and below (the host grows the window to it while the dialog is open, see
-/// <see cref="EnsureClientHeight"/>). <see cref="ContentMaxHeight"/>: fallback when the window cannot grow enough (small
-/// work area): the dialog content is capped so the dialog stays inside the window and its body scrolls.
+/// <see cref="EnsureClientHeight"/>, then <see cref="RestoreAfterHold"/> once it closes).
+/// <see cref="ContentMaxHeight(double, double, double, double, double)"/>: fallback when the window cannot grow enough
+/// (small work area): the dialog content is capped so the dialog stays inside the window and its body scrolls.
 /// Heights in logical pixels, except <see cref="EnsureClientHeight"/> (window and work area in physical pixels).
 /// </summary>
 public static class DialogFitCalculator
 {
-    /// <summary>Smallest content height kept by <see cref="ContentMaxHeight"/> (title and buttons stay usable).</summary>
+    /// <summary>
+    /// Smallest content height kept by <see cref="ContentMaxHeight(double, double, double, double)"/>, and fallback when
+    /// the dialog's fixed parts (header, buttons) are not measured yet (see <see cref="MinimumContentHeightFor"/>).
+    /// </summary>
     public const double MinimumContentHeight = 120;
+
+    /// <summary>
+    /// Smallest content height keeping the fixed parts of the dialog whole: <paramref name="header"/> +
+    /// <paramref name="footer"/> + <paramref name="rowSpacing"/> twice (the scrolled body between them may shrink to 0).
+    /// <see cref="MinimumContentHeight"/> when the header or the footer is not measured yet (0, negative or not finite).
+    /// </summary>
+    public static double MinimumContentHeightFor(double header, double footer, double rowSpacing)
+    {
+        if (!double.IsFinite(header) || header <= 0 || !double.IsFinite(footer) || footer <= 0) return MinimumContentHeight;
+        return header + footer + 2 * Positive(rowSpacing);
+    }
 
     /// <summary>
     /// Client height (logical pixels) showing a dialog of natural height <paramref name="dialogHeight"/> with
@@ -29,12 +44,22 @@ public static class DialogFitCalculator
     /// content) and <paramref name="margin"/> above and below, never above <paramref name="designMaximum"/> nor under
     /// <see cref="MinimumContentHeight"/>. Unknown client height: <paramref name="designMaximum"/>.
     /// </summary>
-    public static double ContentMaxHeight(double clientHeight, double chrome, double margin, double designMaximum)
+    public static double ContentMaxHeight(double clientHeight, double chrome, double margin, double designMaximum) =>
+        ContentMaxHeight(clientHeight, chrome, margin, designMaximum, MinimumContentHeight);
+
+    /// <summary>
+    /// Same as <see cref="ContentMaxHeight(double, double, double, double)"/> with the floor
+    /// <paramref name="minimumContent"/> instead of <see cref="MinimumContentHeight"/> (see
+    /// <see cref="MinimumContentHeightFor"/>; 0, negative or not finite: <see cref="MinimumContentHeight"/>).
+    /// <paramref name="designMaximum"/> still wins over the floor.
+    /// </summary>
+    public static double ContentMaxHeight(double clientHeight, double chrome, double margin, double designMaximum, double minimumContent)
     {
         double max = double.IsFinite(designMaximum) && designMaximum > 0 ? designMaximum : double.PositiveInfinity;
         if (!double.IsFinite(clientHeight) || clientHeight <= 0) return max;
+        double floor = double.IsFinite(minimumContent) && minimumContent > 0 ? minimumContent : MinimumContentHeight;
         double available = clientHeight - Positive(chrome) - 2 * Positive(margin);
-        return Math.Min(max, Math.Max(MinimumContentHeight, available));
+        return Math.Min(max, Math.Max(floor, available));
     }
 
     /// <summary>
@@ -62,6 +87,29 @@ public static class DialogFitCalculator
             if (top < workArea.Y) top = workArea.Y;
         }
         return window with { Y = top, Height = height };
+    }
+
+    /// <summary>
+    /// True when the window is no longer where the host last put it (<paramref name="lastApplied"/>): the user moved it
+    /// (or dragged its top edge) meanwhile. Only the position counts; a height change alone is not a move.
+    /// </summary>
+    public static bool WasMoved(ScreenRect lastApplied, ScreenRect current) =>
+        current.X != lastApplied.X || current.Y != lastApplied.Y;
+
+    /// <summary>
+    /// Window to start from when a held minimum height ends (dialog closed): back to the top edge and height it had before
+    /// the first grow of the hold (<paramref name="beforeHold"/>), keeping its current X and width, so the normal fit
+    /// resumes from where the window was. <paramref name="current"/> unchanged when the user moved the window during the
+    /// hold (<see cref="WasMoved"/> against <paramref name="lastApplied"/>): the user's position is kept. Same conventions
+    /// as <see cref="EnsureClientHeight"/> (physical pixels, outer frame).
+    /// </summary>
+    /// <param name="beforeHold">Window rectangle before the first grow of the hold; empty: nothing to restore.</param>
+    /// <param name="lastApplied">Last rectangle the host applied while the hold was active.</param>
+    /// <param name="current">Current window rectangle.</param>
+    public static ScreenRect RestoreAfterHold(ScreenRect beforeHold, ScreenRect lastApplied, ScreenRect current)
+    {
+        if (beforeHold.IsEmpty || WasMoved(lastApplied, current)) return current;
+        return current with { Y = beforeHold.Y, Height = beforeHold.Height };
     }
 
     private static double Positive(double value) => double.IsFinite(value) && value > 0 ? value : 0;
