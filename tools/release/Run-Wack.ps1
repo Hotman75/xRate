@@ -42,10 +42,19 @@ $wackDir = Join-Path $root 'artifacts\wack'
 New-Item -ItemType Directory -Force -Path $wackDir | Out-Null
 $report = Join-Path $wackDir ([IO.Path]::GetFileNameWithoutExtension($pkg) + '.xml')
 
+# appcert refuses to overwrite an existing report: archive the previous one with its timestamp.
+if (Test-Path -LiteralPath $report) {
+    $stamp = (Get-Item -LiteralPath $report).LastWriteTime.ToString('yyyyMMdd-HHmmss')
+    $archived = [IO.Path]::ChangeExtension($report, ".$stamp.xml")
+    Move-Item -LiteralPath $report -Destination $archived -Force
+    Write-Host "Previous report archived: $archived"
+}
+
 & $appcert reset
 if ($LASTEXITCODE -ne 0) { throw "appcert reset failed (code $LASTEXITCODE)" }
 & $appcert test -appxpackagepath $pkg -reportoutputpath $report
 $code = $LASTEXITCODE
 Write-Host "appcert finished (code $code). Report: $report"
+if ($code -ne 0) { Write-Warning "appcert did not complete: the report below may be missing or incomplete." }
 if (Test-Path -LiteralPath $report) { & (Join-Path $PSScriptRoot 'Read-WackReport.ps1') -Path $report }
 exit $code
