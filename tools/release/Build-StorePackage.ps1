@@ -53,7 +53,8 @@ foreach ($pr in $projects) {
     # Bundle name from the first package: <IdentityName>_<Version>_<arch>.msix -> <IdentityName>_<Version>_x64_arm64.msixbundle
     $parts = $packages[0].BaseName -split '_'
     $bundle = Join-Path $storeDir ("{0}_{1}_x64_arm64.msixbundle" -f $parts[0], $parts[1])
-    & $makeappx bundle /o /d $contentDir /p $bundle | Select-Object -Last 3
+    # Bundle version = package version (makeappx defaults to a date-based version, higher than any future release).
+    & $makeappx bundle /o /bv $parts[1] /d $contentDir /p $bundle | Select-Object -Last 3
     if ($LASTEXITCODE -ne 0) { Write-Error "makeappx bundle failed: $bundle"; $failed = $true; continue }
     $size = [math]::Round((Get-Item -LiteralPath $bundle).Length / 1MB, 1)
     Write-Host "Store bundle: $bundle ($size MB, unsigned)"
