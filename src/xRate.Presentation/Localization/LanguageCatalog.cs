@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Localization;
 
 /// <summary>
-/// The 7 interface languages (docs/v2/PHASE8.md §9.1): tags of the resw folders, English first (default language).
+/// The 7 interface languages: tags of the resw folders, English first (default language).
 /// </summary>
 public static class LanguageCatalog
 {

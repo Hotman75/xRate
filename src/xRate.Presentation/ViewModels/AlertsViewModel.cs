@@ -380,7 +380,7 @@ public sealed partial class AlertsViewModel : ObservableObject, IDisposable
         foreach (var row in state.Quotes)
         {
             if (row.Currency.Code == code)
-                return row.MarketRate is { } r && AlertEvaluator.IsValidRate(r) ? r : null; // marché : les alertes ignorent les frais
+                return row.MarketRate is { } r && AlertEvaluator.IsValidRate(r) ? r : null; // market: alerts ignore fees
         }
         return null;
     }

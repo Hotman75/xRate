@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Text.Resources;
 
-/// <summary>Source card, input errors, row edit, copy and default pair (phase 3).</summary>
+/// <summary>Source card, input errors, row edit, copy and default pair.</summary>
 public sealed partial class ResourceAppTexts
 {
     public string Copied => Text.Get(nameof(Copied), _english.Copied);

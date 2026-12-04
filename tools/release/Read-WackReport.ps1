@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Résume un rapport XML d'appcert.exe : résultat global, tests FAILED/WARNING avec leurs messages.
+  Summarizes an appcert.exe XML report: overall result, FAILED/WARNING tests with their messages.
 .DESCRIPTION
-  Format lu : <REPORT OVERALL_RESULT="PASS|FAIL"> / <REQUIREMENTS> / <REQUIREMENT TITLE> / <TEST NAME DESCRIPTION> /
-  <RESULT>PASS|FAIL|WARNING</RESULT> / <MESSAGES><MESSAGE TEXT=.../>. Fichier UTF-16 accepté.
-  Code de sortie : 0 si résultat global PASS, 1 sinon.
+  Format read: <REPORT OVERALL_RESULT="PASS|FAIL"> / <REQUIREMENTS> / <REQUIREMENT TITLE> / <TEST NAME DESCRIPTION> /
+  <RESULT>PASS|FAIL|WARNING</RESULT> / <MESSAGES><MESSAGE TEXT=.../>. UTF-16 files are accepted.
+  Exit code: 0 if the overall result is PASS, 1 otherwise.
 #>
 [CmdletBinding()]
 param(
@@ -12,10 +12,10 @@ param(
     [switch]$ShowWarnings = $true
 )
 $ErrorActionPreference = 'Stop'
-if (-not (Test-Path -LiteralPath $Path)) { throw "Rapport introuvable : $Path" }
+if (-not (Test-Path -LiteralPath $Path)) { throw "Report not found: $Path" }
 $xml = [xml]::new()
 try { $xml.Load((Resolve-Path -LiteralPath $Path).Path) }
-catch { $xml.LoadXml(((Get-Content -LiteralPath $Path -Raw) -replace '^[^<]*<\?xml[^>]*\?>', '')) }  # repli : fichier sans BOM
+catch { $xml.LoadXml(((Get-Content -LiteralPath $Path -Raw) -replace '^[^<]*<\?xml[^>]*\?>', '')) }  # fallback: file without BOM
 $report = $xml.DocumentElement
 
 function Get-Text($node) { if ($node) { ($node.InnerText -replace '\s+', ' ').Trim() } else { '' } }
@@ -35,7 +35,7 @@ $tests = foreach ($req in $xml.SelectNodes('//REQUIREMENT')) {
 $tests = @($tests)
 $counts = $tests | Group-Object Result | ForEach-Object { "$($_.Name)=$($_.Count)" }
 
-Write-Host "Résultat global : $overall"
+Write-Host "Overall result: $overall"
 Write-Host ("Tests : {0} ({1})" -f $tests.Count, ($counts -join ', '))
 $bad = @($tests | Where-Object { $_.Result -eq 'FAIL' -or $_.Result -eq 'FAILED' -or ($ShowWarnings -and $_.Result -eq 'WARNING') })
 foreach ($t in $bad) {

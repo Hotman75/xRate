@@ -5,7 +5,7 @@ using xRate.Core.Rates;
 
 namespace xRate.Core.Tests.Hosting;
 
-/// <summary>Phase 9 (<c>--samples</c>) : données d'exemple déterministes, cohérentes avec le profil et les taux figés.</summary>
+/// <summary>Deterministic sample data (<c>--samples</c>), consistent with the profile and the frozen rates.</summary>
 public sealed class DemoSampleDataTests
 {
     private static readonly DemoProfile Japanese =
@@ -105,7 +105,7 @@ public sealed class DemoSampleDataTests
 
         var list = DemoSampleData.CreateConversions(profile);
 
-        Assert.Equal("12,5", list[0].Expression); // entrée 1 : texte du profil (culture de l'utilisateur)
+        Assert.Equal("12,5", list[0].Expression); // entry 1: profile text (user's culture)
         foreach (var r in list.Skip(1))
         {
             Assert.Equal(Math.Round(r.Amount), r.Amount);

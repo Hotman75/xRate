@@ -4,7 +4,7 @@ using xRate.Presentation.Board;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Contrôleur de tableau de test : enregistre les appels, état piloté par le test.</summary>
+/// <summary>Test board controller: records the calls, state driven by the test.</summary>
 internal sealed class FakeBoardController : IBoardController
 {
     private BoardState _state;
@@ -21,22 +21,22 @@ internal sealed class FakeBoardController : IBoardController
 
     public List<string> Calls { get; } = [];
 
-    /// <summary>Valeur renvoyée par <see cref="SetRowText"/>.</summary>
+    /// <summary>Value returned by <see cref="SetRowText"/>.</summary>
     public bool RowTextResult { get; set; } = true;
 
-    /// <summary>Valeur renvoyée par <see cref="AddFavorite"/>.</summary>
+    /// <summary>Value returned by <see cref="AddFavorite"/>.</summary>
     public AddFavoriteResult AddFavoriteResult { get; set; } = AddFavoriteResult.Added;
 
-    /// <summary>Valeur renvoyée par <see cref="RemoveFavorite"/>.</summary>
+    /// <summary>Value returned by <see cref="RemoveFavorite"/>.</summary>
     public bool RemoveFavoriteResult { get; set; } = true;
 
-    /// <summary>Valeur renvoyée par <see cref="MoveFavorite"/>.</summary>
+    /// <summary>Value returned by <see cref="MoveFavorite"/>.</summary>
     public bool MoveFavoriteResult { get; set; } = true;
 
-    /// <summary>Valeur renvoyée par <see cref="RefreshIfStaleAsync"/> (taux périmés simulés).</summary>
+    /// <summary>Value returned by <see cref="RefreshIfStaleAsync"/> (simulated stale rates).</summary>
     public bool RefreshIfStaleResult { get; set; }
 
-    /// <summary>Remplace l'état et lève <see cref="StateChanged"/>.</summary>
+    /// <summary>Replaces the state and raises <see cref="StateChanged"/>.</summary>
     public void Publish(BoardState state)
     {
         _state = state;
@@ -75,10 +75,10 @@ internal sealed class FakeBoardController : IBoardController
         return RemoveFavoriteResult;
     }
 
-    /// <summary>Valeur renvoyée par <see cref="ShowTemporary"/>.</summary>
+    /// <summary>Value returned by <see cref="ShowTemporary"/>.</summary>
     public ShowCurrencyResult ShowTemporaryResult { get; set; } = ShowCurrencyResult.Shown;
 
-    /// <summary>Valeur renvoyée par <see cref="RemoveTemporary"/>.</summary>
+    /// <summary>Value returned by <see cref="RemoveTemporary"/>.</summary>
     public bool RemoveTemporaryResult { get; set; } = true;
 
     public ShowCurrencyResult ShowTemporary(CurrencyCode code)
@@ -99,7 +99,7 @@ internal sealed class FakeBoardController : IBoardController
         return MoveFavoriteResult;
     }
 
-    /// <summary>Exception levée par <see cref="RefreshIfStaleAsync"/> ; null = pas d'échec.</summary>
+    /// <summary>Exception thrown by <see cref="RefreshIfStaleAsync"/>; null = no failure.</summary>
     public Exception? RefreshIfStaleFailure { get; set; }
 
     public Task<bool> RefreshIfStaleAsync(CancellationToken ct = default)

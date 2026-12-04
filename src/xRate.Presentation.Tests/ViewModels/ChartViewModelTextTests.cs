@@ -10,7 +10,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Textes de la carte du graphe (paire, taux, pastille, axe, bulle, accessibilité), culture en-US.</summary>
+/// <summary>Texts of the chart card (pair, rate, chip, axis, tooltip, accessibility), en-US culture.</summary>
 public sealed class ChartViewModelTextTests : IDisposable
 {
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");
@@ -127,10 +127,10 @@ public sealed class ChartViewModelTextTests : IDisposable
         var changed = new List<string?>();
         vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
-        _board.Publish(_board.State with { SourceText = "42", Amount = 42 }); // frappe : même taux
+        _board.Publish(_board.State with { SourceText = "42", Amount = 42 }); // typing: same rate
         Assert.Empty(changed);
 
-        _board.Publish(State(Eur, null, ("USD", 1.2), ("GBP", 0.85))); // nouveau taux
+        _board.Publish(State(Eur, null, ("USD", 1.2), ("GBP", 0.85))); // new rate
         Assert.Same(labels, vm.AxisLabels);
         Assert.Subset(
             new HashSet<string?> { nameof(ChartViewModel.CurrentRate), nameof(ChartViewModel.RateText), nameof(ChartViewModel.AccessibleSummary) },
@@ -155,7 +155,7 @@ public sealed class ChartViewModelTextTests : IDisposable
         string hover = vm.HoverText;
         var select = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Year);
 
-        // Série du mois encore affichée : graduations, bulle et résumé la décrivent toujours.
+        // Month series still displayed: ticks, tooltip and summary still describe it.
         Assert.Same(monthLabels, vm.AxisLabels);
         Assert.Equal(summary, vm.AccessibleSummary);
         Assert.Contains("1 month", vm.AccessibleSummary, StringComparison.Ordinal);
@@ -163,7 +163,7 @@ public sealed class ChartViewModelTextTests : IDisposable
 
         gate.SetResult();
         await select;
-        // Le Changed des préférences a relancé le chargement : on attend sa fin (continuations asynchrones).
+        // The preferences Changed restarted the load: wait for it to finish (asynchronous continuations).
         await WaitLoadedAsync(vm, () => !ReferenceEquals(vm.AxisLabels, monthLabels));
         Assert.NotEmpty(vm.AxisLabels);
         Assert.All(vm.AxisLabels, l => Assert.Equal("Nov", l.Text));
@@ -182,13 +182,13 @@ public sealed class ChartViewModelTextTests : IDisposable
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _history.Gate = gate;
         var toYear = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Year); // A → B, chargement en attente
-        var toMonth = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Month); // B → A avant la fin
+        var toMonth = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Month); // B -> A before the end
         Assert.False(vm.IsLoading);
 
         gate.SetResult();
         await toYear;
         await toMonth;
-        await Task.Delay(50, TestContext.Current.CancellationToken); // continuations asynchrones du chargement abandonné
+        await Task.Delay(50, TestContext.Current.CancellationToken); // asynchronous continuations of the abandoned load
 
         Assert.Equal(HistoryRange.Month, vm.Range);
         Assert.Same(monthSeries, vm.Series);

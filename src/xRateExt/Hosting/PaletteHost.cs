@@ -29,7 +29,7 @@ internal sealed class PaletteHost
     private static readonly CurrencyCode DefaultTarget = CurrencyCode.Parse("USD");
 
     private readonly Lazy<CoreServices> _services = new(
-        // Phase 11 (PHASE11-EXT V14): never writes preferences.json.bak, which belongs to the app.
+        // Never writes preferences.json.bak, which belongs to the app.
         () => CoreServicesFactory.Create(new CoreServicesOptions { BackUpCorruptPreferences = false }),
         LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -73,7 +73,7 @@ internal sealed class PaletteHost
 
     /// <summary>
     /// Currency catalog (currencies.json), read with names in the Windows display language when it is one of the
-    /// interface languages (phase 8, T10; English otherwise). Same instance for the process: its
+    /// interface languages (English otherwise). Same instance for the process: its
     /// <see cref="ICurrencyCatalog.All"/> keeps its reference until the inner list changes.
     /// </summary>
     public ICurrencyCatalog Catalog => _catalog.Value;
@@ -85,7 +85,7 @@ internal sealed class PaletteHost
     public ISharedFavoritesEditor SharedFavorites => Services.SharedFavorites;
 
     /// <summary>
-    /// Rates of a query (v1 path, mixed currencies, cache only). Phase 7b: a dated query takes the rates of
+    /// Rates of a query (v1 path, mixed currencies, cache only). A dated query takes the rates of
     /// <see cref="CoreServices.HistoricalRates"/> (kept in memory by this process), never today's rate.
     /// </summary>
     public PaletteRateAcquirer Acquirer => _acquirer.Value;
@@ -97,15 +97,15 @@ internal sealed class PaletteHost
     public DateOnly Today => DateOnly.FromDateTime(Services.Time.GetLocalNow().DateTime);
 
     /// <summary>
-    /// Fee and custom rates of preferences.json (phase 7b), read only; <see cref="RateAdjustment.None"/> without the
+    /// Fee and custom rates of preferences.json, read only; <see cref="RateAdjustment.None"/> without the
     /// file or in demo mode.
     /// </summary>
     public RateAdjustment ReadAdjustment() => _adjustment.Value.Read();
 
     /// <summary>
-    /// Language of the resw texts actually served (docs/v2/PHASE8.md §2.5): first application language (Windows
+    /// Language of the resw texts actually served: first application language (Windows
     /// language list, package override in Debug) offered by xRate, as MRT picks the resw folder; null (English
-    /// names) when none is offered. Phase 11 (V10): the language chosen in the app (<c>LanguageOverride</c>, read at
+    /// names) when none is offered. The language chosen in the app (<c>LanguageOverride</c>, read at
     /// startup by <see cref="Helpers.ExtensionLanguage"/>) comes first, as for the resw texts.
     /// </summary>
     private static string? CurrencyNamesLanguage()

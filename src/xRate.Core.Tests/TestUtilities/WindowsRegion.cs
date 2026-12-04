@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace xRate.Core.Tests.TestUtilities;
 
-/// <summary>Région Windows telle que la prend <c>PreferencesService</c> sans région injectée (repli US).</summary>
+/// <summary>Windows region as taken by <c>PreferencesService</c> without an injected region (US fallback).</summary>
 internal static class WindowsRegion
 {
     public static RegionInfo Current()

@@ -1,8 +1,8 @@
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Promesses interdites dans le texte d'une fiche (toutes sections) : termes de <see cref="StoreForbiddenTerms"/>
-/// pour la langue ; widget cité sans « Windows 11 ». Renvoie la liste des problèmes.
+/// Forbidden claims in the text of a listing (all sections): terms of <see cref="StoreForbiddenTerms"/>
+/// for the language; widget mentioned without "Windows 11". Returns the list of problems.
 /// </summary>
 internal static class StoreClaimsChecker
 {
@@ -25,7 +25,7 @@ internal static class StoreClaimsChecker
         bool mentionsWidget = StoreForbiddenTerms.WidgetWords.Any(w => all.Contains(w, StringComparison.OrdinalIgnoreCase));
         if (mentionsWidget && !all.Contains(StoreForbiddenTerms.WidgetRequirement, StringComparison.OrdinalIgnoreCase))
         {
-            problems.Add($"widget cité sans « {StoreForbiddenTerms.WidgetRequirement} » (le panneau Widgets n'existe pas sous Windows 10)");
+            problems.Add($"widget mentioned without « {StoreForbiddenTerms.WidgetRequirement} » (the Widgets panel does not exist on Windows 10)");
         }
 
         return problems;

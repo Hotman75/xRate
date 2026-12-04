@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Abstractions;
 
 /// <summary>
-/// Reads the clipboard without the focus (phase 7b §2.3, implemented by the app over Win32 <c>CF_UNICODETEXT</c>).
+/// Reads the clipboard without the focus (implemented by the app over Win32 <c>CF_UNICODETEXT</c>).
 /// The text read is never logged.
 /// </summary>
 public interface IClipboardReader

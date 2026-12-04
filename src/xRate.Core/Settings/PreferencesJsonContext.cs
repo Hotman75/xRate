@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Sérialisation de preferences.json par génération de source (AOT / PublishTrimmed) :
-/// JSON indenté, enums écrits en chaînes.
+/// Serialization of preferences.json by source generation (AOT / PublishTrimmed):
+/// indented JSON, enums written as strings.
 /// </summary>
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]
 [JsonSerializable(typeof(AppPreferences))]

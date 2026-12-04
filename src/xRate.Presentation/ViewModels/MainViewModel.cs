@@ -20,7 +20,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private DateTimeOffset? _lastRefreshAttempt;
     private bool _disposed;
 
-    /// <summary>Délai minimal entre deux rafraîchissements réseau lancés par l'activation (hors ligne : Alt+Tab répétés).</summary>
+    /// <summary>Minimum delay between two network refreshes started by activation (offline: repeated Alt+Tab).</summary>
     internal static readonly TimeSpan ActivationRefreshInterval = TimeSpan.FromMinutes(1);
 
     /// <summary>
@@ -39,7 +39,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
     }
 
-    /// <summary>Full main screen (phase 3).</summary>
+    /// <summary>Full main screen.</summary>
     /// <param name="services">Chart, picker, settings and default pair services; null: base screen.</param>
     /// <param name="settings">Settings panel already built (e.g. with the shortcut controller), owned and disposed by
     /// this ViewModel; null: built from <paramref name="services"/>. Ignored on the base screen.</param>
@@ -71,17 +71,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         else
         {
             Source = new SourceCardViewModel(board, CopyFeedback, texts, services.Catalog);
-            // Phase 11: Compare choices shared by the favorite dots and the chart.
+            // Compare choices shared by the favorite dots and the chart.
             var comparison = new ComparisonSession(services.Preferences, services.UpdatePreferences, dispatcher);
             Favorites = new FavoritesViewModel(board, CopyFeedback, announcer, texts, services.Preferences, dispatcher, comparison);
-            // Phase 7b: "Custom" range, statistics and CSV export when the free-range services are given.
+            // "Custom" range, statistics and CSV export when the free-range services are given.
             Chart = services is { HistoryRange: { } range, FileDialogs: { } dialogs }
                 ? new ChartViewModel(
                     board, services.History, services.Preferences, services.UpdatePreferences, dispatcher,
                     range, dialogs, services.IsDemo, time, texts: texts, announcer: announcer, comparison: comparison)
                 : new ChartViewModel(
                     board, services.History, services.Preferences, services.UpdatePreferences, dispatcher, texts: texts, comparison: comparison);
-            // Phase 11 T22: series cache of the chart cleared at each rates refresh.
+            // Series cache of the chart cleared at each rates refresh.
             _chartCacheInvalidator = new ChartCacheInvalidator(rates, dispatcher, Chart);
             Picker = new CurrencyPickerSession(new CurrencyPickerViewModel(services.Catalog), board, announcer, texts);
             Settings = settings ?? new SettingsViewModel(services.Preferences, services.UpdatePreferences, dispatcher);
@@ -137,8 +137,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
             var now = _time.GetUtcNow();
             if (_lastRefreshAttempt is { } last && now - last < ActivationRefreshInterval) return;
-            // Noté avant l'appel : une activation pendant l'essai, ou un essai qui lève, compte aussi.
-            // Rien de lancé (taux à jour, synchro déjà en cours) : l'essai n'est pas décompté.
+            // Noted before the call: an activation during the attempt, or an attempt that throws, counts too.
+            // Nothing started (rates up to date, sync already running): the attempt is not counted.
             var previous = _lastRefreshAttempt;
             _lastRefreshAttempt = now;
             if (!await _board.RefreshIfStaleAsync(ct)) _lastRefreshAttempt = previous;
@@ -148,7 +148,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            // Rafraîchissement échoué ou annulé : la ligne de synchro l'affiche déjà ; rien ne doit remonter.
+            // Refresh failed or cancelled: the sync line already shows it; nothing must bubble up.
             System.Diagnostics.Debug.WriteLine($"MainViewModel: activation refresh failed: {ex.Message}");
         }
     }

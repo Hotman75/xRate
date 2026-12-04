@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Board;
 
-/// <summary>Égalité de valeur de deux <see cref="BoardState"/> (lignes comparées une à une).</summary>
+/// <summary>Value equality of two <see cref="BoardState"/> (rows compared one by one).</summary>
 internal static class BoardStateEquality
 {
     public static bool AreEqual(BoardState? a, BoardState? b)

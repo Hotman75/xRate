@@ -1,6 +1,6 @@
 <!--
-    Coquille de la fenêtre principale (phase 3) : Mica, barre de titre personnalisée (40 px), écran principal v2.
-    L'ancienne interface v1.1 est conservée telle quelle dans Views/Legacy/V1MainView (compilée, non affichée).
+    Main window shell: Mica, custom title bar (40 px), v2 main screen.
+    The old v1.1 interface is kept as is in Views/Legacy/V1MainView (compiled, not displayed).
 -->
 <Window x:Class="xRate.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:views="using:xRate.App.Views"
@@ -13,7 +13,7 @@
 
     <Grid x:Name="RootGrid">
         <Grid.Resources>
-            <!-- Marque en fenêtre inactive (T28) : suit le thème effectif de la fenêtre. -->
+            <!-- Brand when the window is inactive: follows the effective theme of the window. -->
             <Style x:Key="BrandWordmarkInactiveStyle" TargetType="TextBlock" BasedOn="{StaticResource BrandWordmarkStyle}">
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
             </Style>
@@ -23,9 +23,9 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Barre de titre (.titlebar : 40 px, icône 16 px, texte 12 px) -->
-        <!-- Zone de déplacement = toute la barre (SetTitleBar), sauf le bouton « Compact mode » (région Passthrough
-             recalculée dans le code-behind) ; la dernière colonne réserve la place des boutons de légende. -->
+        <!-- Title bar (40 px, 16 px icon, 12 px text) -->
+        <!-- Drag area = the whole bar (SetTitleBar), except the "Compact mode" button (Passthrough region
+                  recomputed in the code-behind); the last column reserves room for the caption buttons. -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />

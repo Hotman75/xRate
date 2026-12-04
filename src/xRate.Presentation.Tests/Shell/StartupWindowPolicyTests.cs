@@ -2,7 +2,7 @@ using xRate.Presentation.Shell;
 
 namespace xRate.Presentation.Tests.Shell;
 
-/// <summary>Phase 11 (T8) : démarrage avec Windows, fenêtre masquée seulement dans le cas prévu.</summary>
+/// <summary>Start with Windows, window hidden only in the intended case.</summary>
 public class StartupWindowPolicyTests
 {
     public static TheoryData<bool, bool, bool, bool> AllCombinations()

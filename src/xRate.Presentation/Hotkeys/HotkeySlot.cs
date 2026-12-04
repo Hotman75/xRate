@@ -3,7 +3,7 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Hotkeys;
 
 /// <summary>
-/// One global shortcut of the app (phase 7b): RegisterHotKey identifier and where its binding is stored in the
+/// One global shortcut of the app: RegisterHotKey identifier and where its binding is stored in the
 /// preferences. <see cref="Compact"/> (id 1, <see cref="CompactPreferences"/>) and <see cref="Clipboard"/>
 /// (id 2, <see cref="ClipboardHotkeyPreferences"/>).
 /// </summary>

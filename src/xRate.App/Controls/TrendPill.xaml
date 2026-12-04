@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Pastille de variation du graphe (.pill : 12 px, marges 1/6, rayon 4) : ▲ vert (UpBrush sur UpPillBrush),
-    ▼ rouge (DownBrush sur DownPillBrush), stable sans flèche (FlatBrush, sans fond).
-    Le glyphe est masqué aux lecteurs d'écran : le texte (ou AutomationProperties.Name posé par la vue) porte le sens.
+    Chart change pill (12 px, margins 1/6, radius 4): green ▲ (UpBrush on UpPillBrush),
+    red ▼ (DownBrush on DownPillBrush), flat without arrow (FlatBrush, no background).
+    The glyph is hidden from screen readers: the text (or AutomationProperties.Name set by the view) carries the meaning.
 -->
 <UserControl
     x:Class="xRate.App.Controls.TrendPill"

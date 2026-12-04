@@ -9,13 +9,13 @@ public enum PlotZoomCommand
     /// <summary>No command.</summary>
     None,
 
-    /// <summary>« + » / « = »: window halved around the point read (ZoomInCommand).</summary>
+    /// <summary>"+" / "=": window halved around the point read (ZoomInCommand).</summary>
     ZoomIn,
 
-    /// <summary>« - »: window doubled (ZoomOutCommand).</summary>
+    /// <summary>"-": window doubled (ZoomOutCommand).</summary>
     ZoomOut,
 
-    /// <summary>« 0 », double-click, Esc without reading: back to the range shown before the zoom (ResetZoomCommand).</summary>
+    /// <summary>"0", double-click, Esc without reading: back to the range shown before the zoom (ResetZoomCommand).</summary>
     Reset,
 }
 
@@ -25,12 +25,12 @@ public enum PlotZoomCommand
 public readonly record struct PlotDateRange(DateOnly From, DateOnly To);
 
 /// <summary>
-/// Keyboard and wheel mapping of the chart zoom (phase 11 §3.3), shared by HistoryChart and ComparisonChart.
-/// Characters come from CharacterReceived (layout independent: « + » on any keyboard, numeric keypad included).
+/// Keyboard and wheel mapping of the chart zoom, shared by HistoryChart and ComparisonChart.
+/// Characters come from CharacterReceived (layout independent: "+" on any keyboard, numeric keypad included).
 /// </summary>
 internal static class PlotZoomInput
 {
-    /// <summary>« + » or « = » zoom in, « - » zoom out, « 0 » reset; anything else is not a zoom key.</summary>
+    /// <summary>"+" or "=" zoom in, "-" zoom out, "0" reset; anything else is not a zoom key.</summary>
     public static PlotZoomCommand FromCharacter(char character) => character switch
     {
         '+' or '=' => PlotZoomCommand.ZoomIn,

@@ -11,8 +11,8 @@ using xRate.Presentation.Tests.Fakes;
 namespace xRate.Presentation.Tests.Board;
 
 /// <summary>
-/// Contrôleur prêt à l'emploi : EUR source, favorites USD, GBP, JPY, CHF (CHF sans taux), montant « 100 »,
-/// culture invariante, sauvegarde regroupée sur 1 h (rien n'est écrit sans FlushAsync).
+/// Ready-to-use controller: EUR source, favorites USD, GBP, JPY, CHF (CHF without a rate), amount "100",
+/// invariant culture, batched save over 1 h (nothing is written without FlushAsync).
 /// </summary>
 internal sealed class BoardTestContext : IDisposable
 {
@@ -22,14 +22,14 @@ internal sealed class BoardTestContext : IDisposable
     public static readonly CurrencyCode Jpy = CurrencyCode.Parse("JPY");
     public static readonly CurrencyCode Chf = CurrencyCode.Parse("CHF");
 
-    /// <summary>Écart toléré sur les montants calculés (arrondis double / decimal de l'évaluateur).</summary>
+    /// <summary>Tolerated difference on computed amounts (double / decimal rounding of the evaluator).</summary>
     public const double Tolerance = 1e-9;
 
     private readonly IDisposable _culture;
 
     public BoardTestContext(AppPreferences? preferences = null, IUiDispatcher? dispatcher = null)
     {
-        // Appelé de façon synchrone par le test : la culture reste active pour tout le test.
+        // Called synchronously by the test: the culture stays active for the whole test.
         _culture = UserCulture.Override(CultureInfo.InvariantCulture);
 
         Rates = new FakeRatesService { RatesFromEur = { ["USD"] = 1.1, ["GBP"] = 0.85, ["JPY"] = 160 } };
@@ -65,7 +65,7 @@ internal sealed class BoardTestContext : IDisposable
         LastAmountText = "100",
     };
 
-    /// <summary>Crée le contrôleur et compte ses StateChanged à partir de là.</summary>
+    /// <summary>Creates the controller and counts its StateChanged from then on.</summary>
     public BoardController Create(BoardControllerOptions? options = null)
     {
         var controller = new BoardController(Rates, Preferences, Updater, History, Catalog, Dispatcher, options);
@@ -73,10 +73,10 @@ internal sealed class BoardTestContext : IDisposable
         return controller;
     }
 
-    /// <summary>Phase 7b : taux datés de <see cref="CreateDated"/>.</summary>
+    /// <summary>Dated rates of <see cref="CreateDated"/>.</summary>
     public FakeHistoricalRates Historical { get; } = new();
 
-    /// <summary>Phase 7b : contrôleur avec <see cref="Historical"/> ; horloge = <see cref="Clock"/> (aujourd'hui 2026-11-30).</summary>
+    /// <summary>Controller with <see cref="Historical"/>; clock = <see cref="Clock"/> (today 2026-11-30).</summary>
     public BoardController CreateDated(BoardControllerOptions? options = null)
     {
         var controller = new BoardController(Rates, Preferences, Updater, History, Catalog, Dispatcher, Historical, options ?? new BoardControllerOptions { TimeProvider = Clock });
@@ -84,7 +84,7 @@ internal sealed class BoardTestContext : IDisposable
         return controller;
     }
 
-    /// <summary>Remet le compteur à zéro et renvoie sa valeur précédente.</summary>
+    /// <summary>Resets the counter and returns its previous value.</summary>
     public int TakeCount()
     {
         int count = StateChangedCount;

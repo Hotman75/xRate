@@ -3,7 +3,7 @@ using xRate.Core.Parsing;
 
 namespace xRate.Core.Tests.Parsing;
 
-/// <summary>Phase 7b, T3 : clause de date finale (« … on 2024-03-01 »), extraction additive.</summary>
+/// <summary>Final date clause ("… on 2024-03-01"), additive extraction.</summary>
 public class QueryDateParserTests
 {
     private static readonly DateOnly Today = new(2026, 12, 1);

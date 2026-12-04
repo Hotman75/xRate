@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Rows of the "Convert clipboard" page (Lot E, E8) when the clipboard holds no query (<see cref="ClipboardQuery.Normalize"/>
+/// Rows of the "Convert clipboard" page when the clipboard holds no query (<see cref="ClipboardQuery.Normalize"/>
 /// gave null): "Nothing to convert" / "The clipboard doesn't contain an amount.", with the v1 menu. A clipboard query is
 /// shown by the search pipeline like a typed one (result, error rows). Pure.
 /// </summary>

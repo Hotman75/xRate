@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Context of the rates used by the board (phase 7b, <c>RateContextBar</c>): fee and past date.
+/// Context of the rates used by the board (<c>RateContextBar</c>): fee and past date.
 /// <see cref="None"/> (current rates, no fee) by default: the bar is hidden.
 /// </summary>
 /// <param name="FeePercent">Fee applied to the amounts ("Fee 2.5%"); null = none.</param>

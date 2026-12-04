@@ -6,14 +6,14 @@ namespace xRate.Presentation.Palette;
 /// <summary>
 /// Reads a palette query: shared <c>QueryParser</c> first, v1 <c>InputParser</c> as fallback, error of the new
 /// parser when both fail. Missing currencies come from <see cref="PaletteContext.DefaultSource"/> /
-/// <see cref="PaletteContext.DefaultTarget"/> (v1 rule, frozen by the T6 corpus). Pure, no I/O.
+/// <see cref="PaletteContext.DefaultTarget"/> (v1 rule, frozen by the v1 corpus tests). Pure, no I/O.
 /// </summary>
 /// <remarks>
 /// <para>The intent keeps the query as typed (null currencies = defaults, see <see cref="PaletteDefaults"/>),
 /// so that <see cref="HasExplicitCurrency"/> stays meaningful.</para>
 /// <para>The v1 fallback only rescues malformed queries (<see cref="LegacyQueryReader.MayRescue"/>): an unknown or
 /// ambiguous word or a division by zero is reported instead of being silently ignored as in v1.</para>
-/// <para>Phase 7b: a final date clause ("on 2024-03-01") gives <see cref="ConversionQuery.AsOf"/>; its errors are
+/// <para>A final date clause ("on 2024-03-01") gives <see cref="ConversionQuery.AsOf"/>; its errors are
 /// <see cref="PaletteErrorKind.InvalidDate"/>, <see cref="PaletteErrorKind.DateInFuture"/> and <see cref="PaletteErrorKind.DateTooOld"/>.</para>
 /// </remarks>
 public static class PaletteInterpreter

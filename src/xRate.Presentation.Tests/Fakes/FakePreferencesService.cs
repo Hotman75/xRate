@@ -2,7 +2,7 @@ using xRate.Core.Settings;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Préférences en mémoire : SaveAsync remplace Current, compte les écritures et lève Changed.</summary>
+/// <summary>In-memory preferences: SaveAsync replaces Current, counts the writes and raises Changed.</summary>
 internal sealed class FakePreferencesService : IPreferencesService
 {
     public FakePreferencesService(AppPreferences? initial = null) => Current = initial ?? new AppPreferences();
@@ -16,11 +16,11 @@ internal sealed class FakePreferencesService : IPreferencesService
     public List<AppPreferences> Saved { get; } = [];
 
     /// <summary>
-    /// Si non null, SaveAsync attend cette tâche avant d'écrire (écriture « en cours », fichier pas encore à jour).
+    /// If not null, SaveAsync waits for this task before writing ("in progress" write, file not yet up to date).
     /// </summary>
     public Task? SaveGate { get; set; }
 
-    /// <summary>Terminée quand un SaveAsync attend <see cref="SaveGate"/>.</summary>
+    /// <summary>Completed when a SaveAsync is waiting on <see cref="SaveGate"/>.</summary>
     public TaskCompletionSource SaveStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public async Task SaveAsync(AppPreferences p, CancellationToken ct = default)
@@ -38,27 +38,27 @@ internal sealed class FakePreferencesService : IPreferencesService
         if (RaiseChangedOnSave) Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Exception levée par SaveAsync (fichier verrouillé…) ; null = succès.</summary>
+    /// <summary>Exception thrown by SaveAsync (file locked...); null = success.</summary>
     public Exception? SaveFailure { get; set; }
 
-    /// <summary>False : SaveAsync ne lève pas Changed (service qui ignore ses propres écritures).</summary>
+    /// <summary>False: SaveAsync does not raise Changed (service that ignores its own writes).</summary>
     public bool RaiseChangedOnSave { get; set; } = true;
 
-    /// <summary>Simule une modification externe pas encore signalée (Changed non levé).</summary>
+    /// <summary>Simulates an external modification not yet signaled (Changed not raised).</summary>
     public void ReplaceSilently(AppPreferences p) => Current = p;
 
     /// <summary>
-    /// Simule une écriture de l'extension sur disque que <see cref="Current"/> n'a pas encore vue (relecture limitée
-    /// à une fois par seconde) : seul <see cref="ReadLatest"/> la charge, et lève alors Changed.
+    /// Simulates an extension write on disk that <see cref="Current"/> has not seen yet (reread limited
+    /// to once per second): only <see cref="ReadLatest"/> loads it, and then raises Changed.
     /// </summary>
     public void WriteOnDiskUnnoticed(AppPreferences p) => _onDisk = p;
 
     private AppPreferences? _onDisk;
 
-    /// <summary>Nombre d'appels à <see cref="ReadLatest"/>.</summary>
+    /// <summary>Number of calls to <see cref="ReadLatest"/>.</summary>
     public int ReadLatestCount { get; private set; }
 
-    /// <summary>Comme PreferencesService : charge une écriture externe pas encore vue, puis lève Changed.</summary>
+    /// <summary>Like PreferencesService: loads an external write not yet seen, then raises Changed.</summary>
     public AppPreferences ReadLatest()
     {
         ReadLatestCount++;
@@ -71,7 +71,7 @@ internal sealed class FakePreferencesService : IPreferencesService
         return Current;
     }
 
-    /// <summary>Simule une modification externe (autre process) : remplace Current et lève Changed.</summary>
+    /// <summary>Simulates an external modification (other process): replaces Current and raises Changed.</summary>
     public void ReplaceExternally(AppPreferences p)
     {
         Current = p;

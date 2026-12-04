@@ -8,7 +8,7 @@ public class QueryEvaluatorTests
 {
     private static readonly CultureInfo EnUs = CultureInfo.GetCultureInfo("en-US");
 
-    /// <summary>Taux fictifs : montant de "to" pour 1 "from".</summary>
+    /// <summary>Fake rates: amount of "to" for 1 "from".</summary>
     private static readonly Dictionary<(string, string), double> Rates = new()
     {
         { ("USD", "GBP"), 0.8 },
@@ -33,7 +33,7 @@ public class QueryEvaluatorTests
     [InlineData("10+5% usd to eur", 9.45, "EUR")]
     [InlineData("2*(3+4) eur to gbp", 11.9, "GBP")]
     [InlineData("1 btc eur", 50_000, "EUR")]
-    [InlineData("100 usd + 20 gbp in gbp", 100, "GBP")]   // même devise : taux 1, sans appel
+    [InlineData("100 usd + 20 gbp in gbp", 100, "GBP")]   // same currency: rate 1, no call
     public void Evaluate_ConvertsEachTermThenAdds(string text, double expected, string target)
     {
         QueryEvaluation result = QueryEvaluator.Evaluate(Parse(text), Lookup);
@@ -67,9 +67,9 @@ public class QueryEvaluatorTests
     }
 
     [Theory]
-    [InlineData("100")]          // ni source ni cible
-    [InlineData("100 usd")]      // pas de cible
-    [InlineData("100 to eur")]   // pas de source
+    [InlineData("100")]          // neither source nor target
+    [InlineData("100 usd")]      // no target
+    [InlineData("100 to eur")]   // no source
     public void MissingCurrency_WithoutDefaults(string text)
     {
         Assert.Equal(QueryEvaluationStatus.MissingCurrency, QueryEvaluator.Evaluate(Parse(text), Lookup).Status);

@@ -3,7 +3,7 @@ using xRate.Presentation.Launch;
 
 namespace xRate.Presentation.Tests.Abstractions;
 
-/// <summary>Null implementations of the phase 6 app services (demo, tests, unsupported system).</summary>
+/// <summary>Null implementations of the app services (demo, tests, unsupported system).</summary>
 public class NullImplementationsTests
 {
     [Fact]

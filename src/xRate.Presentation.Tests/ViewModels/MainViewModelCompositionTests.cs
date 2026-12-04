@@ -7,12 +7,12 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Composition de MainViewModel (P7), activation et annonce du résultat après saisie source (P10).</summary>
+/// <summary>MainViewModel composition, activation and result announcement after source input.</summary>
 public sealed class MainViewModelCompositionTests
 {
     private static readonly TimeSpan Pause = TimeSpan.FromSeconds(1);
 
-    /// <summary>Saisie « text » dans la source : EUR text → USD ×1,1, GBP ×0,85.</summary>
+    /// <summary>Input "text" in the source: EUR text -> USD x1.1, GBP x0.85.</summary>
     private static BoardState Typed(string text, double? amount, string? selected = null) => Default(selected) with
     {
         SourceText = text,
@@ -59,7 +59,7 @@ public sealed class MainViewModelCompositionTests
     public async Task Without_range_service_chart_and_favorites_share_one_comparison_session()
     {
         using var f = new MainViewModelFixture(composed: true);
-        // Écriture refusée : seule la valeur optimiste de la session partagée peut atteindre la liste.
+        // Write refused: only the optimistic value of the shared session can reach the list.
         f.Preferences.UpdateFailure = new IOException("locked");
 
         await f.Vm.Chart!.ToggleCompareCommand.ExecuteAsync(null);
@@ -83,7 +83,7 @@ public sealed class MainViewModelCompositionTests
         Assert.Null(vm.Picker);
         Assert.Null(vm.Settings);
         Assert.Null(vm.DefaultPair);
-        Assert.Equal("EUR", vm.Source.Currency?.Name); // sans catalogue : le code tient lieu de nom
+        Assert.Equal("EUR", vm.Source.Currency?.Name); // without a catalog: the code stands in for the name
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public sealed class MainViewModelCompositionTests
     {
         using var f = new MainViewModelFixture(Default(selected: "USD"), composed: true);
         int loads = f.DefaultPairs.LoadCount;
-        f.DefaultPairs.Stored = new DefaultPair(Code("GBP"), Code("JPY")); // réécrit par l'extension v1
+        f.DefaultPairs.Stored = new DefaultPair(Code("GBP"), Code("JPY")); // rewritten by the v1 extension
 
         await f.Vm.OnActivatedAsync(TestContext.Current.CancellationToken);
 
@@ -172,7 +172,7 @@ public sealed class MainViewModelCompositionTests
     {
         using var f = new MainViewModelFixture(composed: true);
         string before = f.Vm.Sync.Text;
-        f.Rates.LastSyncUtc = f.Clock.GetUtcNow().UtcDateTime.AddMinutes(-5); // sans événement
+        f.Rates.LastSyncUtc = f.Clock.GetUtcNow().UtcDateTime.AddMinutes(-5); // without an event
 
         await f.Vm.OnActivatedAsync(TestContext.Current.CancellationToken);
 
@@ -194,7 +194,7 @@ public sealed class MainViewModelCompositionTests
     public async Task Activation_refreshes_at_most_once_per_minute()
     {
         using var f = new MainViewModelFixture(composed: true);
-        f.Board.RefreshIfStaleResult = true; // périmé, essai lancé (hors ligne : toujours périmé)
+        f.Board.RefreshIfStaleResult = true; // stale, attempt started (offline: always stale)
         var ct = TestContext.Current.CancellationToken;
 
         await f.Vm.OnActivatedAsync(ct);
@@ -230,13 +230,13 @@ public sealed class MainViewModelCompositionTests
         f.Board.RefreshIfStaleFailure = new HttpRequestException("offline");
         var ct = TestContext.Current.CancellationToken;
 
-        await f.Vm.OnActivatedAsync(ct); // ne lève pas
+        await f.Vm.OnActivatedAsync(ct); // does not throw
         await f.Vm.OnActivatedAsync(ct);
 
         Assert.Equal(1, f.Board.Calls.Count(c => c == "RefreshIfStaleAsync"));
     }
 
-    // ---------- Annonce du résultat (P10) ----------
+    // ---------- Result announcement ----------
 
     [Fact]
     public void Typing_announces_the_result_after_a_pause_only()
@@ -296,9 +296,9 @@ public sealed class MainViewModelCompositionTests
     {
         using var f = new MainViewModelFixture(composed: true);
 
-        f.Board.Publish(Default(selected: "GBP"));                                       // sélection
-        f.Board.Publish(Default() with { Source = Code("USD"), SourceText = "110" });   // Swap, changement de source
-        f.Board.Publish(Default() with { Driver = new AmountDriver(Code("USD"), 50) }); // ligne épinglée
+        f.Board.Publish(Default(selected: "GBP"));                                       // selection
+        f.Board.Publish(Default() with { Source = Code("USD"), SourceText = "110" });   // Swap, source change
+        f.Board.Publish(Default() with { Driver = new AmountDriver(Code("USD"), 50) }); // pinned row
         f.Clock.Advance(Pause);
 
         Assert.Empty(f.Announcer.Messages);
@@ -326,7 +326,7 @@ public sealed class MainViewModelCompositionTests
         using var vm = new MainViewModel(
             board, new FakeRatesService(), new FakeClipboard(), announcer, dispatcher, EnglishAppTexts.Instance, clock);
 
-        announcer.Messages.Clear(); // "Last sync unknown" à la construction
+        announcer.Messages.Clear(); // "Last sync unknown" at construction
         board.Publish(Typed("200", 200));
         clock.Advance(Pause);
         Assert.Empty(announcer.Messages);

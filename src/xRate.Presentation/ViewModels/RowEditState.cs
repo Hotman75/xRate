@@ -4,7 +4,7 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Edit session of a favorite row amount (docs/v2/PHASE2.md §A): entry snapshot (restored by Escape)
+/// Edit session of a favorite row amount: entry snapshot (restored by Escape)
 /// and last text accepted by the controller.
 /// </summary>
 public sealed class RowEditState

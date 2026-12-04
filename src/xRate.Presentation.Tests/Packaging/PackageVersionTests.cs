@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Tests.Packaging;
 
-/// <summary>Versions des paquets (phase 9, T3) : manifeste = csproj, 4 parties, révision 0, au moins 2.0.0.0.</summary>
+/// <summary>Package versions: manifest = csproj, 4 parts, revision 0, at least 2.0.0.0.</summary>
 [Trait("Packaging", "true")]
 public class PackageVersionTests
 {

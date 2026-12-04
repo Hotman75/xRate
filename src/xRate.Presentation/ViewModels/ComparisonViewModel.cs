@@ -9,12 +9,12 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Compare chart of the chart card (phase 11 §3.4): up to four pairs of the source, each in percent from its first point
+/// Compare chart of the chart card: up to four pairs of the source, each in percent from its first point
 /// in the window (<see cref="SeriesNormalizer"/>), drawn by <see cref="MultiChartGeometry"/>. Four slots always
 /// instantiated (<see cref="Series1"/> to <see cref="Series4"/>, <see cref="Slots"/>), inactive when fewer series are
 /// compared. Series already seen come from the shared session cache at once; the missing ones are fetched together
-/// (« last wins »: a later request discards an earlier one). Offline: series of the cache, missing series absent and
-/// flagged « unavailable ». Reading: vertical line, one point per series, date in the bubble, values in the chips.
+/// ("last wins": a later request discards an earlier one). Offline: series of the cache, missing series absent and
+/// flagged "unavailable". Reading: vertical line, one point per series, date in the bubble, values in the chips.
 /// Driven by <see cref="ChartViewModel"/> (range, free range and zoom of the card). UI thread only.
 /// </summary>
 public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
@@ -120,7 +120,7 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// At least one series has valid points in the window, whatever the size of the drawing surface (empty state
-    /// « History unavailable » of the Compare chart).
+    /// "History unavailable" of the Compare chart).
     /// </summary>
     [ObservableProperty]
     public partial bool HasSeries { get; private set; }

@@ -6,26 +6,26 @@ using xRate.Core.Rates.Adjustments;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Phase 7b : taux du tableau (docs/v2/PHASE7B.md §2.1, §2.2, §2.7).
+/// Board rates.
 /// <list type="bullet">
-/// <item>Taux de marché : courants (cache partagé), ou datés (<see cref="DatedRatesSession"/>, jamais le taux du jour).</item>
-/// <item>Frais et taux personnalisés appliqués par <see cref="RateAdjuster.Wrap"/> aux montants des lignes, donc aussi à
-/// l'édition inverse (montant de ligne / taux) ; ni aux courbes ni à la variation 7 j. En mode daté, les taux personnalisés
-/// sont ignorés (seul le taux de marché daté compte), les frais restent.</item>
-/// <item>Total d'une requête multi-devises en devise source, aux taux de marché (sans frais : ils s'appliquent aux lignes).</item>
+/// <item>Market rates: current (shared cache), or dated (<see cref="DatedRatesSession"/>, never today's rate).</item>
+/// <item>Fees and custom rates applied by <see cref="RateAdjuster.Wrap"/> to the row amounts, hence also to
+/// the reverse edit (row amount / rate); not to the curves nor the 7-day change. In dated mode, custom rates
+/// are ignored (only the dated market rate counts), fees remain.</item>
+/// <item>Total of a multi-currency query in source currency, at market rates (without fees: they apply to rows).</item>
 /// </list>
 /// </summary>
 public sealed partial class BoardController
 {
-    /// <summary>Taux des lignes (marché ajusté), pour l'édition d'une ligne.</summary>
+    /// <summary>Row rates (adjusted market), for editing a row.</summary>
     private Func<string, string, double?> CreateRateLookup() => Adjust(CreateMarketLookup());
 
     private Func<string, string, double?> Adjust(Func<string, string, double?> market) =>
         _adjustment.ForDate(_asOf) is { IsNone: false } adjustment ? RateAdjuster.Wrap(market, adjustment) : market;
 
     /// <summary>
-    /// Taux de marché de la source vers les devises utiles (favorites et devises de la requête) : courants, ou ceux de
-    /// la date demandée. Une date invalide (future, trop ancienne) n'a aucun taux.
+    /// Market rates from the source to the useful currencies (favorites and query currencies): current, or those of
+    /// the requested date. An invalid date (future, too old) has no rates.
     /// </summary>
     private Func<string, string, double?> CreateMarketLookup()
     {
@@ -47,7 +47,7 @@ public sealed partial class BoardController
     }
 
     /// <summary>
-    /// Rows (temporary currencies, then favorites), puis devises des termes de la requête multi-devises (sans la source
+    /// Rows (temporary currencies, then favorites), then currencies of the multi-currency query terms (without the source
     /// ni doublon).
     /// </summary>
     private List<CurrencyCode> NeededQuotes()
@@ -66,8 +66,8 @@ public sealed partial class BoardController
     }
 
     /// <summary>
-    /// Total de la requête multi-devises en devise source (taux X → source = 1 / taux source → X) : fixe le montant
-    /// source et rend le résumé. Taux manquant (chargement) : pas de montant, pas de résumé.
+    /// Total of the multi-currency query in source currency (rate X -> source = 1 / rate source -> X): fixes the source
+    /// amount and renders the summary. Missing rate (loading): no amount, no summary.
     /// </summary>
     private BoardQuerySummary? ComputeQueryTotal(Func<string, string, double?> market)
     {
@@ -97,7 +97,7 @@ public sealed partial class BoardController
         return new BoardQuerySummary(query.Terms, evaluation.Amount, _source, target);
     }
 
-    /// <summary>Frais (« Fee 2.5% ») et date passée : chargement, date effective (taux d'un jour antérieur), erreur.</summary>
+    /// <summary>Fee ("Fee 2.5%") and past date: loading, effective date (rate of an earlier day), error.</summary>
     private BoardRateContext ComputeContext()
     {
         double? fee = _adjustment.FeePercent != 0 ? _adjustment.FeePercent : null;
@@ -134,7 +134,7 @@ public sealed partial class BoardController
         return new BoardRateContext(fee, date, effective, loading, datedError);
     }
 
-    /// <summary>Devise sélectionnée d'abord (son erreur et sa date effective priment), puis les autres devises utiles.</summary>
+    /// <summary>Selected currency first (its error and effective date take precedence), then the other useful currencies.</summary>
     private List<CurrencyCode> OrderedForContext()
     {
         var quotes = NeededQuotes();
@@ -143,8 +143,8 @@ public sealed partial class BoardController
     }
 
     /// <summary>
-    /// Change la date demandée (aujourd'hui = taux courants) ; seule une date du 4 janvier 1999 à hier est chargée.
-    /// False si elle est inchangée.
+    /// Changes the requested date (today = current rates); only a date from Jan 4, 1999 to yesterday is loaded.
+    /// False if unchanged.
     /// </summary>
     private bool SetAsOfCore(DateOnly? date)
     {
@@ -158,7 +158,7 @@ public sealed partial class BoardController
         return true;
     }
 
-    /// <summary>Relit les frais et taux personnalisés ; true s'ils ont changé.</summary>
+    /// <summary>Rereads fees and custom rates; true if they changed.</summary>
     private bool RefreshAdjustment()
     {
         var next = RateAdjustmentFactory.FromPreferences(_preferences.Current);
@@ -170,12 +170,12 @@ public sealed partial class BoardController
     private static bool SameAdjustment(RateAdjustment a, RateAdjustment b) =>
         a.FeePercent.Equals(b.FeePercent) && a.CustomRates.SequenceEqual(b.CustomRates);
 
-    /// <summary>Un taux daté vient d'arriver (thread UI).</summary>
+    /// <summary>A dated rate has just arrived (UI thread).</summary>
     private void OnDatedRateLoaded()
     {
         if (!_disposed) Publish();
     }
 
-    /// <summary>Date du jour, locale, selon l'horloge des options.</summary>
+    /// <summary>Today's date, local, according to the options clock.</summary>
     private DateOnly Today() => DateOnly.FromDateTime((_options.TimeProvider ?? TimeProvider.System).GetLocalNow().DateTime);
 }

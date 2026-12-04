@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Tests.Store;
 
-/// <summary>Titres de section fixes, en anglais dans toutes les langues, dans cet ordre (PHASE9 §2.1).</summary>
+/// <summary>Fixed section titles, in English in all languages, in this order.</summary>
 internal static class StoreListingSections
 {
     public const string Title = "Title";
@@ -12,11 +12,11 @@ internal static class StoreListingSections
     public const string Copyright = "Copyright";
     public const string ScreenshotCaptions = "Screenshot captions";
 
-    /// <summary>Ordre attendu des sections.</summary>
+    /// <summary>Expected order of the sections.</summary>
     public static readonly IReadOnlyList<string> Ordered =
         [Title, ShortDescription, Description, Features, Keywords, WhatsNew, Copyright, ScreenshotCaptions];
 
-    /// <summary>Sections dont le contenu est une liste « - » (tout le texte doit être en éléments de liste).</summary>
+    /// <summary>Sections whose content is a "- " list (all the text must be list items).</summary>
     public static readonly IReadOnlySet<string> Lists = new HashSet<string>(StringComparer.Ordinal)
     {
         Features, Keywords, ScreenshotCaptions,

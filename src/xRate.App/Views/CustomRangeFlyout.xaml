@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Plage libre du graphe (phase 7b §2.6, T21) : « Custom », From / To (CalendarDatePicker, 1999-01-04 → aujourd'hui),
-    erreur de validation, « Apply ». Contenu du Flyout ouvert par ChartCard sous le segment « Custom » du RangeSelector.
-    Lié à ChartViewModel par x:Bind compilé ; les dates passent par le code-behind (DateOnly ↔ DateTimeOffset).
+    Free chart range: "Custom", From / To (CalendarDatePicker, 1999-01-04 → today),
+    validation error, "Apply". Content of the Flyout opened by ChartCard under the "Custom" segment of the RangeSelector.
+    Bound to ChartViewModel by compiled x:Bind; dates go through the code-behind (DateOnly ↔ DateTimeOffset).
 -->
 <UserControl
     x:Class="xRate.App.Views.CustomRangeFlyout"

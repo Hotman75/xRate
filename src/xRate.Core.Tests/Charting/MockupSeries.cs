@@ -4,9 +4,9 @@ using xRate.Core.History;
 namespace xRate.Core.Tests.Charting;
 
 /// <summary>
-/// Reference data of the mockups: EUR→USD 1 month (XR.eurusdMonth() in docs/maquettes/src/lib.js) and the path
-/// produced by lib.js (XR.project(data, 392, 150, 34, 6) + XR.smoothPath), plus a port of the prototype algorithm
-/// (prototypes/VisualProto/Charting/CurveGeometry.cs) without WinUI.
+/// Reference data of the design mockups: EUR→USD over 1 month and the path produced by the reference
+/// design script (project(data, 392, 150, 34, 6) + smoothPath), plus a port of the prototype algorithm
+/// without WinUI.
 /// </summary>
 internal static class MockupSeries
 {
@@ -24,7 +24,7 @@ internal static class MockupSeries
         1.0956940553581525, 1.0965001569946968, 1.0969,
     ];
 
-    /// <summary>Output of lib.js smoothPath for the series above (coordinates rounded with toFixed(2)).</summary>
+    /// <summary>Output of the reference design smoothPath for the series above (coordinates rounded with toFixed(2)).</summary>
     public const string LibJsPath =
         "M0.00,126.18 C2.43,126.71 8.65,129.41 13.52,129.13 C18.38,128.85 22.17,128.36 27.03,124.62 C31.90,120.89 35.69,114.46 40.55,108.37 " +
         "C45.42,102.28 49.20,96.13 54.07,90.79 C58.94,85.45 62.72,82.03 67.59,78.70 C72.45,75.38 76.24,73.19 81.10,72.32 " +
@@ -46,7 +46,7 @@ internal static class MockupSeries
         return points;
     }
 
-    /// <summary>Port of CurveGeometry.Project (projection by index).</summary>
+    /// <summary>Port of the prototype projection (by index).</summary>
     public static ChartPoint[] PrototypeProject(IReadOnlyList<double> data, double width, double height, double padTop, double padBottom)
     {
         double min = data.Min(), max = data.Max();
@@ -61,7 +61,7 @@ internal static class MockupSeries
         return pts;
     }
 
-    /// <summary>Port of CurveGeometry.Build (Bézier segments, k = 0.18).</summary>
+    /// <summary>Port of the prototype curve builder (Bézier segments, k = 0.18).</summary>
     public static (ChartPoint C1, ChartPoint C2, ChartPoint End)[] PrototypeBeziers(ChartPoint[] pts)
     {
         const double k = 0.18;

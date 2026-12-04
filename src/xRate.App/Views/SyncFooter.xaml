@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Pied de page (3.6, maquette a-main.html .foot) : Settings, pastille + texte de synchro, badge, anneau, Refresh.
-    Lié à SyncStatusViewModel par x:Bind compilé (propriété ViewModel).
+    Footer: Settings, dot + sync text, badge, ring, Refresh.
+    Bound to SyncStatusViewModel by compiled x:Bind (ViewModel property).
 -->
 <UserControl
     x:Class="xRate.App.Views.SyncFooter"
@@ -19,7 +19,7 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <!-- Settings et (phase 7b) History : le bouton History reste masqué tant que l'hôte ne pose pas HistoryFlyout -->
+        <!-- Settings and History: the History button stays hidden until the host sets HistoryFlyout -->
         <StackPanel
             Grid.Column="0"
             Orientation="Horizontal"
@@ -53,8 +53,8 @@
             </Button>
         </StackPanel>
 
-        <!-- Grid (et non StackPanel horizontal) : le texte reçoit une largeur finie, donc l'ellipse s'applique à 360 px.
-             Espacement par marges : une colonne Auto vide (badge masqué) ne doit pas ajouter d'espace. -->
+        <!-- Grid (not a horizontal StackPanel): the text gets a finite width, so the ellipsis applies at 360 px.
+                  Spacing through margins: an empty Auto column (hidden badge) must not add space. -->
         <Grid
             Grid.Column="1"
             Padding="4,0,0,0"

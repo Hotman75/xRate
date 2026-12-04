@@ -2,7 +2,7 @@ using xRate.Presentation.Launch;
 
 namespace xRate.Presentation.Tests.Launch;
 
-/// <summary>Command lines added by COM activations (phase 6): ignored by <see cref="LaunchOptionsParser"/>.</summary>
+/// <summary>Command lines added by COM activations: ignored by <see cref="LaunchOptionsParser"/>.</summary>
 public class LaunchOptionsComActivationTests
 {
     [Theory]

@@ -8,8 +8,8 @@ using xRate.Core.Charting;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Zoom inputs of <see cref="HistoryChart"/> (phase 11 §3.3): mouse selection band (<see cref="PlotSelectionController"/>),
-/// double-click, Ctrl+wheel and « + » « - » « 0 » characters. The chart only asks; the view forwards
+/// Zoom inputs of <see cref="HistoryChart"/>: mouse selection band (<see cref="PlotSelectionController"/>),
+/// double-click, Ctrl+wheel and "+" "-" "0" characters. The chart only asks; the view forwards
 /// <see cref="RangeSelected"/> to ChartViewModel.ZoomToDatesAsync, <see cref="ZoomRequested"/> to the zoom commands
 /// and <see cref="RangeStepRequested"/> to StepRange (the ViewModel announces the result).
 /// </summary>
@@ -20,7 +20,7 @@ public sealed partial class HistoryChart
     /// <summary>Selection band released: dates under its edges (forward to ChartViewModel.ZoomToDatesAsync).</summary>
     public event TypedEventHandler<HistoryChart, PlotDateRange>? RangeSelected;
 
-    /// <summary>Zoom command (« + » « - » « 0 », double-click, Esc without reading); set Handled when it ran.</summary>
+    /// <summary>Zoom command ("+" "-" "0", double-click, Esc without reading); set Handled when it ran.</summary>
     public event TypedEventHandler<HistoryChart, PlotZoomRequestedEventArgs>? ZoomRequested;
 
     /// <summary>Ctrl+wheel: +1 next longer preset range, -1 next shorter (forward to ChartViewModel.StepRange).</summary>
@@ -41,7 +41,7 @@ public sealed partial class HistoryChart
     private DateOnly? DateAt(double x) =>
         Layout is { IsEmpty: false } layout && ChartHitTester.Nearest(layout, x) is { } hit ? hit.Sample.Date : null;
 
-    /// <summary>Mouse press: arms the band (left button over a drawn curve) and takes the focus for « + » « - » « 0 » Esc.</summary>
+    /// <summary>Mouse press: arms the band (left button over a drawn curve) and takes the focus for "+" "-" "0" Esc.</summary>
     private void SelectionPressed(PointerRoutedEventArgs e)
     {
         if (Selector.Press(e, Layout is { IsEmpty: false })) Focus(FocusState.Pointer);

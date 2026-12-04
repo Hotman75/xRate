@@ -2,7 +2,7 @@ using xRate.Core.Currencies;
 
 namespace xRate.Core.Tests.Parsing;
 
-/// <summary>Tests de <see cref="CurrencyAliases"/> (noms, connecteurs, symboles) utilisés par le parseur de requêtes.</summary>
+/// <summary>Tests of <see cref="CurrencyAliases"/> (names, connectors, symbols) used by the query parser.</summary>
 public class QueryAliasesTests
 {
     [Theory]
@@ -37,7 +37,7 @@ public class QueryAliasesTests
     }
 
     [Theory]
-    [InlineData("argent")]   // ambigu : argent (monnaie) ou argent (métal)
+    [InlineData("argent")]   // ambiguous: argent (money) or argent (silver)
     [InlineData("franc")]
     [InlineData("francs")]
     [InlineData("peso")]

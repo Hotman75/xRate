@@ -34,7 +34,7 @@ internal static class PaletteActions
 
     /// <summary>
     /// v1 menu, in this order: Supported Currencies, Settings, Desktop App, then Refresh rates on the rows that
-    /// showed it in v1 (results, rates). Add it before the phase 7 actions on the main page: the Command Palette
+    /// showed it in v1 (results, rates). Add it before the extra actions on the main page: the Command Palette
     /// runs the first context command on Ctrl+Enter, which must stay "Supported Currencies" (v1).
     /// </summary>
     public static void AddV1Menu(List<PaletteAction> menu, IPaletteTexts texts, bool withRefresh)

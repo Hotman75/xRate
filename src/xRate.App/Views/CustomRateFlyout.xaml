@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Taux personnalisé d'une paire (phase 7b §2, T19), contenu d'un Flyout ouvert depuis « Set custom rate… » du menu
-    d'une favorite : titre, « 1 EUR = [ 1.0850 ] USD » (taux du marché en filigrane), « Save » et « Use market rate ».
-    Lié à CustomRateViewModel par x:Bind compilé ; Entrée enregistre.
+    Custom rate of a pair, content of a Flyout opened from "Set custom rate…" in the menu
+    of a favorite: title, "1 EUR = [ 1.0850 ] USD" (market rate as a watermark), "Save" and "Use market rate".
+    Bound to CustomRateViewModel by compiled x:Bind; Enter saves.
 -->
 <UserControl
     x:Class="xRate.App.Views.CustomRateFlyout"

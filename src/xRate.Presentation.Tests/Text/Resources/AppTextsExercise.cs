@@ -84,7 +84,7 @@ public static class AppTextsExercise
         Add(nameof(t.ChartAverage), t.ChartAverage);
         Add(nameof(t.ExportCsv), t.ExportCsv);
         Add(nameof(t.Saved), t.Saved);
-        // Phase 11: zoom and Compare mode
+        // Zoom and Compare mode
         Add(nameof(t.ChartResetZoom), t.ChartResetZoom);
         Add(nameof(t.ChartZoomShowing), t.ChartZoomShowing("12 Nov", "3 Dec 2026"));
         Add(nameof(t.ChartZoomReset), t.ChartZoomReset);
@@ -135,7 +135,7 @@ public static class AppTextsExercise
         Add(nameof(t.BackupExportFailed), t.BackupExportFailed);
         Add(nameof(t.LanguageSystemDefault), t.LanguageSystemDefault);
         Add(nameof(t.LanguageRestartRequired), t.LanguageRestartRequired);
-        // Phase 11: start with Windows
+        // Start with Windows
         Add(nameof(t.StartWithWindows), t.StartWithWindows);
         Add(nameof(t.StartupDisabledByUser), t.StartupDisabledByUser);
         Add(nameof(t.StartupManagedByPolicy), t.StartupManagedByPolicy);

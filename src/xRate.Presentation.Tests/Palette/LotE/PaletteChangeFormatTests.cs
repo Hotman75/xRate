@@ -3,7 +3,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E : variation signée à deux décimales.</summary>
+/// <summary>Signed change with two decimals.</summary>
 public class PaletteChangeFormatTests
 {
     [Theory]

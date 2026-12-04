@@ -3,7 +3,7 @@ using xRate.Core.Settings;
 namespace xRate.Core.Rates.Adjustments;
 
 /// <summary>
-/// Typical fees of the "Preset" list (phase 7b §2.1, "Typical values. Check your bank's terms."), in percent.
+/// Typical fees of the "Preset" list ("Typical values. Check your bank's terms."), in percent.
 /// Matches <see cref="Settings.FeePreset"/>.
 /// </summary>
 public static class FeePresets

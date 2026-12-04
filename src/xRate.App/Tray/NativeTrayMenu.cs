@@ -7,10 +7,10 @@ using xRate.Presentation.Abstractions;
 namespace xRate.App.Tray;
 
 /// <summary>
-/// <see cref="ITrayMenuPresenter"/> par menu contextuel Win32 (TrackPopupMenuEx, modal, TPM_RETURNCMD).
-/// Le choix est remonté par <see cref="ItemInvoked"/> (Id de l'élément) après la fermeture du menu ;
-/// rien n'est levé si le menu est fermé sans choix. Les Id doivent être non nuls (0 = annulation).
-/// Thread UI uniquement.
+/// <see cref="ITrayMenuPresenter"/> through a Win32 context menu (TrackPopupMenuEx, modal, TPM_RETURNCMD).
+/// The choice is reported by <see cref="ItemInvoked"/> (item Id) after the menu closes;
+/// nothing is raised if the menu closes without a choice. Ids must be non-zero (0 = cancel).
+/// UI thread only.
 /// </summary>
 public sealed class NativeTrayMenu : ITrayMenuPresenter
 {
@@ -35,7 +35,7 @@ public sealed class NativeTrayMenu : ITrayMenuPresenter
         _window = window ?? throw new ArgumentNullException(nameof(window));
     }
 
-    /// <summary>Id de l'élément choisi (levé après la fermeture du menu, sur le thread UI).</summary>
+    /// <summary>Id of the chosen item (raised after the menu closes, on the UI thread).</summary>
     public event EventHandler<int>? ItemInvoked;
 
     public void Show(IReadOnlyList<TrayMenuItem> items, ScreenPoint at)
@@ -60,11 +60,11 @@ public sealed class NativeTrayMenu : ITrayMenuPresenter
 
             uint align = GetSystemMetrics(SM_MENUDROPALIGNMENT) != 0 ? TPM_RIGHTALIGN : TPM_LEFTALIGN;
 
-            // Sans premier plan, le menu ne se ferme pas quand on clique ailleurs (KB135788).
+            // Without a foreground window, the menu does not close when clicking elsewhere (KB135788).
             SetForegroundWindow(hwnd);
             command = TrackPopupMenuEx(menu, align | TPM_BOTTOMALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY,
                 at.X, at.Y, hwnd, 0);
-            // Force un changement de tâche pour que le prochain affichage fonctionne (même article).
+            // Forces a task switch so the next display works (same article).
             PostMessageW(hwnd, WM_NULL, 0, 0);
         }
         finally

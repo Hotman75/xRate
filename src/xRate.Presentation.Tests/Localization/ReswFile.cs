@@ -2,10 +2,10 @@ using System.Xml.Linq;
 
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Une entrée <c>&lt;data&gt;</c> d'un .resw.</summary>
+/// <summary>A <c>&lt;data&gt;</c> entry of a .resw.</summary>
 internal sealed record ReswEntry(string Key, string Value, string? Comment);
 
-/// <summary>Lecture d'un .resw (XML) : clés, valeurs, commentaires.</summary>
+/// <summary>Reading of a .resw (XML): keys, values, comments.</summary>
 internal sealed class ReswFile
 {
     private ReswFile(string path, IReadOnlyList<ReswEntry> entries)
@@ -17,7 +17,7 @@ internal sealed class ReswFile
 
     public string Path { get; }
 
-    /// <summary>Entrées dans l'ordre du fichier (doublons éventuels inclus).</summary>
+    /// <summary>Entries in file order (possible duplicates included).</summary>
     public IReadOnlyList<ReswEntry> Entries { get; }
 
     public IReadOnlyDictionary<string, ReswEntry> ByKey { get; }

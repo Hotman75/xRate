@@ -1,5 +1,5 @@
-# Avertissements ILLink attendus (publication trimée à froid), x64 et ARM64 identiques.
-# Format : <Projet>|<code>: <message normalisé>. Tout écart (nouveau OU disparu) fait échouer Publish-Trimmed.ps1.
-# Extension : aucune ligne = zéro avertissement IL/AOT toléré.
+# Expected ILLink warnings (cold trimmed publish), identical for x64 and ARM64.
+# Format: <Project>|<code>: <normalized message>. Any difference (new OR gone) makes Publish-Trimmed.ps1 fail.
+# Extension: no line = zero IL/AOT warnings tolerated.
 App|IL2104: Assembly 'Microsoft.Windows.SDK.NET' produced trim warnings. For more information see https://aka.ms/il2104
 App|IL2104: Assembly 'WinRT.Runtime' produced trim warnings. For more information see https://aka.ms/il2104

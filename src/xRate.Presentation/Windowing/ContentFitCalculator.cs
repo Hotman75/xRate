@@ -1,10 +1,10 @@
 namespace xRate.Presentation.Windowing;
 
 /// <summary>
-/// Pure arithmetic of the main window height fitted to its content (docs/v2/RETOURS-TESTS.md §7 R1-R2), without WinUI.
-/// R1: the width and the top edge stay; the window grows downwards and moves up when its bottom would leave the work
+/// Pure arithmetic of the main window height fitted to its content, without WinUI.
+/// Width and top edge stay; the window grows downwards and moves up when its bottom would leave the work
 /// area, never leaving it and never taller than it.
-/// R2: the list always takes its natural height; an expanded chart takes its preferred height, and when the whole
+/// The list always takes its natural height; an expanded chart takes its preferred height, and when the whole
 /// does not fit the work area the room is taken back in this order: chart at its minimum height, chart reduced to
 /// its header, then (last resort) the list scrolls.
 /// Heights come in logical pixels (<see cref="ContentFitInput"/>), the window and the work area in physical pixels.

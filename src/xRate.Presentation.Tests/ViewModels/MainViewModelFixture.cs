@@ -8,10 +8,10 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// MainViewModel sur doublures (contrôleur, presse-papiers, annonces, horloge à minuteries), culture imposée.
-/// Avec <c>composed: true</c>, écran complet (graphe, sélecteur, réglages, paire par défaut) sur préférences,
-/// historique, catalogue et settings.json simulés ; sinon écran de base (constructeur historique).
-/// À créer dans la méthode de test (la culture surchargée suit le flux appelant).
+/// MainViewModel on test doubles (controller, clipboard, announcements, clock with timers), culture enforced.
+/// With <c>composed: true</c>, full screen (chart, picker, settings, default pair) on simulated preferences,
+/// history, catalog and settings.json; otherwise base screen (historical constructor).
+/// Create it in the test method (the overridden culture follows the calling flow).
 /// </summary>
 internal sealed class MainViewModelFixture : IDisposable
 {

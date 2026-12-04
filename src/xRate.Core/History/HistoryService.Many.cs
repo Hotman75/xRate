@@ -4,13 +4,13 @@ using xRate.Core.Rates;
 namespace xRate.Core.History;
 
 /// <summary>
-/// Several series of one base (phase 11, Compare mode) and the grouped download shared with the sparklines.
+/// Several series of one base (Compare mode) and the grouped download shared with the sparklines.
 /// <list type="bullet">
 /// <item>Each quote gets the same plan as <see cref="GetSeriesAsync"/> (same cache, same incremental download). Quotes
 /// with an identical plan (usually all of them) share one grouped request; a quote alone in its plan uses the
 /// single-pair request.</item>
 /// <item>Grouped request failed (null) or not supported: one request per quote, in parallel (the fallback source
-/// keeps serving the pairs, PHASE11 §2.2).</item>
+/// keeps serving the pairs).</item>
 /// <item>Quote missing from a successful grouped answer: single-pair request; "no data" only when it confirms it.</item>
 /// </list>
 /// </summary>

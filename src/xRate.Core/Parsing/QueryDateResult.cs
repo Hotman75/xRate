@@ -1,6 +1,6 @@
 namespace xRate.Core.Parsing;
 
-/// <summary>Result of <see cref="QueryDateParser.Extract"/> (phase 7b).</summary>
+/// <summary>Result of <see cref="QueryDateParser.Extract"/>.</summary>
 /// <param name="Status">
 /// <see cref="QueryParseStatus.Success"/> (with or without a date clause), <see cref="QueryParseStatus.InvalidDate"/>,
 /// <see cref="QueryParseStatus.DateInFuture"/> or <see cref="QueryParseStatus.DateTooOld"/>.

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace xRate.Core.Settings;
 
-/// <summary>"Convert clipboard shortcut" (phase 7b §2.3). Off by default, like its options.</summary>
+/// <summary>"Convert clipboard shortcut". Off by default, like its options.</summary>
 public sealed class ClipboardHotkeyPreferences
 {
     /// <summary>Default key: C (VK_C = 0x43).</summary>

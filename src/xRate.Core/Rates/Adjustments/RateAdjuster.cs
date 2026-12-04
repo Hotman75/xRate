@@ -1,7 +1,7 @@
 namespace xRate.Core.Rates.Adjustments;
 
 /// <summary>
-/// Applies a <see cref="RateAdjustment"/> to a rate lookup (<c>(from, to) → rate</c>, null when unknown), phase 7b §2.1:
+/// Applies a <see cref="RateAdjustment"/> to a rate lookup (<c>(from, to) → rate</c>, null when unknown):
 /// custom rate of the pair (or 1 / rate for the inverse pair) first, otherwise market rate × (1 − fee / 100).
 /// A custom rate never gets the fee on top. Codes are compared case-insensitively; a currency converted to itself
 /// is never adjusted.

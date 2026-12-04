@@ -4,9 +4,9 @@ using Microsoft.Windows.ApplicationModel.Resources;
 namespace xRateExt.Helpers;
 
 /// <summary>
-/// Localized strings of the extension (MRT Core, <c>Strings/&lt;lang&gt;/Resources.resw</c>), ported from
-/// prototypes/LocProto without its debug suffixes. Language: <see cref="ExtensionLanguage.Tag"/> (language chosen in the
-/// app, phase 11 V10; Debug builds: <c>lang-override.txt</c> first), otherwise the Windows display language.
+/// Localized strings of the extension (MRT Core, <c>Strings/&lt;lang&gt;/Resources.resw</c>).
+/// Language: <see cref="ExtensionLanguage.Tag"/> (language chosen in the
+/// app; Debug builds: <c>lang-override.txt</c> first), otherwise the Windows display language.
 /// Lookup failures (missing key, no resources.pri outside a package) return the fallback, never throw.
 /// </summary>
 internal static class Loc

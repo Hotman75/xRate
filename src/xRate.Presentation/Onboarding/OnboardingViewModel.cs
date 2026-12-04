@@ -11,11 +11,11 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Onboarding;
 
 /// <summary>
-/// Accueil (ContentDialog montré une fois) : devise source, favorites, option « rester dans la zone de notification ».
-/// Les choix sont préremplis depuis les préférences (déjà déduites de settings.json v1 ou de la région) et ne sont
-/// appliqués qu'à <see cref="CompleteCommand"/> : la source via le tableau (affichage immédiat), puis source,
-/// favorites, StayInTray et Onboarding.Completed en une seule écriture. <see cref="SkipCommand"/> n'écrit que
-/// Onboarding.Completed. Le sélecteur réutilise <see cref="CurrencyPickerViewModel"/> (source / ajout de favorite).
+/// Welcome (ContentDialog shown once): source currency, favorites, "stay in the notification area" option.
+/// The choices are prefilled from the preferences (already derived from settings.json v1 or from the region) and are
+/// applied only on <see cref="CompleteCommand"/>: the source through the board (immediate display), then source,
+/// favorites, StayInTray and Onboarding.Completed in a single write. <see cref="SkipCommand"/> only writes
+/// Onboarding.Completed. The picker reuses <see cref="CurrencyPickerViewModel"/> (source / favorite add).
 /// </summary>
 public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
 {
@@ -25,11 +25,11 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
     private readonly ICurrencyCatalog _catalog;
     private bool _disposed;
 
-    /// <param name="preferences">Lecture des choix initiaux.</param>
-    /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
-    /// <param name="board">Tableau partagé : la nouvelle source y est appliquée tout de suite.</param>
-    /// <param name="catalog">Catalogue des devises (sélecteur, noms).</param>
-    /// <param name="texts">Textes localisés du dialogue.</param>
+    /// <param name="preferences">Reads the initial choices.</param>
+    /// <param name="updatePreferences">Only write point for the preferences (PreferencesUpdater.UpdateAsync on the app side).</param>
+    /// <param name="board">Shared board: the new source is applied to it immediately.</param>
+    /// <param name="catalog">Currency catalog (picker, names).</param>
+    /// <param name="texts">Localized texts of the dialog.</param>
     public OnboardingViewModel(
         IPreferencesService preferences,
         Func<Action<AppPreferences>, Task> updatePreferences,
@@ -65,44 +65,44 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         Picker.CurrencyChosen += OnCurrencyChosen;
     }
 
-    /// <summary>Textes du dialogue (titre, message, option, boutons).</summary>
+    /// <summary>Dialog texts (title, message, option, buttons).</summary>
     public IAppTexts Texts { get; }
 
     /// <summary>Devise source choisie.</summary>
     [ObservableProperty]
     public partial CurrencyInfo Source { get; private set; }
 
-    /// <summary>Favorites choisies, dans l'ordre d'affichage (jamais la source, sans doublon).</summary>
+    /// <summary>Favorites chosen, in display order (never the source, no duplicate).</summary>
     public ObservableCollection<CurrencyInfo> Favorites { get; }
 
-    /// <summary>« Keep xRate in the notification area ».</summary>
+    /// <summary>"Keep xRate in the notification area".</summary>
     [ObservableProperty]
     public partial bool StayInTray { get; set; }
 
-    /// <summary>Recherche et résultats du sélecteur.</summary>
+    /// <summary>Picker search and results.</summary>
     public CurrencyPickerViewModel Picker { get; }
 
-    /// <summary>Effet du choix dans le sélecteur.</summary>
+    /// <summary>Effect of the choice in the picker.</summary>
     [ObservableProperty]
     public partial CurrencyPickerMode PickerMode { get; private set; }
 
-    /// <summary>Sélecteur ouvert.</summary>
+    /// <summary>Picker open.</summary>
     [ObservableProperty]
     public partial bool IsPickerOpen { get; private set; }
 
-    /// <summary>Encore de la place pour une favorite (<see cref="AppPreferences.MaxFavorites"/>).</summary>
+    /// <summary>Still room for a favorite (<see cref="AppPreferences.MaxFavorites"/>).</summary>
     public bool CanAddFavorite => Favorites.Count < AppPreferences.MaxFavorites;
 
-    /// <summary>Accueil terminé (Complete ou Skip) : le dialogue peut se fermer.</summary>
+    /// <summary>Welcome finished (Complete or Skip): the dialog may close.</summary>
     [ObservableProperty]
     public partial bool IsFinished { get; private set; }
 
-    /// <summary>Levé une fois, quand l'accueil est terminé (après l'écriture).</summary>
+    /// <summary>Raised once, when the welcome is finished (after the write).</summary>
     public event EventHandler? Finished;
 
     /// <summary>
-    /// Afficher l'accueil ? En démo : seulement pour l'écran <see cref="DemoScreen.Welcome"/> ;
-    /// sinon : tant que Onboarding.Completed est faux (y compris après une mise à niveau v1).
+    /// Show the welcome? In demo: only for the <see cref="DemoScreen.Welcome"/> screen;
+    /// otherwise: while Onboarding.Completed is false (including after a v1 upgrade).
     /// </summary>
     public static bool ShouldShow(AppPreferences preferences, LaunchOptions launchOptions)
     {
@@ -112,11 +112,11 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         return preferences.Onboarding is not { Completed: true };
     }
 
-    /// <summary>Ouvre le sélecteur pour changer la source.</summary>
+    /// <summary>Opens the picker to change the source.</summary>
     [RelayCommand]
     public void OpenSourcePicker() => OpenPicker(CurrencyPickerMode.ChangeSource, null);
 
-    /// <summary>Ouvre le sélecteur pour ajouter une favorite (source et favorites présentes masquées) ; rien à la limite.</summary>
+    /// <summary>Opens the picker to add a favorite (source and present favorites hidden); nothing at the limit.</summary>
     [RelayCommand]
     public void OpenAddFavoritePicker()
     {
@@ -124,13 +124,13 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         OpenPicker(CurrencyPickerMode.AddFavorite, [Source.Code, .. Favorites.Select(f => f.Code)]);
     }
 
-    /// <summary>Ferme le sélecteur sans choix.</summary>
+    /// <summary>Closes the picker without a choice.</summary>
     [RelayCommand]
     public void ClosePicker() => IsPickerOpen = false;
 
     /// <summary>
-    /// Change la source. Si c'était une favorite, elle y est remplacée par l'ancienne source
-    /// (même règle que <see cref="FavoritesManager.SetSource"/>).
+    /// Changes the source. If it was a favorite, it is replaced there by the old source
+    /// (same rule as <see cref="FavoritesManager.SetSource"/>).
     /// </summary>
     public void SetSource(CurrencyInfo currency)
     {
@@ -142,7 +142,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         Source = currency;
     }
 
-    /// <summary>Ajoute une favorite en fin de liste ; false si c'est la source, un doublon ou si la limite est atteinte.</summary>
+    /// <summary>Adds a favorite at the end of the list; false if it is the source, a duplicate or the limit is reached.</summary>
     public bool AddFavorite(CurrencyInfo currency)
     {
         ArgumentNullException.ThrowIfNull(currency);
@@ -151,7 +151,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         return true;
     }
 
-    /// <summary>Retire une favorite ; sans effet si absente.</summary>
+    /// <summary>Removes a favorite; no effect if absent.</summary>
     [RelayCommand]
     public void RemoveFavorite(CurrencyInfo? currency)
     {
@@ -160,7 +160,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         if (index >= 0) Favorites.RemoveAt(index);
     }
 
-    /// <summary>« Get started » : applique les choix et marque l'accueil comme fait.</summary>
+    /// <summary>"Get started": applies the choices and marks the welcome as done.</summary>
     [RelayCommand]
     private async Task CompleteAsync()
     {
@@ -171,7 +171,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         var favorites = Favorites.Select(f => f.Code.Value).ToList();
         bool stayInTray = StayInTray;
 
-        // Le tableau ne relit pas la source dans les préférences : on la lui donne (il l'écrit aussi).
+        // The board does not reread the source from the preferences: we give it to the board (which also writes it).
         SourceChange.Apply(_board, Source.Code);
 
         await WriteAndFinishAsync(p =>
@@ -188,7 +188,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         });
     }
 
-    /// <summary>« Skip » : ne change rien d'autre que Onboarding.Completed.</summary>
+    /// <summary>"Skip": changes nothing other than Onboarding.Completed.</summary>
     [RelayCommand]
     private async Task SkipAsync()
     {
@@ -217,7 +217,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Écriture impossible : l'accueil se ferme quand même (il sera reproposé au prochain lancement).
+            // Write failed: the welcome closes anyway (it will be offered again at the next launch).
             System.Diagnostics.Debug.WriteLine($"OnboardingViewModel: unable to save: {ex.Message}");
         }
         Finished?.Invoke(this, EventArgs.Empty);
@@ -241,7 +241,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
     private CurrencyInfo? Resolve(string? code) =>
         code is not null && _catalog.TryGet(code, out var info) ? info : null;
 
-    /// <summary>Code absent du catalogue : affiché par son code seul.</summary>
+    /// <summary>Code missing from the catalog: shown by its code alone.</summary>
     private static CurrencyInfo CreateUnknown(CurrencyCode code) => new(code, code.Value, CurrencyKind.Fiat, null);
 
     private bool Contains(CurrencyCode code) => IndexOf(code) >= 0;

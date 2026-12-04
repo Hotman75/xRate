@@ -6,7 +6,7 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Compare mode of the chart card (docs/v2/RETOURS-TESTS.md §1.2): toggle in the header (« Compare »), disabled with
+/// Compare mode of the chart card: toggle in the header ("Compare"), disabled with
 /// fewer than two currencies shown, persisted (<see cref="AppPreferences.IsChartCompare"/>). The curves are the currencies
 /// shown (favorites and temporary currencies, source excluded), in list order, at most
 /// <see cref="ComparisonSelection.MaxSeries"/>; they are turned on or off only with the chips under the chart
@@ -44,10 +44,10 @@ public sealed partial class ChartViewModel
     [ObservableProperty]
     public partial bool IsCompareLimitHintVisible { get; private set; }
 
-    /// <summary>« Compare » (toggle tooltip and accessible name).</summary>
+    /// <summary>"Compare" (toggle tooltip and accessible name).</summary>
     public string CompareText => _texts.ChartCompare;
 
-    /// <summary>« Up to 4 curves at a time. Turn one off to show another. » (hint under the chips).</summary>
+    /// <summary>"Up to 4 curves at a time. Turn one off to show another." (hint under the chips).</summary>
     public string CompareLimitHint => _texts.CompareLimitHint(ComparisonSelection.MaxSeries);
 
     /// <summary>Turns Compare mode on or off (persisted).</summary>

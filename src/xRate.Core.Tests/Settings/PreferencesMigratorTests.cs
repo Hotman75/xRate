@@ -88,7 +88,7 @@ public class PreferencesMigratorTests
     {
         using var temp = new TempDirectory();
         string settingsPath = temp.File("settings.json");
-        // Format v1 tel qu'écrit par l'ancienne extension (BOM, CRLF, espacement libre) : doit rester identique octet pour octet.
+        // v1 format as written by the old extension (BOM, CRLF, free spacing): must stay byte-for-byte identical.
         byte[] original = [0xEF, 0xBB, 0xBF, .. "{\r\n  \"DefaultFrom\": \"CHF\",\r\n  \"DefaultTo\":\"JPY\"\r\n}"u8.ToArray()];
         File.WriteAllBytes(settingsPath, original);
         var stampBefore = File.GetLastWriteTimeUtc(settingsPath);

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Mini-courbe d'une ligne de favorite (.item .spark 56×20, trait 1.5, couleur selon la tendance).
-    Trois tracés pour garder des {ThemeResource} réactifs au thème (hausse / baisse / stable) ; un seul reçoit la géométrie.
-    Décorative : la variation est lue dans la ligne.
+    Mini-curve of a favorite row (56×20, stroke 1.5, color by trend).
+    Three paths to keep theme-reactive {ThemeResource}s (up / down / flat); only one receives the geometry.
+    Decorative: the change is read in the row.
 -->
 <UserControl
     x:Class="xRate.App.Controls.Sparkline"

@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Projection de BoardState : carte source, lignes, synchro, désabonnement.</summary>
+/// <summary>BoardState projection: source card, rows, sync, unsubscription.</summary>
 public class ProjectionTests
 {
     [Fact]

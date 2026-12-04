@@ -3,7 +3,7 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.Tray;
 
 /// <summary>
-/// Position of the quick convert window next to the tray icon (phase 7b §2.4), for the 4 taskbar edges. Pure.
+/// Position of the quick convert window next to the tray icon, for the 4 taskbar edges. Pure.
 /// <list type="bullet">
 /// <item>Taskbar edge: the side where the work area is smaller than the monitor; an auto-hidden taskbar (work area =
 /// monitor) gives the edge closest to the icon.</item>

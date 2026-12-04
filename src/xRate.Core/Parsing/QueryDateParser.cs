@@ -4,7 +4,7 @@ using xRate.Core.Currencies;
 namespace xRate.Core.Parsing;
 
 /// <summary>
-/// Final date clause of a query, phase 7b (docs/v2/PHASE7B.md §2.2): "<c>&lt;connector&gt; &lt;date&gt;</c>",
+/// Final date clause of a query: "<c>&lt;connector&gt; &lt;date&gt;</c>",
 /// connectors <c>on</c>, <c>at</c>, <c>as of</c>, <c>@</c>, <c>le</c>, <c>au</c>, <c>du</c>; dates ISO, numeric in the
 /// culture, "March 1, 2024", "1 Mar 2024", "le 1er mars 2024", "yesterday" / "hier" (see <see cref="QueryDateReader"/>).
 /// The clause is removed only when the rest after the connector is entirely a date (additive extraction).

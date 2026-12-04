@@ -4,7 +4,7 @@ using xRate.Core.Helpers;
 namespace xRate.Presentation.Palette.Settings;
 
 /// <summary>
-/// Choices of the default-currency lists of the extension settings form (docs/v2/PHASE11-EXT.md V2). Pure, no I/O.
+/// Choices of the default-currency lists of the extension settings form. Pure, no I/O.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">

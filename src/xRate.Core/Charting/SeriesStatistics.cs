@@ -3,7 +3,7 @@ using xRate.Core.History;
 namespace xRate.Core.Charting;
 
 /// <summary>
-/// Low, high and average of a series (phase 7b §2.6, chart legend "Low 1.0712 · Mar 3", "High 1.0931 · Mar 21",
+/// Low, high and average of a series (chart legend "Low 1.0712 · Mar 3", "High 1.0931 · Mar 21",
 /// "Avg 1.0820"). Computed on the complete series, <b>before</b> <see cref="SeriesSampler.Downsample"/>.
 /// </summary>
 /// <param name="Min">Lowest point (earliest on a tie).</param>

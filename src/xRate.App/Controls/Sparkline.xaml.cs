@@ -9,8 +9,8 @@ using xRate.Core.History;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Mini-curve of a favorite row (taken from prototypes/VisualProto/Controls/Sparkline.xaml): series projected by
-/// <see cref="ChartGeometry"/> (no value margin, like the prototype), drawn in UpBrush / DownBrush / FlatBrush
+/// Mini-curve of a favorite row: series projected by
+/// <see cref="ChartGeometry"/> (no value margin), drawn in UpBrush / DownBrush / FlatBrush
 /// according to <see cref="Trend"/>. A null, empty or invalid series draws nothing (no exception).
 /// </summary>
 public sealed partial class Sparkline : UserControl
@@ -19,7 +19,7 @@ public sealed partial class Sparkline : UserControl
     public static readonly DependencyProperty TrendProperty = DependencyProperty.Register(
         nameof(Trend), typeof(TrendDirection), typeof(Sparkline), new PropertyMetadata(TrendDirection.Flat, OnChanged));
 
-    /// <summary>Margins of the curve inside the control (room for the 1.5 px round caps), as in the prototype.</summary>
+    /// <summary>Margins of the curve inside the control (room for the 1.5 px round caps).</summary>
     private static readonly ChartPadding s_padding = new(1, 2, 1, 2);
 
     private RateSeries? _series;

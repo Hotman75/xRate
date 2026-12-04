@@ -4,9 +4,9 @@ using static xRate.Presentation.Tests.Store.StoreListingSections;
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Contrôles de forme d'une fiche (PHASE9 §2.1, §6) : sections fixes dans l'ordre, sans doublon ni vide ; titre = nom
-/// réservé ; limites de <see cref="StoreListingLimits"/> ; mots-clés ; légendes ; requête locale. Renvoie la liste des
-/// problèmes (vide = fiche valide). Les promesses interdites sont contrôlées à part (<see cref="StoreClaimsChecker"/>).
+/// Form checks of a listing: fixed sections in order, no duplicate or empty one; title = reserved
+/// name; limits of <see cref="StoreListingLimits"/>; keywords; captions; local query. Returns the list of
+/// problems (empty = valid listing). Forbidden claims are checked separately (<see cref="StoreClaimsChecker"/>).
 /// </summary>
 internal static class StoreListingValidator
 {
@@ -22,14 +22,14 @@ internal static class StoreListingValidator
 
         foreach (var section in listing.Sections.Where(s => s.Text.Length == 0))
         {
-            problems.Add($"section « {section.Name} » vide");
+            problems.Add($"section « {section.Name} » empty");
         }
 
         foreach (var section in listing.Sections.Where(s => Lists.Contains(s.Name)))
         {
             foreach (string line in StoreListingParser.NonItemLines(section))
             {
-                problems.Add($"« {section.Name} » : ligne hors liste « {line} »");
+                problems.Add($"« {section.Name} » : line outside list « {line} »");
             }
         }
 
@@ -51,7 +51,7 @@ internal static class StoreListingValidator
         string? title = listing.Section(Title)?.Text;
         if (title is not null && !string.Equals(title, product.ReservedName(), StringComparison.Ordinal))
         {
-            problems.Add($"titre « {title} » au lieu du nom réservé « {product.ReservedName()} »");
+            problems.Add($"title « {title} » instead of the reserved name « {product.ReservedName()} »");
         }
     }
 
@@ -59,7 +59,7 @@ internal static class StoreListingValidator
     {
         if (section is not null && section.Text.Length > max)
         {
-            problems.Add($"« {section.Name} » : {section.Text.Length} caractères (max {max})");
+            problems.Add($"« {section.Name} » : {section.Text.Length} characters (max {max})");
         }
     }
 
@@ -68,17 +68,17 @@ internal static class StoreListingValidator
         if (section is null) return;
         if (section.Items.Count > FeatureCountMax)
         {
-            problems.Add($"{section.Items.Count} fonctionnalités (max {FeatureCountMax})");
+            problems.Add($"{section.Items.Count} features (max {FeatureCountMax})");
         }
 
         foreach (string item in section.Items.Where(i => i.Length > FeatureLengthMax))
         {
-            problems.Add($"fonctionnalité de {item.Length} caractères (max {FeatureLengthMax}) : « {item} »");
+            problems.Add($"feature of {item.Length} characters (max {FeatureLengthMax}) : « {item} »");
         }
 
         foreach (var duplicate in section.Items.GroupBy(i => i, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
         {
-            problems.Add($"fonctionnalité en double : « {duplicate.Key} »");
+            problems.Add($"duplicate feature : « {duplicate.Key} »");
         }
     }
 
@@ -87,17 +87,17 @@ internal static class StoreListingValidator
         if (section is null) return;
         if (section.Items.Count > KeywordCountMax)
         {
-            problems.Add($"{section.Items.Count} mots-clés (max {KeywordCountMax})");
+            problems.Add($"{section.Items.Count} keywords (max {KeywordCountMax})");
         }
 
         foreach (string item in section.Items.Where(i => i.Length > KeywordLengthMax))
         {
-            problems.Add($"mot-clé de {item.Length} caractères (max {KeywordLengthMax}) : « {item} »");
+            problems.Add($"keyword of {item.Length} characters (max {KeywordLengthMax}) : « {item} »");
         }
 
         foreach (var duplicate in section.Items.GroupBy(i => i, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
         {
-            problems.Add($"mot-clé en double : « {duplicate.Key} »");
+            problems.Add($"duplicate keyword : « {duplicate.Key} »");
         }
 
         int words = section.Items
@@ -106,7 +106,7 @@ internal static class StoreListingValidator
             .Count();
         if (words > KeywordDistinctWordsMax)
         {
-            problems.Add($"{words} mots distincts dans les mots-clés (max {KeywordDistinctWordsMax})");
+            problems.Add($"{words} distinct words in the keywords (max {KeywordDistinctWordsMax})");
         }
     }
 
@@ -120,21 +120,21 @@ internal static class StoreListingValidator
         {
             if (!StoreListingParser.TryParseCaption(item, out var caption))
             {
-                problems.Add($"légende mal formée (attendu « NN-scene: texte ») : « {item} »");
+                problems.Add($"malformed caption (expected « NN-scene: text ») : « {item} »");
                 continue;
             }
 
-            if (!known.Contains(caption.SceneFile)) problems.Add($"légende d'une scène inconnue : « {caption.SceneFile} »");
-            if (!seen.Add(caption.SceneFile)) problems.Add($"légende en double : « {caption.SceneFile} »");
+            if (!known.Contains(caption.SceneFile)) problems.Add($"caption for an unknown scene : « {caption.SceneFile} »");
+            if (!seen.Add(caption.SceneFile)) problems.Add($"duplicate caption : « {caption.SceneFile} »");
             if (caption.Text.Length > CaptionProjectMax)
             {
-                problems.Add($"légende {caption.SceneFile} : {caption.Text.Length} caractères (max {CaptionProjectMax})");
+                problems.Add($"caption {caption.SceneFile}: {caption.Text.Length} characters (max {CaptionProjectMax})");
             }
         }
 
         if (section.Items.Count > ScreenshotCountMax)
         {
-            problems.Add($"{section.Items.Count} légendes (max {ScreenshotCountMax})");
+            problems.Add($"{section.Items.Count} captions (max {ScreenshotCountMax})");
         }
     }
 
@@ -144,7 +144,7 @@ internal static class StoreListingValidator
         string first = StoreLocalQueries.FirstSentence(section.Text);
         if (!first.Contains(query, StringComparison.OrdinalIgnoreCase))
         {
-            problems.Add($"1re phrase de la description courte sans « {query} » : « {first} »");
+            problems.Add($"1st sentence of the short description lacks « {query} » : « {first} »");
         }
     }
 }

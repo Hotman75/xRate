@@ -4,7 +4,7 @@ using Windows.Foundation;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Phase 7b entries of the "…" menu: "Fees and custom rates…" and "Convert at a past date…". The card only raises
+/// Entries of the "…" menu: "Fees and custom rates…" and "Convert at a past date…". The card only raises
 /// the requests; the host (<see cref="MainView"/>) opens the fee / date flyouts. The argument is the anchor element.
 /// </summary>
 public sealed partial class SourceCard

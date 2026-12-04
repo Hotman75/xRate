@@ -3,10 +3,10 @@ using xRate.Core.History;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Historique en mémoire : courbes 7 j fournies par le test, aucune série de graphe.</summary>
+/// <summary>In-memory history: 7-day curves provided by the test, no chart series.</summary>
 internal sealed class FakeHistoryService : IHistoryService
 {
-    /// <summary>Courbes renvoyées par code (toutes bases confondues ; BoardBuilder filtre la base).</summary>
+    /// <summary>Curves returned by code (all bases mixed; BoardBuilder filters the base).</summary>
     public Dictionary<string, RateSeries> Sparklines { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public int SparklineRequests { get; private set; }
@@ -26,7 +26,7 @@ internal sealed class FakeHistoryService : IHistoryService
         return Task.FromResult<IReadOnlyDictionary<string, RateSeries>>(result);
     }
 
-    /// <summary>Phase 11: one <see cref="GetSeriesAsync"/> per distinct quote; quotes without series are absent.</summary>
+    /// <summary>One <see cref="GetSeriesAsync"/> per distinct quote; quotes without series are absent.</summary>
     public async Task<IReadOnlyDictionary<string, RateSeries>> GetSeriesManyAsync(
         CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, HistoryRange range, CancellationToken ct)
     {

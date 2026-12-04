@@ -7,7 +7,7 @@ namespace xRate.App.Controls;
 
 /// <summary>
 /// Horizontal row that moves a child to the next line instead of clipping it when the width runs out
-/// (chart header: « 0.006678 » then the change badge, which must never be cut). Children are centered
+/// (chart header: "0.006678" then the change badge, which must never be cut). Children are centered
 /// vertically on their line. Built in code, no reflection.
 /// </summary>
 public sealed partial class WrapRowPanel : Panel

@@ -5,7 +5,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette;
 
-/// <summary>Phase 7b §2.1 et §2.2 : frais, taux perso et date dans la palette (montants et tags).</summary>
+/// <summary>Fees, custom rates and date in the palette (amounts and tags).</summary>
 public class PaletteAdjustmentsTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

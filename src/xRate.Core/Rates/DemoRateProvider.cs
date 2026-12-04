@@ -6,7 +6,7 @@ namespace xRate.Core.Rates;
 
 /// <summary>
 /// Frozen, realistic rates and series for the demo mode (reproducible Store screenshots), consistent with
-/// the mockups (docs/maquettes): 29/11/2026, 1 EUR = 1.0969 USD / 0.8350 GBP / 164.2496 JPY / 0.9300 CHF,
+/// the reference design: 29/11/2026, 1 EUR = 1.0969 USD / 0.8350 GBP / 164.2496 JPY / 0.9300 CHF,
 /// 7-day changes +0.4 % / -0.2 % / +0.6 % / -0.1 %, gold +1.8 %. Never touches the network.
 /// Series are deterministic: the same request always returns the same points, daily (3M, 1Y…) or monthly back to
 /// <c>QueryDateParser.MinDate</c> (Max). No grouped request (<see cref="IMultiSeriesProvider"/>): the demo exercises the
@@ -16,7 +16,7 @@ namespace xRate.Core.Rates;
 /// </summary>
 public sealed class DemoRateProvider : IRateProvider
 {
-    /// <summary>Date of the frozen rates (Sunday 29 November 2026, as in the mockups).</summary>
+    /// <summary>Date of the frozen rates (Sunday 29 November 2026, as in the reference design).</summary>
     public static readonly DateOnly RatesDate = new(2026, 11, 29);
 
     /// <summary>Fixed "now" of the demo: 14:32 in Paris (footer "synced 2 min ago").</summary>
@@ -160,7 +160,7 @@ public sealed class DemoRateProvider : IRateProvider
             double vol = Kind == CurrencyKind.Crypto ? 0.012 : Kind == CurrencyKind.Metal ? 0.004 : 0.0012;
 
             // Linear over the week, then a damped continuation of the trend.
-            // Beyond LongHorizonDays (Max range, phase 11) the trend and the drift stop: older dates keep the cycles
+            // Beyond LongHorizonDays (Max range) the trend and the drift stop: older dates keep the cycles
             // around the level reached, instead of drifting to the floor. Unchanged up to 5 years (screenshots).
             int kTrend = Math.Min(k, LongHorizonDays);
             double trend = k <= 7 ? Rate + slope * k : weekStart + slope * 0.2 * (kTrend - 7);

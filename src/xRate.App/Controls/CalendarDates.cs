@@ -4,7 +4,7 @@ namespace xRate.App.Controls;
 
 /// <summary>
 /// Conversions between <see cref="DateOnly"/> (ViewModels, Core) and the <see cref="DateTimeOffset"/> of
-/// CalendarDatePicker (phase 7b: custom chart range, past date). Calendar dates only: the picker's time and offset
+/// CalendarDatePicker (custom chart range, past date). Calendar dates only: the picker's time and offset
 /// are ignored, the date is read as shown.
 /// </summary>
 internal static class CalendarDates

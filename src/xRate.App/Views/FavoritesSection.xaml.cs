@@ -17,7 +17,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Favorites section (3.3, 3.5): header (title, counter, "Add currency"), virtualized list, empty state.
+/// Favorites section: header (title, counter, "Add currency"), virtualized list, empty state.
 /// List keyboard (PreviewKeyDown, so the ListView never moves the selection behind the edit field's back):
 /// ↑↓ = SelectPrevious / SelectNext, F2 / Enter = EditSelected, digit = EditSelected(digit), Delete = RemoveSelected,
 /// Ctrl+C = CopyShortcut (selection of the edit field while editing). ↑↓ are swallowed while editing.
@@ -47,7 +47,7 @@ public sealed partial class FavoritesSection : UserControl
     /// <summary>"Add currency" clicked: the host opens the currency picker in "add a favorite" mode.</summary>
     public event EventHandler? AddRequested;
 
-    /// <summary>RETOURS-TESTS §7 R1: the notice line under the list was laid out with a new height (the host relayouts).</summary>
+    /// <summary>The notice line under the list was laid out with a new height (the host relayouts).</summary>
     public event EventHandler? NoticeHeightChanged;
 
     /// <summary>Height of the notice line under the list, margin included; 0 while hidden.</summary>

@@ -3,7 +3,7 @@ using xRate.Core.History;
 
 namespace xRate.Core.Tests.Board;
 
-/// <summary>Devises et taux de la maquette A (1 EUR = 1,0969 USD...).</summary>
+/// <summary>Currencies and rates of the reference design (1 EUR = 1.0969 USD...).</summary>
 internal static class BoardTestData
 {
     public static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");
@@ -23,11 +23,11 @@ internal static class BoardTestData
         ["USD"] = 1.0969, ["GBP"] = 0.8350, ["JPY"] = 164.2496, ["CHF"] = 0.9300, ["XAU"] = 0.00038568,
     };
 
-    /// <summary>Taux depuis EUR uniquement ; null sinon.</summary>
+    /// <summary>Rates from EUR only; null otherwise.</summary>
     public static double? RateOf(string from, string to) =>
         from == "EUR" && EurRates.TryGetValue(to, out var r) ? r : null;
 
-    /// <summary>Série quotidienne de <paramref name="values"/> se terminant le 29/11/2026.</summary>
+    /// <summary>Daily series of <paramref name="values"/> ending on 29/11/2026.</summary>
     public static RateSeries Series(CurrencyCode @base, CurrencyCode quote, params double[] values)
     {
         var last = new DateOnly(2026, 11, 29);

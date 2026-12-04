@@ -11,7 +11,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Temporary rows of the favorites list (docs/v2/RETOURS-TESTS.md §1.3): counters, Move up / down index conversion,
+/// Temporary rows of the favorites list: counters, Move up / down index conversion,
 /// close, star (promotion), limit notices, accessible names.
 /// </summary>
 public sealed class FavoritesTemporaryTests : IDisposable

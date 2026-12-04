@@ -5,9 +5,9 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Settings;
 
 /// <summary>
-/// Revue phase 11 : verrou inter-process de preferences.json (<see cref="PreferencesFileLock"/>) autour des cycles
-/// lecture-modification-écriture de l'app (<see cref="PreferencesService.AcquireEditLockAsync"/>) et des éditeurs ciblés
-/// de l'extension, avec repli non bloquant. Nom de mutex unique par test (pas d'interférence avec l'app installée).
+/// Cross-process lock of preferences.json (<see cref="PreferencesFileLock"/>) around the
+/// read-modify-write cycles of the app (<see cref="PreferencesService.AcquireEditLockAsync"/>) and of the extension's targeted
+/// editors, with non-blocking fallback. Unique mutex name per test (no interference with the installed app).
 /// </summary>
 public sealed class PreferencesFileLockTests : IDisposable
 {
@@ -37,7 +37,7 @@ public sealed class PreferencesFileLockTests : IDisposable
     [Fact]
     public void DefaultLockName_IsSharedLocalNamespace()
     {
-        // Même espace Local\ que le cache d'historique (app et extension : paquets full trust de la même session).
+        // Same Local\ namespace as the history cache (app and extension: full-trust packages of the same session).
         Assert.Equal(@"Local\xRate.Preferences", PreferencesFileLock.DefaultLockName);
     }
 
@@ -72,7 +72,7 @@ public sealed class PreferencesFileLockTests : IDisposable
     [Fact]
     public async Task NamedMutexLock_Timeout_MessageNamesTheLock_NotTheAlerts()
     {
-        // Restes phase 11 : le même verrou sert aux alertes, à l'historique et aux préférences.
+        // The same lock serves the alerts, the history and the preferences.
         string name = UniqueLockName();
         using IDisposable held = await NamedMutexLock.AcquireAsync(name, Long, Ct);
 

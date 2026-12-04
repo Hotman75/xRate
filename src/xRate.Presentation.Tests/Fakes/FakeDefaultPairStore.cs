@@ -3,18 +3,18 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Paire par défaut en mémoire (settings.json simulé) : lectures et écritures comptées, échec d'écriture simulable.</summary>
+/// <summary>In-memory default pair (simulated settings.json): reads and writes counted, write failure can be simulated.</summary>
 internal sealed class FakeDefaultPairStore : IDefaultPairStore
 {
-    /// <summary>Paire « sur le disque » (EUR → USD, comme un settings.json absent).</summary>
+    /// <summary>Pair "on disk" (EUR -> USD, like a missing settings.json).</summary>
     public DefaultPair Stored { get; set; } = new(CurrencyCode.Parse("EUR"), CurrencyCode.Parse("USD"));
 
     public int LoadCount { get; private set; }
 
-    /// <summary>Paires reçues par <see cref="SaveAsync"/>.</summary>
+    /// <summary>Pairs received by <see cref="SaveAsync"/>.</summary>
     public List<DefaultPair> Saved { get; } = [];
 
-    /// <summary>Exception levée par <see cref="SaveAsync"/> ; null = succès.</summary>
+    /// <summary>Exception thrown by <see cref="SaveAsync"/>; null = success.</summary>
     public Exception? SaveFailure { get; set; }
 
     public DefaultPair Load()

@@ -4,8 +4,8 @@ using xRate.Presentation.Rating;
 namespace xRate.App.Views;
 
 /// <summary>
-/// InfoBar de demande de note. Ouverture pilotée par <see cref="RatingPromptViewModel.IsOpen"/> ;
-/// la croix de l'InfoBar exécute « Later » (le ViewModel referme alors IsOpen).
+/// Rating prompt InfoBar. Opening is driven by <see cref="RatingPromptViewModel.IsOpen"/>;
+/// the InfoBar cross runs "Later" (the ViewModel then closes IsOpen).
 /// </summary>
 public sealed partial class RatingPrompt : UserControl
 {
@@ -16,7 +16,7 @@ public sealed partial class RatingPrompt : UserControl
         InitializeComponent();
     }
 
-    /// <summary>ViewModel lié par x:Bind compilé (posé par l'hôte).</summary>
+    /// <summary>ViewModel bound by compiled x:Bind (set by the host).</summary>
     public RatingPromptViewModel? ViewModel
     {
         get => _viewModel;
@@ -30,7 +30,7 @@ public sealed partial class RatingPrompt : UserControl
 
     private void OnClosed(InfoBar sender, InfoBarClosedEventArgs args)
     {
-        // Fermeture par l'utilisateur (croix) : Later. Après Rate now / Later, IsOpen est déjà faux.
+        // Closed by the user (cross): Later. After Rate now / Later, IsOpen is already false.
         if (_viewModel is { IsOpen: true } && args.Reason == InfoBarCloseReason.CloseButton)
         {
             _viewModel.LaterCommand.Execute(null);

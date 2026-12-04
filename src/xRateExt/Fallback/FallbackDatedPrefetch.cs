@@ -7,7 +7,7 @@ using xRate.Presentation.Palette.Search;
 namespace xRateExt.Fallback;
 
 /// <summary>
-/// Lot E (E5): dated rates of a past-date root search ("100 usd to eur on 2024-03-01") fetched in the background, so
+/// Dated rates of a past-date root search ("100 usd to eur on 2024-03-01") fetched in the background, so
 /// that the fallback item can show it (it never shows today's rate for a dated query). One fetch per query, started
 /// once typing pauses (<see cref="Debounce"/>), the previous one cancelled by a new query; <c>loaded</c> runs after a
 /// fetch so that the item re-reads the memory cache. Never throws.

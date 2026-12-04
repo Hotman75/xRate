@@ -6,7 +6,7 @@ using xRate.Presentation.Formatting;
 
 namespace xRate.Presentation.Conversions;
 
-/// <summary>Builds the <see cref="ConversionRecord"/> of a board state or of a free-text conversion (phase 7b §2.5). Pure.</summary>
+/// <summary>Builds the <see cref="ConversionRecord"/> of a board state or of a free-text conversion. Pure.</summary>
 public static class ConversionRecords
 {
     /// <summary>

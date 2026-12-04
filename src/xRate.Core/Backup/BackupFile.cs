@@ -2,7 +2,7 @@ using xRate.Core.Alerts;
 
 namespace xRate.Core.Backup;
 
-/// <summary>Root object of xrate-backup.json (phase 7b §2.9).</summary>
+/// <summary>Root object of xrate-backup.json.</summary>
 internal sealed class BackupFile
 {
     /// <summary>Marker of an xRate backup (a JSON without it is refused).</summary>

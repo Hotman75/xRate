@@ -1,7 +1,7 @@
-# Avertissements du trimmer (ILLink) : extraction, normalisation, comparaison à il-baseline.txt.
-# Dot-sourcé par Publish-Trimmed.ps1 ; utilisable seul (dot-sourcer puis appeler les fonctions).
+# Trimmer (ILLink) warnings: extraction, normalization, comparison with il-baseline.txt.
+# Dot-sourced by Publish-Trimmed.ps1; can be used alone (dot-source, then call the functions).
 
-# Forme normalisée : "<Projet>|IL2104: <message>" sans chemin ni suffixe [..csproj].
+# Normalized form: "<Project>|IL2104: <message>" without path or suffix [..csproj].
 function ConvertTo-NormalizedIlWarning {
     param(
         [Parameter(Mandatory)][string]$Project,
@@ -16,7 +16,7 @@ function ConvertTo-NormalizedIlWarning {
     return "$Project|${code}: $msg"
 }
 
-# Lignes de journal (console) ou fichier (.binlog / texte) -> avertissements normalisés, dédoublonnés, triés.
+# Log lines (console) or file (.binlog / text) -> normalized warnings, de-duplicated, sorted.
 function Get-IlWarnings {
     param(
         [Parameter(Mandatory)][string]$Project,
@@ -25,7 +25,7 @@ function Get-IlWarnings {
     )
     if ($Path) {
         if ($Path -like '*.binlog') {
-            # Un .binlog est un flux gzip ; les messages y sont en UTF-8 : on les repère par motif.
+            # A .binlog is a gzip stream; its messages are UTF-8: they are found by pattern.
             $fs = [IO.File]::OpenRead($Path)
             try {
                 $gz = New-Object IO.Compression.GZipStream($fs, [IO.Compression.CompressionMode]::Decompress)
@@ -46,10 +46,10 @@ function Get-IlWarnings {
     return , @($set)
 }
 
-# Lit il-baseline.txt : une ligne par avertissement attendu "<Projet>|IL....: <message>", '#' = commentaire.
+# Reads il-baseline.txt: one line per expected warning "<Project>|IL....: <message>", "#" = comment.
 function Read-IlBaseline {
     param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Project)
-    if (-not (Test-Path -LiteralPath $Path)) { throw "Baseline introuvable : $Path" }
+    if (-not (Test-Path -LiteralPath $Path)) { throw "Baseline not found: $Path" }
     $items = Get-Content -LiteralPath $Path |
         Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') } |
         ForEach-Object { $_.Trim() } |
@@ -57,7 +57,7 @@ function Read-IlBaseline {
     return , @($items | Sort-Object -Unique -CaseSensitive)
 }
 
-# Compare : tout écart (avertissement nouveau OU attendu disparu) = échec. Retourne { Ok; Unexpected; Missing }.
+# Compares: any difference (new warning OR expected one gone) = failure. Returns { Ok; Unexpected; Missing }.
 function Compare-IlWarnings {
     param(
         [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$Actual,

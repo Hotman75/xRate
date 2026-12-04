@@ -40,7 +40,7 @@ public partial class App : Application
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
         PathHelper.Initialize();
-        // Phase 8: resw-backed texts (English per missing key) in the language of this launch; culture already set
+        // Resw-backed texts (English per missing key) in the language of this launch; culture already set
         // by Program (StartupCulture). Same instance for the host and the board errors; widget card texts to the core.
         var textSet = AppTextsFactory.Create(StartupLanguage.EffectiveOverride);
         var texts = textSet.App;
@@ -59,18 +59,18 @@ public partial class App : Application
                 core.Preferences,
                 updater,
                 core.History,
-                // Phase 8 (T10): favorite rows show currency names in the language of the texts.
+                // Favorite rows show currency names in the language of the texts.
                 TextsLanguage.LocalizeCatalog(core.Catalog, texts),
                 ui,
                 core.HistoricalRates,
                 new BoardControllerOptions
                 {
-                    // Texte remis dans la carte source puis réévalué : sans séparateur de milliers.
+                    // Text put back into the source card then re-evaluated: without thousands separators.
                     FormatAmount = amount => AmountFormatter.FormatEditable(amount, UserCulture.Current),
                     AmountTooHighText = texts.AmountTooHigh,
                     DivisionByZeroText = texts.DivisionByZero,
                     InvalidExpressionText = texts.InvalidExpression,
-                    // Phase 7b: dated conversions ("... on 2024-03-01", "Convert at a past date...").
+                    // Dated conversions ("... on 2024-03-01", "Convert at a past date...").
                     InvalidDateText = texts.InvalidDate,
                     DateInFutureText = texts.DateInFuture,
                     NoRatesBeforeText = texts.NoRatesBefore,
@@ -89,7 +89,7 @@ public partial class App : Application
         var currentInstance = AppInstance.GetCurrent();
         var initialActivation = currentInstance.GetActivatedEventArgs();
 
-        // Phase 11: launched by "start with Windows" → may start hidden in the notification area (StartupWindowPolicy).
+        // Launched by "start with Windows" → may start hidden in the notification area (StartupWindowPolicy).
         _windows = new WindowCoordinator(_host, _launch, StartupActivation.IsStartupTask(initialActivation));
         _windows.Start();
 
@@ -99,7 +99,7 @@ public partial class App : Application
         // activated, then the requested pair opened (data read here, on the activation thread).
         currentInstance.Activated += (s, e) =>
         {
-            // Phase 11: a startup task activation redirected to this running instance shows nothing.
+            // A startup task activation redirected to this running instance shows nothing.
             if (StartupActivation.IsStartupTask(e)) return;
 
             var request = ActivationReader.Read(e);
@@ -134,7 +134,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Phase 9 demo profile (<c>--source</c>, <c>--amount</c>…), null outside the demo or without these options (fixed
+    /// Demo profile (<c>--source</c>, <c>--amount</c>…), null outside the demo or without these options (fixed
     /// seed). The amount goes back to the source card as the board would write it (user culture, no grouping), so that
     /// "12.5" is never read with another meaning of '.'.
     /// </summary>

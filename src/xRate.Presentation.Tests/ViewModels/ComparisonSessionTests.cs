@@ -5,8 +5,8 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Choix Compare (docs/v2/RETOURS-TESTS.md §1.2) : écritures optimistes (génération par champ, choix non enregistré
-/// abandonné au changement suivant), temporaires en mémoire seulement, réconciliation à chaque changement de liste.
+/// Compare choices: optimistic writes (generation per field, unsaved choice
+/// dropped on the next change), temporaries in memory only, reconciliation on each list change.
 /// </summary>
 public sealed class ComparisonSessionTests
 {
@@ -21,7 +21,7 @@ public sealed class ComparisonSessionTests
         _preferences.Current.CompareSelection = ["USD", "GBP"];
     }
 
-    /// <summary>Point d'écriture retenu : chaque écriture attend <see cref="CompleteNext"/>.</summary>
+    /// <summary>Held write point: each write waits for <see cref="CompleteNext"/>.</summary>
     private Task HeldUpdate(Action<AppPreferences> mutate)
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -45,7 +45,7 @@ public sealed class ComparisonSessionTests
         var compare = session.SetCompareAsync(true);
         Assert.Equal(2, _writes.Count);
 
-        // L'écriture de la sélection (première) reste en attente ; seule celle du mode Compare aboutit.
+        // The selection write (first) stays pending; only the Compare mode one completes.
         var first = _writes.Dequeue();
         CompleteNext();
         Assert.True(await compare);
@@ -90,7 +90,7 @@ public sealed class ComparisonSessionTests
         Assert.Equal(["CHF"], session.Selection);
         Assert.Equal(1, changed);
 
-        // Plus d'abonnement : un nouveau changement ne relève pas Changed.
+        // No more subscription: a new change does not raise Changed.
         _preferences.ChangeExternally(p => p.CompareSelection = ["GBP"]);
         Assert.Equal(1, changed);
     }

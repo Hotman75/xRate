@@ -24,9 +24,9 @@ internal sealed class PaletteCommandFactory
     /// <param name="catalogPage">Supported Currencies page (OpenCatalog).</param>
     /// <param name="settingsPage">Settings page (OpenSettings).</param>
     /// <param name="onFavoritesEdited">Called after an Add/Remove favorite attempt, may be null.</param>
-    /// <param name="refreshCommand">"Refresh rates" command of the page (RefreshRates, Lot D); null: the action is a no-op.</param>
-    /// <param name="pages">Lot E pages (history, recent conversions, alerts, clipboard, fees); null: those actions are no-ops.</param>
-    /// <param name="replaceQuery">Replaces the search text of the page (ReplaceQuery, E4); null: the action is a no-op.</param>
+    /// <param name="refreshCommand">"Refresh rates" command of the page (RefreshRates); null: the action is a no-op.</param>
+    /// <param name="pages">Extra pages (history, recent conversions, alerts, clipboard, fees); null: those actions are no-ops.</param>
+    /// <param name="replaceQuery">Replaces the search text of the page (ReplaceQuery); null: the action is a no-op.</param>
     public PaletteCommandFactory(
         IPaletteTexts texts,
         ISharedFavoritesEditor favorites,

@@ -15,7 +15,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Builds the shell ViewModels of phases 4-5 (compact window, shortcut, notification area, welcome, rating)
+/// Builds the shell ViewModels (compact window, shortcut, notification area, welcome, rating)
 /// from the process <see cref="AppHost"/>. Manual composition, no reflection.
 /// </summary>
 public static class ShellViewModelsFactory
@@ -28,7 +28,7 @@ public static class ShellViewModelsFactory
         return new HotkeyController(hotkey, host.Core.Preferences, host.Dispatcher);
     }
 
-    /// <summary>Phase 7b: shortcut controller of <paramref name="slot"/> (<see cref="HotkeySlot.Clipboard"/>: id 2, Ctrl+Alt+C). Not started.</summary>
+    /// <summary>Shortcut controller of <paramref name="slot"/> (<see cref="HotkeySlot.Clipboard"/>: id 2, Ctrl+Alt+C). Not started.</summary>
     public static HotkeyController CreateHotkeys(AppHost host, IGlobalHotkey hotkey, HotkeySlot slot)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -45,8 +45,8 @@ public static class ShellViewModelsFactory
     }
 
     /// <summary>
-    /// Phase 7b: same, clipboard shortcut tried through <paramref name="clipboardHotkeys"/> (null: demo, written without trial).
-    /// Phase 11: "Start with Windows" over <see cref="StartupTaskRegistration"/> (none in demo nor without package
+    /// Same, clipboard shortcut tried through <paramref name="clipboardHotkeys"/> (null: demo, written without trial).
+    /// "Start with Windows" over <see cref="StartupTaskRegistration"/> (none in demo nor without package
     /// identity: the setting is hidden).
     /// </summary>
     public static SettingsViewModel CreateSettings(AppHost host, HotkeyController? hotkeys, HotkeyController? clipboardHotkeys)
@@ -58,7 +58,7 @@ public static class ShellViewModelsFactory
     }
 
     /// <summary>
-    /// Phase 8 (T9): "Language" settings section. Demo: language in use = <paramref name="demoLanguageInUse"/>
+    /// "Language" settings section. Demo: language in use = <paramref name="demoLanguageInUse"/>
     /// (demo <c>--lang</c>, <c>StartupLanguage.EffectiveOverride</c>), nothing written; otherwise the
     /// <c>LanguageOverride</c> of the preferences read at launch.
     /// </summary>
@@ -94,7 +94,7 @@ public static class ShellViewModelsFactory
     }
 
     /// <summary>
-    /// Phase 7b: icon ViewModel with the live tooltip (rate of the selected pair, offline state) and, with a
+    /// Icon ViewModel with the live tooltip (rate of the selected pair, offline state) and, with a
     /// <paramref name="popup"/>, the "Quick convert" menu entry (id 4).
     /// </summary>
     public static TrayViewModel CreateTray(
@@ -108,7 +108,7 @@ public static class ShellViewModelsFactory
     public static OnboardingViewModel CreateOnboarding(AppHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        // Phase 8 (T10): currency names in the language of the texts, read time only.
+        // Currency names in the language of the texts, read time only.
         var catalog = TextsLanguage.LocalizeCatalog(host.Core.Catalog, host.Texts);
         return new OnboardingViewModel(host.Core.Preferences, Update(host), RequireBoard(host), catalog, host.Texts);
     }

@@ -4,8 +4,8 @@ using xRate.Presentation.Palette.History;
 namespace xRate.Presentation.Tests.Palette.LotE;
 
 /// <summary>
-/// Revue phase 11 : ordre de chargement de la page Historique de l'extension (Year puis les plages courtes depuis le
-/// cache ; en parallèle Max puis FiveYears), au lieu de six requêtes simultanées.
+/// Load order of the extension History page (Year then the short ranges from the
+/// cache; Max then FiveYears in parallel), instead of six simultaneous requests.
 /// </summary>
 public class HistoryLoadPlanTests
 {

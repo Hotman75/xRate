@@ -4,55 +4,55 @@ using xRate.Presentation.Conversions;
 
 namespace xRate.Presentation.Board;
 
-/// <summary>Réglages de <see cref="BoardController"/> (textes et formatage injectés par l'app).</summary>
+/// <summary>Settings of <see cref="BoardController"/> (texts and formatting injected by the app).</summary>
 public sealed class BoardControllerOptions
 {
     /// <summary>
-    /// Formate le montant source calculé quand une ligne est épinglée (texte de la carte source et
-    /// LastAmountText). Null = <see cref="DefaultFormatAmount"/> ; l'app peut brancher son AmountFormatter.
+    /// Formats the computed source amount when a row is pinned (source card text and
+    /// LastAmountText). Null = <see cref="DefaultFormatAmount"/>; the app may plug in its AmountFormatter.
     /// </summary>
     public Func<double, string>? FormatAmount { get; init; }
 
-    /// <summary>Erreur affichée quand le montant dépasse les limites (v1.1).</summary>
+    /// <summary>Error shown when the amount exceeds the limits (v1.1).</summary>
     public string AmountTooHighText { get; init; } = "Amount too high";
 
-    /// <summary>Erreur affichée pour une division par zéro (« 10/0 »).</summary>
+    /// <summary>Error shown for a division by zero ("10/0").</summary>
     public string DivisionByZeroText { get; init; } = "Can't divide by zero";
 
-    /// <summary>Erreur affichée pour une expression illisible.</summary>
+    /// <summary>Error shown for an unreadable expression.</summary>
     public string InvalidExpressionText { get; init; } = "Invalid expression";
 
-    /// <summary>Texte source quand aucun montant n'a été mémorisé.</summary>
+    /// <summary>Source text when no amount has been remembered.</summary>
     public string DefaultAmountText { get; init; } = "1";
 
-    /// <summary>Horloge de la péremption des taux (<see cref="IBoardController.RefreshIfStaleAsync"/>) ; null = horloge système.</summary>
+    /// <summary>Clock for rate staleness (<see cref="IBoardController.RefreshIfStaleAsync"/>); null = system clock.</summary>
     public TimeProvider? TimeProvider { get; init; }
 
-    /// <summary>Phase 7b : erreur d'une clause de date illisible (« … on 2024-13-45 »).</summary>
+    /// <summary>Error for an unreadable date clause ("... on 2024-13-45").</summary>
     public string InvalidDateText { get; init; } = "Invalid date";
 
-    /// <summary>Phase 7b : erreur d'une date future (saisie ou <see cref="IBoardController.SetAsOf"/>).</summary>
+    /// <summary>Error for a future date (input or <see cref="IBoardController.SetAsOf"/>).</summary>
     public string DateInFutureText { get; init; } = "Date is in the future";
 
-    /// <summary>Phase 7b : erreur d'une date antérieure au 4 janvier 1999.</summary>
+    /// <summary>Error for a date before Jan 4, 1999.</summary>
     public string NoRatesBeforeText { get; init; } = "No rates before Jan 4, 1999";
 
     /// <summary>
-    /// Phase 7b : « No rate for {code} on {date} » (<see cref="BoardRateContext.DatedError"/>) ; null = <see cref="DefaultNoRateForOn"/>.
-    /// Arguments : code de la devise, date formatée par <see cref="FormatDate"/>.
+    /// "No rate for {code} on {date}" (<see cref="BoardRateContext.DatedError"/>); null = <see cref="DefaultNoRateForOn"/>.
+    /// Arguments: currency code, date formatted by <see cref="FormatDate"/>.
     /// </summary>
     public Func<string, string, string>? NoRateForOnText { get; init; }
 
-    /// <summary>Phase 7b : dates des messages (« Mar 1, 2024 ») ; null = <see cref="DefaultFormatDate"/>.</summary>
+    /// <summary>Dates of the messages ("Mar 1, 2024"); null = <see cref="DefaultFormatDate"/>.</summary>
     public Func<DateOnly, string>? FormatDate { get; init; }
 
-    /// <summary>« No rate for {code} on {date} » en anglais.</summary>
+    /// <summary>"No rate for {code} on {date}" in English.</summary>
     public static string DefaultNoRateForOn(string code, string date) => $"No rate for {code} on {date}";
 
-    /// <summary>Date dans <see cref="UserCulture.Current"/> (« Mar 1, 2024 », <see cref="ConversionDateFormatter.LongDate"/>).</summary>
+    /// <summary>Date in <see cref="UserCulture.Current"/> ("Mar 1, 2024", <see cref="ConversionDateFormatter.LongDate"/>).</summary>
     public static string DefaultFormatDate(DateOnly date) => ConversionDateFormatter.LongDate(date, UserCulture.Current);
 
-    /// <summary>Formatage par défaut, dans <see cref="UserCulture.Current"/>, sans séparateur de milliers.</summary>
+    /// <summary>Default formatting, in <see cref="UserCulture.Current"/>, without thousands separator.</summary>
     public static string DefaultFormatAmount(double value)
     {
         CultureInfo culture = UserCulture.Current;

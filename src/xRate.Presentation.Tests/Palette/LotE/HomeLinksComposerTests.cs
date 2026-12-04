@@ -3,7 +3,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E : liens de l'accueil après les lignes v1 inchangées.</summary>
+/// <summary>Home links after the unchanged v1 rows.</summary>
 public class HomeLinksComposerTests
 {
     [Fact]

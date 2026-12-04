@@ -31,6 +31,6 @@ public sealed record WidgetCardInput(
     /// <summary>Tooltip of the refresh button of the footer.</summary>
     public string RefreshText { get; init; } = "Refresh";
 
-    /// <summary>Stroke color of the sparklines (brand blue of mockup A by default).</summary>
+    /// <summary>Stroke color of the sparklines (brand blue of the reference design by default).</summary>
     public string SparklineColor { get; init; } = SparklineSvg.BrandColor;
 }

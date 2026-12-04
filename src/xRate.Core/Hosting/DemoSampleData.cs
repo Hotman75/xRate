@@ -7,7 +7,7 @@ using xRate.Core.Rates;
 namespace xRate.Core.Hosting;
 
 /// <summary>
-/// Phase 9 (<c>--samples</c>, PHASE9.md §12.1): sample rate alerts and conversion history of the demo, deterministic,
+/// <c>--samples</c>: sample rate alerts and conversion history of the demo, deterministic,
 /// built from the final <see cref="DemoProfile"/> (source and favorites) and the frozen rates of
 /// <see cref="DemoRateProvider"/>. Kept in memory only (<see cref="DemoAlertStore"/>, in-memory conversion history):
 /// no alerts.json, no conversions.json, no background task, no notification.

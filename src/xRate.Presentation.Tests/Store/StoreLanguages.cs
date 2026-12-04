@@ -1,43 +1,43 @@
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Fiches et captures Store livrées, qui pilotent les contrôles de complétude (comme
-/// <see cref="Localization.DeliveredLanguages"/>). Vides au départ : ajouter une langue quand sa fiche (ou sa série
-/// de captures) est terminée. Les fichiers présents mais non déclarés ici ne subissent que les contrôles de format.
+/// Delivered Store listings and screenshots, which drive the completeness checks (like
+/// <see cref="Localization.DeliveredLanguages"/>). Empty at first: add a language when its listing (or its screenshot
+/// series) is finished. Files present but not declared here only undergo the format checks.
 /// </summary>
 internal static class StoreLanguages
 {
-    /// <summary>Variable d'environnement : fiches en cours à contrôler (ex. <c>app/fr-FR,ext/en-US</c>).</summary>
+    /// <summary>Environment variable: listings in progress to check (e.g. <c>app/fr-FR,ext/en-US</c>).</summary>
     public const string ListingsExtraVariable = "XRATE_STORE_EXTRA";
 
-    /// <summary>Variable d'environnement : séries de captures en cours à contrôler (même format).</summary>
+    /// <summary>Environment variable: screenshot series in progress to check (same format).</summary>
     public const string ScreenshotsExtraVariable = "XRATE_STORE_SHOTS_EXTRA";
 
-    /// <summary>Les 7 étiquettes prévues (PHASE9 §2.1), seules admises comme noms de fichiers et de dossiers.</summary>
+    /// <summary>The 7 planned tags, the only ones accepted as file and folder names.</summary>
     public static readonly IReadOnlyList<string> Planned = ["en-US", "fr-FR", "de-DE", "es-ES", "pt-BR", "ja-JP", "zh-Hans"];
 
     private static readonly IReadOnlyList<string> AppListings = Planned;
     private static readonly IReadOnlyList<string> ExtListings = Planned;
-    private static readonly IReadOnlyList<string> AppScreenshots = Planned; // 7 séries dans docs/store/screenshots/app/<tag>/
-    private static readonly IReadOnlyList<string> ExtScreenshots = []; // captures de l'extension : à faire à la main
+    private static readonly IReadOnlyList<string> AppScreenshots = Planned; // 7 series in screenshots/app/<tag>/
+    private static readonly IReadOnlyList<string> ExtScreenshots = []; // extension screenshots: done by hand
 
-    /// <summary>Fiches livrées d'un produit (+ <see cref="ListingsExtraVariable"/>).</summary>
+    /// <summary>Delivered listings of a product (+ <see cref="ListingsExtraVariable"/>).</summary>
     public static IReadOnlyList<string> Listings(StoreProduct product) =>
         WithExtra(product == StoreProduct.App ? AppListings : ExtListings, product, ListingsExtraVariable);
 
-    /// <summary>Séries de captures livrées d'un produit (+ <see cref="ScreenshotsExtraVariable"/>).</summary>
+    /// <summary>Delivered screenshot series of a product (+ <see cref="ScreenshotsExtraVariable"/>).</summary>
     public static IReadOnlyList<string> Screenshots(StoreProduct product) =>
         WithExtra(product == StoreProduct.App ? AppScreenshots : ExtScreenshots, product, ScreenshotsExtraVariable);
 
-    /// <summary>Couples (produit, langue) des fiches livrées.</summary>
+    /// <summary>(Product, language) pairs of the delivered listings.</summary>
     public static IEnumerable<(StoreProduct Product, string Tag)> AllListings() =>
         StoreProducts.All.SelectMany(p => Listings(p).Select(t => (p, t)));
 
-    /// <summary>Couples (produit, langue) des séries de captures livrées.</summary>
+    /// <summary>(Product, language) pairs of the delivered screenshot series.</summary>
     public static IEnumerable<(StoreProduct Product, string Tag)> AllScreenshots() =>
         StoreProducts.All.SelectMany(p => Screenshots(p).Select(t => (p, t)));
 
-    /// <summary>Ajoute les entrées <c>produit/étiquette</c> de la variable qui concernent <paramref name="product"/>.</summary>
+    /// <summary>Adds the <c>product/tag</c> entries of the variable that concern <paramref name="product"/>.</summary>
     internal static IReadOnlyList<string> WithExtra(IReadOnlyList<string> delivered, StoreProduct product, string variable) =>
         Merge(delivered, product, Environment.GetEnvironmentVariable(variable));
 

@@ -3,7 +3,7 @@ using xRate.Presentation.Preferences;
 
 namespace xRate.Presentation.Tests.Preferences;
 
-/// <summary>The deep copy goes through the tolerant <see cref="FeePresetJsonConverter"/> (SYSLIB1220 fix, phase 7b).</summary>
+/// <summary>The deep copy goes through the tolerant <see cref="FeePresetJsonConverter"/> (SYSLIB1220 fix).</summary>
 public class PreferencesCopierTests
 {
     [Fact]

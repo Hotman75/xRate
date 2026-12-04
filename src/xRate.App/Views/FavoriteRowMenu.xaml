@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Menu contextuel d'une ligne de favorite (3.11) : Edit amount (F2), Copy amount / and code / rate,
-    Move up / Move down, Create alert… (phase 6), Remove (Suppr). Posé par FavoriteRow comme ContextFlyout du ListViewItem
-    (clic droit et Maj+F10 / touche Menu sur la ligne). Commandes de FavoriteRowViewModel, branchées
-    dans le code-behind (racine MenuFlyout, pas un FrameworkElement : pas de x:Bind ici).
+    Context menu of a favorite row: Edit amount (F2), Copy amount / and code / rate,
+    Move up / Move down, Create alert…, Remove (Del). Set by FavoriteRow as the ContextFlyout of the ListViewItem
+    (right click and Shift+F10 / Menu key on the row). FavoriteRowViewModel commands, wired
+    in the code-behind (MenuFlyout root, not a FrameworkElement: no x:Bind here).
 -->
 <MenuFlyout
     x:Class="xRate.App.Views.FavoriteRowMenu"
@@ -12,7 +12,7 @@
     Opening="OnOpening"
     Placement="BottomEdgeAlignedLeft">
 
-    <!-- Devise temporaire seulement : la promeut en favorite (visibilité réglée par le code-behind). -->
+    <!-- Temporary currency only: promotes it to a favorite (visibility set by the code-behind). -->
     <MenuFlyoutItem
         x:Name="AddToFavoritesItem"
         x:Uid="FavoriteRowMenu_AddToFavorites"
@@ -82,7 +82,7 @@
 
     <MenuFlyoutSeparator />
 
-    <!-- Phase 6 : alerte de taux source vers cette favorite (éditeur ancré à la ligne, ouvert par MainView) -->
+    <!-- Rate alert from the source to this favorite (editor anchored to the row, opened by MainView) -->
     <MenuFlyoutItem
         x:Name="CreateAlertItem"
         x:Uid="FavoriteRowMenu_CreateAlert"
@@ -94,7 +94,7 @@
         </MenuFlyoutItem.Icon>
     </MenuFlyoutItem>
 
-    <!-- Phase 7b : taux personnalisé source vers cette favorite (éditeur ancré à la ligne, ouvert par MainView) -->
+    <!-- Custom rate from the source to this favorite (editor anchored to the row, opened by MainView) -->
     <MenuFlyoutItem
         x:Name="SetCustomRateItem"
         x:Uid="FavoriteRowMenu_SetCustomRate"

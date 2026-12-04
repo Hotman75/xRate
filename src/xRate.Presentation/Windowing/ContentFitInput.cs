@@ -2,7 +2,7 @@ namespace xRate.Presentation.Windowing;
 
 /// <summary>
 /// Natural heights of the main window content, in logical pixels (DIP), measured by the view for
-/// <see cref="ContentFitCalculator"/> (docs/v2/RETOURS-TESTS.md §7 R1-R2).
+/// <see cref="ContentFitCalculator"/>.
 /// </summary>
 /// <param name="FixedHeight">Client height taken by everything but the list and the chart (title bar, source card,
 /// context bar, rating prompt, paddings, footer).</param>

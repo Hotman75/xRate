@@ -58,19 +58,19 @@ internal sealed class PaletteComposition
     /// <summary>Conversion shown outside the page.</summary>
     public ConversionFallbackItem Fallback => _fallback.Value;
 
-    /// <summary>Lot E (E3): "Recent conversions" page (conversions.json, read only).</summary>
+    /// <summary>"Recent conversions" page (conversions.json, read only).</summary>
     public RecentConversionsPage RecentConversions => _recentConversions.Value;
 
-    /// <summary>Lot E (E7): "Rate alerts" page (alerts.json, read only).</summary>
+    /// <summary>"Rate alerts" page (alerts.json, read only).</summary>
     public AlertsPage Alerts => _alerts.Value;
 
-    /// <summary>Lot E (E8): "Convert clipboard" page.</summary>
+    /// <summary>"Convert clipboard" page.</summary>
     public ClipboardPage Clipboard => _clipboard.Value;
 
-    /// <summary>Lot E (E9): "Fees" form (Fees node of preferences.json).</summary>
+    /// <summary>"Fees" form (Fees node of preferences.json).</summary>
     public FeesPage Fees => _fees.Value;
 
-    /// <summary>Lot E (E2): history page of a pair (one per opening, loaded on first display).</summary>
+    /// <summary>History page of a pair (one per opening, loaded on first display).</summary>
     public HistoryPage CreateHistory(CurrencyCode @base, CurrencyCode quote) => new(Host, this, @base, quote);
 
     /// <summary>
@@ -81,14 +81,14 @@ internal sealed class PaletteComposition
 
     /// <summary>
     /// Item factory of a page whose search text can be replaced (<paramref name="replaceQuery"/>: "Swap currencies",
-    /// Lot E E4; null: that action is a no-op). The Lot E links (history, pages) are always wired.
+    /// null: that action is a no-op). The extra links (history, pages) are always wired.
     /// </summary>
     public ListItemFactory CreateItemFactory(Action redraw, Action<string>? replaceQuery) =>
         CreateItemFactory(redraw, replaceQuery, onRefreshSucceeded: null);
 
     /// <summary>
     /// Item factory whose "Refresh rates" also runs <paramref name="onRefreshSucceeded"/> after a successful refresh,
-    /// before <paramref name="redraw"/> (phase 11 review: favorites page drops its fetched dated rates and 7-day series).
+    /// before <paramref name="redraw"/> (favorites page drops its fetched dated rates and 7-day series).
     /// </summary>
     public ListItemFactory CreateItemFactory(Action redraw, Action<string>? replaceQuery, Action? onRefreshSucceeded)
     {

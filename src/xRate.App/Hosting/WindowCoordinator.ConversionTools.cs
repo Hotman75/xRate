@@ -8,7 +8,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Phase 7b part of the coordinator: conversion history recorder, clipboard shortcut (id 2), "Quick convert" popup of
+/// Conversion tools part of the coordinator: conversion history recorder, clipboard shortcut (id 2), "Quick convert" popup of
 /// the tray icon and the main screen tools (history, fees, custom rates, backup). Each step is optional: a failure is
 /// logged and the converter keeps working without the feature. Released by <c>ExitCoreAsync</c>.
 /// </summary>

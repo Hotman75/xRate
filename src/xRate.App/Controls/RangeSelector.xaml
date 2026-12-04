@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Segments de période du graphe (.seg : 1W / 1M / 3M / 1Y / 5Y / Max, phase 11), styles SegmentGroupBorderStyle et RangeSegmentStyle (Themes/Controls.xaml).
-    RadioButton groupés par leur panneau (pas de GroupName : plusieurs instances restent indépendantes).
-    Clavier : un seul arrêt de tabulation, flèches gauche/droite entre les segments.
-    Phase 7b (T21) : 5e segment « Custom » (glyphe calendrier E787), masqué tant que IsCustomAvailable est faux.
+    Chart period segments (1W / 1M / 3M / 1Y / 5Y / Max), styles SegmentGroupBorderStyle and RangeSegmentStyle (Themes/Controls.xaml).
+    RadioButtons grouped by their panel (no GroupName: several instances stay independent).
+    Keyboard: a single tab stop, left/right arrows between segments.
+    Optional "Custom" segment (calendar glyph E787), hidden while IsCustomAvailable is false.
 -->
 <UserControl
     x:Class="xRate.App.Controls.RangeSelector"
@@ -67,7 +67,7 @@
                 Checked="OnSegmentChecked"
                 Content="Max"
                 Style="{StaticResource RangeSegmentStyle}" />
-            <!-- Phase 7b : plage libre. Click (et non Checked) : un clic sur le segment déjà coché rouvre l'éditeur. -->
+            <!-- Free range. Click (not Checked): a click on the already checked segment reopens the editor. -->
             <RadioButton
                 x:Name="CustomSegment"
                 AutomationProperties.AutomationId="RangeButton_Custom"

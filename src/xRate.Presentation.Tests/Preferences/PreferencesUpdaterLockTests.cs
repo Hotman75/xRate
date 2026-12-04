@@ -5,9 +5,9 @@ using xRate.Presentation.Preferences;
 namespace xRate.Presentation.Tests.Preferences;
 
 /// <summary>
-/// Revue phase 11 : l'écriture regroupée tient le verrou inter-process de preferences.json
-/// (<see cref="IPreferencesService.AcquireEditLockAsync"/>) autour de la relecture et de l'écriture, et écrit quand même
-/// quand il n'est pas obtenu (repli non bloquant).
+/// The batched write holds the inter-process lock of preferences.json
+/// (<see cref="IPreferencesService.AcquireEditLockAsync"/>) around the reread and the write, and still writes
+/// when it is not obtained (non-blocking fallback).
 /// </summary>
 public class PreferencesUpdaterLockTests
 {
@@ -39,7 +39,7 @@ public class PreferencesUpdaterLockTests
         Assert.Equal("8", prefs.Current.LastAmountText);
     }
 
-    /// <summary>Préférences en mémoire qui journalisent verrou, relecture et écriture.</summary>
+    /// <summary>In-memory preferences that log lock, reread and write.</summary>
     private sealed class JournalPreferences(bool grantLock) : IPreferencesService
     {
         private readonly object _gate = new();

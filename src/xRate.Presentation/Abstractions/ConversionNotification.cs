@@ -3,7 +3,7 @@ using xRate.Presentation.Launch;
 namespace xRate.Presentation.Abstractions;
 
 /// <summary>
-/// Content of the notification of a clipboard conversion (phase 7b §2.3, group "conversions", fixed tag: a new one
+/// Content of the notification of a clipboard conversion (group "conversions", fixed tag: a new one
 /// replaces the old).
 /// </summary>
 /// <param name="Title">"100 USD = 92.41 EUR", or "Nothing to convert".</param>

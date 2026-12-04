@@ -12,11 +12,11 @@ using xRate.Presentation.Text;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Rate context bar (phase 7b §2, T19): « Fee 2.5% » and « Rates of Mar 1, 2024 » pills, dated rates loading,
+/// Rate context bar: "Fee 2.5%" and "Rates of Mar 1, 2024" pills, dated rates loading,
 /// effective date and dated error. Hidden while <see cref="Context"/> is null or not <see cref="BoardRateContext.IsVisible"/>.
 /// Integration: bind <see cref="Context"/> to BoardState.Context, set <see cref="Texts"/>, and either give
 /// <see cref="FeeFlyout"/> / <see cref="DateFlyout"/> (shown at the pill on click) or handle the *EditRequested events;
-/// the « × » buttons raise <see cref="FeeRemoveRequested"/> / <see cref="DateRemoveRequested"/>.
+/// the "×" buttons raise <see cref="FeeRemoveRequested"/> / <see cref="DateRemoveRequested"/>.
 /// </summary>
 public sealed partial class RateContextBar : UserControl
 {
@@ -35,13 +35,13 @@ public sealed partial class RateContextBar : UserControl
     /// <summary>Raised when the fee pill is clicked (after <see cref="FeeFlyout"/> is shown, if any).</summary>
     public event EventHandler? FeeEditRequested;
 
-    /// <summary>Raised by the « × » of the fee pill.</summary>
+    /// <summary>Raised by the "×" of the fee pill.</summary>
     public event EventHandler? FeeRemoveRequested;
 
     /// <summary>Raised when the date pill is clicked (after <see cref="DateFlyout"/> is shown, if any).</summary>
     public event EventHandler? DateEditRequested;
 
-    /// <summary>Raised by the « × » of the date pill.</summary>
+    /// <summary>Raised by the "×" of the date pill.</summary>
     public event EventHandler? DateRemoveRequested;
 
     /// <summary>Rate context of the board (BoardState.Context); null hides the bar.</summary>

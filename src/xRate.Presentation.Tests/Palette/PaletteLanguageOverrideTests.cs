@@ -2,7 +2,7 @@ using xRate.Presentation.Palette;
 
 namespace xRate.Presentation.Tests.Palette;
 
-/// <summary>Phase 11 V10 / Q4 : langue de l'app (<c>LanguageOverride</c>) lue dans preferences.json par l'extension.</summary>
+/// <summary>App language (<c>LanguageOverride</c>) read from preferences.json by the extension.</summary>
 public class PaletteLanguageOverrideTests
 {
     [Theory]

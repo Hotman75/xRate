@@ -5,7 +5,7 @@ using xRate.Core.History;
 
 namespace xRate.Core.Tests.Export;
 
-/// <summary>Phase 7b, T6 : export CSV (en-tête Date,Rate, ISO, invariant, CRLF, BOM ajouté par l'écrivain du fichier).</summary>
+/// <summary>CSV export (Date,Rate header, ISO, invariant, CRLF, BOM added by the file writer).</summary>
 public class SeriesCsvWriterTests
 {
     private static RateSeries Series(params RatePoint[] points) =>

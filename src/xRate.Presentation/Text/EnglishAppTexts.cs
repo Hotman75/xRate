@@ -239,7 +239,7 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string WidgetRefresh => "Refresh";
 
-    // ---------- Phase 7b ----------
+    // ---------- Fees, dated rates, history, backup ----------
 
     public string FeesAndCustomRates => "Fees and custom rates…";
 

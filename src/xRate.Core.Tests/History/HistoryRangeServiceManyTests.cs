@@ -5,7 +5,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 11 : plusieurs paires sur une plage libre (Comparer + Personnalisé / zoom).</summary>
+/// <summary>Several pairs over a free range (Compare + Custom / zoom).</summary>
 public class HistoryRangeServiceManyTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
@@ -66,7 +66,7 @@ public class HistoryRangeServiceManyTests
 
         var many = await Service(provider).GetManyAsync(Eur, [Usd, Gbp, Chf], From, To, HistoryDetail.Chart, Ct);
 
-        Assert.Equal(2, provider.Calls.Count); // groupée + CHF seule
+        Assert.Equal(2, provider.Calls.Count); // grouped + CHF alone
         Assert.Equal(["CHF"], provider.Calls[1].Quotes);
         Assert.Equal(["GBP", "USD"], many.Keys.Order(StringComparer.Ordinal));
     }

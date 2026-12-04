@@ -1,6 +1,6 @@
 namespace xRate.Core.Tests.TestUtilities;
 
-/// <summary>Horloge pilotée par le test.</summary>
+/// <summary>Clock driven by the test.</summary>
 internal sealed class ManualTimeProvider(DateTimeOffset start) : TimeProvider
 {
     private DateTimeOffset _now = start;

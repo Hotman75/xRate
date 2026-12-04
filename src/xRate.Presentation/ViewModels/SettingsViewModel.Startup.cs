@@ -4,60 +4,60 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Phase 11 des réglages (PHASE11.md §3.5) : « Start with Windows ». L'état système est la seule source de vérité
-/// (rien dans preferences.json) : relu à la construction et à chaque ouverture du panneau (<see cref="RefreshStartupAsync"/>).
+/// "Start with Windows" part of the settings. The system state is the only source of truth
+/// (nothing in preferences.json): reread at construction and each time the panel opens (<see cref="RefreshStartupAsync"/>).
 /// <list type="table">
-/// <item>Disabled / Enabled : interrupteur modifiable, pas de texte (sauf le conseil « Keep in tray »).</item>
-/// <item>DisabledByUser : désactivé, verrouillé, « Turned off in Windows settings » + lien ms-settings:startupapps.</item>
-/// <item>DisabledByPolicy / EnabledByPolicy : verrouillé, « Managed by your organization ».</item>
-/// <item>Unavailable (démo, sans identité, sans registre) : réglage masqué.</item>
+/// <item>Disabled / Enabled: editable switch, no text (except the "Keep in tray" hint).</item>
+/// <item>DisabledByUser: off, locked, "Turned off in Windows settings" + ms-settings:startupapps link.</item>
+/// <item>DisabledByPolicy / EnabledByPolicy: locked, "Managed by your organization".</item>
+/// <item>Unavailable (demo, no identity, no registration): setting hidden.</item>
 /// </list>
-/// Activation refusée : l'interrupteur revient à l'état réel. « Keep in tray » désactivé alors que le démarrage est
-/// actif : conseil dans la ligne d'état, aucun réglage changé à la place de l'utilisateur.
+/// Activation refused: the switch goes back to the real state. "Keep in tray" off while startup is
+/// on: hint in the status line, no setting changed in place of the user.
 /// </summary>
 public sealed partial class SettingsViewModel
 {
     private IStartupRegistration? _startup;
     private int _startupVersion;
 
-    /// <summary>État système du démarrage avec Windows (<see cref="StartupState.Unavailable"/> sans registre).</summary>
+    /// <summary>System state of start with Windows (<see cref="StartupState.Unavailable"/> without registration).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsStartupAvailable), nameof(IsStartupToggleEnabled), nameof(ShowStartupSettingsLink))]
     public partial StartupState StartupState { get; private set; }
 
-    /// <summary>Interrupteur « Start with Windows » (activé = Enabled ou EnabledByPolicy).</summary>
+    /// <summary>"Start with Windows" switch (on = Enabled or EnabledByPolicy).</summary>
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 
-    /// <summary>Ligne d'état sous l'interrupteur ; vide : masquée.</summary>
+    /// <summary>Status line under the switch; empty: hidden.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasStartupStatus))]
     public partial string StartupStatusText { get; private set; } = string.Empty;
 
-    /// <summary>Réglage affiché (registre présent et état lu).</summary>
+    /// <summary>Setting displayed (registration present and state read).</summary>
     public bool IsStartupAvailable => StartupState != StartupState.Unavailable;
 
-    /// <summary>Interrupteur modifiable (Disabled, Enabled) ; verrouillé par Windows ou une stratégie sinon.</summary>
+    /// <summary>Editable switch (Disabled, Enabled); otherwise locked by Windows or a policy.</summary>
     public bool IsStartupToggleEnabled => StartupState is StartupState.Disabled or StartupState.Enabled;
 
-    /// <summary>Lien « Open Windows settings » (ms-settings:startupapps) : seulement après une désactivation dans Windows.</summary>
+    /// <summary>"Open Windows settings" link (ms-settings:startupapps): only after a deactivation in Windows.</summary>
     public bool ShowStartupSettingsLink => StartupState == StartupState.DisabledByUser;
 
-    /// <summary>Ligne d'état non vide.</summary>
+    /// <summary>Status line not empty.</summary>
     public bool HasStartupStatus => StartupStatusText.Length > 0;
 
-    /// <summary>« Start with Windows » (en-tête et nom accessible de l'interrupteur).</summary>
+    /// <summary>"Start with Windows" (header and accessible name of the switch).</summary>
     public string StartWithWindowsLabel => _texts.StartWithWindows;
 
-    /// <summary>« Open Windows settings » (lien vers ms-settings:startupapps).</summary>
+    /// <summary>"Open Windows settings" (link to ms-settings:startupapps).</summary>
     public string OpenWindowsSettingsLabel => _texts.OpenWindowsSettings;
 
-    /// <summary>Dernière opération de démarrage lancée (tests).</summary>
+    /// <summary>Last startup operation started (tests).</summary>
     internal Task LastStartupOperation { get; private set; } = Task.CompletedTask;
 
     /// <summary>
-    /// Relit l'état système (à chaque ouverture du panneau : l'utilisateur a pu le changer dans Windows). Sans registre :
-    /// rien (réglage masqué).
+    /// Rereads the system state (each time the panel opens: the user may have changed it in Windows). Without registration:
+    /// nothing (setting hidden).
     /// </summary>
     public Task RefreshStartupAsync()
     {
@@ -80,7 +80,7 @@ public sealed partial class SettingsViewModel
             : RunStartupAsync(static s => s.DisableAsync());
     }
 
-    /// <summary>Lance <paramref name="operation"/> puis applique l'état rendu, sauf si une opération plus récente a suivi.</summary>
+    /// <summary>Runs <paramref name="operation"/> then applies the returned state, unless a more recent operation followed.</summary>
     private async Task RunStartupAsync(Func<IStartupRegistration, Task<StartupState>> operation)
     {
         var startup = _startup!;
@@ -92,7 +92,7 @@ public sealed partial class SettingsViewModel
         }
         catch (Exception)
         {
-            // Contrat : ne lève pas ; par prudence, l'état réel est relu (indisponible s'il échoue encore).
+            // Contract: does not throw; to be safe, the real state is reread (unavailable if it still fails).
             try
             {
                 state = await startup.GetStateAsync();
@@ -106,7 +106,7 @@ public sealed partial class SettingsViewModel
         ApplyStartupState(state);
     }
 
-    /// <summary>Recopie l'état système dans l'interrupteur (sans relancer d'opération) et la ligne d'état.</summary>
+    /// <summary>Copies the system state into the switch (without starting an operation again) and the status line.</summary>
     private void ApplyStartupState(StartupState state)
     {
         bool syncing = _syncing;
@@ -123,10 +123,10 @@ public sealed partial class SettingsViewModel
         UpdateStartupTexts();
     }
 
-    /// <summary>Texte d'état : verrou (Windows, stratégie) ou conseil « Keep in tray » quand le démarrage est actif.</summary>
+    /// <summary>Status text: lock (Windows, policy) or "Keep in tray" hint when startup is on.</summary>
     private void UpdateStartupTexts()
     {
-        // Appelé depuis OnStayInTrayChanged, éventuellement avant la fin du constructeur.
+        // Called from OnStayInTrayChanged, possibly before the constructor ends.
         if (_texts is null) return;
         StartupStatusText = StartupState switch
         {

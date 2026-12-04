@@ -5,7 +5,7 @@ namespace xRate.Core.Tests.Helpers;
 
 public class RateFormatterTests
 {
-    // Même format d'affichage que l'App (séparateur de milliers : espace).
+    // Same display format as the App (thousands separator: space).
     private static readonly NumberFormatInfo DisplayFormat = CreateDisplayFormat();
 
     private static NumberFormatInfo CreateDisplayFormat()
@@ -53,8 +53,8 @@ public class RateFormatterTests
     [Fact]
     public void Format_LargeValue_KeepsFullPrecision()
     {
-        // Le double le plus proche de 98765432109876.54 vaut ...876.546875 : N2/F2 arrondissent à .55.
-        // L'important : les 16 chiffres sont conservés (un format personnalisé tronquerait à 15).
+        // The double closest to 98765432109876.54 is ...876.546875: N2/F2 round to .55.
+        // What matters: all 16 digits are kept (a custom format would truncate to 15).
         Assert.Equal("98 765 432 109 876.55",RateFormatter.Format(98765432109876.54, 2, DisplayFormat));
         Assert.Equal("98765432109876.55", RateFormatter.FormatRaw(98765432109876.54, 2));
     }

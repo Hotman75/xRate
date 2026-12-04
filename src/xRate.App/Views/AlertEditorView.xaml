@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Éditeur d'alerte de taux (T17) : titre (paire), Above / Below, seuil, taux courant, indice « déjà franchi »,
-    erreur, « Notify me every time », Save / Cancel / Delete. Lié à AlertEditorViewModel par x:Bind compilé.
-    Affiché en ligne (AlertsSection) ou dans un Flyout (AlertEditorPresenter). Largeur libre (296 px dans le Flyout), utilisable dans 360 px.
+    Rate alert editor: title (pair), Above / Below, threshold, current rate, "already crossed" hint,
+    error, "Notify me every time", Save / Cancel / Delete. Bound to AlertEditorViewModel by compiled x:Bind.
+    Shown inline (AlertsSection) or in a Flyout (AlertEditorPresenter). Free width (296 px in the Flyout), usable within 360 px.
 -->
 <UserControl
     x:Class="xRate.App.Views.AlertEditorView"

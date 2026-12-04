@@ -3,15 +3,15 @@ using System.Text.RegularExpressions;
 namespace xRate.Presentation.Tests.Localization;
 
 /// <summary>
-/// Contrôle 8.3, test 4 côté extension (PHASE8 §6, T8) : balayage des clés lues par le code de <c>src/xRateExt</c>
-/// (<c>Loc.Get("…")</c>, <c>ResourceFormat.Get("…")</c>, <c>T("…")</c> de <c>SettingsPage</c>, y compris les deux
-/// branches d'un <c>cond ? "A" : "B"</c>) comparées au resw en-US de l'extension, dans les deux sens.
-/// Plus strict que <see cref="OrphanKeyTests"/> (test 5), qui accepte un littéral de n'importe quel projet.
+/// Extension-side check: scan of the keys read by the code of <c>src/xRateExt</c>
+/// (<c>Loc.Get("...")</c>, <c>ResourceFormat.Get("...")</c>, <c>T("...")</c> of <c>SettingsPage</c>, including both
+/// branches of a <c>cond ? "A" : "B"</c>) compared with the extension's en-US resw, in both directions.
+/// Stricter than <see cref="OrphanKeyTests"/>, which accepts a literal from any project.
 /// </summary>
 [Trait("Localization", "true")]
 public partial class ExtensionKeyScanTests
 {
-    /// <summary>Garde-fou contre un balayage cassé (l'extension lit environ 70 clés).</summary>
+    /// <summary>Safeguard against a broken scan (the extension reads about 70 keys).</summary>
     private const int MinimumExpectedKeys = 50;
 
     [Fact]
@@ -70,7 +70,7 @@ public partial class ExtensionKeyScanTests
         Assert.True(missing.Count == 0, $"ms-resource du manifeste absents du resw : [{string.Join(", ", missing)}]");
     }
 
-    /// <summary>Clés littérales passées en premier argument des lecteurs de resw de l'extension.</summary>
+    /// <summary>Literal keys passed as the first argument of the extension's resw readers.</summary>
     internal static HashSet<string> ScanCodeKeys()
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -93,7 +93,7 @@ public partial class ExtensionKeyScanTests
             .Select(m => m.Groups[1].Value.TrimStart('/').Replace("Resources/", string.Empty, StringComparison.Ordinal))
             .ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>Premier argument (sans virgule ni parenthèse) de <c>Loc.Get(</c>, <c>ResourceFormat.Get(</c> ou <c>T(</c>.</summary>
+    /// <summary>First argument (without comma or parenthesis) of <c>Loc.Get(</c>, <c>ResourceFormat.Get(</c> or <c>T(</c>.</summary>
     [GeneratedRegex(@"(?:\bLoc\.Get|\bResourceFormat\.Get|(?<![\w.])T)\(\s*(?<arg>[^,()]+?)\s*[,)]")]
     private static partial Regex KeyCall();
 

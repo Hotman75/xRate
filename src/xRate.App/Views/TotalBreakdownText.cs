@@ -7,9 +7,9 @@ using xRate.Presentation.Formatting;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Text of <see cref="TotalBreakdown"/> (phase 7b §2.7): « 100 USD + 50 GBP = 151.20 EUR ». The first term keeps its
-/// sign (« −20 USD »), the next ones are joined with « + » / « − » and their absolute value; a term without currency is
-/// in the currency of the total (the source). Terms as typed (« 100 », no trailing zeros), total with its decimals.
+/// Text of <see cref="TotalBreakdown"/>: "100 USD + 50 GBP = 151.20 EUR". The first term keeps its
+/// sign ("−20 USD"), the next ones are joined with "+" / "−" and their absolute value; a term without currency is
+/// in the currency of the total (the source). Terms as typed ("100", no trailing zeros), total with its decimals.
 /// </summary>
 internal static class TotalBreakdownText
 {

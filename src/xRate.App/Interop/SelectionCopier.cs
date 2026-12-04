@@ -6,7 +6,7 @@ using System.Threading;
 namespace xRate.App.Interop;
 
 /// <summary>
-/// Copies the selection of the foreground app by a simulated Ctrl+C (phase 7b §2.3, option "Convert the selected
+/// Copies the selection of the foreground app by a simulated Ctrl+C (option "Convert the selected
 /// text"): waits for the modifiers of the shortcut to be released (otherwise Ctrl+C would arrive as Ctrl+Alt+C and
 /// trigger the hotkey again), sends Ctrl+C with <c>SendInput</c>, then waits for <c>GetClipboardSequenceNumber</c>
 /// to change. Blocks the calling thread (polling every <see cref="PollDelayMs"/> ms). Never throws.

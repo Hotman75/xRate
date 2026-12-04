@@ -1,8 +1,8 @@
 namespace xRate.Core.Conversions;
 
 /// <summary>
-/// <see cref="IConversionHistory"/> kept in memory only (demo mode; Lot 0 placeholder of the real mode until the
-/// conversions.json store of Lot A, T7). Nothing is ever written.
+/// <see cref="IConversionHistory"/> kept in memory only (demo mode; also a stand-in for the real mode until the
+/// conversions.json store is plugged in). Nothing is ever written.
 /// </summary>
 internal sealed class InMemoryConversionHistory : IConversionHistory
 {

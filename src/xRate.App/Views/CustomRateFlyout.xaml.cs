@@ -11,7 +11,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Custom rate editor of a pair (phase 7b §2, T19), content of a Flyout opened by « Set custom rate… » of a favorite.
+/// Custom rate editor of a pair, content of a Flyout opened by "Set custom rate…" of a favorite.
 /// The owner creates a <see cref="CustomRateViewModel"/> for the pair, assigns <see cref="ViewModel"/>, shows the Flyout,
 /// calls <see cref="FocusRate"/> on Opened and hides the Flyout on <see cref="Completed"/> (rate saved or removed).
 /// Enter saves when <see cref="CustomRateViewModel.CanSave"/>.
@@ -23,13 +23,13 @@ public sealed partial class CustomRateFlyout : UserControl
     public CustomRateFlyout()
     {
         InitializeComponent();
-        // Phase 8 (8.4): rate in the culture of the numbers, "1,5" and "1.5" accepted, no 0.001 rounding.
+        // Rate in the culture of the numbers, "1,5" and "1.5" accepted, no 0.001 rounding.
         RateBox.NumberFormatter = new CultureNumberFormatter();
         // handledEventsToo: the NumberBox handles Enter itself (commits the text typed) before us.
         RateBox.AddHandler(KeyDownEvent, new KeyEventHandler(OnRateKeyDown), true);
     }
 
-    /// <summary>Raised after « Save » or « Use market rate » succeeded (close the Flyout).</summary>
+    /// <summary>Raised after "Save" or "Use market rate" succeeded (close the Flyout).</summary>
     public event EventHandler? Completed;
 
     /// <summary>ViewModel bound with compiled x:Bind.</summary>
@@ -81,7 +81,7 @@ public sealed partial class CustomRateFlyout : UserControl
 
     // ---------- x:Bind functions ----------
 
-    /// <summary>Menu text « Set custom rate… » without its ellipsis (title of the editor).</summary>
+    /// <summary>Menu text "Set custom rate…" without its ellipsis (title of the editor).</summary>
     internal static string TitleOf(string? menuText) => WithoutEllipsis(menuText);
 
     /// <summary>Accessible name of the rate box (same text as the title).</summary>

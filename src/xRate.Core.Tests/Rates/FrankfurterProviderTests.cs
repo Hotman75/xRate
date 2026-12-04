@@ -5,7 +5,7 @@ using static xRate.Core.Tests.Rates.RateTestHelpers;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Frankfurter v2 sur des réponses réelles (fixtures). Aucun accès réseau : <see cref="RoutingHttpHandler"/>.</summary>
+/// <summary>Frankfurter v2 on real responses (fixtures). No network access: <see cref="RoutingHttpHandler"/>.</summary>
 public class FrankfurterProviderTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -21,8 +21,8 @@ public class FrankfurterProviderTests
         var snapshot = result.Value!;
         Assert.Equal(Code("EUR"), snapshot.Base);
         Assert.Equal(1.6499, snapshot.Rates["AUD"]);
-        Assert.Equal(0.000018234, snapshot.Rates["btc"]); // insensible à la casse
-        Assert.Equal(new DateOnly(2026, 11, 30), snapshot.RatesDate); // date la plus récente
+        Assert.Equal(0.000018234, snapshot.Rates["btc"]); // case-insensitive
+        Assert.Equal(new DateOnly(2026, 11, 30), snapshot.RatesDate); // most recent date
         Assert.Equal(Now.UtcDateTime, snapshot.FetchedAtUtc);
         Assert.Equal(RateSourceNames.Frankfurter, snapshot.Source);
         Assert.Equal(FrankfurterRoot + "rates", Assert.Single(handler.Requests).Url);
@@ -138,7 +138,7 @@ public class FrankfurterProviderTests
     [InlineData(HttpStatusCode.BadRequest)]
     public async Task Latest_ClientErrorsOtherThan422_AreUnavailable(HttpStatusCode status)
     {
-        // API bloquée ou déplacée : panne (repli), pas « pas de données ».
+        // API blocked or moved: outage (fallback), not "no data".
         var handler = new RoutingHttpHandler().On("rates", status);
 
         var result = await Frankfurter(handler).TryGetLatestAsync(Code("EUR"), [Code("USD")], Ct);
@@ -186,7 +186,7 @@ public class FrankfurterProviderTests
     [Fact]
     public async Task Latest_Timeout_IsUnavailable()
     {
-        // HttpClient signale son délai dépassé par une TaskCanceledException (jeton de l'appelant non annulé).
+        // HttpClient reports its timeout through a TaskCanceledException (caller's token not cancelled).
         var handler = new RoutingHttpHandler().On(_ => true, _ => throw new TaskCanceledException("timeout", new TimeoutException()));
 
         var result = await Frankfurter(handler).TryGetLatestAsync(Code("EUR"), null, Ct);
@@ -205,7 +205,7 @@ public class FrankfurterProviderTests
     [Fact]
     public async Task Latest_CallerCancelled_Throws()
     {
-        // Le vrai handler HTTP lève OperationCanceledException quand le jeton est annulé.
+        // The real HTTP handler throws OperationCanceledException when the token is cancelled.
         var handler = new RoutingHttpHandler().On(_ => true, _ => throw new TaskCanceledException());
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
@@ -267,7 +267,7 @@ public class FrankfurterProviderTests
         Assert.Equal(1.0987, series.Points[0].Rate);
         Assert.Equal(new DateOnly(2026, 11, 29), series.Points[^1].Date);
         Assert.Equal(series.Points.OrderBy(p => p.Date), series.Points);
-        Assert.Single(handler.Requests); // série déjà complète : pas d'appel « latest »
+        Assert.Single(handler.Requests); // series already complete: no "latest" call
     }
 
     [Fact]

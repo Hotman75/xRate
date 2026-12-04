@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace xRate.Core.Settings;
 
-/// <summary>Fee applied to the displayed amounts (phase 7b §2.1). Off by default.</summary>
+/// <summary>Fee applied to the displayed amounts. Off by default.</summary>
 public sealed class FeePreferences
 {
     /// <summary>Lowest fee, in percent.</summary>

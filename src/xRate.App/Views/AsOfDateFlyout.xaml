@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Conversion à une date passée (phase 7b §2, T19), contenu d'un Flyout ouvert depuis « Convert at a past date… »
-    (menu de la carte source) ou la pastille « Rates of … » : titre, CalendarDatePicker du 4 janvier 1999 à
-    aujourd'hui, « Apply ». Les textes viennent d'IAppTexts (propriété Texts).
+    Conversion at a past date, content of a Flyout opened from "Convert at a past date…"
+    (source card menu) or the "Rates of …" pill: title, CalendarDatePicker from January 4, 1999 to
+    today, "Apply". Texts come from IAppTexts (Texts property).
 -->
 <UserControl
     x:Class="xRate.App.Views.AsOfDateFlyout"

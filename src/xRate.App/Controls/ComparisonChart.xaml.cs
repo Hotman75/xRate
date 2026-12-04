@@ -12,7 +12,7 @@ using xRate.Core.Charting;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Compare chart of the chart card (phase 11 §3.4): up to four strokes of <see cref="Layout"/> (percent from the first
+/// Compare chart of the chart card: up to four strokes of <see cref="Layout"/> (percent from the first
 /// point of each series, no area), marked 0 % line, dashed grid on the value ticks, % axis (<see cref="ValueLabels"/>)
 /// in a fixed left gutter, date axis (<see cref="AxisLabels"/>). Reading of <see cref="Hover"/>: vertical line, one dot
 /// per series, date bubble (<see cref="HoverText"/>); the values are shown by the chips of the card. No reveal and no
@@ -33,7 +33,7 @@ public sealed partial class ComparisonChart : UserControl
     public static readonly DependencyProperty HoverTextProperty = DependencyProperty.Register(
         nameof(HoverText), typeof(string), typeof(ComparisonChart), new PropertyMetadata(string.Empty, OnHoverTextChanged));
 
-    // Same placement as HistoryChart (mockup padTop 34 / padBottom 6 come with ChartPadding.HistoryChart).
+    // Same placement as HistoryChart (padTop 34 / padBottom 6 come with ChartPadding.HistoryChart).
     private const double HoverTop = 30, BadgeBaseline = 26, DotSize = 10;
 
     private readonly Path[] _paths;

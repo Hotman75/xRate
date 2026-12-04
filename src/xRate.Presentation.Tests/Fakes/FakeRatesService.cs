@@ -3,12 +3,12 @@ using xRate.Core.Services;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Service de taux de test : taux en mémoire (1 EUR = taux × devise), aucun réseau.</summary>
+/// <summary>Test rates service: in-memory rates (1 EUR = rate x currency), no network.</summary>
 internal sealed class FakeRatesService : IRatesService
 {
     public event EventHandler? SyncStateChanged;
 
-    /// <summary>Taux par rapport à l'euro (clé : code en majuscules).</summary>
+    /// <summary>Rates relative to the euro (key: uppercase code).</summary>
     public Dictionary<string, double> RatesFromEur { get; } = new(StringComparer.OrdinalIgnoreCase) { ["EUR"] = 1 };
 
     public SyncStatus LastSyncStatus { get; set; } = SyncStatus.Ok;
@@ -21,7 +21,7 @@ internal sealed class FakeRatesService : IRatesService
 
     public bool IsSyncing { get; set; }
 
-    /// <summary>Statut renvoyé par <see cref="ForceRefreshAsync"/>.</summary>
+    /// <summary>Status returned by <see cref="ForceRefreshAsync"/>.</summary>
     public SyncStatus RefreshResult { get; set; } = SyncStatus.Ok;
 
     public int RefreshCount { get; private set; }

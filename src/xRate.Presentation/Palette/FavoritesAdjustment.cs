@@ -5,7 +5,7 @@ using xRate.Presentation.Palette.Search;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Favorites rows with the fee and custom rates of preferences.json applied (docs/v2/PHASE11-EXT.md V3), exactly as the
+/// Favorites rows with the fee and custom rates of preferences.json applied, exactly as the
 /// main page and the fallback result do (<c>AdjustedResult</c> of the extension: <see cref="PaletteAdjustments.Decorate"/>
 /// on the lookup, <see cref="PaletteAdjustments.Tags(IReadOnlyList{PaletteRatePair}, RateAdjustment?, DateOnly?, DateOnly?, PaletteContext)"/>
 /// on the rows). Pure, no I/O.
@@ -15,7 +15,7 @@ namespace xRate.Presentation.Palette;
 /// with the adjustment (custom rate both ways without fee, otherwise market rate × (1 − fee/100)), and the same tags
 /// ("incl. 2.5% fee", "custom rate").</para>
 /// <para>The total of a multi-term query ("100 usd + 50 gbp") is read in the source at market rates, so the fee is taken
-/// once, on the favorite pair. <see cref="Build"/> refuses dated queries (no "rate of …" tag there); Lot E (E5):
+/// once, on the favorite pair. <see cref="Build"/> refuses dated queries (no "rate of ..." tag there);
 /// <see cref="BuildDated"/> shows them over dated rates.</para>
 /// </remarks>
 public static class FavoritesAdjustment
@@ -46,7 +46,7 @@ public static class FavoritesAdjustment
     }
 
     /// <summary>
-    /// Lot E (E5): favorites rows of a dated query over the dated rates <paramref name="dated"/> (pairs of
+    /// Favorites rows of a dated query over the dated rates <paramref name="dated"/> (pairs of
     /// <see cref="FavoritesDated.Pairs"/>), never today's rates. As on the main page, custom rates are ignored for a past
     /// date and the fee stays; each favorite row is tagged "rate of …" (effective date when earlier).
     /// An undated <paramref name="dated"/> set gives the rows of <see cref="Build"/> over its rates.

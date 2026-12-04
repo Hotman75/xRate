@@ -8,9 +8,9 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// One of the four fixed slots of the Compare chart (phase 11 §3.4): always instantiated (compiled bindings never meet
-/// null), inactive when fewer curves are active. Slots follow the active curves in list order (docs/v2/RETOURS-TESTS.md
-/// §1.2), color by rank (slot 1 brand blue). Values shown by the matching
+/// One of the four fixed slots of the Compare chart: always instantiated (compiled bindings never meet
+/// null), inactive when fewer curves are active. Slots follow the active curves in list order,
+/// color by rank (slot 1 brand blue). Values shown by the matching
 /// <see cref="CompareChipViewModel"/>: dot, code, change over the window, or value at the point read; states loading,
 /// unavailable ("unavailable"), stale, late start ("from Mar 2021").
 /// </summary>
@@ -44,7 +44,7 @@ public sealed partial class ComparisonSeriesViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsLoading { get; private set; }
 
-    /// <summary>Active slot without data (offline, no history for the pair): chip « unavailable », no stroke.</summary>
+    /// <summary>Active slot without data (offline, no history for the pair): chip "unavailable", no stroke.</summary>
     [ObservableProperty]
     public partial bool IsUnavailable { get; private set; }
 
@@ -83,7 +83,7 @@ public sealed partial class ComparisonSeriesViewModel : ObservableObject
     [ObservableProperty]
     public partial string ValueText { get; private set; } = string.Empty;
 
-    /// <summary>Second text of the chip: « unavailable », « from Mar 2021 », or empty.</summary>
+    /// <summary>Second text of the chip: "unavailable", "from Mar 2021", or empty.</summary>
     [ObservableProperty]
     public partial string StatusText { get; private set; } = string.Empty;
 

@@ -4,7 +4,7 @@ using xRate.Core.History;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// v2 preferences, stored in preferences.json (settings.json keeps its v1 format, see CLAUDE.md).
+/// v2 preferences, stored in preferences.json (settings.json keeps its v1 format, which the old extension rewrites).
 /// </summary>
 public sealed class AppPreferences
 {
@@ -34,15 +34,15 @@ public sealed class AppPreferences
 
     /// <summary>
     /// History chart card expanded (true) or collapsed. Collapsed by default for a new installation
-    /// (RETOURS-TESTS §7 R3); an existing preferences.json keeps its stored value (always written).
+    /// (collapsed by default); an existing preferences.json keeps its stored value (always written).
     /// </summary>
     public bool IsChartExpanded { get; set; }
 
-    /// <summary>Range of the history chart; an unknown name reads as <see cref="HistoryRange.Month"/> (phase 11).</summary>
+    /// <summary>Range of the history chart; an unknown name reads as <see cref="HistoryRange.Month"/>.</summary>
     [JsonConverter(typeof(HistoryRangeJsonConverter))]
     public HistoryRange ChartRange { get; set; } = HistoryRange.Month;
 
-    /// <summary>Theme; an unknown name reads as <see cref="AppTheme.System"/> (phase 11).</summary>
+    /// <summary>Theme; an unknown name reads as <see cref="AppTheme.System"/>.</summary>
     [JsonConverter(typeof(AppThemeJsonConverter))]
     public AppTheme Theme { get; set; } = AppTheme.System;
 
@@ -64,7 +64,7 @@ public sealed class AppPreferences
 
     public RatingState Rating { get; set; } = new();
 
-    // ---------- Phase 7b (schema 2 unchanged: missing fields keep these defaults) ----------
+    // ---------- Fees, custom rates, clipboard shortcut, history (schema 2 unchanged: missing fields keep these defaults) ----------
 
     /// <summary>Maximum number of custom rates.</summary>
     public const int MaxCustomRates = 24;
@@ -81,16 +81,16 @@ public sealed class AppPreferences
     /// <summary>"Keep conversion history".</summary>
     public bool KeepConversionHistory { get; set; } = true;
 
-    // ---------- Phase 11 (schema 2 unchanged: missing fields keep these defaults) ----------
+    // ---------- Chart range, theme, compare (schema 2 unchanged: missing fields keep these defaults) ----------
 
     /// <summary>History chart in Compare mode (series normalized in %).</summary>
     public bool IsChartCompare { get; set; }
 
     /// <summary>
-    /// Favorites left on in the Compare chart (docs/v2/RETOURS-TESTS.md §1.2): null = no explicit choice (the first
+    /// Favorites left on in the Compare chart: null = no explicit choice (the first
     /// <see cref="ComparisonSelection.MaxSeries"/> currencies shown); a list = the favorites left on (codes of
     /// <see cref="Favorites"/>, no duplicates, at most <see cref="ComparisonSelection.MaxSeries"/>; sanitized on load).
-    /// The curves shown are resolved by <see cref="ComparisonSelection.Resolve"/>. Replaces the phase 11
+    /// The curves shown are resolved by <see cref="ComparisonSelection.Resolve"/>. Replaces the earlier
     /// <c>ComparedFavorites</c> key (never published), now ignored on read.
     /// </summary>
     public List<string>? CompareSelection { get; set; }

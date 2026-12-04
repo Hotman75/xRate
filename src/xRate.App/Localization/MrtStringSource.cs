@@ -7,10 +7,10 @@ using xRate.Presentation.Text.Resources;
 namespace xRate.App.Localization;
 
 /// <summary>
-/// <see cref="IStringSource"/> over MRT Core (<c>Strings/&lt;lang&gt;/Resources.resw</c> of the package, phase 8 §3).
+/// <see cref="IStringSource"/> over MRT Core (<c>Strings/&lt;lang&gt;/Resources.resw</c> of the package).
 /// Always an explicit <see cref="ResourceContext"/>: with a language override its <c>Language</c> qualifier is set
 /// to it, so the headless processes (widget, background task) follow <c>LanguageOverride</c> without rewriting the
-/// global <c>PrimaryLanguageOverride</c> (PHASE8.md, probe T0.a); without override the context follows the
+/// global <c>PrimaryLanguageOverride</c>; without override the context follows the
 /// application languages (Windows display language, or the override applied by the window process).
 /// Never throws: no resources.pri, unknown key or empty value → null (the caller falls back to English).
 /// </summary>

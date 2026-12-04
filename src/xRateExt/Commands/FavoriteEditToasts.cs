@@ -19,7 +19,7 @@ internal static class FavoriteEditToasts
     }
 
     /// <summary>
-    /// Text of the toast for <paramref name="outcome"/>. Phase 11 (V6): a refused edit is explained too (the source of the
+    /// Text of the toast for <paramref name="outcome"/>. A refused edit is explained too (the source of the
     /// favorites, an invalid code), no edit stays silent.
     /// </summary>
     public static string? Message(SharedFavoriteEditResult outcome, string code, IPaletteTexts texts) => outcome switch

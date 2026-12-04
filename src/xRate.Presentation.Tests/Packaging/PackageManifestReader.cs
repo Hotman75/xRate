@@ -4,7 +4,7 @@ using xRate.Presentation.Tests.Localization;
 
 namespace xRate.Presentation.Tests.Packaging;
 
-/// <summary>Lecture (System.Xml.Linq) des manifestes MSIX et des csproj des deux paquets.</summary>
+/// <summary>Reading (System.Xml.Linq) of the MSIX manifests and the csproj files of the two packages.</summary>
 internal static class PackageManifestReader
 {
     private static readonly XNamespace Foundation = "http://schemas.microsoft.com/appx/manifest/foundation/windows10";
@@ -14,12 +14,12 @@ internal static class PackageManifestReader
     private static readonly XNamespace Com = "http://schemas.microsoft.com/appx/manifest/com/windows10";
     private static readonly XNamespace Desktop = "http://schemas.microsoft.com/appx/manifest/desktop/windows10";
 
-    /// <summary>Phase 11 : extensions <c>desktop:Extension</c> de catégorie <paramref name="category"/>.</summary>
+    /// <summary><c>desktop:Extension</c> extensions of category <paramref name="category"/>.</summary>
     public static IReadOnlyList<XElement> DesktopExtensions(string package, string category) =>
         Root(package).Descendants(Desktop + "Extension")
             .Where(e => (string?)e.Attribute("Category") == category).ToList();
 
-    /// <summary>Phase 11 : éléments <c>desktop:StartupTask</c> déclarés.</summary>
+    /// <summary>Declared <c>desktop:StartupTask</c> elements.</summary>
     public static IReadOnlyList<XElement> StartupTasks(string package) =>
         Root(package).Descendants(Desktop + "StartupTask").ToList();
 
@@ -40,26 +40,26 @@ internal static class PackageManifestReader
 
     public static string ManifestVersion(string package) => (string)Identity(package).Attribute("Version")!;
 
-    /// <summary>Version <c>AppxPackageVersion</c> du csproj.</summary>
+    /// <summary><c>AppxPackageVersion</c> version of the csproj.</summary>
     public static string CsprojVersion(string package) =>
         (string)XDocument.Load(CsprojPath(package)).Descendants("AppxPackageVersion").Single();
 
-    /// <summary><c>PhoneProductId</c> du manifeste, ou null s'il n'y a pas de <c>mp:PhoneIdentity</c>.</summary>
+    /// <summary><c>PhoneProductId</c> of the manifest, or null if there is no <c>mp:PhoneIdentity</c>.</summary>
     public static string? PhoneProductId(string package) =>
         (string?)Root(package).Element(Phone + "PhoneIdentity")?.Attribute("PhoneProductId");
 
     public static string PackageDisplayName(string package) =>
         (string)Root(package).Element(Foundation + "Properties")!.Element(Foundation + "DisplayName")!;
 
-    /// <summary>CLSID des classes COM déclarées (<c>com:Class</c>), en minuscules.</summary>
+    /// <summary>CLSIDs of the declared COM classes (<c>com:Class</c>), in lower case.</summary>
     public static IReadOnlyList<string> ComClassIds(string package) =>
         Root(package).Descendants(Com + "Class").Select(c => ((string)c.Attribute("Id")!).ToLowerInvariant()).ToList();
 
-    /// <summary>Noms de protocole déclarés (<c>uap:Protocol</c>).</summary>
+    /// <summary>Declared protocol names (<c>uap:Protocol</c>).</summary>
     public static IReadOnlyList<string> Protocols(string package) =>
         Root(package).Descendants(Uap + "Protocol").Select(p => (string)p.Attribute("Name")!).ToList();
 
-    /// <summary>Couples (Name, Id) des <c>uap3:AppExtension</c>.</summary>
+    /// <summary>(Name, Id) pairs of the <c>uap3:AppExtension</c> elements.</summary>
     public static IReadOnlyList<(string Name, string Id)> AppExtensions(string package) =>
         Root(package).Descendants(Uap3 + "AppExtension")
             .Select(e => ((string)e.Attribute("Name")!, (string)e.Attribute("Id")!)).ToList();

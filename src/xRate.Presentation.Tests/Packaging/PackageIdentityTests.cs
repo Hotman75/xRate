@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Tests.Packaging;
 
-/// <summary>Identité des paquets figée (phase 9, T3) : un changement ferait perdre la mise à jour ou le nom réservé du Store.</summary>
+/// <summary>Frozen package identity: a change would lose the update or the reserved Store name.</summary>
 [Trait("Packaging", "true")]
 public class PackageIdentityTests
 {
@@ -32,17 +32,17 @@ public class PackageIdentityTests
     }
 
     /// <summary>
-    /// CLSID des serveurs COM de l'app (phase 6) : les changer casserait le widget épinglé, la tâche de fond inscrite
-    /// et l'activation des notifications déjà affichées après une mise à jour.
+    /// CLSIDs of the app's COM servers: changing them would break the pinned widget, the registered background task
+    /// and the activation of notifications already displayed after an update.
     /// </summary>
     [Fact]
     public void App_KeepsItsComClassIds()
     {
         var ids = PackageManifestReader.ComClassIds("app");
 
-        Assert.Contains("4b25b0ef-e57b-4824-a48d-75e67bdc608e", ids); // fournisseur du widget
-        Assert.Contains("e6faa4ae-d5d5-4020-a4c8-e5cc23756a29", ids); // tâche de fond (vérification des taux)
-        Assert.Contains("f699f28e-b5ea-4e11-91d2-25c3294752e1", ids); // activation des notifications
+        Assert.Contains("4b25b0ef-e57b-4824-a48d-75e67bdc608e", ids); // widget provider
+        Assert.Contains("e6faa4ae-d5d5-4020-a4c8-e5cc23756a29", ids); // background task (rates check)
+        Assert.Contains("f699f28e-b5ea-4e11-91d2-25c3294752e1", ids); // notification activation
     }
 
     [Fact]

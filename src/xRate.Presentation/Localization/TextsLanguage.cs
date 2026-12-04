@@ -7,7 +7,7 @@ using xRate.Presentation.Text.Resources;
 namespace xRate.Presentation.Localization;
 
 /// <summary>
-/// Language of the interface texts, used for what follows them outside the resw files (currency names, T10).
+/// Language of the interface texts, used for what follows them outside the resw files (currency names).
 /// </summary>
 public static class TextsLanguage
 {

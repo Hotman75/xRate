@@ -3,7 +3,7 @@ using xRate.Core.History;
 namespace xRate.Presentation.Palette.History;
 
 /// <summary>
-/// Order of the loads of the extension history page (phase 11 review): instead of one request (and one cache write) per
+/// Order of the loads of the extension history page: instead of one request (and one cache write) per
 /// range at once, two sequential chains run side by side.
 /// <list type="bullet">
 /// <item><see cref="YearChain"/>: <see cref="HistoryRange.Year"/> first, then the shorter ranges (Week, Month, ThreeMonths),

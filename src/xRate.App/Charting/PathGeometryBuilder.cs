@@ -26,7 +26,7 @@ public static class PathGeometryBuilder
     }
 
     /// <summary>
-    /// Phase 11 (Compare chart): same as <see cref="Line"/>, but a one-point series gets a zero-length segment to that
+    /// Same as <see cref="Line"/>, but a one-point series gets a zero-length segment to that
     /// point, drawn as a dot by the Round line caps of the stroke (otherwise nothing would be drawn). The single chart
     /// and the sparklines keep <see cref="Line"/>.
     /// </summary>

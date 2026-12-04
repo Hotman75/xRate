@@ -4,7 +4,7 @@ using xRate.Core.Helpers;
 namespace xRate.Core.Conversions;
 
 /// <summary>
-/// Conversion history stored in conversions.json (phase 7b §2.5, app only; the demo mode uses
+/// Conversion history stored in conversions.json (app only; the demo mode uses
 /// <see cref="InMemoryConversionHistory"/>).
 /// <list type="bullet">
 /// <item>Newest first, at most <see cref="IConversionHistory.MaxItems"/>; a consecutive duplicate is ignored.</item>
@@ -18,7 +18,7 @@ namespace xRate.Core.Conversions;
 /// </list>
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001",
-    Justification = "_writeLock (SemaphoreSlim sans AvailableWaitHandle, aucune ressource native) n'est volontairement pas libéré ; service de durée de vie = process.")]
+    Justification = "_writeLock (SemaphoreSlim without AvailableWaitHandle, no native resource) is deliberately not disposed; the service lives as long as the process.")]
 public sealed class ConversionHistoryStore : IConversionHistory
 {
     private readonly string _path;

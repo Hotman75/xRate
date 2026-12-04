@@ -8,7 +8,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Revue phase 7b : l'en-tête du graphe affiche le taux de marché, jamais le taux ajusté par les frais.</summary>
+/// <summary>The chart header shows the market rate, never the rate adjusted by fees.</summary>
 public sealed class ChartViewModelMarketRateTests : IDisposable
 {
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");

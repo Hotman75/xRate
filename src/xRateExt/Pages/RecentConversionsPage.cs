@@ -9,7 +9,7 @@ using xRateExt.Items;
 namespace xRateExt.Pages;
 
 /// <summary>
-/// Lot E (E3): conversions recorded by the app (conversions.json), read only, re-read each time the page shows its
+/// Conversions recorded by the app (conversions.json), read only, re-read each time the page shows its
 /// items (<see cref="xRate.Core.Conversions.IConversionHistoryReader"/>; the extension never records nor clears them).
 /// </summary>
 internal sealed partial class RecentConversionsPage : ListPage

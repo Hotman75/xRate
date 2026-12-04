@@ -3,18 +3,18 @@ using xRate.Core.History;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Historique en mémoire : séries par (base, cotée, plage), appels enregistrés, réponse retenable.</summary>
+/// <summary>In-memory history: series by (base, quote, range), recorded calls, holdable response.</summary>
 internal sealed class StubHistoryService : IHistoryService
 {
     private readonly Dictionary<(string, string, HistoryRange), RateSeries> _series = [];
 
-    /// <summary>Appels reçus, au format "EUR/USD/Month".</summary>
+    /// <summary>Calls received, in the format "EUR/USD/Month".</summary>
     public List<string> Calls { get; } = [];
 
-    /// <summary>Si non null, chaque appel attend cette tâche avant de répondre.</summary>
+    /// <summary>If not null, each call waits for this task before responding.</summary>
     public TaskCompletionSource? Gate { get; set; }
 
-    /// <summary>Si non null, chaque appel lève cette exception (après <see cref="Gate"/>).</summary>
+    /// <summary>If not null, each call throws this exception (after <see cref="Gate"/>).</summary>
     public Exception? Failure { get; set; }
 
     public void Add(string @base, string quote, HistoryRange range, params double[] rates) =>
@@ -42,7 +42,7 @@ internal sealed class StubHistoryService : IHistoryService
         CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, CancellationToken ct) =>
         Task.FromResult<IReadOnlyDictionary<string, RateSeries>>(new Dictionary<string, RateSeries>());
 
-    /// <summary>Phase 11: one <see cref="GetSeriesAsync"/> per distinct quote; quotes without series are absent.</summary>
+    /// <summary>One <see cref="GetSeriesAsync"/> per distinct quote; quotes without series are absent.</summary>
     public async Task<IReadOnlyDictionary<string, RateSeries>> GetSeriesManyAsync(
         CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, HistoryRange range, CancellationToken ct)
     {

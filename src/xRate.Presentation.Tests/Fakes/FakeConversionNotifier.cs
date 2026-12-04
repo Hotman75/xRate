@@ -2,7 +2,7 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Notificateur de test : mémorise les notifications de conversion.</summary>
+/// <summary>Test notifier: remembers the conversion notifications.</summary>
 internal sealed class FakeConversionNotifier : IConversionNotifier
 {
     public List<ConversionNotification> Shown { get; } = [];

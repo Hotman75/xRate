@@ -12,7 +12,7 @@ namespace xRate.Core.Parsing;
 public sealed record ConversionQuery(IReadOnlyList<ConversionTerm> Terms, CurrencyCode? Target, string Expression)
 {
     /// <summary>
-    /// Date of the rates to use ("… on 2024-03-01", phase 7b); null = current rates (no date clause, or today).
+    /// Date of the rates to use ("… on 2024-03-01"); null = current rates (no date clause, or today).
     /// Set from the date clause read by <see cref="QueryDateParser"/>; a dated query never falls back to the current rates.
     /// </summary>
     public DateOnly? AsOf { get; init; }

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    « Language » (phase 8, T9), section des réglages : « System default » puis les 7 langues sous leur nom natif,
-    et « Restart xRate to apply the language. » quand le choix diffère de la langue en cours.
-    Liste remplie dans le code (LanguageViewModel.Options), message lié par x:Bind compilé.
-    Insérée dans SettingsPanel par l'intégration (T11).
+    "Language" settings section: "System default" then the 7 languages under their native name,
+    and "Restart xRate to apply the language." when the choice differs from the current language.
+    List filled in code (LanguageViewModel.Options), message bound by compiled x:Bind.
+    Inserted into SettingsPanel by the integration.
 -->
 <UserControl
     x:Class="xRate.App.Views.LanguageSection"

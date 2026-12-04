@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Phase 7b §2.2 : taux d'une date passée (SetAsOf, clause de la saisie) ; jamais le taux du jour.</summary>
+/// <summary>Rates of a past date (SetAsOf, input clause); never today's rate.</summary>
 public class BoardControllerDatedTests
 {
     private static readonly DateOnly March1 = new(2024, 3, 1);
@@ -76,7 +76,7 @@ public class BoardControllerDatedTests
     public void SetAsOf_MissingRate_ReportsErrorAndNoAmount()
     {
         using var ctx = new BoardTestContext();
-        Script(ctx, March1, 1.08, 0.86, 162); // CHF introuvable
+        Script(ctx, March1, 1.08, 0.86, 162); // CHF not found
         var board = ctx.CreateDated(IsoDates(ctx));
 
         board.SetAsOf(March1);

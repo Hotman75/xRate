@@ -5,7 +5,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Revue phase 7b : en mode daté, les taux personnalisés sont ignorés, les frais restent appliqués.</summary>
+/// <summary>In dated mode, custom rates are ignored, fees stay applied.</summary>
 public class BoardControllerDatedAdjustmentTests
 {
     private static readonly DateOnly March1 = new(2024, 3, 1);
@@ -26,12 +26,12 @@ public class BoardControllerDatedAdjustmentTests
         ctx.Historical.Rates[FakeHistoricalRates.Key("EUR", "CHF", March1)] = 0.95;
         var board = ctx.CreateDated();
 
-        // Taux courant : le taux personnalisé s'applique (1 / 0.5 = 2, sans frais).
+        // Current rate: the custom rate applies (1 / 0.5 = 2, no fee).
         Assert.Equal(200, AmountOf(board.State, Usd)!.Value, Tolerance);
 
         board.SetAsOf(March1);
 
-        // Daté : taux de marché daté × (1 − 10 %), le taux personnalisé est ignoré.
+        // Dated: dated market rate x (1 - 10%), the custom rate is ignored.
         Assert.Equal(108 * 0.9, AmountOf(board.State, Usd)!.Value, Tolerance);
         Assert.Equal(86 * 0.9, AmountOf(board.State, Gbp)!.Value, Tolerance);
         Assert.Equal(10, board.State.Context.FeePercent);

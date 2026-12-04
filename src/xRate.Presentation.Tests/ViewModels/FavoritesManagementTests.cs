@@ -13,12 +13,12 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Gestion des favorites (P2) : mini-courbes suivant les préférences, limite d'ajout, retrait,
-/// Move up / Move down aux bornes, stabilité des lignes lors des projections.
+/// Favorites management: sparklines following the preferences, add limit, removal,
+/// Move up / Move down at the bounds, row stability during projections.
 /// </summary>
 public class FavoritesManagementTests
 {
-    /// <summary>FavoritesViewModel branché sur des préférences ; projette l'état du contrôleur à chaque publication.</summary>
+    /// <summary>FavoritesViewModel plugged into preferences; projects the controller state on each publication.</summary>
     private sealed class Context : IDisposable
     {
         private readonly IDisposable _culture;
@@ -206,7 +206,7 @@ public class FavoritesManagementTests
         Assert.Equal(["RemoveFavorite:GBP"], c.Board.Calls);
     }
 
-    // ---------- Déplacement ----------
+    // ---------- Move ----------
 
     [Fact]
     public void MoveCommands_CanExecuteAtBounds()
@@ -258,7 +258,7 @@ public class FavoritesManagementTests
         Assert.Equal(1, notified);
     }
 
-    // ---------- Stabilité des lignes (risque §9 : Rows reconstruit) ----------
+    // ---------- Row stability (Rows rebuilt) ----------
 
     [Fact]
     public void Rows_UpdatedInPlace_InstancesSelectionAndEditKept()
@@ -275,7 +275,7 @@ public class FavoritesManagementTests
             if (e.Action is System.Collections.Specialized.NotifyCollectionChangedAction.Reset) resets++;
         };
 
-        // Nouveaux montants (rafraîchissement des taux) : mêmes instances, rien de reconstruit.
+        // New amounts (rates refresh): same instances, nothing rebuilt.
         c.Board.Publish(c.Board.State with { Quotes = [Quote("USD", 120, 1.2), Quote("GBP", 90, 0.9), Quote("JPY", 16000, 160)] });
 
         Assert.Equal([usd, gbp, jpy], c.Vm.Rows);
@@ -286,7 +286,7 @@ public class FavoritesManagementTests
         Assert.True(usd.IsEditing);
         Assert.Equal("12", usd.EditText);
 
-        // Réordonnancement : déplacement, pas de recréation.
+        // Reorder: move, no recreation.
         var q = c.Board.State.Quotes;
         c.Board.Publish(c.Board.State with { Quotes = [q[2], q[0], q[1]] });
 
@@ -294,7 +294,7 @@ public class FavoritesManagementTests
         Assert.Same(usd, c.Vm.EditingRow);
         Assert.Same(usd, c.Vm.SelectedRow);
 
-        // Retrait d'une autre ligne : les autres instances et l'édition restent.
+        // Removal of another row: the other instances and the edit stay.
         c.Board.Publish(c.Board.State with { Quotes = [q[2], q[0]] });
 
         Assert.Equal([jpy, usd], c.Vm.Rows);

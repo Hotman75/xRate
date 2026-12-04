@@ -6,7 +6,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Settings;
 
-/// <summary>Phase 7b, Lot 0 : nouveaux champs de preferences.json (frais, taux perso, raccourci presse-papiers, historique).</summary>
+/// <summary>New preferences.json fields (fees, custom rates, clipboard shortcut, history).</summary>
 public sealed class PreferencesPhase7bTests : IDisposable
 {
     private static readonly DateTimeOffset Start = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
@@ -140,11 +140,11 @@ public sealed class PreferencesPhase7bTests : IDisposable
             [
                 new CustomRatePreference { Base = "eur", Quote = "usd", Rate = 1.1 },
                 null!,
-                new CustomRatePreference { Base = "USD", Quote = "EUR", Rate = 0.9 },   // même paire, sens inverse
-                new CustomRatePreference { Base = "EUR", Quote = "EUR", Rate = 1 },     // base = cible
-                new CustomRatePreference { Base = "GBP", Quote = "USD", Rate = 0 },     // taux nul
+                new CustomRatePreference { Base = "USD", Quote = "EUR", Rate = 0.9 },   // same pair, inverse direction
+                new CustomRatePreference { Base = "EUR", Quote = "EUR", Rate = 1 },     // base = quote
+                new CustomRatePreference { Base = "GBP", Quote = "USD", Rate = 0 },     // zero rate
                 new CustomRatePreference { Base = "GBP", Quote = "USD", Rate = double.PositiveInfinity },
-                new CustomRatePreference { Base = "??", Quote = "USD", Rate = 1 },      // code invalide
+                new CustomRatePreference { Base = "??", Quote = "USD", Rate = 1 },      // invalid code
                 new CustomRatePreference { Base = "GBP", Quote = "JPY", Rate = 190 },
             ],
         };

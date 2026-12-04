@@ -5,7 +5,7 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Compare mode of the favorites list (docs/v2/RETOURS-TESTS.md §1.2): Compare requested
+/// Compare mode of the favorites list: Compare requested
 /// (<see cref="AppPreferences.IsChartCompare"/>), history chart shown and at least two currencies shown. Each row gets the
 /// rank of its curve (<see cref="FavoriteRowViewModel.CompareSlot"/>, color dot, not interactive) from
 /// <see cref="ComparisonSession"/>, shared with the chart; curves are turned on or off only with the chips of the chart.

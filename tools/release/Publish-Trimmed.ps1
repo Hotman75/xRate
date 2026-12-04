@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-  Publication trimée (Release) de xRate : propriétés explicites, publication à froid, garde-fou IL.
+  Trimmed (Release) publish of xRate: explicit properties, cold publish, IL guard.
 .DESCRIPTION
-  Pour chaque cible (App/Ext x x64/ARM64) : dotnet clean (mêmes -c/Platform/RID ; ILLink est incrémental et
-  n'affiche plus ses avertissements au second passage), dotnet publish, comparaison des IL#### à il-baseline.txt,
-  puis Test-PublishOutput.ps1. Code de sortie : 0 OK, 1 écart IL ou contrôle de sortie KO (ou build KO).
+  For each target (App/Ext x x64/ARM64): dotnet clean (same -c/Platform/RID; ILLink is incremental and
+  no longer prints its warnings on the second pass), dotnet publish, comparison of the IL#### warnings with il-baseline.txt,
+  then Test-PublishOutput.ps1. Exit code: 0 OK, 1 IL mismatch or output check failed (or build failed).
 .PARAMETER OutDir
-  Dossier de sortie. Défaut : artifacts/publish/<Projet>-<Plateforme>. Avec plusieurs cibles, sert de parent
-  (sous-dossiers <Projet>-<Plateforme>).
+  Output folder. Default: artifacts/publish/<Project>-<Platform>. With several targets, used as the parent
+  (subfolders <Project>-<Platform>).
 #>
 [CmdletBinding()]
 param(
@@ -17,7 +17,7 @@ param(
     [switch]$SkipOutputCheck
 )
 $ErrorActionPreference = 'Stop'
-$env:DOTNET_CLI_UI_LANGUAGE = 'en'   # sorties dotnet en anglais (analyse des IL####), pour la durée du script
+$env:DOTNET_CLI_UI_LANGUAGE = 'en'   # dotnet output in English (IL#### parsing), for the duration of the script
 . (Join-Path $PSScriptRoot 'lib\Dotnet.ps1')
 . (Join-Path $PSScriptRoot 'lib\IlWarnings.ps1')
 
@@ -40,20 +40,20 @@ foreach ($t in $targets) {
     New-Item -ItemType Directory -Force -Path $logDir | Out-Null
     $log = Join-Path $logDir "$($t.Name).log"
 
-    # Propriétés identiques pour clean et publish (sinon le clean ne vise pas les bons dossiers).
+    # Same properties for clean and publish (otherwise clean targets the wrong folders).
     $props = @('-c', 'Release', "-p:Platform=$($t.Platform)", "-p:RuntimeIdentifier=$($t.Rid)",
         '-p:PublishProfile=', '-p:AppxPackageSigningEnabled=false')
 
     Write-Host "=== $($t.Name) ($($t.Rid)) -> $out"
     $sw = [Diagnostics.Stopwatch]::StartNew()
 
-    # On ne vide la sortie que sous artifacts/ ; ailleurs on exige un dossier vide ou absent.
+    # The output is emptied only under artifacts/; elsewhere the folder must be empty or missing.
     if (Test-Path -LiteralPath $out) {
         $artifacts = [IO.Path]::GetFullPath((Join-Path $root 'artifacts')) + '\'
         if ($out.StartsWith($artifacts, [StringComparison]::OrdinalIgnoreCase)) {
             Get-ChildItem -LiteralPath $out -Force | Remove-Item -Recurse -Force
         } elseif (Get-ChildItem -LiteralPath $out -Force | Select-Object -First 1) {
-            throw "Dossier de sortie non vide hors artifacts/ : $out"
+            throw "Output folder not empty outside artifacts/: $out"
         }
     }
 
@@ -61,10 +61,10 @@ foreach ($t in $targets) {
     $cleanCode = $LASTEXITCODE
     $cleanOutput | Set-Content -LiteralPath $log -Encoding utf8
     if ($cleanCode -ne 0) {
-        Write-Host "dotnet clean KO ($($t.Name)), journal : $log" -ForegroundColor Red
+        Write-Host "dotnet clean failed ($($t.Name)), log: $log" -ForegroundColor Red
         $cleanOutput | Select-Object -Last 25 | ForEach-Object { Write-Host $_ }
         $failed = $true
-        $summary += [pscustomobject]@{ Cible = $t.Name; Secondes = [int]$sw.Elapsed.TotalSeconds; IL = 'clean KO'; Sortie = '-' }
+        $summary += [pscustomobject]@{ Target = $t.Name; Seconds = [int]$sw.Elapsed.TotalSeconds; IL = 'clean failed'; Output = '-' }
         continue
     }
 
@@ -73,10 +73,10 @@ foreach ($t in $targets) {
     (@('--- dotnet clean ---') + $cleanOutput + @('--- dotnet publish ---') + $output) | Set-Content -LiteralPath $log -Encoding utf8
     $sw.Stop()
     if ($code -ne 0) {
-        Write-Host "dotnet publish KO ($($t.Name)), journal : $log" -ForegroundColor Red
+        Write-Host "dotnet publish failed ($($t.Name)), log: $log" -ForegroundColor Red
         $output | Select-Object -Last 25 | ForEach-Object { Write-Host $_ }
         $failed = $true
-        $summary += [pscustomobject]@{ Cible = $t.Name; Secondes = [int]$sw.Elapsed.TotalSeconds; IL = 'build KO'; Sortie = '-' }
+        $summary += [pscustomobject]@{ Target = $t.Name; Seconds = [int]$sw.Elapsed.TotalSeconds; IL = 'build failed'; Output = '-' }
         continue
     }
 
@@ -86,17 +86,17 @@ foreach ($t in $targets) {
     $ilText = "$(@($actual).Count) IL (baseline $(@($base).Count))"
     if (-not $cmp.Ok) {
         $failed = $true
-        $ilText = 'ECART'
-        foreach ($u in $cmp.Unexpected) { Write-Host "IL inattendu : $u" -ForegroundColor Red }
-        foreach ($m in $cmp.Missing) { Write-Host "IL attendu absent (baseline périmée ?) : $m" -ForegroundColor Red }
+        $ilText = 'MISMATCH'
+        foreach ($u in $cmp.Unexpected) { Write-Host "Unexpected IL: $u" -ForegroundColor Red }
+        foreach ($m in $cmp.Missing) { Write-Host "Expected IL missing (stale baseline?): $m" -ForegroundColor Red }
     }
 
-    $outText = 'ignoré'
+    $outText = 'skipped'
     if (-not $SkipOutputCheck) {
         & (Join-Path $PSScriptRoot 'Test-PublishOutput.ps1') -Path $out -Project $t.Project -Platform $t.Platform
-        if ($LASTEXITCODE -ne 0) { $failed = $true; $outText = 'KO' } else { $outText = 'OK' }
+        if ($LASTEXITCODE -ne 0) { $failed = $true; $outText = 'failed' } else { $outText = 'OK' }
     }
-    $summary += [pscustomobject]@{ Cible = $t.Name; Secondes = [int]$sw.Elapsed.TotalSeconds; IL = $ilText; Sortie = $outText }
+    $summary += [pscustomobject]@{ Target = $t.Name; Seconds = [int]$sw.Elapsed.TotalSeconds; IL = $ilText; Output = $outText }
 }
 
 $summary | Format-Table -AutoSize | Out-String | Write-Host

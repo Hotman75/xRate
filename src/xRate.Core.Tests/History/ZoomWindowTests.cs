@@ -3,7 +3,7 @@ using xRate.Core.Parsing;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 11 §3.3 : fenêtre de zoom (×2 / ÷2 autour d'un point, plancher 7 jours, bornes 1999 et aujourd'hui).</summary>
+/// <summary>Zoom window (×2 / ÷2 around a point, 7-day floor, bounds 1999 and today).</summary>
 public class ZoomWindowTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);
@@ -36,7 +36,7 @@ public class ZoomWindowTests
     {
         Assert.Equal(new ZoomWindow(D(6, 1), D(6, 16)), June.ZoomIn(D(6, 1), Today));
         Assert.Equal(new ZoomWindow(D(6, 16), D(7, 1)), June.ZoomIn(D(7, 1), Today));
-        Assert.Equal(new ZoomWindow(D(6, 16), D(7, 1)), June.ZoomIn(D(9, 1), Today)); // ancre hors fenêtre : ramenée au bord
+        Assert.Equal(new ZoomWindow(D(6, 16), D(7, 1)), June.ZoomIn(D(9, 1), Today)); // anchor outside the window: brought back to the edge
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class ZoomWindowTests
     [Fact]
     public void ZoomOut_ThenZoomIn_AroundCenter_IsSymmetric()
     {
-        // « - » puis « + » autour du centre : retour à la même fenêtre (×2 puis ÷2, sans dérive).
+        // "-" then "+" around the center: back to the same window (×2 then ÷2, no drift).
         var window = new ZoomWindow(D(6, 10), D(6, 30));
 
         Assert.Equal(window, window.ZoomOut(null, Today).ZoomIn(null, Today));

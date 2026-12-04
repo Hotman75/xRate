@@ -6,7 +6,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.Settings;
 
-/// <summary>Phase 11 V1 : lecture typée du formulaire Settings, jamais d'exception.</summary>
+/// <summary>Typed reading of the Settings form, never an exception.</summary>
 public class SettingsSubmissionTests
 {
     private static readonly IReadOnlyList<SettingsChoice> Choices = SettingsChoices.Build(

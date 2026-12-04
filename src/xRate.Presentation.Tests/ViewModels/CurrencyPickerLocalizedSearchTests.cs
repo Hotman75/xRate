@@ -9,7 +9,7 @@ using static xRate.Presentation.Tests.Fakes.StubCurrencyCatalog;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Sélecteur sur le catalogue aux noms localisés (PHASE8 T10) : nom localisé et nom anglais cherchables.</summary>
+/// <summary>Picker on the catalog with localized names: localized name and English name are searchable.</summary>
 public class CurrencyPickerLocalizedSearchTests
 {
     private readonly StubCurrencyCatalog _inner = new(

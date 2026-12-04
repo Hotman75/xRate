@@ -5,12 +5,12 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 11 : une seule date « aujourd'hui » (locale) pour l'historique, borne tolérante à la date UTC.</summary>
+/// <summary>A single "today" date (local) for the history, a bound tolerant of the UTC date.</summary>
 public sealed class HistoryCalendarTests : IDisposable
 {
-    // 30 nov 2026 22:00 UTC : déjà le 1er déc à UTC+10, encore le 30 nov à UTC-5.
+    // 30 Nov 2026 22:00 UTC: already 1 Dec at UTC+10, still 30 Nov at UTC-5.
     private static readonly DateTimeOffset LateUtc = new(2026, 11, 30, 22, 0, 0, TimeSpan.Zero);
-    // 1er déc 2026 02:00 UTC : encore le 30 nov à UTC-5.
+    // 1 Dec 2026 02:00 UTC: still 30 Nov at UTC-5.
     private static readonly DateTimeOffset EarlyUtc = new(2026, 12, 1, 2, 0, 0, TimeSpan.Zero);
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");
     private static readonly CurrencyCode Usd = CurrencyCode.Parse("USD");

@@ -12,7 +12,7 @@ public class QueryParserCultureTests
     [InlineData("en-US", "1,234 usd eur", 1234)]
     [InlineData("fr-FR", "1,234 usd eur", 1.234)]
     [InlineData("fr-FR", "1 234,5 € en dollars", 1234.5)]
-    [InlineData("fr-FR", "1 234,5 € en dollars", 1234.5)]   // espace insécable fine
+    [InlineData("fr-FR", "1 234,5 € en dollars", 1234.5)]   // narrow no-break space
     [InlineData("fr-FR", "12,5 euros en yens", 12.5)]
     [InlineData("de-DE", "1.234,5 eur nach usd", 1234.5)]
     [InlineData("de-DE", "1.234 EUR USD", 1234)]

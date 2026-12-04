@@ -1,7 +1,7 @@
 namespace xRate.Core.Conversions;
 
 /// <summary>
-/// Conversion history (phase 7b §2.5): newest first, at most <see cref="MaxItems"/>, a consecutive duplicate is ignored.
+/// Conversion history: newest first, at most <see cref="MaxItems"/>, a consecutive duplicate is ignored.
 /// Thread-safe; <see cref="Changed"/> may be raised on any thread.
 /// </summary>
 public interface IConversionHistory

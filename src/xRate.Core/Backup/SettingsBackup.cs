@@ -5,7 +5,7 @@ using xRate.Core.Settings;
 namespace xRate.Core.Backup;
 
 /// <summary>
-/// Export / import of xrate-backup.json (phase 7b §2.9): favorites, source, appearance (theme, accent, sparklines,
+/// Export / import of xrate-backup.json: favorites, source, appearance (theme, accent, sparklines,
 /// chart shown), fees, custom rates and alerts. Never the window placement, the shortcuts nor settings.json.
 /// Source-generated JSON (<see cref="BackupJsonContext"/>), no reflection. Stateless: works the same in demo mode.
 /// </summary>

@@ -27,7 +27,7 @@ internal static class FrankfurterQuery
         MultiSeries(@base, [quote.Value], from, to, grouping);
 
     /// <summary>
-    /// <c>rates?from=&amp;to=&amp;base=&amp;quotes=A,B,C[&amp;group=week|month]</c> (phase 11, grouped series).
+    /// <c>rates?from=&amp;to=&amp;base=&amp;quotes=A,B,C[&amp;group=week|month]</c> (grouped series).
     /// <paramref name="sortedQuotes"/> should be sorted for a stable, cacheable URL.
     /// </summary>
     public static string MultiSeries(CurrencyCode @base, IReadOnlyList<string> sortedQuotes, DateOnly from, DateOnly to, SeriesGrouping grouping)

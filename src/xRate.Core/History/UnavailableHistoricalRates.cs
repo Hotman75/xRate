@@ -4,7 +4,7 @@ namespace xRate.Core.History;
 
 /// <summary>
 /// Neutral <see cref="IHistoricalRates"/>: no past rate is ever known (null), no network call.
-/// Lot 0 placeholder, replaced by <c>HistoricalRateService</c> (Lot A, T5).
+/// Placeholder, replaced by <c>HistoricalRateService</c>.
 /// </summary>
 internal sealed class UnavailableHistoricalRates : IHistoricalRates
 {

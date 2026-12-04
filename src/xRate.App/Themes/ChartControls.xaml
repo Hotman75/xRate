@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Phase 11 (maquettes a-chart-zoom.html / a-chart-compare.html, a-chart.css) : commandes de la carte graphe.
-    - ChartCompareToggleStyle (.tbtn) : bascule 28×28, deux courbes croisées ; cochée = fond accent doux, couleur
-      accent, soulignement 2 px (bas 3, gauche / droite 9) ; contraste élevé = fond surbrillance, sans soulignement.
-    - ChartResetZoomButtonStyle (.resetbtn) : 28×28, loupe « moins » accent sur fond accent doux ; contraste élevé =
-      fond surbrillance, glyphe texte de surbrillance (ChartResetZoom*Brush de Tokens.xaml).
+    Chart card controls.
+    - ChartCompareToggleStyle: 28×28 toggle, two crossed curves; checked = soft accent background, accent
+        color, 2 px underline (bottom 3, left / right 9); high contrast = highlight background, no underline.
+    - ChartResetZoomButtonStyle: 28×28, accent "minus" magnifier on soft accent background; high contrast =
+        highlight background, highlight text glyph (ChartResetZoom*Brush of Tokens.xaml).
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

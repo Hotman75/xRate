@@ -4,8 +4,8 @@ using xRate.Core.Currencies;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Lot E actions of a single-pair result of the main page, appended after the existing menu (v1 order and
-/// Ctrl+Enter unchanged): History of the pair (E2) and Swap currencies (E4: the search text becomes
+/// Extra actions of a single-pair result of the main page, appended after the existing menu (v1 order and
+/// Ctrl+Enter unchanged): History of the pair and Swap currencies (the search text becomes
 /// "100 EUR to USD" for "100 usd to eur", date clause kept). Multi-term results and errors are returned as is.
 /// Pure, no I/O.
 /// </summary>

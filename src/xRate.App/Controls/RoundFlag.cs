@@ -11,7 +11,7 @@ using xRate.App.Flags;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Round currency flag (taken from prototypes/VisualProto/Controls/RoundFlag.cs): an Ellipse filled by an
+/// Round currency flag: an Ellipse filled by an
 /// ImageBrush (anti-aliased edge) plus a thin ring (FlagRingBrush). The image is the flag-icons SVG rasterized
 /// at the physical size (re-rasterized when the display scale changes), or the PNG, or a token drawn here
 /// for metals, cryptos and XDR (see <see cref="FlagAssetResolver"/>). Built in code (light enough for lists).

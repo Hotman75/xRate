@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    « Rate alerts » (T16) : en-tête, état (notifications coupées, tâche refusée), état vide, liste des alertes
-    (résumé, état, interrupteur, Edit, Delete), « New alert » et éditeur EN LIGNE (AlertEditorView, pas de Flyout imbriqué).
-    Lié à AlertsViewModel par x:Bind compilé ; l'éditeur est posé par le code (Editor / EditorRequested).
+    "Rate alerts": header, status (notifications off, task denied), empty state, alert list
+    (summary, status, switch, Edit, Delete), "New alert" and INLINE editor (AlertEditorView, no nested Flyout).
+    Bound to AlertsViewModel by compiled x:Bind; the editor is set by code (Editor / EditorRequested).
 -->
 <UserControl
     x:Class="xRate.App.Views.AlertsSection"
@@ -129,7 +129,7 @@
             Command="{x:Bind ViewModel.NewAlertCommand, Mode=OneWay}"
             Content="New alert" />
 
-        <!-- Éditeur en ligne : posé par le code (AlertEditorView), remplace le bouton « New alert » tant qu'il est ouvert. -->
+        <!-- Inline editor: set by code (AlertEditorView), replaces the "New alert" button while open. -->
         <ContentPresenter
             x:Name="EditorHost"
             HorizontalContentAlignment="Stretch"

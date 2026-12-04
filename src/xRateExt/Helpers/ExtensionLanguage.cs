@@ -9,11 +9,11 @@ using xRate.Presentation.Palette;
 namespace xRateExt.Helpers;
 
 /// <summary>
-/// Interface language of the extension (phase 11, Q4/V10): the language chosen in the app (<c>LanguageOverride</c> of
+/// Interface language of the extension: the language chosen in the app (<c>LanguageOverride</c> of
 /// preferences.json), read once at startup; null keeps the Windows display language. Read only: never writes a file.
 /// </summary>
 /// <remarks>
-/// Debug builds still read <c>lang-override.txt</c> of the shared folder first (test aid of the prototype, formerly in
+/// Debug builds still read <c>lang-override.txt</c> of the shared folder first (test aid, formerly in
 /// <see cref="Loc"/>). A change of language in the app applies when Command Palette restarts the extension.
 /// </remarks>
 internal static class ExtensionLanguage
@@ -55,7 +55,7 @@ internal static class ExtensionLanguage
 
     /// <summary>
     /// <c>LanguageOverride</c> of preferences.json, opened read-only and shared, with short retries while the app
-    /// replaces it (phase 11 review: <see cref="SharedFileReader"/>, the read of <c>AtomicFile</c>).
+    /// replaces it (<see cref="SharedFileReader"/>, the read of <c>AtomicFile</c>).
     /// </summary>
     private static string? ReadPreferences()
     {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Sélecteur de devises (3.7) : recherche, filtres All / Fiat / Metals / Crypto, résultats virtualisés.
-    Conçu pour être hébergé dans un Flyout (MainView). Lié à CurrencyPickerViewModel par x:Bind compilé.
+    Currency picker: search, All / Fiat / Metals / Crypto filters, virtualized results.
+    Designed to be hosted in a Flyout (MainView). Bound to CurrencyPickerViewModel by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.CurrencyPickerView"
@@ -132,7 +132,7 @@
                                 Style="{StaticResource RowNameTextStyle}"
                                 Text="{x:Bind Name}"
                                 TextTrimming="CharacterEllipsis" />
-                            <!-- Étoile (mode ajout seulement) : ajoute aux favorites ; le clic ne choisit pas la ligne. -->
+                            <!-- Star (add mode only): adds to favorites; the click does not pick the row. -->
                             <Button
                                 x:Name="StarButton"
                                 x:Uid="CurrencyPickerView_StarButton"

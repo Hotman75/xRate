@@ -8,11 +8,11 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.Interop;
 
 /// <summary>
-/// Le code-behind de xRate.App passe aussi des objets .NET à XAML (<c>Command =</c>, <c>Tag =</c>…) : le générateur
-/// CsWinRT de l'app ne voit que des propriétés typées object, donc chaque type d'exécution doit être déclaré dans
-/// <c>xRate.Presentation/Interop/XamlExposedTypes.cs</c>. Ce test scanne les <c>*.xaml.cs</c> : toute affectation
-/// nouvelle doit être ajoutée à <see cref="KnownAssignments"/> avec son type réel (ce qui force la réflexion sur la
-/// déclaration), et chaque type .NET listé doit être déclaré.
+/// The code-behind of xRate.App also passes .NET objects to XAML (<c>Command =</c>, <c>Tag =</c>...): the app's
+/// CsWinRT generator only sees properties typed object, so each runtime type must be declared in
+/// <c>xRate.Presentation/Interop/XamlExposedTypes.cs</c>. This test scans the <c>*.xaml.cs</c> files: any new
+/// assignment must be added to <see cref="KnownAssignments"/> with its actual type (which forces thinking about the
+/// declaration), and each .NET type listed must be declared.
 /// </summary>
 public class CodeBehindXamlAssignmentsTests
 {
@@ -20,22 +20,22 @@ public class CodeBehindXamlAssignmentsTests
         @"(?<![\w])(?<prop>Command|CommandParameter|Tag|ItemsSource|DataContext)\s*=(?!=)\s*(?<expr>[^;,\r\n}]+)",
         RegexOptions.CultureInvariant);
 
-    /// <summary>Type d'exécution de la commande <paramref name="name"/> d'un ViewModel (convention du Toolkit).</summary>
+    /// <summary>Runtime type of the command <paramref name="name"/> of a view model (Toolkit convention).</summary>
     private static Type Cmd<TViewModel>(string name) =>
         ViewModelCommandsExposedTests.RuntimeCommandType(typeof(TViewModel).GetProperty(name)!.PropertyType)
         ?? throw new InvalidOperationException($"{typeof(TViewModel).Name}.{name}");
 
     /// <summary>
-    /// (fichier relatif, propriété, expression) -&gt; type d'exécution passé à XAML.
-    /// Mettre à jour à chaque nouvelle affectation, puis déclarer le type dans XamlExposedTypes.cs.
+    /// (relative file, property, expression) -&gt; runtime type passed to XAML.
+    /// Update with each new assignment, then declare the type in XamlExposedTypes.cs.
     /// </summary>
     private static readonly Dictionary<(string File, string Property, string Expression), Type> KnownAssignments = new()
     {
-        // Menu contextuel de l'historique (construit en code).
+        // History context menu (built in code).
         [("src/xRate.App/Views/HistoryPanel.xaml.cs", "Command", "vm.CopyResultCommand")] = Cmd<ConversionHistoryViewModel>(nameof(ConversionHistoryViewModel.CopyResultCommand)),
         [("src/xRate.App/Views/HistoryPanel.xaml.cs", "Command", "vm.RemoveCommand")] = Cmd<ConversionHistoryViewModel>(nameof(ConversionHistoryViewModel.RemoveCommand)),
         [("src/xRate.App/Views/HistoryPanel.xaml.cs", "CommandParameter", "item")] = typeof(ConversionHistoryItemViewModel),
-        // Menu d'une favorite (suit le recyclage des conteneurs).
+        // Menu of a favorite (follows container recycling).
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.BeginEditCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.BeginEditCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.CopyAmountCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.CopyAmountCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.CopyAmountWithCodeCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.CopyAmountWithCodeCommand)),
@@ -44,10 +44,10 @@ public class CodeBehindXamlAssignmentsTests
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.MoveDownCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.MoveDownCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.RemoveCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.RemoveCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.AddToFavoritesCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.AddToFavoritesCommand)),
-        // ComboBoxItem.Tag remplis en code (réglages).
+        // ComboBoxItem.Tag filled in code (settings).
         [("src/xRate.App/Views/FeesSection.xaml.cs", "Tag", "preset")] = typeof(FeePreset),
         [("src/xRate.App/Views/LanguageSection.xaml.cs", "Tag", "option")] = typeof(LanguageOption),
-        // Écran v1 : liste des devises prises en charge.
+        // v1 screen: list of supported currencies.
         [("src/xRate.App/Views/Legacy/V1MainView.xaml.cs", "ItemsSource", "CurrencyMapper.SupportedCurrencies")] = typeof(List<CurrencyItem>),
     };
 

@@ -24,7 +24,7 @@ public sealed partial class HistoryChart
     {
         if (e.Pointer.PointerDeviceType != PointerDeviceType.Mouse && Plot.CapturePointer(e.Pointer))
             _capturedPointerId = e.Pointer.PointerId;
-        else SelectionPressed(e); // phase 11: left mouse press arms the zoom band (nothing changes under 6 px)
+        else SelectionPressed(e); // Left mouse press arms the zoom band (nothing changes under 6 px)
         RequestHoverAt(e);
     }
 
@@ -102,7 +102,7 @@ public sealed partial class HistoryChart
                     break;
             }
         }
-        // Phase 11 §3.3: Esc drops the band, else clears the reading, else resets the zoom; handled only if one happened.
+        // Esc drops the band, else clears the reading, else resets the zoom; handled only if one happened.
         if (e.Key == VirtualKey.Escape) e.Handled = HandleEscape();
         if (!e.Handled) base.OnKeyDown(e);
     }

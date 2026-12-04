@@ -8,7 +8,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.Quick;
 
-/// <summary>Phase 7b §2.4 : mini-convertisseur de la zone de notification.</summary>
+/// <summary>Notification area mini converter.</summary>
 public sealed class QuickConvertViewModelTests : IDisposable
 {
     private readonly ConversionTestContext _ctx = new();
@@ -163,7 +163,7 @@ public sealed class QuickConvertViewModelTests : IDisposable
         Assert.Empty(_clipboard.Texts);
     }
 
-    /// <summary>Enregistreur branché sur l'historique du contexte.</summary>
+    /// <summary>Recorder plugged into the context history.</summary>
     private sealed class ConversionHistoryRecorderHolder : IDisposable
     {
         public ConversionHistoryRecorderHolder(FakeBoardController board, ConversionTestContext ctx)

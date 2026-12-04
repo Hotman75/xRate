@@ -1,6 +1,6 @@
 namespace xRate.Core.Settings;
 
-/// <summary>Custom rate of one pair (phase 7b §2.1): "1 <see cref="Base"/> = <see cref="Rate"/> <see cref="Quote"/>".</summary>
+/// <summary>Custom rate of one pair: "1 <see cref="Base"/> = <see cref="Rate"/> <see cref="Quote"/>".</summary>
 public sealed class CustomRatePreference
 {
     /// <summary>Base currency code.</summary>

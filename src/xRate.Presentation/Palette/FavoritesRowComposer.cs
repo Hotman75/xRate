@@ -19,7 +19,7 @@ public static class FavoritesRowComposer
 
     /// <summary>
     /// Same as <see cref="Build(PaletteIntent, PaletteFavoritesState, PaletteContext, PaletteRateLookup)"/>, currency
-    /// names read from <paramref name="catalog"/> (built-in v1 names when null or unknown). Added by Lot B.
+    /// names read from <paramref name="catalog"/> (built-in v1 names when null or unknown).
     /// </summary>
     public static IReadOnlyList<PaletteRow> Build(
         PaletteIntent intent, PaletteFavoritesState favorites, PaletteContext context, PaletteRateLookup rates, ICurrencyCatalog? catalog) =>
@@ -29,7 +29,7 @@ public static class FavoritesRowComposer
     /// Core of the favorites rows. <paramref name="rates"/>: market rates (amount of the view, total of a multi-term
     /// query in the source); <paramref name="valueRates"/>: rates of the favorite rows (fee and custom rates applied by
     /// <see cref="FavoritesAdjustment"/>); <paramref name="tagsOf"/>: tags of a favorite row (source, favorite), or null.
-    /// <paramref name="acceptDated"/>: the lookups hold the rates of the date of the query (Lot E, E5), which is then shown
+    /// <paramref name="acceptDated"/>: the lookups hold the rates of the date of the query, which is then shown
     /// instead of refused.
     /// </summary>
     internal static IReadOnlyList<PaletteRow> Build(
@@ -48,7 +48,7 @@ public static class FavoritesRowComposer
         }
 
         // The page computes from today's cache only: a dated query ("100 on 2024-03-01") is refused, never shown
-        // silently at today's rates. Lot E (E5): <paramref name="acceptDated"/> = the lookups hold the dated rates.
+        // silently at today's rates. <paramref name="acceptDated"/> = the lookups hold the dated rates.
         if (!acceptDated && intent.Query?.AsOf is not null)
         {
             IPaletteTexts errorTexts = context.Texts;

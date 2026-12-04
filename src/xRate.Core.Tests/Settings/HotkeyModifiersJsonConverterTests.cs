@@ -3,7 +3,7 @@ using xRate.Core.Settings;
 
 namespace xRate.Core.Tests.Settings;
 
-/// <summary>Lecture tolérante des modificateurs du raccourci presse-papiers dans preferences.json.</summary>
+/// <summary>Tolerant reading of the clipboard shortcut modifiers in preferences.json.</summary>
 public class HotkeyModifiersJsonConverterTests
 {
     private const HotkeyModifiers Default = HotkeyModifiers.Control | HotkeyModifiers.Alt;
@@ -12,7 +12,7 @@ public class HotkeyModifiersJsonConverterTests
     {
         string json = "{\"ClipboardHotkey\":{\"Enabled\":true,\"Modifiers\":" + modifiersJson + ",\"Key\":67}}";
         var prefs = JsonSerializer.Deserialize(json, PreferencesJsonContext.Default.AppPreferences)!;
-        Assert.True(prefs.ClipboardHotkey.Enabled); // le reste du fichier est lu
+        Assert.True(prefs.ClipboardHotkey.Enabled); // the rest of the file is read
         return prefs.ClipboardHotkey.Modifiers;
     }
 

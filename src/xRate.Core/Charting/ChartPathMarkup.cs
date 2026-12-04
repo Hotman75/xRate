@@ -3,7 +3,7 @@ using System.Text;
 
 namespace xRate.Core.Charting;
 
-/// <summary>Path mini-language (SVG / XAML "M … C …") of a chart, invariant culture, same format as the mockups.</summary>
+/// <summary>Path mini-language (SVG / XAML "M … C …") of a chart, invariant culture, same format as the reference design.</summary>
 public static class ChartPathMarkup
 {
     /// <summary>Open figure of the curve; empty string when there is no point.</summary>

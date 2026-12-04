@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    « Fees » (phase 7b §2, T19) : en-tête, NumberBox « Fee » en % (−25..+25), liste des préréglages (None, Visa,
-    Mastercard, Bank, Custom) et texte d'aide. Sert dans les réglages et dans l'éditeur de la pastille « Fee 2.5% ».
-    Lié à FeesViewModel par x:Bind compilé ; la liste des préréglages est remplie par le code (aucune réflexion).
+    "Fees": header, "Fee" NumberBox in % (−25..+25), preset list (None, Visa,
+    Mastercard, Bank, Custom) and hint text. Used in the settings and in the editor of the "Fee 2.5%" pill.
+    Bound to FeesViewModel by compiled x:Bind; the preset list is filled by code (no reflection).
 -->
 <UserControl
     x:Class="xRate.App.Views.FeesSection"

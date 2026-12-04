@@ -22,14 +22,14 @@ public sealed record MainViewModelServices(
     IDefaultPairStore DefaultPairs)
 {
     /// <summary>
-    /// Phase 7b: free-range series of the chart ("Custom" range, statistics, CSV export). Null (with
-    /// <see cref="FileDialogs"/> null): chart of phase 3, without these features.
+    /// Free-range series of the chart ("Custom" range, statistics, CSV export). Null (with
+    /// <see cref="FileDialogs"/> null): basic chart, without these features.
     /// </summary>
     public IHistoryRangeService? HistoryRange { get; init; }
 
-    /// <summary>Phase 7b: save dialog of the CSV export; used only with <see cref="HistoryRange"/>.</summary>
+    /// <summary>Save dialog of the CSV export; used only with <see cref="HistoryRange"/>.</summary>
     public IFileDialogs? FileDialogs { get; init; }
 
-    /// <summary>Phase 7b: demo mode (CSV export unavailable).</summary>
+    /// <summary>Demo mode (CSV export unavailable).</summary>
     public bool IsDemo { get; init; }
 }

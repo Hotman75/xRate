@@ -4,7 +4,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E3) : conversions récentes, lecture seule, plus récentes d'abord, une section par jour.</summary>
+/// <summary>Recent conversions, read only, most recent first, one section per day.</summary>
 public class RecentConversionsRowComposerTests
 {
     private static readonly DateTimeOffset Morning = new(2026, 11, 30, 9, 15, 0, TimeSpan.Zero);

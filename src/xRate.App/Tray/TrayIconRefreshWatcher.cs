@@ -5,9 +5,9 @@ using xRate.App.Interop;
 namespace xRate.App.Tray;
 
 /// <summary>
-/// Demande le rechargement de l'icône de notification quand le thème de la barre change (WM_SETTINGCHANGE
-/// « ImmersiveColorSet ») ou que l'échelle d'affichage change (WM_DPICHANGED, WM_DISPLAYCHANGE), messages reçus
-/// par la <see cref="HiddenWindow"/> (fenêtre de premier niveau : elle reçoit les diffusions).
+/// Requests reloading of the notification icon when the taskbar theme changes (WM_SETTINGCHANGE
+/// "ImmersiveColorSet") or the display scale changes (WM_DPICHANGED, WM_DISPLAYCHANGE), messages received
+/// by the <see cref="HiddenWindow"/> (top-level window: it receives broadcasts).
 /// </summary>
 public sealed class TrayIconRefreshWatcher : IDisposable
 {

@@ -7,7 +7,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// "Language" settings section (phase 8, T9). The list is filled in code (one <see cref="ComboBoxItem"/> per
+/// "Language" settings section. The list is filled in code (one <see cref="ComboBoxItem"/> per
 /// <see cref="LanguageViewModel.Options"/>, <c>Language</c> set to the option's tag so each native name gets the
 /// right font fallback) and follows <see cref="LanguageViewModel.SelectedOption"/> both ways. The owner (Settings
 /// panel) assigns <see cref="ViewModel"/> and disposes it.

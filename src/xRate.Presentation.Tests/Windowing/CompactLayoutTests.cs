@@ -2,7 +2,7 @@ using xRate.Presentation.Windowing;
 
 namespace xRate.Presentation.Tests.Windowing;
 
-/// <summary>Compact window heights (R5: vertical list, at most 6 visible lines) and work-area clamp.</summary>
+/// <summary>Compact window heights (vertical list, at most 6 visible lines) and work-area clamp.</summary>
 public class CompactLayoutTests
 {
     [Fact]

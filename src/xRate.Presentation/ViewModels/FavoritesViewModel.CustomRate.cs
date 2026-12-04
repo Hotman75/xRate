@@ -1,6 +1,6 @@
 namespace xRate.Presentation.ViewModels;
 
-/// <summary>Phase 7b: custom rates from the favorites, "Set custom rate…" in the menu of a row.</summary>
+/// <summary>Custom rates from the favorites, "Set custom rate..." in the menu of a row.</summary>
 public sealed partial class FavoritesViewModel
 {
     /// <summary>

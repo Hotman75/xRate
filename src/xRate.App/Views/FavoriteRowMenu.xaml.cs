@@ -6,10 +6,10 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Context menu of a favorite row (3.11). Each item runs a command of <see cref="ViewModel"/>; Edit amount,
+/// Context menu of a favorite row. Each item runs a command of <see cref="ViewModel"/>; Edit amount,
 /// Move up and Move down follow their CanExecute (row without rate, first / last row). The root is a
 /// MenuFlyout (not a FrameworkElement), so the commands are assigned here instead of through x:Bind.
-/// Phase 6: "Create alert…" → <see cref="FavoritesViewModel.RequestCreateAlert"/> of the list that shows the row
+/// "Create alert…" → <see cref="FavoritesViewModel.RequestCreateAlert"/> of the list that shows the row
 /// (found from the element the menu is shown at); the host (MainView) then opens the editor anchored to the row.
 /// </summary>
 public sealed partial class FavoriteRowMenu : MenuFlyout

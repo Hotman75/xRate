@@ -99,7 +99,7 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
 
     public string FallbackSubtitle => "xRate conversion";
 
-    // ---------- Phase 7b ----------
+    // ---------- Fees, custom rates and dated rates ----------
 
     public string TagFee(string percent) => $"incl. {percent}% fee";
 
@@ -119,7 +119,7 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
 
     public string PastDatesNotSupported => "Past dates aren't supported here";
 
-    // ---------- Phase 11 ----------
+    // ---------- Zoom, Compare, settings form and toasts ----------
 
     public string MainCommandSubtitle => "Convert currencies, metals and crypto";
 
@@ -141,7 +141,7 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
 
     public string CommandFailed => "Something went wrong. Please try again.";
 
-    // ---------- Lot E ----------
+    // ---------- Extension pages and actions ----------
 
     public string TagWeekChange(string change) => $"{change}% 7d";
 

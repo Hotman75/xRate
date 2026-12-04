@@ -8,17 +8,17 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Paire par défaut v1 (settings.json), menu « … » de la carte source. Même sémantique que la v1.1
+/// Default pair v1 (settings.json), "..." menu of the source card. Same semantics as v1.1
 /// (MainWindow : SetDefaultButton / ResetDefaultButton / CheckDefaultStatus) :
 /// <list type="bullet">
-/// <item>Set : écrit la paire courante (source → favorite sélectionnée, sinon la 1re) comme paire par défaut ;</item>
-/// <item>Reset : revient à la paire par défaut enregistrée (source, puis sélection) sans écrire settings.json.
-/// Le changement de source peut échanger l'ancienne source avec une favorite (comme Swap) ; une devise par défaut
-/// absente des favorites y est ajoutée si la limite le permet, sinon un message l'explique ;
-/// la source redevient pilote du montant ;</item>
-/// <item>les deux commandes ne sont actives que si la paire courante n'est pas déjà la paire par défaut.</item>
+/// <item>Set: writes the current pair (source -> selected favorite, otherwise the first one) as the default pair;</item>
+/// <item>Reset: goes back to the saved default pair (source, then selection) without writing settings.json.
+/// The source change may swap the old source with a favorite (like Swap); a default currency
+/// missing from the favorites is added there if the limit allows, otherwise a message explains it;
+/// the source drives the amount again;</item>
+/// <item>both commands are only active if the current pair is not already the default pair.</item>
 /// </list>
-/// La paire enregistrée est relue à chaque activation (<see cref="Reload"/>) : l'extension v1 peut l'avoir changée.
+/// The saved pair is reread on each activation (<see cref="Reload"/>): the v1 extension may have changed it.
 /// </summary>
 public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
 {
@@ -28,10 +28,10 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
     private readonly IAppTexts _texts;
     private bool _disposed;
 
-    /// <param name="board">Tableau : paire courante, changement de source et sélection.</param>
-    /// <param name="store">Lecture / écriture de la paire par défaut (settings.json v1).</param>
-    /// <param name="announcer">Annonces de confirmation au lecteur d'écran.</param>
-    /// <param name="texts">Textes localisés des confirmations.</param>
+    /// <param name="board">Board: current pair, source change and selection.</param>
+    /// <param name="store">Reads / writes the default pair (settings.json v1).</param>
+    /// <param name="announcer">Confirmation announcements to the screen reader.</param>
+    /// <param name="texts">Localized texts of the confirmations.</param>
     public DefaultPairViewModel(IBoardController board, IDefaultPairStore store, IAnnouncer announcer, IAppTexts texts)
     {
         ArgumentNullException.ThrowIfNull(board);
@@ -48,20 +48,20 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         _board.StateChanged += OnBoardStateChanged;
     }
 
-    /// <summary>Paire par défaut enregistrée (dernière lecture ou dernier Set réussi).</summary>
+    /// <summary>Saved default pair (last read or last successful Set).</summary>
     [ObservableProperty]
     public partial DefaultPair Default { get; private set; }
 
-    /// <summary>Paire affichée : source → favorite sélectionnée (sinon la 1re) ; null sans favorite.</summary>
+    /// <summary>Displayed pair: source -> selected favorite (otherwise the first one); null without a favorite.</summary>
     [ObservableProperty]
     public partial DefaultPair? CurrentPair { get; private set; }
 
-    /// <summary>La paire affichée est la paire par défaut (Set et Reset sont alors inactifs, comme en v1.1).</summary>
+    /// <summary>The displayed pair is the default pair (Set and Reset are then inactive, as in v1.1).</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SetDefaultCommand), nameof(ResetDefaultCommand))]
     public partial bool IsCurrentPairDefault { get; private set; }
 
-    /// <summary>Relit la paire par défaut sur le disque (activation de la fenêtre).</summary>
+    /// <summary>Rereads the default pair from disk (window activation).</summary>
     public void Reload()
     {
         if (_disposed) return;
@@ -69,7 +69,7 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         UpdateStatus();
     }
 
-    /// <summary>« Set as default pair » : enregistre la paire affichée, puis l'annonce.</summary>
+    /// <summary>"Set as default pair": saves the displayed pair, then announces it.</summary>
     [RelayCommand(CanExecute = nameof(CanSetDefault))]
     private async Task SetDefaultAsync()
     {
@@ -80,8 +80,8 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            // Non enregistrée (quelle qu'en soit la cause : commande asynchrone, rien ne doit remonter) :
-            // on garde ce qui est réellement sur le disque, sans annonce trompeuse.
+            // Not saved (whatever the cause: async command, nothing must bubble up):
+            // we keep what is really on disk, without a misleading announcement.
             System.Diagnostics.Debug.WriteLine($"DefaultPairViewModel: default pair not saved: {ex.Message}");
             Reload();
             return;
@@ -96,12 +96,12 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
     private bool CanSetDefault() => !IsCurrentPairDefault && CurrentPair is not null;
 
     /// <summary>
-    /// « Reset to default pair » : remet la source par défaut (settings.json n'est pas écrit ; comme Swap,
-    /// <see cref="IBoardController.SetSource"/> peut échanger l'ancienne source avec une favorite), puis sélectionne
-    /// la devise par défaut. Absente des favorites, elle y est ajoutée (<see cref="IBoardController.AddFavorite"/>)
-    /// si la limite le permet ; sinon <see cref="IAppTexts.DefaultPairFavoritesFull"/> est annoncé.
-    /// Rend enfin la main à la source (v1.1 : <c>_isFromActive = true</c>).
-    /// Annonce le retour seulement si la paire affichée est bien la paire par défaut.
+    /// "Reset to default pair": restores the default source (settings.json is not written; like Swap,
+    /// <see cref="IBoardController.SetSource"/> may swap the old source with a favorite), then selects
+    /// the default currency. If missing from the favorites, it is added there (<see cref="IBoardController.AddFavorite"/>)
+    /// if the limit allows; otherwise <see cref="IAppTexts.DefaultPairFavoritesFull"/> is announced.
+    /// Finally gives control back to the source (v1.1: <c>_isFromActive = true</c>).
+    /// Announces the return only if the displayed pair really is the default pair.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanResetDefault))]
     private void ResetDefault()
@@ -117,7 +117,7 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         }
         if (ContainsFavorite(_board.State, target.To)) _board.Select(target.To);
 
-        // Source inchangée mais une ligne épinglée pilotait : la source redevient pilote.
+        // Source unchanged but a pinned row was driving: the source drives again.
         if (_board.State.Driver.PinnedRow is not null) _board.SetSourceText(_board.State.SourceText);
 
         UpdateStatus();
@@ -145,7 +145,7 @@ public sealed partial class DefaultPairViewModel : ObservableObject, IDisposable
         SetDefaultCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>Même règle que le graphe : favorite sélectionnée, sinon la 1re ; null sans favorite.</summary>
+    /// <summary>Same rule as the chart: selected favorite, otherwise the first one; null without a favorite.</summary>
     internal static DefaultPair? PairOf(BoardState state)
     {
         return BoardTarget.CodeOf(state) is { } q ? new DefaultPair(state.Source, q) : null;

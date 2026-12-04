@@ -31,8 +31,8 @@ public sealed class CoreServicesFactoryTests : IDisposable
     [Fact]
     public void Create_WiresCatalogBeforeFirstPreferencesRead()
     {
-        // "ZZZZ" n'existe que dans le catalogue : la migration de settings.json v1 ne le garde
-        // que si KnownCodesProvider est branché avant la première lecture des préférences.
+        // "ZZZZ" exists only in the catalog: the migration of the v1 settings.json only keeps it
+        // if KnownCodesProvider is wired before the first read of the preferences.
         File.WriteAllText(_temp.File("currencies.json"), """
             {"fetchedAtUtc":"2026-11-29T10:00:00+00:00","currencies":[
               {"iso_code":"EUR","name":"Euro","symbol":"€","type":"currency"},

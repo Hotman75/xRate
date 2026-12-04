@@ -9,8 +9,8 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Free range editor of the chart card (phase 7b §2.6, T21): From / To pickers bounded to
-/// <see cref="ChartViewModel.MinDate"/> … <see cref="ChartViewModel.Today"/>, validation message, « Apply »
+/// Free range editor of the chart card: From / To pickers bounded to
+/// <see cref="ChartViewModel.MinDate"/> … <see cref="ChartViewModel.Today"/>, validation message, "Apply"
 /// (<see cref="ChartViewModel.ApplyCustomRangeCommand"/>). The owner calls <see cref="PrepareDates"/> before opening it
 /// and closes its flyout on <see cref="Applied"/>. The dates are written to <see cref="ChartViewModel.CustomFrom"/> /
 /// <see cref="ChartViewModel.CustomTo"/> as they change (read back when the ViewModel changes them).
@@ -25,7 +25,7 @@ public sealed partial class CustomRangeFlyout : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Raised after « Apply » showed the free range (the owner closes the flyout).</summary>
+    /// <summary>Raised after "Apply" showed the free range (the owner closes the flyout).</summary>
     public event EventHandler? Applied;
 
     /// <summary>Chart ViewModel, bound with compiled x:Bind.</summary>
@@ -64,7 +64,7 @@ public sealed partial class CustomRangeFlyout : UserControl
         SyncPickers();
     }
 
-    /// <summary>Focus on « From » (flyout opened).</summary>
+    /// <summary>Focus on "From" (flyout opened).</summary>
     public void FocusFirst() => FromPicker.Focus(FocusState.Programmatic);
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

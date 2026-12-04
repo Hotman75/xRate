@@ -1,8 +1,8 @@
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Demande de note dans le Microsoft Store.</summary>
+/// <summary>Rating prompt in the Microsoft Store.</summary>
 public interface IStoreReview
 {
-    /// <summary>Ouvre la demande de note ; true si elle a pu être affichée.</summary>
+    /// <summary>Opens the rating prompt; true if it could be shown.</summary>
     Task<bool> RequestAsync();
 }

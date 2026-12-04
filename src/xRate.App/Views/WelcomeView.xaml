@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Accueil (T15), contenu d'un ContentDialog (WelcomeDialog) : titre, message, carte « source » (changer via
-    le sélecteur), favorites (retirer / ajouter), option « Keep in notification area », Get started / Skip.
-    Le sélecteur (CurrencyPickerView) remplace le contenu sur place tant que OnboardingViewModel.IsPickerOpen.
-    Les textes viennent d'OnboardingViewModel.Texts (IAppTexts, localisés côté application) ; les libellés
-    propres à la vue (Source, Favorites, Add, Change, Remove) passent par x:Uid. Lié par x:Bind compilé.
+    Welcome, content of a ContentDialog (WelcomeDialog): title, message, "source" card (change through
+    the picker), favorites (remove / add), "Keep in notification area" option, Get started / Skip.
+    The picker (CurrencyPickerView) replaces the content in place while OnboardingViewModel.IsPickerOpen.
+    Texts come from OnboardingViewModel.Texts (IAppTexts, localized on the application side); labels
+    specific to the view (Source, Favorites, Add, Change, Remove) go through x:Uid. Bound by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.WelcomeView"
@@ -20,7 +20,7 @@
         MaxWidth="320"
         MaxHeight="520">
 
-        <!-- Écran principal de l'accueil. -->
+        <!-- Main welcome screen. -->
         <ScrollViewer
             x:Name="MainPanel"
             HorizontalScrollMode="Disabled"
@@ -28,7 +28,7 @@
             Visibility="{x:Bind local:WelcomeView.MainPanelVisibility(ViewModel.IsPickerOpen), Mode=OneWay}">
             <StackPanel Spacing="14">
                 <StackPanel Spacing="6">
-                    <!-- Ligne de marque (phase 11, T29) : décorative, hors arbre UIA. -->
+                    <!-- Brand line (decorative, outside the UIA tree). -->
                     <StackPanel
                         AutomationProperties.AccessibilityView="Raw"
                         Orientation="Horizontal"
@@ -195,7 +195,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Sélecteur, sur place. -->
+        <!-- Picker, in place. -->
         <Grid
             x:Name="PickerPanel"
             Visibility="{x:Bind local:WelcomeView.PickerPanelVisibility(ViewModel.IsPickerOpen), Mode=OneWay}">

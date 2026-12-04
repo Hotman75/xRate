@@ -2,7 +2,7 @@ using xRate.Core.History;
 
 namespace xRate.Presentation.Text.Resources;
 
-/// <summary>History chart, ranges, statistics, CSV export (phases 3 and 7b), zoom and Compare mode (phase 11).</summary>
+/// <summary>History chart, ranges, statistics, CSV export, zoom and Compare mode.</summary>
 public sealed partial class ResourceAppTexts
 {
     public string HistoryChartName(string fromCode, string toCode) =>

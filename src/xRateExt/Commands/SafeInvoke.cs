@@ -7,7 +7,7 @@ using xRate.Presentation.Palette;
 namespace xRateExt.Commands;
 
 /// <summary>
-/// Guard of the palette commands (phase 11, V5): an unexpected exception never reaches the COM boundary, it gives the
+/// Guard of the palette commands: an unexpected exception never reaches the COM boundary, it gives the
 /// common "Something went wrong" toast instead (<see cref="IPaletteTexts.CommandFailed"/>).
 /// </summary>
 internal static class SafeInvoke

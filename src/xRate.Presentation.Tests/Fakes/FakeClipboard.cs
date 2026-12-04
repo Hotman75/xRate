@@ -2,7 +2,7 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Presse-papiers de test : mémorise les textes copiés.</summary>
+/// <summary>Test clipboard: remembers the copied texts.</summary>
 internal sealed class FakeClipboard : IClipboardService
 {
     public List<string> Texts { get; } = [];

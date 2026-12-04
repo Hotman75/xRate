@@ -12,8 +12,8 @@ using xRate.Presentation.Text;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Racine de composition de l'app (manuelle : ni conteneur ni réflexion, compatible trimming).
-/// Une seule instance par processus, créée sur le thread UI par App.OnLaunched :
+/// Composition root of the app (manual: no container, no reflection, trimming compatible).
+/// A single instance per process, created on the UI thread by App.OnLaunched:
 /// <c>PathHelper.Initialize()</c> → <see cref="Create(AppHostOptions?)"/> → <c>new MainWindow()</c>.
 /// </summary>
 public sealed class AppHost
@@ -38,43 +38,43 @@ public sealed class AppHost
         Texts = texts;
     }
 
-    /// <summary>Hôte du processus ; null avant <see cref="Create(AppHostOptions?)"/>.</summary>
+    /// <summary>Process host; null before <see cref="Create(AppHostOptions?)"/>.</summary>
     public static AppHost? Current { get; private set; }
 
-    /// <summary>Services du cœur (une seule instance de CurrencyService, catalogue, préférences…).</summary>
+    /// <summary>Core services (a single CurrencyService instance, catalog, preferences…).</summary>
     public CoreServices Core { get; }
 
-    /// <summary>Taux et conversions (= <see cref="CoreServices.Rates"/>), via son contrat.</summary>
+    /// <summary>Rates and conversions (= <see cref="CoreServices.Rates"/>), through its contract.</summary>
     public IRatesService Rates => Core.Rates;
 
     /// <summary>Thread UI.</summary>
     public IUiDispatcher Dispatcher { get; }
 
-    /// <summary>Presse-papiers.</summary>
+    /// <summary>Clipboard.</summary>
     public IClipboardService Clipboard { get; }
 
-    /// <summary>Annonces Narrateur ; la fenêtre principale y attache sa région live (<see cref="LiveRegionAnnouncer.Attach"/>).</summary>
+    /// <summary>Narrator announcements; the main window attaches its live region to it (<see cref="LiveRegionAnnouncer.Attach"/>).</summary>
     public LiveRegionAnnouncer Announcer { get; }
 
-    /// <summary>Thème et accent partagés par les fenêtres.</summary>
+    /// <summary>Theme and accent shared by the windows.</summary>
     public AppearanceService Appearance { get; }
 
     /// <summary>
-    /// Seul point d'écriture de preferences.json côté app : une instance par processus, partagée par le
-    /// contrôleur de tableau et les fenêtres (placement). À vider (<see cref="PreferencesUpdater.FlushAsync"/>) avant de quitter.
+    /// Only write point of preferences.json on the app side: one instance per process, shared by the
+    /// board controller and the windows (placement). Flush (<see cref="PreferencesUpdater.FlushAsync"/>) before exiting.
     /// </summary>
     public PreferencesUpdater PreferencesUpdater { get; }
 
-    /// <summary>Contrôleur du tableau ; null tant qu'aucune <see cref="AppHostOptions.BoardFactory"/> n'est fournie.</summary>
+    /// <summary>Board controller; null until an <see cref="AppHostOptions.BoardFactory"/> is provided.</summary>
     public IBoardController? Board { get; }
 
-    /// <summary>Textes d'interface (resw de la langue du lancement, repli anglais par clé : phase 8).</summary>
+    /// <summary>UI texts (resw of the launch language, English fallback per key).</summary>
     public IAppTexts Texts { get; }
 
     /// <summary>
-    /// Compose les services, une seule fois par processus, sur le thread UI.
+    /// Composes the services, once per process, on the UI thread.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Déjà créé, ou appelé hors du thread UI.</exception>
+    /// <exception cref="InvalidOperationException">Already created, or called off the UI thread.</exception>
     public static AppHost Create(AppHostOptions? options = null)
     {
         if (Current is not null)
@@ -82,7 +82,7 @@ public sealed class AppHost
 
         options ??= new AppHostOptions();
 
-        // Thread UI d'abord : échoue tôt, avant toute lecture de fichier.
+        // UI thread first: fails early, before any file read.
         var dispatcher = WinUiDispatcher.ForCurrentThread();
 
         var core = options.CoreFactory is { } factory

@@ -85,7 +85,7 @@ pwsh tools/release/Build-Msix.ps1        # test-signed MSIX packages (for WACK)
 pwsh tools/ui/Run-UiTests.ps1            # UI test campaign (demo mode, do not use the PC meanwhile)
 ```
 
-Layout: `src/xRate.Core` (logic), `src/xRate.Presentation` (view models), `src/xRate.App` (WinUI 3 app), `src/xRateExt` (Command Palette extension), `tools/` (release, UI tests, upgrade kit), `docs/` (plans, Store material).
+Layout: `src/xRate.Core` (logic), `src/xRate.Presentation` (view models), `src/xRate.App` (WinUI 3 app), `src/xRateExt` (Command Palette extension), `tools/` (release, UI tests, upgrade kit).
 
 ---
 

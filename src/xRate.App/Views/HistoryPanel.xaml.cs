@@ -8,10 +8,10 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Conversion history (phase 7b §2, T20), content of a 300 px Flyout opened by the footer « History » button.
+/// Conversion history, content of a 300 px Flyout opened by the footer "History" button.
 /// A click on an item reloads it on the board (<see cref="ConversionHistoryViewModel.ReloadCommand"/>), then
 /// <see cref="CloseRequested"/> is raised (relayed from <see cref="ConversionHistoryViewModel.ReloadDone"/>): the owner
-/// hides the Flyout. « … » and right click / Shift+F10 open Copy result / Remove (menu built in code).
+/// hides the Flyout. "…" and right click / Shift+F10 open Copy result / Remove (menu built in code).
 /// </summary>
 public sealed partial class HistoryPanel : UserControl
 {
@@ -67,7 +67,7 @@ public sealed partial class HistoryPanel : UserControl
         menu.ShowAt(sender, options);
     }
 
-    /// <summary>« Copy result » and « Remove » for <paramref name="item"/>.</summary>
+    /// <summary>"Copy result" and "Remove" for <paramref name="item"/>.</summary>
     private MenuFlyout? BuildMenu(ConversionHistoryItemViewModel item)
     {
         if (_viewModel is not { } vm) return null;

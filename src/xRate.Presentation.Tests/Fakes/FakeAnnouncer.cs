@@ -2,7 +2,7 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Annonceur de test : mémorise les annonces.</summary>
+/// <summary>Test announcer: remembers the announcements.</summary>
 internal sealed class FakeAnnouncer : IAnnouncer
 {
     public List<string> Messages { get; } = [];

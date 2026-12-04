@@ -11,8 +11,8 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Puces Compare sous le graphe (docs/v2/RETOURS-TESTS.md §1.2) : une par devise affichée, nom accessible, aide,
-/// lecture seule, devise temporaire promue en favorite.
+/// Compare chips under the chart: one per displayed currency, accessible name, help,
+/// read-only state, temporary currency promoted to a favorite.
 /// </summary>
 public sealed class CompareChipsTests : IDisposable
 {
@@ -36,7 +36,7 @@ public sealed class CompareChipsTests : IDisposable
 
     public void Dispose() => _culture.Dispose();
 
-    /// <summary>Tableau EUR ; un code préfixé de « ~ » est une devise temporaire.</summary>
+    /// <summary>EUR board; a code prefixed with "~" is a temporary currency.</summary>
     private static BoardState State(params string[] codes) => new(
         Eur, "1", 1, AmountDriver.Source,
         codes.Select(c => new FavoriteQuote(StubCurrencyCatalog.Info(c.TrimStart('~'), c.TrimStart('~')), null, null, null, null)

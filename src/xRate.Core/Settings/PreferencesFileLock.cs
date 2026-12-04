@@ -3,7 +3,7 @@ using xRate.Core.Alerts;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Cross-process lock of preferences.json (phase 11 review): wraps each read-modify-write cycle of the file, in the app
+/// Cross-process lock of preferences.json: wraps each read-modify-write cycle of the file, in the app
 /// (<see cref="PreferencesService.AcquireEditLockAsync"/>, used by the app's preferences updater) and in the Command
 /// Palette extension (<see cref="SharedFavoritesEditor"/>, <see cref="SharedFeeEditor"/>), so that one process never
 /// overwrites an edit the other made between its read and its write.

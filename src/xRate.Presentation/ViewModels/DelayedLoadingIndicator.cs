@@ -3,7 +3,7 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Loading ring shown only when a load lasts more than <see cref="Delay"/> (phase 11 T22): a series served from a cache
+/// Loading ring shown only when a load lasts more than <see cref="Delay"/>: a series served from a cache
 /// never flashes the ring. <see cref="Start"/> when the load begins, <see cref="Stop"/> when it ends; the visibility is
 /// pushed to <c>apply</c> on the UI thread. A timer of an earlier load never shows the ring of a later one.
 /// </summary>

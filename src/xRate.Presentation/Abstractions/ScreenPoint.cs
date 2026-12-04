@@ -1,4 +1,4 @@
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Point d'écran en pixels physiques.</summary>
+/// <summary>Screen point in physical pixels.</summary>
 public readonly record struct ScreenPoint(int X, int Y);

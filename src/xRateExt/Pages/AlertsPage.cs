@@ -9,7 +9,7 @@ using xRateExt.Items;
 namespace xRateExt.Pages;
 
 /// <summary>
-/// Lot E (E7): rate alerts of the app (alerts.json), read only, re-read each time the page shows its items
+/// Rate alerts of the app (alerts.json), read only, re-read each time the page shows its items
 /// (<see cref="xRate.Core.Alerts.IAlertListReader"/>: never written, a corrupted file is left to the app), with the
 /// current rate from the shared cache; last row "Create an alert in xRate" opens the app.
 /// </summary>

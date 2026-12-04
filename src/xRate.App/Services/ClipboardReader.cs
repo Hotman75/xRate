@@ -8,7 +8,7 @@ using xRate.Presentation.Abstractions;
 namespace xRate.App.Services;
 
 /// <summary>
-/// <see cref="IClipboardReader"/> over Win32 (phase 7b §2.3, Lot 0 finding T0.3): <c>OpenClipboard</c> +
+/// <see cref="IClipboardReader"/> over Win32 <c>OpenClipboard</c> +
 /// <c>GetClipboardData(CF_UNICODETEXT)</c> + <c>GlobalLock</c>, which works without the focus (the WinRT
 /// <c>Clipboard.GetContent</c> requires it). The clipboard is retried a few times when another app holds it open.
 /// Only a single line of at most <see cref="MaxLength"/> characters (after trimming) is returned.
@@ -30,7 +30,7 @@ public sealed class ClipboardReader : IClipboardReader
     private readonly Func<nint>? _ownerHandle;
 
     /// <param name="ownerHandle">
-    /// Window that opens the clipboard (the <see cref="HiddenWindow"/> handle, T0.3); null or 0 opens it for the
+    /// Window that opens the clipboard (the <see cref="HiddenWindow"/> handle); null or 0 opens it for the
     /// current task, which works too.
     /// </param>
     public ClipboardReader(Func<nint>? ownerHandle = null)

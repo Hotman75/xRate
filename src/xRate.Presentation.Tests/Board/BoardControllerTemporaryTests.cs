@@ -6,7 +6,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Temporary currencies of the board (docs/v2/RETOURS-TESTS.md §1.3): show, close, promote, D9, sync.</summary>
+/// <summary>Temporary currencies of the board: show, close, promote, source change, sync.</summary>
 public class BoardControllerTemporaryTests
 {
     private static readonly CurrencyCode Cad = CurrencyCode.Parse("CAD");
@@ -359,7 +359,7 @@ public class BoardControllerTemporaryTests
         Assert.Equal([Cad, Gbp, Usd, Jpy, Chf], Codes(board.State));
     }
 
-    // ---- Source change (D9) ----
+    // ---- Source change ----
 
     [Fact]
     public async Task Swap_SelectedTemporary_OldSourceTakesItsPlace()

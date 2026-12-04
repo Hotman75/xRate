@@ -7,15 +7,15 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Upgrade;
 
 /// <summary>
-/// Phase 10.4 : format de rates_all.json entre versions. Cache v1 (sans RatesDate ni Source) lu par la v2,
-/// cache écrit par la v2 relu par les lecteurs v1, et réécriture v1 qui efface RatesDate / Source (risque 4 du lot 0,
-/// comportement figé). Aucun appel réseau réel.
+/// rates_all.json format across versions. v1 cache (without RatesDate or Source) read by v2,
+/// cache written by v2 re-read by v1 readers, and a v1 rewrite that erases RatesDate / Source (behavior
+/// pinned). No real network call.
 /// </summary>
 public sealed class V1CacheCompatibilityTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 30, 10, 0, 0, TimeSpan.Zero);
 
-    /// <summary>LastUpdate des fixtures : 2026-11-30T09:15:42.6344839+01:00.</summary>
+    /// <summary>LastUpdate of the fixtures: 2026-11-30T09:15:42.6344839+01:00.</summary>
     private static readonly DateTime FixtureLastUpdateUtc =
         new DateTimeOffset(2026, 11, 30, 9, 15, 42, TimeSpan.FromHours(1)).AddTicks(6344839).UtcDateTime;
 
@@ -107,7 +107,7 @@ public sealed class V1CacheCompatibilityTests : IDisposable
     [Fact]
     public async Task V1RewriteOfV2Cache_DropsRatesDateAndSource_V2FallsBackToFrankfurter()
     {
-        // Lot 0 risk (4), frozen: the old extension rewrites the cache in its own format.
+        // Pinned behavior: the old extension rewrites the cache in its own format.
         var provider = new FakeRateProvider(RateSourceNames.Fawaz)
         {
             Latest = (b, _) => FakeRateProvider.Snapshot(b.Value, RateSourceNames.Fawaz, new DateOnly(2026, 11, 29), ("USD", 1.1))

@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Shapes;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Stroke patterns of the Compare series in contrast themes (phase 11 §3.4), shared by the chart and the chip swatches:
+/// Stroke patterns of the Compare series in contrast themes, shared by the chart and the chip swatches:
 /// series 1 solid, 2 dashes "8 4", 3 dots "1.5 4" with round caps, 4 dash-dot "8 3 1.5 3" (px, for a 2 px stroke).
 /// Outside contrast themes every stroke is solid (colors tell the series apart).
 /// </summary>

@@ -5,19 +5,19 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.Hotkeys;
 
 /// <summary>
-/// Texte d'un raccourci : « Ctrl + Alt + X ». Modificateurs dans l'ordre Windows (Win, Ctrl, Alt, Shift),
-/// noms localisés via <see cref="IAppTexts.ModifierKeyName"/> ; noms de touches courants en anglais
-/// (disposition US pour les touches de ponctuation).
+/// Text of a hotkey: "Ctrl + Alt + X". Modifiers in Windows order (Win, Ctrl, Alt, Shift),
+/// localized names via <see cref="IAppTexts.ModifierKeyName"/>; common key names in English
+/// (US layout for punctuation keys).
 /// </summary>
 public static class HotkeyTextFormatter
 {
-    /// <summary>Séparateur entre les touches.</summary>
+    /// <summary>Separator between keys.</summary>
     public const string Separator = " + ";
 
     private static readonly HotkeyModifiers[] ModifierOrder =
         [HotkeyModifiers.Win, HotkeyModifiers.Control, HotkeyModifiers.Alt, HotkeyModifiers.Shift];
 
-    /// <summary>« Ctrl + Alt + X » ; sans modificateur, le nom de la touche seul.</summary>
+    /// <summary>"Ctrl + Alt + X"; without a modifier, the key name alone.</summary>
     public static string Format(HotkeyModifiers modifiers, int key, IAppTexts texts)
     {
         ArgumentNullException.ThrowIfNull(texts);
@@ -32,7 +32,7 @@ public static class HotkeyTextFormatter
         return string.Join(Separator, parts);
     }
 
-    /// <summary>Nom d'une touche virtuelle (VK_*) : « X », « 7 », « F5 », « Space »… ; inconnue : « 0x5D ».</summary>
+    /// <summary>Name of a virtual key (VK_*): "X", "7", "F5", "Space"...; unknown: "0x5D".</summary>
     public static string KeyName(int key) => key switch
     {
         >= 'A' and <= 'Z' => ((char)key).ToString(),

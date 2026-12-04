@@ -7,9 +7,9 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Cohabitation;
 
 /// <summary>
-/// Phase 10.5 : settings.json partagé entre la v2 (<see cref="SettingsService"/>, utilisé par <c>DefaultPairStore</c> et
-/// l'extension v2) et l'ancienne extension 1.0.2 (<see cref="LegacyExtensionSimulator"/>, <see cref="V1Reader"/>).
-/// <c>DefaultPairStore</c> (xRate.App, non testable ici) n'ajoute que <c>CurrencyCode.TryParse</c> : testé au niveau Core.
+/// settings.json shared between v2 (<see cref="SettingsService"/>, used by <c>DefaultPairStore</c> and
+/// the v2 extension) and the old 1.0.2 extension (<see cref="LegacyExtensionSimulator"/>, <see cref="V1Reader"/>).
+/// <c>DefaultPairStore</c> (xRate.App, not testable here) only adds <c>CurrencyCode.TryParse</c>: tested at the Core level.
 /// </summary>
 public sealed class SettingsCohabitationTests : IDisposable
 {
@@ -52,7 +52,7 @@ public sealed class SettingsCohabitationTests : IDisposable
     [Fact]
     public async Task FourLetterCode_WrittenByV2_FrozenBehavior()
     {
-        // Q4 (default: unchanged). The v2 writes USDT as is; the v1 reader (no validation) reads it without error;
+        // Default (unchanged): the v2 writes USDT as is; the v1 reader (no validation) reads it without error;
         // the v2 keeps it (known code); the migration takes it as the source.
         await new SettingsService(SettingsPath).SaveSettingsAsync(new UserSettings { DefaultFrom = "USDT", DefaultTo = "EUR" });
 
@@ -131,7 +131,7 @@ public sealed class SettingsCohabitationTests : IDisposable
     [Fact]
     public async Task V2Write_WhileLegacyReaderHoldsTheFile_IsLostSilently()
     {
-        // Lot 0 risk (2), documented as is: AtomicFile gives up after its retries without error, SettingsService keeps the
+        // Pinned behavior: AtomicFile gives up after its retries without error, SettingsService keeps the
         // new value in memory only. See AtomicFileContentionTests for the AtomicFile level.
         await LegacyExtensionSimulator.SaveSettingsAsync(SettingsPath, "GBP", "JPY");
         byte[] before = File.ReadAllBytes(SettingsPath);

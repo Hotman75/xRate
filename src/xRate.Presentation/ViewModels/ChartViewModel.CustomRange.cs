@@ -8,10 +8,10 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Free range of the chart card (phase 7b §2.6): « Custom » → From / To / Apply. Valid when
+/// Free range of the chart card: "Custom" -> From / To / Apply. Valid when
 /// From &lt; To ≤ today and From ≥ <see cref="QueryDateParser.MinDate"/>; the step (day up to 366 days, week up to
 /// 5 years, month beyond) is chosen by <see cref="IHistoryRangeService"/>. Never persisted; choosing a preset range
-/// leaves it. Available with the phase 7b constructor only.
+/// leaves it. Available with the extended constructor only.
 /// </summary>
 public sealed partial class ChartViewModel
 {
@@ -22,18 +22,18 @@ public sealed partial class ChartViewModel
     private DateOnly? _appliedFrom;
     private DateOnly? _appliedTo;
 
-    /// <summary>« Custom » is offered (phase 7b constructor).</summary>
+    /// <summary>"Custom" is offered (extended constructor).</summary>
     public bool IsCustomRangeAvailable => _rangeService is not null;
 
     /// <summary>True while the free range is shown (the preset range buttons are then unselected).</summary>
     [ObservableProperty]
     public partial bool IsCustomRange { get; private set; }
 
-    /// <summary>« From » of the flyout.</summary>
+    /// <summary>"From" of the flyout.</summary>
     [ObservableProperty]
     public partial DateOnly? CustomFrom { get; set; }
 
-    /// <summary>« To » of the flyout.</summary>
+    /// <summary>"To" of the flyout.</summary>
     [ObservableProperty]
     public partial DateOnly? CustomTo { get; set; }
 
@@ -41,7 +41,7 @@ public sealed partial class ChartViewModel
     [ObservableProperty]
     public partial string CustomRangeError { get; private set; } = string.Empty;
 
-    /// <summary>« Apply » enabled.</summary>
+    /// <summary>"Apply" enabled.</summary>
     public bool CanApplyCustomRange =>
         IsCustomRangeAvailable && ValidateRange(CustomFrom, CustomTo, Today, _texts) is null;
 
@@ -60,16 +60,16 @@ public sealed partial class ChartViewModel
     /// </summary>
     public DateOnly Today => HistoryCalendar.Today(_time);
 
-    /// <summary>« Custom ».</summary>
+    /// <summary>"Custom".</summary>
     public string CustomRangeText => _texts.ChartCustomRange;
 
-    /// <summary>« From ».</summary>
+    /// <summary>"From".</summary>
     public string CustomFromText => _texts.ChartFrom;
 
-    /// <summary>« To ».</summary>
+    /// <summary>"To".</summary>
     public string CustomToText => _texts.ChartTo;
 
-    /// <summary>« Apply ».</summary>
+    /// <summary>"Apply".</summary>
     public string ApplyText => _texts.ChartApply;
 
     /// <summary>
@@ -87,7 +87,7 @@ public sealed partial class ChartViewModel
     }
 
     /// <summary>
-    /// Preset range whose date formats (axis, hover, legend) suit a free range of this length (phase 11: 3M included;
+    /// Preset range whose date formats (axis, hover, legend) suit a free range of this length (3M included;
     /// Max never, its formats are those of 5Y).
     /// </summary>
     internal static HistoryRange TextRangeFor(DateOnly from, DateOnly to)
@@ -100,12 +100,12 @@ public sealed partial class ChartViewModel
         return HistoryRange.FiveYears;
     }
 
-    /// <summary>Shows the free range of the flyout (« Apply »).</summary>
+    /// <summary>Shows the free range of the flyout ("Apply").</summary>
     [RelayCommand(CanExecute = nameof(CanApplyCustomRange))]
     private async Task ApplyCustomRangeAsync()
     {
         if (!CanApplyCustomRange) return;
-        ClearZoom(); // Phase 11 : le flyout Custom efface l'état zoomé.
+        ClearZoom(); // The Custom flyout clears the zoomed state.
         _appliedFrom = CustomFrom;
         _appliedTo = CustomTo;
         IsCustomRange = true;

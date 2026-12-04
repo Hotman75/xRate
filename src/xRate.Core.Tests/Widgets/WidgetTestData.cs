@@ -6,7 +6,7 @@ using xRate.Core.Widgets;
 
 namespace xRate.Core.Tests.Widgets;
 
-/// <summary>Données communes des tests du widget (maquette A : 1 EUR = 1,0969 USD...).</summary>
+/// <summary>Common data of the widget tests (reference design: 1 EUR = 1.0969 USD...).</summary>
 internal static class WidgetTestData
 {
     public static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
@@ -36,10 +36,10 @@ internal static class WidgetTestData
         return new FavoriteQuote(info, rate, rate, change, series);
     }
 
-    /// <summary>Entrée par défaut : Frankfurter, taux du 29/11, synchro il y a 2 min.</summary>
+    /// <summary>Default input: Frankfurter, rates of 29/11, synced 2 min ago.</summary>
     public static WidgetCardInput Input(WidgetSize size, IReadOnlyList<FavoriteQuote>? quotes = null, double amount = 1) =>
         new(size, Eur, amount, quotes ?? Seven, "Frankfurter", new DateOnly(2026, 11, 29), Now.AddMinutes(-2), Now);
 
-    /// <summary>Remplace les espaces insécables (séparateurs ICU) par des espaces simples.</summary>
+    /// <summary>Replaces no-break spaces (ICU separators) with plain spaces.</summary>
     public static string Spaces(string text) => text.Replace(' ', ' ').Replace(' ', ' ');
 }

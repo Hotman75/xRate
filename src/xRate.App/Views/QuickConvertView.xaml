@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Contenu de la fenêtre « Quick convert » (phase 7b §2.4, T22), posé dans QuickConvertWindow.PopupContent :
-    titre, champ « 100 usd to eur », résultat (20 px, semi-gras), ligne de détails ou d'erreur sur UNE ligne (hauteur
-    fixe : la fenêtre est mesurée à l'affichage), bouton Copy (coche pendant le retour « Copied »).
-    Entrée = copier et fermer (SubmitCommand) ; Échap est géré par la fenêtre.
-    Lié à QuickConvertViewModel par x:Bind compilé.
+    Content of the "Quick convert" window, set in QuickConvertWindow.PopupContent:
+    title, "100 usd to eur" field, result (20 px, semi-bold), details or error line on ONE line (fixed
+    height: the window is measured on display), Copy button (check mark during the "Copied" feedback).
+    Enter = copy and close (SubmitCommand); Esc is handled by the window.
+    Bound to QuickConvertViewModel by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.QuickConvertView"
@@ -24,7 +24,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Titre, anneau, Copy -->
+        <!-- Title, ring, Copy -->
         <Grid Grid.Row="0" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -73,7 +73,7 @@
             Text="{x:Bind ViewModel.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
         <StackPanel Grid.Row="2" Spacing="2">
-            <!-- Toujours présentes (hauteur fixe) : texte vide sans résultat. -->
+            <!-- Always present (fixed height): empty text without a result. -->
             <TextBlock
                 x:Name="ResultLabel"
                 AutomationProperties.AutomationId="QuickConvertResult"

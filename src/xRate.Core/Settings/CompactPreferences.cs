@@ -4,7 +4,7 @@ namespace xRate.Core.Settings;
 public sealed class CompactPreferences
 {
     /// <summary>
-    /// Obsolete since 2.0 R5 (docs/v2/RETOURS-TESTS.md §7): the compact window lists every displayed currency (at most 6
+    /// Obsolete since 2.0: the compact window lists every displayed currency (at most 6
     /// visible lines, then it scrolls) and ignores this value. Kept, read and written for compatibility (older files,
     /// older versions); not marked [Obsolete] so the JSON source generator and the sanitizer keep handling it silently.
     /// </summary>

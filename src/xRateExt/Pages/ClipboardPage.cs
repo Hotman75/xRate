@@ -9,7 +9,7 @@ using xRateExt.Search;
 namespace xRateExt.Pages;
 
 /// <summary>
-/// Lot E (E8): "Convert clipboard" page. With an empty search box, the clipboard text (<see cref="ClipboardHelper"/>,
+/// "Convert clipboard" page. With an empty search box, the clipboard text (<see cref="ClipboardHelper"/>,
 /// first line, <see cref="ClipboardQuery"/>) is read by the shared parser and converted like a typed query (same
 /// pipeline as the main page, <see cref="ConversionSearchController"/>); re-read when the page shows its items (at most
 /// once a second). A typed search replaces it. Nothing in the clipboard: "Nothing to convert".

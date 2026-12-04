@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Barre de contexte des taux (phase 7b §2, T19) entre la carte source et les favorites, masquée par défaut :
-    pastilles bleues dans le style TrendPill (12 px, marges 1/6, rayon 4) « Fee 2.5% » et « Rates of Mar 1, 2024 ».
-    Clic sur la pastille = éditeur (Flyout fourni par l'hôte et/ou événement), « × » = retirer (événement).
-    Seconde ligne : chargement des taux datés, « rate of Feb 29, 2024 » ou l'erreur « No rate for BTC on Mar 1, 2024 ».
-    Lié à BoardRateContext (propriété Context) par x:Bind compilé.
+    Rate context bar between the source card and the favorites, hidden by default:
+    blue pills in the TrendPill style (12 px, margins 1/6, radius 4) "Fee 2.5%" and "Rates of Mar 1, 2024".
+    Click on a pill = editor (Flyout provided by the host and/or event), "×" = remove (event).
+    Second line: dated rates loading, "rate of Feb 29, 2024" or the error "No rate for BTC on Mar 1, 2024".
+    Bound to BoardRateContext (Context property) by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.RateContextBar"
@@ -14,7 +14,7 @@
     IsTabStop="False"
     Visibility="Collapsed">
     <UserControl.Resources>
-        <!-- Partie cliquable d'une pastille : texte accent 12 px, survol par calque (le fond est celui de la pastille). -->
+        <!-- Clickable part of a pill: 12 px accent text, hover through a layer (the background is the pill's). -->
         <Style x:Key="ContextPillButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{ThemeResource BrandAccentBrush}" />
@@ -75,7 +75,7 @@
             </Setter>
         </Style>
 
-        <!-- « × » d'une pastille : 18×18, glyphe 8 px. -->
+        <!-- "×" of a pill: 18×18, 8 px glyph. -->
         <Style
             x:Key="ContextPillRemoveButtonStyle"
             BasedOn="{StaticResource ContextPillButtonStyle}"
@@ -97,7 +97,7 @@
         AutomationProperties.AutomationId="RateContextBar"
         Spacing="4">
         <StackPanel Orientation="Horizontal" Spacing="6">
-            <!-- « Fee 2.5% » -->
+            <!-- "Fee 2.5%" -->
             <Border
                 x:Name="FeePill"
                 Style="{StaticResource ContextPillBorderStyle}"
@@ -126,7 +126,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- « Rates of Mar 1, 2024 » -->
+            <!-- "Rates of Mar 1, 2024" -->
             <Border
                 x:Name="DatePill"
                 Style="{StaticResource ContextPillBorderStyle}"
@@ -165,7 +165,7 @@
                 IsHitTestVisible="False" />
         </StackPanel>
 
-        <!-- « rate of Feb 29, 2024 » (date effective différente de la date demandée) -->
+        <!-- "rate of Feb 29, 2024" (effective date different from the requested date) -->
         <TextBlock
             x:Name="EffectiveDateLabel"
             AutomationProperties.AutomationId="RateContextEffectiveDate"
@@ -175,7 +175,7 @@
             TextWrapping="Wrap"
             Visibility="{x:Bind local:RateContextBar.EffectiveVisibility(Context), Mode=OneWay}" />
 
-        <!-- « No rate for BTC on Mar 1, 2024 » : jamais de repli silencieux sur le taux du jour -->
+        <!-- "No rate for BTC on Mar 1, 2024": never a silent fallback to today's rate -->
         <TextBlock
             x:Name="DatedErrorLabel"
             AutomationProperties.AutomationId="RateContextError"

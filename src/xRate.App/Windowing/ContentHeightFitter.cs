@@ -11,7 +11,7 @@ using xRate.Presentation.Windowing;
 namespace xRate.App.Windowing;
 
 /// <summary>
-/// RETOURS-TESTS §7 R1-R2: fits the main window height to its content. On <see cref="MainView.ContentHeightChanged"/>
+/// Fits the main window height to its content. On <see cref="MainView.ContentHeightChanged"/>
 /// (coalesced on the dispatcher), measures the view after a layout pass, applies <see cref="ContentFitCalculator"/>
 /// (physical pixels, scale of the window) and resizes the window keeping its width and top edge (moved up when its
 /// bottom would leave the work area).

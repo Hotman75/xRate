@@ -7,8 +7,8 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// "Fees" section (phase 7b §2, T19): fee in percent, preset list and hint. The owner assigns <see cref="ViewModel"/>
-/// (Settings panel, or the editor of the « Fee 2.5% » pill of <see cref="RateContextBar"/>) and disposes it.
+/// "Fees" section: fee in percent, preset list and hint. The owner assigns <see cref="ViewModel"/>
+/// (Settings panel, or the editor of the "Fee 2.5%" pill of <see cref="RateContextBar"/>) and disposes it.
 /// The preset ComboBox is filled in code (ComboBoxItem.Tag = <see cref="FeePreset"/>) and follows
 /// <see cref="FeesViewModel.Preset"/> both ways.
 /// </summary>
@@ -20,7 +20,7 @@ public sealed partial class FeesSection : UserControl
     public FeesSection()
     {
         InitializeComponent();
-        // Phase 8 (8.4): percent in the culture of the numbers, "1,5" and "1.5" accepted.
+        // Percent in the culture of the numbers, "1,5" and "1.5" accepted.
         FeeBox.NumberFormatter = new CultureNumberFormatter();
         FeeBox.Minimum = FeesViewModel.MinPercent;
         FeeBox.Maximum = FeesViewModel.MaxPercent;

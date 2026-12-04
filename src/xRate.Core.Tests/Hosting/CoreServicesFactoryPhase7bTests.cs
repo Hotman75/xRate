@@ -8,7 +8,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Hosting;
 
-/// <summary>Phase 7b, lot A : vraies implémentations branchées par la fabrique.</summary>
+/// <summary>Real implementations wired by the factory.</summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class CoreServicesFactoryPhase7bTests : IDisposable
 {

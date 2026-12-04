@@ -10,7 +10,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Source card (3.1, 3.10): flag, code and name (opens the currency picker through
+/// Source card: flag, code and name (opens the currency picker through
 /// <see cref="CurrencyPickRequested"/>), "…" menu (copies, default pair), Swap, 40 px amount input,
 /// symbol, input error, greyed amount + "from USD" while a row drives the amount.
 /// Set <see cref="ViewModel"/> (and optionally <see cref="DefaultPair"/>) after creation.
@@ -127,7 +127,7 @@ public sealed partial class SourceCard : UserControl
     private void OnAmountLayoutChanged(object sender, SizeChangedEventArgs e) => UpdateAmountMaxWidth();
 
     /// <summary>
-    /// The amount sits in an Auto column (so "from USD" follows it, as in the mockup): its width is capped to the room
+    /// The amount sits in an Auto column (so "from USD" follows it, as in the design): its width is capped to the room
     /// left by the hint and the symbol, so a long amount scrolls inside the input instead of being cut.
     /// </summary>
     private void UpdateAmountMaxWidth()

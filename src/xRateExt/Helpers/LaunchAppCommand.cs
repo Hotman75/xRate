@@ -6,7 +6,7 @@ using xRateExt.Text;
 
 namespace xRateExt.Helpers;
 
-/// <summary>"Desktop App": opens xRate, or announces it is missing and opens its Store page (phase 11, V7).</summary>
+/// <summary>"Desktop App": opens xRate, or announces it is missing and opens its Store page.</summary>
 internal sealed partial class LaunchAppCommand : InvokableCommand
 {
     private readonly IPaletteTexts _texts;

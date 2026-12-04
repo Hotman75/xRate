@@ -27,7 +27,7 @@ internal static class PaletteErrorMapper
 
     /// <summary>
     /// Currencies <paramref name="detail"/> may mean for an <see cref="PaletteErrorKind.AmbiguousCurrency"/> error
-    /// (phase 11, V11); empty for any other error.
+    /// (ambiguous currency); empty for any other error.
     /// </summary>
     public static IReadOnlyList<CurrencyCode> Candidates(PaletteErrorKind error, string? detail) =>
         error == PaletteErrorKind.AmbiguousCurrency ? PaletteAmbiguityCandidates.For(detail) : [];

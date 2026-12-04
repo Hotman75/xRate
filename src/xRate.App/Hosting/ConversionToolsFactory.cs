@@ -13,7 +13,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Builds the phase 7b ViewModels and services (conversion engine, conversion history, fees, custom rates, backup,
+/// Builds the conversion tools ViewModels and services (conversion engine, conversion history, fees, custom rates, backup,
 /// clipboard conversion, quick convert) from the process <see cref="AppHost"/>. Manual composition, no reflection.
 /// Demo mode: the conversion history lives in memory and the preferences are the in-memory demo ones (nothing written).
 /// </summary>

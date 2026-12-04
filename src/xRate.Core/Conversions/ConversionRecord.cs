@@ -1,6 +1,6 @@
 namespace xRate.Core.Conversions;
 
-/// <summary>One entry of the conversion history (phase 7b §2.5, conversions.json, app only).</summary>
+/// <summary>One entry of the conversion history (conversions.json, app only).</summary>
 /// <param name="AtUtc">When the conversion was recorded.</param>
 /// <param name="Expression">Text typed ("100", "100 usd to eur"), reloaded on click.</param>
 /// <param name="From">Source currency code.</param>

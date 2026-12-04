@@ -6,7 +6,7 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
 namespace xRate.Presentation.Tests.Palette.LotE;
 
-/// <summary>Lot E (E5) : dates passées sur la page Favorites, sur des taux datés uniquement.</summary>
+/// <summary>Past dates on the Favorites page, on dated rates only.</summary>
 public class FavoritesDatedTests
 {
     private static readonly DateOnly Today = new(2026, 11, 30);

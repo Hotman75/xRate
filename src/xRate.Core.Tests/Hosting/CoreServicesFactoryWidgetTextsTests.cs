@@ -6,7 +6,7 @@ using xRate.Core.Widgets;
 
 namespace xRate.Core.Tests.Hosting;
 
-/// <summary>Phase 8: <see cref="CoreServicesOptions.WidgetTexts"/> reaches the widget composer.</summary>
+/// <summary><see cref="CoreServicesOptions.WidgetTexts"/> reaches the widget composer.</summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class CoreServicesFactoryWidgetTextsTests : IDisposable
 {

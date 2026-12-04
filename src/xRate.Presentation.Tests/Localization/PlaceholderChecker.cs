@@ -2,10 +2,10 @@ using System.Globalization;
 
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Analyse des espaces réservés <c>{n}</c> d'un modèle de texte (syntaxe de <c>string.Format</c>).</summary>
+/// <summary>Analysis of the <c>{n}</c> placeholders of a text template (<c>string.Format</c> syntax).</summary>
 internal static class PlaceholderChecker
 {
-    /// <summary>Indices distincts des espaces réservés ; <paramref name="error"/> décrit une accolade mal formée.</summary>
+    /// <summary>Distinct placeholder indexes; <paramref name="error"/> describes a malformed brace.</summary>
     public static IReadOnlySet<int> Parse(string value, out string? error)
     {
         var indexes = new SortedSet<int>();
@@ -61,7 +61,7 @@ internal static class PlaceholderChecker
         return indexes;
     }
 
-    /// <summary>Appelle <c>string.Format</c> avec des arguments factices ; renvoie le message d'exception ou null.</summary>
+    /// <summary>Calls <c>string.Format</c> with dummy arguments; returns the exception message or null.</summary>
     public static string? TryFormat(string value, IReadOnlySet<int> indexes)
     {
         var args = new object[indexes.Count == 0 ? 0 : indexes.Max() + 1];

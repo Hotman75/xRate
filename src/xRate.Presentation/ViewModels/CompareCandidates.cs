@@ -4,7 +4,7 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Currencies of the board offered to the Compare chart (docs/v2/RETOURS-TESTS.md §1.2): every row shown (temporary
+/// Currencies of the board offered to the Compare chart: every row shown (temporary
 /// currencies, then favorites), in list order, source excluded. Shared by the chart and the favorites list.
 /// </summary>
 internal static class CompareCandidates

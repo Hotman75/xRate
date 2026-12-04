@@ -2,7 +2,7 @@ using xRate.Presentation.Board;
 
 namespace xRate.Presentation.Tests.Board;
 
-/// <summary>Keystroke rule of the provisional temporary currency (docs/v2/RETOURS-TESTS.md D4).</summary>
+/// <summary>Keystroke rule of the provisional temporary currency.</summary>
 public class TypedTargetRuleTests
 {
     [Theory]

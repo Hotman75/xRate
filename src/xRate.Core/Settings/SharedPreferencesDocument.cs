@@ -14,7 +14,7 @@ namespace xRate.Core.Settings;
 /// <item>Write: only when the file still exists (<b>never created</b>), through <see cref="AtomicFile"/>.</item>
 /// <item><see cref="EditLock"/>: one edit at a time in the process, every editor included (each rewrites the whole
 /// document).</item>
-/// <item>Phase 11 review: <see cref="AcquireCrossProcessLockAsync"/>, taken after <see cref="EditLock"/> around the
+/// <item><see cref="AcquireCrossProcessLockAsync"/>, taken after <see cref="EditLock"/> around the
 /// read-modify-write cycle: the same named mutex as the app's preferences writes (<see cref="PreferencesFileLock"/>),
 /// non-blocking fallback.</item>
 /// </list>
@@ -47,7 +47,7 @@ internal static class SharedPreferencesDocument
 
         try
         {
-            // Même contrôle que l'app : un fichier qu'elle jugerait corrompu n'est pas modifié.
+            // Same check as the app: a file it would judge corrupt is not modified.
             var parsed = JsonSerializer.Deserialize(json, PreferencesJsonContext.Default.AppPreferences);
             if (parsed is null || parsed.SchemaVersion > AppPreferences.CurrentSchemaVersion) return false;
 

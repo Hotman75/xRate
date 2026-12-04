@@ -13,7 +13,7 @@ using xRateExt.Pages.Favorites;
 namespace xRateExt.Pages;
 
 /// <summary>
-/// "Favorites" page (§2 of docs/v2/PHASE7.md): source amount, then the shared favorites of preferences.json,
+/// "Favorites" page: source amount, then the shared favorites of preferences.json,
 /// computed from the shared rates cache (no network per keystroke; the cache is refreshed in the background when
 /// stale). Redrawn when preferences.json changes (app or this extension) and when the sync state changes.
 /// preferences.json absent: initial preferences in memory and "Open xRate to manage favorites"; never created here.
@@ -57,7 +57,7 @@ internal sealed partial class FavoritesPage : DynamicListPage
 
     /// <summary>
     /// First use: item factory, subscriptions, first rows, cache refresh if stale. False on failure. The first rows are
-    /// built without notifying the host (phase 11 review, as <see cref="HistoryPage"/>: never RaiseItemsChanged nor
+    /// built without notifying the host (as <see cref="HistoryPage"/>: never RaiseItemsChanged nor
     /// IsLoading during GetItems); the caller returns them or redraws itself.
     /// </summary>
     private bool EnsureStarted()
@@ -68,14 +68,14 @@ internal sealed partial class FavoritesPage : DynamicListPage
             lock (_drawLock)
             {
                 if (_started == 1) return true;
-                // Phase 11 review: a successful "Refresh rates" fetches the dated rates and 7-day series again.
+                // A successful "Refresh rates" fetches the dated rates and 7-day series again.
                 _factory = _composition.CreateItemFactory(Redraw, replaceQuery: null, onRefreshSucceeded: () => _rows?.InvalidateFetches());
                 _rows = new FavoritesRowsBuilder(_host, Redraw);
 
                 // Page and services share the process lifetime: these subscriptions cannot outlive the page.
                 _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
                 _host.Rates.SyncStateChanged += OnExternalChange;
-                _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app (phase 11, V3)
+                _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app
                 Volatile.Write(ref _started, 1);
             }
 
@@ -114,8 +114,8 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 PaletteContext context = _host.CreateContext();
                 PaletteIntent intent = PaletteInterpreter.Interpret(_search, context, _host.Today);
                 PaletteFavoritesState favorites = _host.ReadFavorites();
-                // Phase 11 (V3): fee and custom rates of the app, as in the main page and the app itself.
-                // Lot E: past dates (E5), 7-day tag (E1), History and Move up / Move down (E2, E6).
+                // Fee and custom rates of the app, as in the main page and the app itself.
+                // Past dates, 7-day tag, History and Move up / Move down.
                 IReadOnlyList<PaletteRow> rows = _rows.Build(intent, favorites, context, CachedRate);
                 var sync = PaletteCacheSync.From(_host.Rates);
 

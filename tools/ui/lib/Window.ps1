@@ -1,5 +1,5 @@
-# xRate UI tests : fenetre de l'app (premier plan, TOPMOST, taille en DIP, rectangle). A charger par dot-sourcing,
-# apres tools/store/lib/WindowShot.ps1 (type XrWin, Get-AppWindowHandle, processus DPI-aware).
+# xRate UI tests: app window (foreground, TOPMOST, size in DIP, rectangle). To be dot-sourced,
+# after lib/WindowShot.ps1 (type XrWin, Get-AppWindowHandle, DPI-aware process).
 if (-not ('XrUiWin' -as [type])) {
   Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
@@ -18,7 +18,7 @@ $script:HWND_NOTOPMOST = [IntPtr](-2)
 $script:SWP_NOSIZE = 0x0001; $script:SWP_NOMOVE = 0x0002; $script:SWP_NOZORDER = 0x0004; $script:SWP_NOACTIVATE = 0x0010
 
 function Get-UiWindow {
-  # Fenetre principale du PID (la plus grande visible) ; attend qu'elle existe.
+  # Main window of the PID (the largest visible one); waits for it to exist.
   param([Parameter(Mandatory)][int]$ProcessId, [int]$TimeoutSeconds = 10)
   $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
   do {
@@ -26,11 +26,11 @@ function Get-UiWindow {
     if ($h -ne [IntPtr]::Zero) { return $h }
     Start-Sleep -Milliseconds 200
   } while ([DateTime]::UtcNow -lt $deadline)
-  throw "Aucune fenetre visible pour le PID $ProcessId."
+  throw "No visible window for PID $ProcessId."
 }
 
 function Get-UiWindowRect {
-  # Cadre visible (DWM) en pixels ecran : objet Left/Top/Right/Bottom/Width/Height.
+  # Visible frame (DWM) in screen pixels: Left/Top/Right/Bottom/Width/Height object.
   param([Parameter(Mandatory)][int]$ProcessId)
   $f = [XrWin]::FrameBounds((Get-UiWindow -ProcessId $ProcessId))
   [pscustomobject]@{ Left = $f.L; Top = $f.T; Right = $f.R; Bottom = $f.B; Width = $f.R - $f.L; Height = $f.B - $f.T }
@@ -43,7 +43,7 @@ function Get-UiWindowScale {
 }
 
 function Set-UiForeground {
-  # Premier plan, TOPMOST (le survol et le clavier exigent une fenetre active et non recouverte, cf. sonde T0.2).
+  # Foreground, TOPMOST (hover and keyboard need an active, uncovered window).
   param([Parameter(Mandatory)][int]$ProcessId, [switch]$Topmost, [int]$SettleMs = 400)
   $h = Get-UiWindow -ProcessId $ProcessId
   if ([XrUiWin]::IsIconic($h)) { [void][XrUiWin]::ShowWindow($h, 9) }   # SW_RESTORE
@@ -59,8 +59,8 @@ function Clear-UiTopmost {
 }
 
 function Set-UiWindowSize {
-  # Taille en DIP (pixels logiques, convertis avec le DPI de la fenetre). L'app impose son minimum : on attend que la
-  # taille se stabilise, puis on renvoie la taille obtenue (DIP arrondis).
+  # Size in DIP (logical pixels, converted with the window DPI). The app enforces its minimum: we wait for the
+  # size to settle, then return the size obtained (rounded DIP).
   param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][double]$Width, [Parameter(Mandatory)][double]$Height, [int]$TimeoutSeconds = 5)
   $h = Get-UiWindow -ProcessId $ProcessId
   $scale = Get-UiWindowScale -ProcessId $ProcessId

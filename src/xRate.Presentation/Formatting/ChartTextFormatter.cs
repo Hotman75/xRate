@@ -23,8 +23,8 @@ public static partial class ChartTextFormatter
     /// <summary>Decimals of the change pill ("+0,40 %").</summary>
     public const int PercentDecimals = 2;
 
-    // TODO(T19, IAppTexts) : pas de gabarit localisé pour le résumé accessible ; les morceaux localisés
-    // (nom du graphe, plage, variation) sont joints par ce séparateur.
+    // TODO(IAppTexts): no localized template for the accessible summary; the localized pieces
+    // (chart name, range, change) are joined by this separator.
     internal const string SummarySeparator = ", ";
 
     /// <summary>"EUR → USD".</summary>

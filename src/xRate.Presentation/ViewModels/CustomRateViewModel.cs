@@ -10,7 +10,7 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// « Set custom rate… » of a favorite (phase 7b §2.1): NumberBox « 1 EUR = … USD », « Use market rate ».
+/// "Set custom rate..." of a favorite: NumberBox "1 EUR = ... USD", "Use market rate".
 /// A pair is stored once whatever its direction (the inverse uses 1 / rate); at most
 /// <see cref="AppPreferences.MaxCustomRates"/> pairs. Written through the preferences updater.
 /// </summary>
@@ -24,8 +24,8 @@ public sealed partial class CustomRateViewModel : ObservableObject
     /// <param name="preferences">Reading of the preferences.</param>
     /// <param name="updatePreferences">Single write point (PreferencesUpdater.UpdateAsync).</param>
     /// <param name="texts">App texts.</param>
-    /// <param name="base">Base currency (« 1 EUR = »).</param>
-    /// <param name="quote">Quote currency (« … USD »).</param>
+    /// <param name="base">Base currency ("1 EUR =").</param>
+    /// <param name="quote">Quote currency ("... USD").</param>
     /// <param name="marketRate">Market rate of the pair (placeholder of the NumberBox); null when unknown.</param>
     /// <param name="culture">Culture of the rate texts; null = <see cref="UserCulture.Current"/>.</param>
     public CustomRateViewModel(
@@ -63,19 +63,19 @@ public sealed partial class CustomRateViewModel : ObservableObject
     /// <summary>Market rate (1 base = … quote); null when unknown.</summary>
     public double? MarketRate { get; }
 
-    /// <summary>« 1 EUR = ».</summary>
+    /// <summary>"1 EUR =".</summary>
     public string PrefixText => $"1 {Base.Value} =";
 
-    /// <summary>« USD ».</summary>
+    /// <summary>"USD".</summary>
     public string SuffixText => Quote.Value;
 
-    /// <summary>Market rate as placeholder (« 1.0842 »); empty when unknown.</summary>
+    /// <summary>Market rate as placeholder ("1.0842"); empty when unknown.</summary>
     public string MarketRateText => MarketRate is { } m ? AmountFormatter.FormatRate(m, _culture) : string.Empty;
 
-    /// <summary>« Set custom rate… ».</summary>
+    /// <summary>"Set custom rate...".</summary>
     public string TitleText => _texts.SetCustomRate;
 
-    /// <summary>« Use market rate ».</summary>
+    /// <summary>"Use market rate".</summary>
     public string UseMarketRateText => _texts.UseMarketRate;
 
     /// <summary>Rate typed (NaN = empty NumberBox).</summary>
@@ -84,7 +84,7 @@ public sealed partial class CustomRateViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial double Rate { get; set; }
 
-    /// <summary>The pair has a custom rate (« Use market rate » enabled).</summary>
+    /// <summary>The pair has a custom rate ("Use market rate" enabled).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLimitReached), nameof(CanSave))]
     [NotifyCanExecuteChangedFor(nameof(UseMarketRateCommand), nameof(SaveCommand))]
@@ -134,7 +134,7 @@ public sealed partial class CustomRateViewModel : ObservableObject
         return written && added;
     }
 
-    /// <summary>« Use market rate »: removes the custom rate of the pair.</summary>
+    /// <summary>"Use market rate": removes the custom rate of the pair.</summary>
     [RelayCommand(CanExecute = nameof(HasCustomRate))]
     private async Task<bool> UseMarketRateAsync()
     {

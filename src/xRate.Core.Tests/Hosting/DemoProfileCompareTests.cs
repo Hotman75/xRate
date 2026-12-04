@@ -3,7 +3,7 @@ using xRate.Core.Hosting;
 
 namespace xRate.Core.Tests.Hosting;
 
-/// <summary>Phase 11 : options de démo --range=3m|max et --compare=A,B (captures Store, scène 11-compare).</summary>
+/// <summary>Demo options --range=3m|max and --compare=A,B (Store screenshots, compare scene).</summary>
 public sealed class DemoProfileCompareTests
 {
     [Theory]

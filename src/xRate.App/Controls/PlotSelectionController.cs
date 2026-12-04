@@ -8,9 +8,9 @@ using xRate.Presentation.Formatting;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Mouse selection band of a chart plot area (phase 11 §3.3), shared by HistoryChart and ComparisonChart: drives
+/// Mouse selection band of a chart plot area, shared by HistoryChart and ComparisonChart: drives
 /// <see cref="PlotRangeSelection"/> from the pointer events of the plot, captures the pointer once the threshold is
-/// crossed (not before: under it the hover reading is unchanged), shows the band and its « 12 Nov – 3 Dec » bubble in a
+/// crossed (not before: under it the hover reading is unchanged), shows the band and its "12 Nov – 3 Dec" bubble in a
 /// <see cref="SelectionLayer"/>, and gives the dates under the band on release. UI thread only.
 /// </summary>
 internal sealed class PlotSelectionController

@@ -5,7 +5,7 @@ namespace xRate.Presentation.Palette;
 
 /// <summary>
 /// Language chosen in the app (<c>LanguageOverride</c> of preferences.json), applied to the extension at startup
-/// (docs/v2/PHASE11-EXT.md Q4, V10). Pure, no I/O: the extension reads the file, this class reads the text.
+/// Pure, no I/O: the extension reads the file, this class reads the text.
 /// </summary>
 /// <remarks>
 /// Only the <c>LanguageOverride</c> field is read (<see cref="JsonDocument"/>, no reflection, AOT-compatible), so an

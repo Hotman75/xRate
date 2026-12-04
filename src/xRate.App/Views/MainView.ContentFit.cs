@@ -7,7 +7,7 @@ using xRate.Presentation.Windowing;
 namespace xRate.App.Views;
 
 /// <summary>
-/// RETOURS-TESTS §7 R1-R2: natural heights of the main screen for the window fitted to its content. The view raises
+/// Natural heights of the main screen for the window fitted to its content. The view raises
 /// <see cref="ContentHeightChanged"/> when its natural height may have changed (rows added or removed, limit notice,
 /// chart expanded / collapsed / hidden, Compare on / off, first layout); the window host (ContentHeightFitter) then reads
 /// <see cref="MeasureContent"/> and resizes the window. Window size changes never raise it (no resize loop, manual
@@ -68,7 +68,7 @@ public sealed partial class MainView
 
     /// <summary>
     /// Header-only height of the chart card, gap above included: measured on the card while it is sized by its content
-    /// (collapsed or header only), otherwise from its laid out header (follows the Windows text scale, R1); the default
+    /// (collapsed or header only), otherwise from its laid out header (follows the Windows text scale); the default
     /// stays until the card was laid out once.
     /// </summary>
     private void RefreshChartCompactHeight()

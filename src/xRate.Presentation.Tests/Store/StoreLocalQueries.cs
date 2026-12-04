@@ -1,8 +1,8 @@
 namespace xRate.Presentation.Tests.Store;
 
 /// <summary>
-/// Requête locale attendue dans la 1re phrase de la description courte de l'application (ligne éditoriale,
-/// PHASE9 §2.1). Comparaison insensible à la casse. Une langue absente n'est pas contrôlée.
+/// Local query expected in the 1st sentence of the app's short description (editorial line).
+/// Case-insensitive comparison. A missing language is not checked.
 /// </summary>
 internal static class StoreLocalQueries
 {
@@ -17,11 +17,11 @@ internal static class StoreLocalQueries
         ["zh-Hans"] = "汇率换算",
     };
 
-    /// <summary>Requête attendue pour la fiche de <paramref name="product"/> en <paramref name="tag"/>, ou null.</summary>
+    /// <summary>Query expected for the listing of <paramref name="product"/> in <paramref name="tag"/>, or null.</summary>
     public static string? For(StoreProduct product, string tag) =>
         product == StoreProduct.App && App.TryGetValue(tag, out var query) ? query : null;
 
-    /// <summary>1re phrase : jusqu'au premier « . », « ! », « ? », « 。 », « ！ », « ？ » (inclus) ou tout le texte.</summary>
+    /// <summary>1st sentence: up to the first ".", "!", "?", full-width equivalents (inclusive) or the whole text.</summary>
     public static string FirstSentence(string text)
     {
         int end = text.IndexOfAny(['.', '!', '?', '。', '！', '？']);

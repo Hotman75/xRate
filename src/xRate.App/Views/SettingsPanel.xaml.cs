@@ -9,13 +9,13 @@ namespace xRate.App.Views;
 /// <summary>
 /// Settings: Show sparklines, Show history chart, Theme (System / Light / Dark), Accent (brand blue / Windows).
 /// Changes are written by <see cref="SettingsViewModel"/>; theme and accent are applied by AppearanceBinder.
-/// Phase 4: global shortcut (toggle, <see cref="HotkeyRecorder"/> → <see cref="SettingsViewModel.TrySetHotkey"/>,
+/// Global shortcut (toggle, <see cref="HotkeyRecorder"/> → <see cref="SettingsViewModel.TrySetHotkey"/>,
 /// Reset, status) and "Keep xRate in the notification area" (<see cref="SettingsViewModel.StayInTray"/>).
-/// Phase 6: "Rate alerts" (<see cref="AlertsSection"/>, <see cref="Alerts"/>); the panel scrolls vertically.
-/// Phase 7b: "Convert clipboard shortcut" (<see cref="ClipboardShortcutSection"/>, same ViewModel), "Keep conversion
+/// "Rate alerts" (<see cref="AlertsSection"/>, <see cref="Alerts"/>); the panel scrolls vertically.
+/// "Convert clipboard shortcut" (<see cref="ClipboardShortcutSection"/>, same ViewModel), "Keep conversion
 /// history", "Fees" and "Backup" (<see cref="Fees"/>, <see cref="Backup"/>, see SettingsPanel.ConversionTools.cs).
-/// Phase 8: "Language" (<see cref="LanguageSection"/>, <see cref="LanguageSettings"/>) after the appearance settings.
-/// Phase 11: "Start with Windows" after "Keep in tray" (system state re-read each time the panel opens).
+/// "Language" (<see cref="LanguageSection"/>, <see cref="LanguageSettings"/>) after the appearance settings.
+/// "Start with Windows" after "Keep in tray" (system state re-read each time the panel opens).
 /// </summary>
 public sealed partial class SettingsPanel : UserControl
 {
@@ -35,7 +35,7 @@ public sealed partial class SettingsPanel : UserControl
     }
 
     /// <summary>
-    /// Rate alerts of the "Rate alerts" section (phase 6); null hides the section. Reloaded each time the panel
+    /// Rate alerts of the "Rate alerts" section; null hides the section. Reloaded each time the panel
     /// opens (another process, the background task, may have changed alerts.json).
     /// </summary>
     public AlertsViewModel? Alerts
@@ -48,7 +48,7 @@ public sealed partial class SettingsPanel : UserControl
         }
     }
 
-    /// <summary>Interface language of the "Language" section (phase 8); null hides the section. Disposed by the owner.</summary>
+    /// <summary>Interface language of the "Language" section; null hides the section. Disposed by the owner.</summary>
     public LanguageViewModel? LanguageSettings
     {
         get => LanguageSectionView.ViewModel;
@@ -59,7 +59,7 @@ public sealed partial class SettingsPanel : UserControl
         }
     }
 
-    /// <summary>Phase 11: "Start with Windows" state re-read (the user may have changed it in Windows settings).</summary>
+    /// <summary>"Start with Windows" state re-read (the user may have changed it in Windows settings).</summary>
     private void OnLoadedRefreshStartup(object sender, RoutedEventArgs e) => _ = _viewModel?.RefreshStartupAsync();
 
     private void OnLoadedRefreshAlerts(object sender, RoutedEventArgs e)

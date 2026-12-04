@@ -4,7 +4,7 @@ using xRate.Core.Settings;
 namespace xRate.Core.Backup;
 
 /// <summary>
-/// Content of an imported xrate-backup.json (phase 7b §2.9): favorites, source, appearance, fees, custom rates
+/// Content of an imported xrate-backup.json: favorites, source, appearance, fees, custom rates
 /// and alerts. Never window placement, shortcuts nor settings.json.
 /// </summary>
 /// <param name="Preferences">

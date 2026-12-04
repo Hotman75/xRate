@@ -5,8 +5,8 @@ using Windows.UI;
 namespace xRate.App.Flags;
 
 /// <summary>
-/// Colors of the drawn tokens. Metals: radial gradient lit from the top left (gold taken from the mockup
-/// flag "xau", docs/maquettes/src/lib.js); cryptos: brand-like flat colors. Fixed colors, theme independent
+/// Colors of the drawn tokens. Metals: radial gradient lit from the top left (gold taken from the
+/// design of the "xau" flag); cryptos: brand-like flat colors. Fixed colors, theme independent
 /// (like the flags themselves).
 /// </summary>
 internal static class FlagTokenPalette

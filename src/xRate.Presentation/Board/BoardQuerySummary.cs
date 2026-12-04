@@ -4,7 +4,7 @@ using xRate.Core.Parsing;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Multi-currency total typed in the source amount (phase 7b §2.7, "100 USD + 50 GBP = 151.20 EUR"): the amount of the
+/// Multi-currency total typed in the source amount ("100 USD + 50 GBP = 151.20 EUR"): the amount of the
 /// board is the total in the source currency; the source does not change.
 /// </summary>
 /// <param name="Terms">Terms of the query, in input order (a term without currency is in the source currency).</param>

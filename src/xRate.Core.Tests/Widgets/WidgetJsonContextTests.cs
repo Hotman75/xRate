@@ -10,7 +10,7 @@ public class WidgetJsonContextTests
     [Fact]
     public void Context_ProvidesSourceGeneratedTypeInfo()
     {
-        // Métadonnées générées à la compilation : aucun recours au résolveur par réflexion.
+        // Metadata generated at compile time: no use of the reflection-based resolver.
         var options = new JsonSerializerOptions { TypeInfoResolver = WidgetJsonContext.Default };
 
         Assert.NotNull(WidgetJsonContext.Default.WidgetCardData);

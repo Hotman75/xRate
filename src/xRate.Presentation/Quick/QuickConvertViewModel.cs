@@ -9,7 +9,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Quick;
 
 /// <summary>
-/// Quick convert window of the tray icon (phase 7b §2.4): a field ("100 usd to eur"), the result "92.41 EUR",
+/// Quick convert window of the tray icon: a field ("100 usd to eur"), the result "92.41 EUR",
 /// the line "Rate 0.9241 · Dec 1" (and fee / custom rate / date mentions), Copy; Enter copies and closes, Escape
 /// closes. Same engine as the palette (<see cref="ConversionEngine"/>: board defaults, fee, date clause).
 /// <list type="bullet">

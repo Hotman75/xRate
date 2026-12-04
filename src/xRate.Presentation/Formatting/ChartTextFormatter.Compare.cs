@@ -5,7 +5,7 @@ using xRate.Core.History;
 namespace xRate.Presentation.Formatting;
 
 /// <summary>
-/// Compare mode texts of the history chart (phase 11 §3.4): signed changes of the chips ("+1.20%"), labels of the
+/// Compare mode texts of the history chart: signed changes of the chips ("+1.20%"), labels of the
 /// percent axis ("+2%", "0%") and start date of a late series ("Mar 2021").
 /// </summary>
 public static partial class ChartTextFormatter

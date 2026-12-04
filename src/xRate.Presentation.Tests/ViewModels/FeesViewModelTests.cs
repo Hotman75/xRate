@@ -5,7 +5,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 7b §2.1 : frais (pourcentage, préréglages).</summary>
+/// <summary>Fees (percentage, presets).</summary>
 public class FeesViewModelTests
 {
     private readonly StubPreferences _preferences = new();

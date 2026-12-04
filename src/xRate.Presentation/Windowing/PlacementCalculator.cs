@@ -3,20 +3,20 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Windowing;
 
 /// <summary>
-/// Calcul pur du placement initial d'une fenêtre (pixels physiques), sans dépendance à WinUI.
-/// Restaure le placement enregistré s'il touche encore un écran (taille bornée, fenêtre ramenée
-/// entièrement dans la zone de travail), sinon centre la taille par défaut sur l'écran principal.
+/// Pure calculation of the initial placement of a window (physical pixels), without a WinUI dependency.
+/// Restores the saved placement if it still touches a screen (size clamped, window brought back
+/// fully into the work area), otherwise centers the default size on the primary screen.
 /// </summary>
 public static class PlacementCalculator
 {
     /// <summary>
-    /// Placement à appliquer.
+    /// Placement to apply.
     /// </summary>
-    /// <param name="saved">Placement enregistré (pixels physiques) ou null.</param>
-    /// <param name="workAreas">Zones de travail de tous les écrans (hors barre des tâches).</param>
-    /// <param name="primaryWorkArea">Zone de travail de l'écran principal.</param>
-    /// <param name="scale">Facteur d'échelle (ppp / 96) de la fenêtre, pour convertir <paramref name="spec"/>.</param>
-    /// <param name="spec">Tailles par défaut et minimales en pixels logiques.</param>
+    /// <param name="saved">Saved placement (physical pixels) or null.</param>
+    /// <param name="workAreas">Work areas of all screens (excluding the taskbar).</param>
+    /// <param name="primaryWorkArea">Work area of the primary screen.</param>
+    /// <param name="scale">Scale factor (dpi / 96) of the window, to convert <paramref name="spec"/>.</param>
+    /// <param name="spec">Default and minimum sizes in logical pixels.</param>
     public static ScreenRect Compute(
         WindowPlacement? saved,
         IReadOnlyList<ScreenRect> workAreas,
@@ -34,15 +34,15 @@ public static class PlacementCalculator
         return CenteredDefault(primaryWorkArea, scale, spec);
     }
 
-    /// <summary>Marge par défaut (pixels logiques) de l'ancre haut-droite.</summary>
+    /// <summary>Default margin (logical pixels) of the top-right anchor.</summary>
     public const int DefaultMarginLogical = 16;
 
     /// <summary>
-    /// Comme <see cref="Compute(WindowPlacement?, IReadOnlyList{ScreenRect}, ScreenRect, double, WindowSizeSpec)"/>,
-    /// mais la position par défaut suit <paramref name="anchor"/> (ex. haut-droite pour la fenêtre compacte).
+    /// Like <see cref="Compute(WindowPlacement?, IReadOnlyList{ScreenRect}, ScreenRect, double, WindowSizeSpec)"/>,
+    /// but the default position follows <paramref name="anchor"/> (e.g. top-right for the compact window).
     /// </summary>
-    /// <param name="anchor">Position par défaut quand le placement enregistré est absent ou hors écran.</param>
-    /// <param name="marginLogical">Marge en pixels logiques par rapport aux bords (ancre <see cref="PlacementAnchor.TopRight"/>).</param>
+    /// <param name="anchor">Default position when the saved placement is absent or off screen.</param>
+    /// <param name="marginLogical">Margin in logical pixels from the edges (<see cref="PlacementAnchor.TopRight"/> anchor).</param>
     public static ScreenRect Compute(
         WindowPlacement? saved,
         IReadOnlyList<ScreenRect> workAreas,
@@ -63,8 +63,8 @@ public static class PlacementCalculator
     }
 
     /// <summary>
-    /// Taille par défaut (bornée à la zone de travail) placée selon <paramref name="anchor"/> dans <paramref name="workArea"/>.
-    /// La marge est réduite si la fenêtre ne tient pas avec elle.
+    /// Default size (clamped to the work area) placed according to <paramref name="anchor"/> in <paramref name="workArea"/>.
+    /// The margin is reduced if the window does not fit with it.
     /// </summary>
     public static ScreenRect AnchoredDefault(
         ScreenRect workArea,
@@ -87,8 +87,8 @@ public static class PlacementCalculator
     }
 
     /// <summary>
-    /// Recadre un placement enregistré : ramené entièrement sur l'écran qu'il touche le plus (taille bornée),
-    /// ou null s'il ne touche plus aucun écran.
+    /// Reframes a saved placement: brought fully onto the screen it touches the most (size clamped),
+    /// or null if it no longer touches any screen.
     /// </summary>
     public static ScreenRect? Restore(WindowPlacement saved, IReadOnlyList<ScreenRect> workAreas, double scale, WindowSizeSpec spec)
     {
@@ -100,7 +100,7 @@ public static class PlacementCalculator
             : null;
     }
 
-    /// <summary>Taille par défaut (bornée à la zone de travail), centrée dans <paramref name="workArea"/>.</summary>
+    /// <summary>Default size (clamped to the work area), centered in <paramref name="workArea"/>.</summary>
     public static ScreenRect CenteredDefault(ScreenRect workArea, double scale, WindowSizeSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -119,7 +119,7 @@ public static class PlacementCalculator
             height);
     }
 
-    /// <summary>Taille minimale en pixels physiques pour <paramref name="scale"/>.</summary>
+    /// <summary>Minimum size in physical pixels for <paramref name="scale"/>.</summary>
     public static (int Width, int Height) MinimumSize(double scale, WindowSizeSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -137,7 +137,7 @@ public static class PlacementCalculator
         result = default;
         if (saved.IsEmpty) return false;
 
-        // Écran qui contient la plus grande part de la fenêtre ; aucun → écran débranché.
+        // Screen containing the largest part of the window; none -> unplugged screen.
         ScreenRect target = default;
         long best = 0;
         foreach (var area in workAreas)
@@ -162,7 +162,7 @@ public static class PlacementCalculator
         return true;
     }
 
-    /// <summary>Borne <paramref name="value"/> ; le maximum (taille de l'écran) l'emporte sur le minimum.</summary>
+    /// <summary>Clamps <paramref name="value"/>; the maximum (screen size) wins over the minimum.</summary>
     private static int Clamp(int value, int min, int max) => Math.Min(Math.Max(value, min), max);
 
     private static int Scale(int logical, double scale) => (int)Math.Round(logical * scale, MidpointRounding.AwayFromZero);

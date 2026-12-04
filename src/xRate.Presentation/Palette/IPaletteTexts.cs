@@ -5,7 +5,7 @@ namespace xRate.Presentation.Palette;
 /// <summary>
 /// Texts of the Command Palette extension. One member per resw key of <c>xRateExt/Strings/en-US/Resources.resw</c>
 /// (same name; methods take the <c>{0}</c> argument of the key). English: <see cref="EnglishPaletteTexts"/>;
-/// localized: implemented in the extension over MRT (<c>Loc</c>), Lot C.
+/// localized: implemented in the extension over MRT (<c>Loc</c>).
 /// </summary>
 public interface IPaletteTexts
 {
@@ -47,7 +47,7 @@ public interface IPaletteTexts
 
     string RefreshRates { get; }
 
-    // New phase 7 texts.
+    // Additional texts.
 
     /// <summary>Search box hint of the main page.</summary>
     string Placeholder { get; }
@@ -119,12 +119,12 @@ public interface IPaletteTexts
 
     /// <summary>
     /// Title of the pending row while rates load, v1 "{amount} {from} to {to}" ("100 USD to EUR").
-    /// Added by Lot B with an English default so that existing implementations keep compiling;
+    /// Has an English default so that existing implementations keep compiling;
     /// resw key to add: <c>PendingConversion</c> ("{0} {1} to {2}").
     /// </summary>
     string PendingConversion(string amount, string source, string target) => $"{amount} {source} to {target}";
 
-    // ---------- Phase 7b (English defaults so that existing implementations keep compiling; resw keys: Lot E) ----------
+    // ---------- Fees, custom and dated rates (English defaults so that existing implementations keep compiling) ----------
 
     /// <summary>"incl. {0}% fee" (tag of a result with a fee; <paramref name="percent"/> already formatted).</summary>
     string TagFee(string percent) => $"incl. {percent}% fee";
@@ -150,50 +150,50 @@ public interface IPaletteTexts
     /// <summary>"Past dates aren't supported here" (favorites page: a dated query is refused, never shown at today's rates).</summary>
     string PastDatesNotSupported => "Past dates aren't supported here";
 
-    // ---------- Phase 11 (docs/v2/PHASE11-EXT.md, Lot B; English defaults so that other implementations keep compiling) ----------
+    // ---------- Top-level commands, settings form and toasts (English defaults so that other implementations keep compiling) ----------
 
-    /// <summary>Subtitle of the top-level "xRate" command (V13).</summary>
+    /// <summary>Subtitle of the top-level "xRate" command.</summary>
     string MainCommandSubtitle => "Convert currencies, metals and crypto";
 
-    /// <summary>Subtitle of the top-level "xRate favorites" command (V13).</summary>
+    /// <summary>Subtitle of the top-level "xRate favorites" command.</summary>
     string FavoritesCommandSubtitle => "Convert an amount into all your favorites";
 
-    /// <summary>Toast after the settings form was saved (V1).</summary>
+    /// <summary>Toast after the settings form was saved.</summary>
     string SettingsSaved => "Settings saved";
 
-    /// <summary>Toast when the settings form could not be saved or its inputs were unreadable (V1).</summary>
+    /// <summary>Toast when the settings form could not be saved or its inputs were unreadable.</summary>
     string SettingsSaveFailed => "Couldn't save settings";
 
-    /// <summary>Toast when the app is absent, just before its Store listing opens (V5, Q6).</summary>
+    /// <summary>Toast when the app is absent, just before its Store listing opens.</summary>
     string AppNotInstalled => "xRate isn't installed. Opening the Microsoft Store…";
 
-    /// <summary>Toast when <paramref name="code"/> is the favorites source and cannot be added (V6, <c>IsSource</c>).</summary>
+    /// <summary>Toast when <paramref name="code"/> is the favorites source and cannot be added (<c>IsSource</c>).</summary>
     string FavoriteIsSource(string code) => $"{code} is the favorites source currency";
 
-    /// <summary>Toast when <paramref name="code"/> is not a valid currency code (V6, <c>InvalidCode</c>; settings form, V1).</summary>
+    /// <summary>Toast when <paramref name="code"/> is not a valid currency code (<c>InvalidCode</c>; settings form).</summary>
     string FavoriteInvalidCode(string code) => $"“{code}” isn't a valid currency code";
 
-    /// <summary>Toast when "Refresh rates" failed (V7).</summary>
+    /// <summary>Toast when "Refresh rates" failed.</summary>
     string RefreshFailed => "Couldn't refresh rates";
 
     /// <summary>
-    /// "Did you mean {0}?" (subtitle of an ambiguous-currency error, V11); <paramref name="candidates"/> already
+    /// "Did you mean {0}?" (subtitle of an ambiguous-currency error); <paramref name="candidates"/> already
     /// joined ("MXN, ARS, CLP").
     /// </summary>
     string DidYouMean(string candidates) => $"Did you mean {candidates}?";
 
-    /// <summary>Toast when a palette command failed unexpectedly (phase 11, C2: <c>SafeInvoke</c>).</summary>
+    /// <summary>Toast when a palette command failed unexpectedly (<c>SafeInvoke</c>).</summary>
     string CommandFailed => "Something went wrong. Please try again.";
 
-    // ---------- Lot E (docs/v2/PHASE11-EXT.md; English defaults so that other implementations keep compiling) ----------
+    // ---------- Extension pages and actions (English defaults so that other implementations keep compiling) ----------
 
-    /// <summary>"{0}% 7d": tag of a favorite with its 7-day change (E1); <paramref name="change"/> already signed and formatted.</summary>
+    /// <summary>"{0}% 7d": tag of a favorite with its 7-day change; <paramref name="change"/> already signed and formatted.</summary>
     string TagWeekChange(string change) => $"{change}% 7d";
 
-    /// <summary>"{0}%": change of a history row (E2); <paramref name="change"/> already signed and formatted.</summary>
+    /// <summary>"{0}%": change of a history row; <paramref name="change"/> already signed and formatted.</summary>
     string ChangePercent(string change) => $"{change}%";
 
-    /// <summary>"History": action and page title (E2).</summary>
+    /// <summary>"History": action and page title.</summary>
     string History => "History";
 
     string RangeWeek => "1 week";
@@ -208,7 +208,7 @@ public interface IPaletteTexts
 
     string RangeMax => "Maximum";
 
-    /// <summary>"Since {0}": label of a range unknown to this version (E2, versions out of step); date already formatted.</summary>
+    /// <summary>"Since {0}": label of a range unknown to this version (versions out of step); date already formatted.</summary>
     string RangeSince(string date) => $"Since {date}";
 
     /// <summary>"Low {0} · High {1} · Avg {2}": subtitle of a history row (rates already formatted).</summary>
@@ -220,22 +220,22 @@ public interface IPaletteTexts
 
     string HistoryUnavailable => "History unavailable";
 
-    /// <summary>"Loading rates…": rows of a dated favorites query while its rates load (E5).</summary>
+    /// <summary>"Loading rates…": rows of a dated favorites query while its rates load.</summary>
     string LoadingRates => "Loading rates…";
 
-    /// <summary>"Swap currencies": action of a result (E4).</summary>
+    /// <summary>"Swap currencies": action of a result.</summary>
     string SwapCurrencies => "Swap currencies";
 
     string MoveUp => "Move up";
 
     string MoveDown => "Move down";
 
-    /// <summary>"Recent conversions": page title and home link (E3).</summary>
+    /// <summary>"Recent conversions": page title and home link.</summary>
     string RecentConversions => "Recent conversions";
 
     string NoConversionsYet => "No conversions yet";
 
-    /// <summary>"Rate alerts": page title and home link (E7).</summary>
+    /// <summary>"Rate alerts": page title and home link.</summary>
     string RateAlerts => "Rate alerts";
 
     string NoAlerts => "No alerts yet";
@@ -260,14 +260,14 @@ public interface IPaletteTexts
 
     string CreateAlertInXRate => "Create an alert in xRate";
 
-    /// <summary>"Convert clipboard": page title and home link (E8).</summary>
+    /// <summary>"Convert clipboard": page title and home link.</summary>
     string ConvertClipboard => "Convert clipboard";
 
     string NothingToConvert => "Nothing to convert";
 
     string ClipboardNoAmount => "The clipboard doesn't contain an amount.";
 
-    /// <summary>"Fees": page title and home link (E9).</summary>
+    /// <summary>"Fees": page title and home link.</summary>
     string Fees => "Fees";
 
     /// <summary>"Preset": label of the fee preset choice.</summary>

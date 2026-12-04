@@ -1,6 +1,6 @@
 namespace xRate.Presentation.Tests.Store;
 
-/// <summary>Découpe d'une fiche d'essai en chaîne (format de docs/store/README.md).</summary>
+/// <summary>Splitting of a sample listing held in a string (listing format).</summary>
 [Trait("Store", "true")]
 public class StoreListingParserTests
 {

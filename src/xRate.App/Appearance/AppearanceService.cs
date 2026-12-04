@@ -7,30 +7,30 @@ using xRate.Core.Settings;
 namespace xRate.App.Appearance;
 
 /// <summary>
-/// Thème clair/sombre partagé par toutes les fenêtres enregistrées et bascule
-/// accent de marque (Themes/BrandAccent.xaml) / accent Windows.
-/// Doit être utilisé sur le thread UI. Base : prototypes/VisualProto/AppearanceManager.cs.
+/// Light/dark theme shared by all registered windows, and switch between the
+/// brand accent (Themes/BrandAccent.xaml) and the Windows accent.
+/// Must be used on the UI thread.
 /// </summary>
 public sealed class AppearanceService
 {
-    /// <summary>Source du dictionnaire d'accent de marque, à fusionner en dernier dans App.xaml.</summary>
+    /// <summary>Source of the brand accent dictionary, to be merged last in App.xaml.</summary>
     public static readonly Uri BrandAccentSource = new("ms-appx:///Themes/BrandAccent.xaml");
 
     private readonly List<Window> _windows = [];
     private ResourceDictionary? _brandDictionary;
 
-    /// <summary>Thème demandé (System = suit Windows).</summary>
+    /// <summary>Requested theme (System = follows Windows).</summary>
     public AppTheme Theme { get; private set; } = AppTheme.System;
 
-    /// <summary>True si l'accent Windows remplace le bleu de marque.</summary>
+    /// <summary>True when the Windows accent replaces the brand blue.</summary>
     public bool UseWindowsAccent { get; private set; }
 
-    /// <summary>Levé après chaque <see cref="Apply"/> qui change quelque chose.</summary>
+    /// <summary>Raised after each <see cref="Apply"/> that changes something.</summary>
     public event EventHandler? Changed;
 
     /// <summary>
-    /// Enregistre une fenêtre : lui applique le thème courant (contenu + boutons de légende)
-    /// et la retire automatiquement à sa fermeture. À appeler une fois <see cref="Window.Content"/> défini.
+    /// Registers a window: applies the current theme to it (content + caption buttons)
+    /// and removes it automatically when it closes. Call once <see cref="Window.Content"/> is set.
     /// </summary>
     public void Register(Window window)
     {
@@ -42,7 +42,7 @@ public sealed class AppearanceService
         ApplyTo(window);
     }
 
-    /// <summary>Retire une fenêtre enregistrée (son hôte est libéré avant sa fermeture) ; sans effet si elle ne l'est pas.</summary>
+    /// <summary>Removes a registered window (its host is released before it closes); no effect if it is not registered.</summary>
     public void Unregister(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
@@ -50,7 +50,7 @@ public sealed class AppearanceService
         window.Closed -= OnWindowClosed;
     }
 
-    /// <summary>Applique le thème et le choix d'accent à toutes les fenêtres enregistrées.</summary>
+    /// <summary>Applies the theme and the accent choice to all registered windows.</summary>
     public void Apply(AppTheme theme, bool useWindowsAccent)
     {
         bool themeChanged = theme != Theme;
@@ -78,7 +78,7 @@ public sealed class AppearanceService
         }
     }
 
-    /// <summary>Ajoute (marque) ou retire (accent Windows) le dictionnaire BrandAccent.xaml.</summary>
+    /// <summary>Adds (brand) or removes (Windows accent) the BrandAccent.xaml dictionary.</summary>
     private void SetBrandAccent(bool useBrand)
     {
         var merged = Application.Current.Resources.MergedDictionaries;
@@ -119,13 +119,13 @@ public sealed class AppearanceService
         if (window.Content is FrameworkElement root)
             root.RequestedTheme = ToElementTheme(Theme);
 
-        // Les boutons de légende suivent le même thème que le contenu.
+        // The caption buttons follow the same theme as the content.
         window.AppWindow.TitleBar.PreferredTheme = ToTitleBarTheme(Theme);
     }
 
     /// <summary>
-    /// Les ThemeResource ne sont réévalués qu'au changement de thème : un aller-retour
-    /// force la prise en compte de la nouvelle rampe SystemAccentColor*.
+    /// ThemeResources are only re-evaluated when the theme changes: a round trip
+    /// forces the new SystemAccentColor* ramp to be picked up.
     /// </summary>
     private void ForceThemeResourceRefresh(Window window)
     {

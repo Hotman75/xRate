@@ -3,7 +3,7 @@ using xRate.Core.Settings;
 
 namespace xRate.Presentation.Preferences;
 
-/// <summary>Copie profonde de <see cref="AppPreferences"/> (aller-retour JSON généré, sans réflexion).</summary>
+/// <summary>Deep copy of <see cref="AppPreferences"/> (generated JSON round trip, no reflection).</summary>
 internal static class PreferencesCopier
 {
     public static AppPreferences Copy(AppPreferences source)

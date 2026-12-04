@@ -1,19 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Même TFM que xRate.Core. Aucune référence WinUI / Windows App SDK : ViewModels testables. -->
+    <!-- Same TFM as xRate.Core. No WinUI / Windows App SDK reference: testable view models. -->
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
     <!--
-      Vtables COM (CsWinRT) générées à la compilation pour les types d'ici que XAML reçoit en object (collections,
-      lignes, commandes) : sans elles, le repli par réflexion de CsWinRT plante sous trimming (Release).
-      Liste : Interop/XamlExposedTypes.cs. Seul WinRT.Runtime (TFM Windows) est requis, pas WinUI.
+      COM vtables (CsWinRT) generated at compile time for the types here that XAML receives as object (collections,
+      rows, commands): without them, CsWinRT's reflection fallback crashes under trimming (Release).
+      List: Interop/XamlExposedTypes.cs. Only WinRT.Runtime (Windows TFM) is required, not WinUI.
     -->
     <CsWinRTAotOptimizerEnabled>true</CsWinRTAotOptimizerEnabled>
-    <!-- Exigé par le code généré des interfaces WinRT génériques (IVector<T>…) : CsWinRT1030 sinon. -->
+    <!-- Required by the code generated for generic WinRT interfaces (IVector<T>...): CsWinRT1030 otherwise. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Générateurs de source (propriétés partielles [ObservableProperty]) : aucune réflexion. -->
+    <!-- Source generators (partial properties [ObservableProperty]): no reflection. -->
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
 

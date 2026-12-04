@@ -5,7 +5,7 @@ using static xRate.Core.Tests.Board.BoardTestData;
 
 namespace xRate.Core.Tests.Board;
 
-/// <summary>Phase 11 : séries de démo déterministes pour 3M et Max (depuis 1999), sans requête groupée.</summary>
+/// <summary>Deterministic demo series for 3M and Max (since 1999), without a grouped request.</summary>
 public class DemoRateProviderLongRangeTests
 {
     private static readonly CancellationToken Ct = CancellationToken.None;
@@ -25,7 +25,7 @@ public class DemoRateProviderLongRangeTests
         Assert.All(a.Points, p =>
         {
             Assert.True(double.IsFinite(p.Rate) && p.Rate > 0, $"{p.Date}: {p.Rate}");
-            Assert.InRange(p.Rate / latest, 0.2, 5); // tendance amortie : pas de dérive sur 28 ans
+            Assert.InRange(p.Rate / latest, 0.2, 5); // damped trend: no drift over 28 years
         });
     }
 

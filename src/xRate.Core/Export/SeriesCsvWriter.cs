@@ -6,12 +6,12 @@ using xRate.Core.History;
 namespace xRate.Core.Export;
 
 /// <summary>
-/// CSV of a complete series (phase 7b §2.6, "Export CSV"): header <c>Date,Rate</c>, ISO dates, invariant numbers
+/// CSV of a complete series ("Export CSV"): header <c>Date,Rate</c>, ISO dates, invariant numbers
 /// (shortest round-trip form), CRLF line ends, invalid points skipped.
 /// </summary>
 /// <remarks>
 /// <b>BOM</b>: the text returned by <see cref="Write"/> has no BOM (a leading U+FEFF would be doubled by a writer
-/// that already emits one). The file writer adds it: the <c>IFileDialogs</c> implementation (App, Lot C, T17) writes
+/// that already emits one). The file writer adds it: the <c>IFileDialogs</c> implementation (App) writes
 /// the text with <see cref="FileEncoding"/> (UTF-8 with BOM), so Excel reads the file as UTF-8 whatever its locale.
 /// File name: <see cref="FileName"/>.
 /// </remarks>

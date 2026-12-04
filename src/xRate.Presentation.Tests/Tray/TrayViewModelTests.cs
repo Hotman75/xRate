@@ -54,7 +54,7 @@ public class TrayViewModelTests
 
             shell.ToggleCompact();
             shell.CloseWindow(ShellWindow.Main);
-            shell.ToggleCompact(); // plus aucune fenêtre visible
+            shell.ToggleCompact(); // no visible window anymore
             Assert.True(_icon.IsVisible);
         }
     }

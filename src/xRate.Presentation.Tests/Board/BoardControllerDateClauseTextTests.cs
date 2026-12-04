@@ -5,8 +5,8 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 namespace xRate.Presentation.Tests.Board;
 
 /// <summary>
-/// Revue phase 7b : la clause de date n'est jamais mémorisée (LastAmountText), le « × » de la date retire la clause
-/// du texte, et l'épingle d'une ligne détache la date de la saisie.
+/// The date clause is never remembered (LastAmountText), the date's "x" removes the clause
+/// from the text, and pinning a row detaches the date from the input.
 /// </summary>
 public class BoardControllerDateClauseTextTests
 {
@@ -94,11 +94,11 @@ public class BoardControllerDateClauseTextTests
         board.SetSourceText("200 on 2024-03-01");
 
         Assert.True(board.SetRowText(Usd, "108"));
-        // La clause a quitté le texte (montant formaté) ; la date reste.
+        // The clause left the text (formatted amount); the date stays.
         Assert.Equal(March1, board.State.Context.AsOf);
         Assert.Equal(100, board.State.Amount!.Value, Tolerance);
 
-        // Une saisie sans clause ne retire plus la date : elle est pilotée par la pastille (SetAsOf).
+        // An input without a clause no longer removes the date: it is driven by the chip (SetAsOf).
         board.SetSourceText("50");
         Assert.Equal(March1, board.State.Context.AsOf);
         Assert.Equal(54, AmountOf(board.State, Usd)!.Value, Tolerance);

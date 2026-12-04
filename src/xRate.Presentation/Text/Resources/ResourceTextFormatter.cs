@@ -4,7 +4,7 @@ namespace xRate.Presentation.Text.Resources;
 
 /// <summary>
 /// Lookup of a resw template with its English fallback: a missing or empty key, or a malformed template, gives the
-/// English text; never an exception nor a key shown to the user (docs/v2/PHASE8.md §2.1).
+/// English text; never an exception nor a key shown to the user.
 /// </summary>
 public sealed class ResourceTextFormatter(IStringSource source, Func<CultureInfo> culture)
 {

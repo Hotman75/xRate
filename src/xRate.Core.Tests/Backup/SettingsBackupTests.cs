@@ -5,7 +5,7 @@ using xRate.Core.Settings;
 
 namespace xRate.Core.Tests.Backup;
 
-/// <summary>Phase 7b, T8 : sauvegarde des réglages (xrate-backup.json).</summary>
+/// <summary>Settings backup (xrate-backup.json).</summary>
 public class SettingsBackupTests
 {
     private readonly SettingsBackup _backup = new();

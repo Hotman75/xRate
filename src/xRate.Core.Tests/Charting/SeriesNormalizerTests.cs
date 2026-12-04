@@ -3,7 +3,7 @@ using xRate.Core.History;
 
 namespace xRate.Core.Tests.Charting;
 
-/// <summary>Phase 11 §3.4 : variation en % depuis le premier point de la fenêtre.</summary>
+/// <summary>Change in % since the first point of the window.</summary>
 public class SeriesNormalizerTests
 {
     private const double Tolerance = 1e-9;

@@ -4,7 +4,7 @@ using xRate.Core.Settings;
 
 namespace xRate.Core.Tests.Rates.Adjustments;
 
-/// <summary>Phase 7b, T4 : frais en pourcentage et taux personnalisés.</summary>
+/// <summary>Percentage fees and custom rates.</summary>
 public class RateAdjusterTests
 {
     private static readonly Dictionary<string, double> Market = new(StringComparer.OrdinalIgnoreCase)

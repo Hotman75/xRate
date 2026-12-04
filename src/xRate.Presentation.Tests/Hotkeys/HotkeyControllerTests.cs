@@ -253,7 +253,7 @@ public class HotkeyControllerTests
     public void Resync_FallsBackToPreferences()
     {
         using var c = Create();
-        Assert.True(c.TrySetHotkey(WinShift, 'C')); // retenu, préférences non écrites
+        Assert.True(c.TrySetHotkey(WinShift, 'C')); // retained, preferences not written
 
         c.Resync();
 

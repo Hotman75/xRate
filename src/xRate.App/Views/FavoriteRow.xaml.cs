@@ -17,7 +17,7 @@ namespace xRate.App.Views;
 
 /// <summary>
 /// One favorite row (content of a ListViewItem of <see cref="FavoritesSection"/>). Gestures handled here
-/// (docs/v2/PHASE3.md §2): click on the amount of the already selected row = TapAmount, double-click = edit;
+///: click on the amount of the already selected row = TapAmount, double-click = edit;
 /// in the edit field TextChanged → UpdateEditText, Enter → Commit, Escape → Cancel, LostFocus → LoseFocus.
 /// Selection, ↑↓, F2 / Enter, digits, Delete and Ctrl+C are handled by the section (list keyboard).
 /// The section calls <see cref="AttachContainer"/> so the row can name its ListViewItem

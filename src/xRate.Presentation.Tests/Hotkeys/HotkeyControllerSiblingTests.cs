@@ -6,8 +6,8 @@ using xRate.Presentation.Tests.Fakes;
 namespace xRate.Presentation.Tests.Hotkeys;
 
 /// <summary>
-/// Revue phase 7b : préférences donnant la même combinaison aux deux raccourcis de l'app. Le raccourci du mode compact
-/// la garde ; celui du presse-papiers affiche un conflit explicite, sans essai auprès de Windows.
+/// Preferences giving the same combination to both app hotkeys. The compact mode hotkey
+/// keeps it; the clipboard one shows an explicit conflict, without trying Windows.
 /// </summary>
 public class HotkeyControllerSiblingTests
 {
@@ -16,7 +16,7 @@ public class HotkeyControllerSiblingTests
     private readonly FakeGlobalHotkey _hotkey = new();
     private readonly StubPreferences _preferences = new();
 
-    /// <summary>Ordre de l'app : compact démarré, liaison, puis presse-papiers démarré.</summary>
+    /// <summary>App order: compact started, link, then clipboard started.</summary>
     private (HotkeyController Compact, HotkeyController Clipboard) CreatePair()
     {
         var compact = new HotkeyController(_hotkey, _preferences, new ImmediateDispatcher(), HotkeySlot.Compact);

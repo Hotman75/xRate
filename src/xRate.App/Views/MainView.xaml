@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Écran principal v2 (phase 3, maquette a-main.html / A-fluent-bleu-clair.png) : carte source, favorites,
-    graphe, pied de synchro. Sélecteur de devise et réglages dans des Flyouts, toast « Copied », région live
-    pour le Narrateur. La barre de titre et Mica sont portés par la coquille MainWindow.
-    Hauteurs : MainLayout (favorites à leur hauteur naturelle, 2 lignes minimum ; graphe au reste ;
-    en-tête du graphe seul sous ~600 px de fenêtre ou quand toutes les lignes et le graphe minimal ne tiennent pas).
-    RETOURS-TESTS §7 R1-R2 : la hauteur de la fenêtre suit le contenu (MainView.ContentFit.cs, ContentHeightFitter).
-    Phase 7b : barre de contexte (frais, date passée) sous la carte source, flyouts Fees / date / History.
+    v2 main screen: source card, favorites,
+    chart, sync footer. Currency picker and settings in Flyouts, "Copied" toast, live region
+    for Narrator. The title bar and Mica are carried by the MainWindow shell.
+    Heights: MainLayout (favorites at their natural height, 2 rows minimum; chart gets the rest;
+    header-only chart below ~600 px of window height or when all rows and the minimal chart do not fit).
+    The window height follows the content (MainView.ContentFit.cs, ContentHeightFitter).
+    Context bar (fees, past date) under the source card, Fees / date / History flyouts.
 -->
 <UserControl
     x:Class="xRate.App.Views.MainView"
@@ -16,7 +16,7 @@
     xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
     <UserControl.Resources>
-        <!-- Flyouts sans marge intérieure : le contenu (sélecteur 320×400, réglages 300) porte la sienne. -->
+        <!-- Flyouts without inner margin: the content (320×400 picker, 300 settings) carries its own. -->
         <Style x:Key="MainFlyoutPresenterStyle" TargetType="FlyoutPresenter">
             <Setter Property="Padding" Value="0" />
             <Setter Property="MaxWidth" Value="480" />
@@ -32,7 +32,7 @@
             Opened="OnPickerFlyoutOpened"
             ShouldConstrainToRootBounds="False">
             <StackPanel>
-                <!-- « You can have up to N favorites » (Add currency avec la liste pleine) -->
+                <!-- "You can have up to N favorites" (Add currency with a full list) -->
                 <TextBlock
                     x:Name="PickerMessageText"
                     MaxWidth="320"
@@ -55,7 +55,7 @@
             <local:SettingsPanel x:Name="SettingsPanelView" />
         </Flyout>
 
-        <!-- Phase 7b : historique des conversions (bouton History du pied ; masqué tant que les outils ne sont pas posés) -->
+        <!-- Conversion history (footer History button; hidden until the tools are attached) -->
         <Flyout
             x:Name="HistoryFlyout"
             Placement="TopEdgeAlignedLeft"
@@ -63,7 +63,7 @@
             <local:HistoryPanel x:Name="HistoryPanelView" CloseRequested="OnHistoryCloseRequested" />
         </Flyout>
 
-        <!-- Phase 7b : frais (pastille « Fee 2.5% » et menu « … » de la carte source) -->
+        <!-- Fees ("Fee 2.5%" pill and "…" menu of the source card) -->
         <Flyout
             x:Name="FeeFlyout"
             Opened="OnFeeFlyoutOpened"
@@ -72,7 +72,7 @@
             <local:FeesSection x:Name="FeeEditorView" Width="264" />
         </Flyout>
 
-        <!-- Phase 7b : date passée (pastille « Rates of … » et menu « … » de la carte source) -->
+        <!-- Past date ("Rates of …" pill and "…" menu of the source card) -->
         <Flyout
             x:Name="DateFlyout"
             Opened="OnDateFlyoutOpened"
@@ -84,7 +84,7 @@
     </UserControl.Resources>
 
     <Grid x:Name="RootGrid">
-        <!-- Rafraîchir : F5 et Ctrl+R (Ctrl+C est géré par la liste des favorites, pas ici). -->
+        <!-- Refresh: F5 and Ctrl+R (Ctrl+C is handled by the favorites list, not here). -->
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="F5" Invoked="OnRefreshAcceleratorInvoked" />
             <KeyboardAccelerator
@@ -98,15 +98,15 @@
             <RowDefinition x:Name="FooterRow" Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Demande de note (phase 5) : InfoBar non bloquante ; repliée (marge comprise) tant qu'elle est fermée,
-             visibilité suivie dans le code-behind (RatingPromptViewModel.IsOpen) -->
+        <!-- Rating prompt: non-blocking InfoBar; collapsed (margin included) while closed,
+                  visibility tracked in the code-behind (RatingPromptViewModel.IsOpen) -->
         <local:RatingPrompt
             x:Name="RatingPromptView"
             Grid.Row="0"
             Margin="16,4,16,0"
             Visibility="Collapsed" />
 
-        <!-- Corps (.body : 4/16/0) -->
+        <!-- Body (4/16/0) -->
         <Grid
             x:Name="BodyGrid"
             Grid.Row="1"
@@ -128,7 +128,7 @@
                 PastDateRequested="OnSourcePastDateRequested"
                 SizeChanged="OnFixedPartSizeChanged" />
 
-            <!-- Phase 7b : pastilles « Fee 2.5% » / « Rates of … » (masquée sans frais ni date) -->
+            <!-- "Fee 2.5%" / "Rates of …" pills (hidden without fees or date) -->
             <local:RateContextBar
                 x:Name="ContextBarView"
                 Grid.Row="1"
@@ -152,10 +152,10 @@
                 Visibility="{x:Bind local:MainView.VisibleIf(ViewModel.Chart.IsVisible), Mode=OneWay}" />
         </Grid>
 
-        <!-- Pied (.foot : 48 px) -->
+        <!-- Footer (48 px) -->
         <local:SyncFooter x:Name="FooterView" Grid.Row="2" />
 
-        <!-- Toast « Copied » : en bas, centré, au-dessus du pied -->
+        <!-- "Copied" toast: at the bottom, centered, above the footer -->
         <controls:CopiedToast
             x:Name="Toast"
             Grid.Row="1"
@@ -165,7 +165,7 @@
             IsOpen="{x:Bind ViewModel.CopyFeedback.IsVisible, Mode=OneWay}"
             Message="{x:Bind ViewModel.CopyFeedback.Message, Mode=OneWay}" />
 
-        <!-- Région live (annonces Narrateur de LiveRegionAnnouncer) : invisible, hors tabulation -->
+        <!-- Live region (Narrator announcements of LiveRegionAnnouncer): invisible, outside tab order -->
         <TextBlock
             x:Name="LiveRegionText"
             Grid.Row="1"

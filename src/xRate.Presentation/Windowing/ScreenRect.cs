@@ -2,16 +2,16 @@ using xRate.Core.Settings;
 
 namespace xRate.Presentation.Windowing;
 
-/// <summary>Rectangle d'écran en pixels physiques (position du coin haut-gauche + taille).</summary>
+/// <summary>Screen rectangle in physical pixels (top-left corner position + size).</summary>
 public readonly record struct ScreenRect(int X, int Y, int Width, int Height)
 {
     public int Right => X + Width;
     public int Bottom => Y + Height;
 
-    /// <summary>True si la largeur ou la hauteur est nulle ou négative.</summary>
+    /// <summary>True if the width or height is zero or negative.</summary>
     public bool IsEmpty => Width <= 0 || Height <= 0;
 
-    /// <summary>Aire de l'intersection avec <paramref name="other"/> (0 si disjoints).</summary>
+    /// <summary>Area of the intersection with <paramref name="other"/> (0 if disjoint).</summary>
     public long IntersectionArea(ScreenRect other)
     {
         long w = Math.Min(Right, other.Right) - Math.Max(X, other.X);

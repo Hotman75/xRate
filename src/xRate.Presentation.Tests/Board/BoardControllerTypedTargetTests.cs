@@ -6,7 +6,7 @@ using static xRate.Presentation.Tests.Board.BoardTestContext;
 namespace xRate.Presentation.Tests.Board;
 
 /// <summary>
-/// Target typed in the source text (docs/v2/RETOURS-TESTS.md §1.3 "Saisie", D3, D4): selects its row or shows a
+/// Target typed in the source text: selects its row or shows a
 /// provisional temporary currency, one per input even keystroke by keystroke.
 /// </summary>
 public class BoardControllerTypedTargetTests
@@ -14,7 +14,7 @@ public class BoardControllerTypedTargetTests
     private static readonly CurrencyCode Cad = CurrencyCode.Parse("CAD");
     private static readonly CurrencyCode Usdt = CurrencyCode.Parse("USDT");
 
-    /// <summary>EUR source, favorites GBP and JPY (USD and CAD are not favorites), « 100 ».</summary>
+    /// <summary>EUR source, favorites GBP and JPY (USD and CAD are not favorites), "100".</summary>
     private static BoardTestContext NewContext(string lastAmountText = "100")
     {
         var ctx = new BoardTestContext(new AppPreferences
@@ -131,7 +131,7 @@ public class BoardControllerTypedTargetTests
         Assert.Equal([Cad, Usd], Temporaries(board.State));
     }
 
-    // Review: a provisional temporary adopted by the user (D4) is confirmed and no longer replaced by typing.
+    // A provisional temporary adopted by the user is confirmed and no longer replaced by typing.
 
     [Fact]
     public void ProvisionalSelectedByUser_NotReplacedByNextTarget()

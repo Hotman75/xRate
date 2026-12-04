@@ -13,7 +13,7 @@ public class SyncStatusFormatterTests
     [Theory]
     [InlineData(0)]
     [InlineData(59)]
-    [InlineData(-30)]      // futur (horloge décalée)
+    [InlineData(-30)]      // future (skewed clock)
     [InlineData(-7200)]
     public void FormatRelative_UnderOneMinuteOrFuture_ReturnsJustNow(int secondsAgo)
     {

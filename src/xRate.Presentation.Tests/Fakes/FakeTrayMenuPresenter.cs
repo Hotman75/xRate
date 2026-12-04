@@ -2,7 +2,7 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Menu de test : mémorise le dernier affichage.</summary>
+/// <summary>Test menu: remembers the last display.</summary>
 internal sealed class FakeTrayMenuPresenter : ITrayMenuPresenter
 {
     public IReadOnlyList<TrayMenuItem>? LastItems { get; private set; }

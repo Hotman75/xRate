@@ -2,7 +2,7 @@ using xRate.Core.Currencies;
 
 namespace xRate.Core.Tests.Currencies;
 
-/// <summary>Noms de devises localisés par l'ICU de Windows (PHASE8 T10 ; sonde T0.f).</summary>
+/// <summary>Currency names localized by the ICU of Windows.</summary>
 public class IcuCurrencyNameLocalizerTests
 {
     private static CurrencyInfo Info(string code, string name, CurrencyKind kind = CurrencyKind.Fiat) =>

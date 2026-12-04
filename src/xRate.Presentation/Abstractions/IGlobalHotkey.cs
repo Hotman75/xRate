@@ -2,18 +2,18 @@ using xRate.Core.Settings;
 
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Raccourci clavier global (RegisterHotKey côté app).</summary>
+/// <summary>Global keyboard shortcut (RegisterHotKey on the app side).</summary>
 public interface IGlobalHotkey
 {
-    /// <summary>Enregistre (ou remplace) le raccourci <paramref name="id"/>.</summary>
-    /// <param name="id">Identifiant du raccourci (un seul aujourd'hui).</param>
+    /// <summary>Registers (or replaces) hotkey <paramref name="id"/>.</summary>
+    /// <param name="id">Hotkey identifier.</param>
     /// <param name="modifiers">Touches modificatrices.</param>
-    /// <param name="key">Code de touche virtuelle Win32 (VK_*).</param>
+    /// <param name="key">Win32 virtual key code (VK_*).</param>
     HotkeyRegistration Register(int id, HotkeyModifiers modifiers, int key);
 
-    /// <summary>Retire le raccourci <paramref name="id"/> ; sans effet s'il n'est pas enregistré.</summary>
+    /// <summary>Removes hotkey <paramref name="id"/>; no effect when it is not registered.</summary>
     void Unregister(int id);
 
-    /// <summary>Levé quand un raccourci enregistré est pressé (argument : son identifiant).</summary>
+    /// <summary>Raised when a registered hotkey is pressed (argument: its identifier).</summary>
     event EventHandler<int>? Pressed;
 }

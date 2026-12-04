@@ -10,7 +10,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 11 §3.4 : graphe Compare (quatre emplacements, cache, dernière demande gagnante, puces).</summary>
+/// <summary>Compare chart (four slots, cache, last request wins, chips).</summary>
 public sealed class ComparisonViewModelTests : IDisposable
 {
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");
@@ -308,7 +308,7 @@ public sealed class ComparisonViewModelTests : IDisposable
         Assert.Empty(vm.AccessibleSummary);
     }
 
-    /// <summary>Historique dont chaque série commence à une date donnée (série qui démarre plus tard).</summary>
+    /// <summary>History where each series starts at a given date (series that starts later).</summary>
     private sealed class PointsHistoryService : IHistoryService
     {
         private readonly Dictionary<string, RateSeries> _series = new(StringComparer.OrdinalIgnoreCase);

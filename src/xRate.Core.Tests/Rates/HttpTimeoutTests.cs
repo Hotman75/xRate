@@ -2,7 +2,7 @@ using xRate.Core.Rates;
 
 namespace xRate.Core.Tests.Rates;
 
-/// <summary>Délai par requête lié au jeton de l'appelant.</summary>
+/// <summary>Per-request timeout linked to the caller's token.</summary>
 public class HttpTimeoutTests
 {
     [Fact]

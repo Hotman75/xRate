@@ -5,7 +5,7 @@ using xRate.Core.Settings;
 
 namespace xRate.Core.Tests.Hosting;
 
-/// <summary>Phase 9, contrat gelé §12.1 : validation et retombées du profil de démo.</summary>
+/// <summary>Validation and outcomes of the demo profile.</summary>
 public sealed class DemoProfileTests
 {
     [Fact]
@@ -37,8 +37,8 @@ public sealed class DemoProfileTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("XXX")]   // valide mais non coté
-    [InlineData("ARS")]   // dans le catalogue, pas dans les 28 devises de démo
+    [InlineData("XXX")]   // valid but not listed
+    [InlineData("ARS")]   // in the catalog, not in the 28 demo currencies
     [InlineData("E1R")]
     [InlineData("US")]
     [InlineData(null)]
@@ -151,7 +151,7 @@ public sealed class DemoProfileTests
         var p = DemoProfile.Create(source: "USD", favorites: ["USD"]);
 
         Assert.Equal(["GBP", "JPY", "CHF", "XAU"], p.Favorites);
-        Assert.Equal("GBP", p.SelectedFavorite); // USD absente : 1re favorite
+        Assert.Equal("GBP", p.SelectedFavorite); // USD absent: 1st favorite
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class DemoProfileTests
 
         Assert.Equal(DemoPreferencesSeed.Favorites, DemoProfile.Create(favorites: thirteen).Favorites);
         Assert.Equal(12, DemoProfile.Create(favorites: thirteen[..12]).Favorites.Count);
-        // 13 codes dont la source : 12 après filtrage, acceptés.
+        // 13 codes including the source: 12 after filtering, accepted.
         Assert.Equal(12, DemoProfile.Create(source: "USD", favorites: thirteen).Favorites.Count);
     }
 
@@ -176,7 +176,7 @@ public sealed class DemoProfileTests
 
     [Theory]
     [InlineData("gbp", "GBP")]
-    [InlineData("CAD", "USD")]    // absente des favorites finales : USD
+    [InlineData("CAD", "USD")]    // absent from the final favorites: USD
     [InlineData("XXX", "USD")]
     [InlineData(null, "USD")]
     public void Create_Selected_MustBeAFinalFavorite(string? selected, string expected)
@@ -253,7 +253,7 @@ public sealed class DemoProfileTests
         Assert.Equal("12,5", q.AmountText);
         Assert.Equal(12.5, q.Amount);
         Assert.Equal(p.Favorites, q.Favorites);
-        Assert.Equal("12.5", p.AmountText); // l'original n'est pas modifié
+        Assert.Equal("12.5", p.AmountText); // the original is not modified
         Assert.Throws<ArgumentException>(() => p.WithAmountText(" "));
     }
 
@@ -271,7 +271,7 @@ public sealed class DemoProfileTests
         Assert.InRange(p.Favorites.Count, 1, AppPreferences.MaxFavorites);
     }
 
-    /// <summary>Profils par langue de PHASE9.md §2.2.</summary>
+    /// <summary>Demo profiles per language.</summary>
     public static TheoryData<string, double, string[]> LanguageProfiles => new()
     {
         { "USD", 1250, ["EUR", "GBP", "JPY", "CAD", "XAU"] },

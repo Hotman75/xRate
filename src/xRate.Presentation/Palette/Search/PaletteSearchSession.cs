@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Palette.Search;
 
 /// <summary>
-/// Search state of a palette page (v1 N4): current generation, 400 ms debounce, cancellation of the previous
+/// Search state of a palette page (v1): current generation, 400 ms debounce, cancellation of the previous
 /// search. Thread-safe: searches, network continuations and sync events may come from any thread.
 /// </summary>
 /// <remarks>

@@ -3,7 +3,7 @@ using System.Globalization;
 namespace xRate.Presentation.Formatting;
 
 /// <summary>
-/// Zoom texts of the history chart (phase 11 §3.3): dates of the window announced after a zoom
+/// Zoom texts of the history chart: dates of the window announced after a zoom
 /// ("Showing 12 Nov to 3 Dec 2026") and bubble of the selection band ("12 Nov – 3 Dec").
 /// </summary>
 public static partial class ChartTextFormatter

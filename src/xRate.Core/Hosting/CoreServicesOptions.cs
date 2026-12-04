@@ -18,8 +18,8 @@ public sealed record CoreServicesOptions
     public bool DemoShowsWelcome { get; init; }
 
     /// <summary>
-    /// Phase 9, demo mode only: profile of the demo options (<c>--source</c>, <c>--amount</c>, <c>--favorites</c>,
-    /// <c>--selected</c>, <c>--range</c>, <c>--samples</c>, phase 11 <c>--compare</c>) applied to the seeded preferences; with
+    /// Demo mode only: profile of the demo options (<c>--source</c>, <c>--amount</c>, <c>--favorites</c>,
+    /// <c>--selected</c>, <c>--range</c>, <c>--samples</c>, <c>--compare</c>) applied to the seeded preferences; with
     /// <see cref="DemoProfile.IncludeSamples"/>, sample alerts and conversions in memory (<see cref="DemoSampleData"/>).
     /// Null = the fixed seed, behavior unchanged. Ignored outside the demo mode.
     /// </summary>
@@ -32,16 +32,16 @@ public sealed record CoreServicesOptions
     public TimeProvider? TimeProvider { get; init; }
 
     /// <summary>
-    /// Phase 8: localized texts of the widget card (<see cref="Widgets.WidgetCardComposer"/>);
+    /// Localized texts of the widget card (<see cref="Widgets.WidgetCardComposer"/>);
     /// null = <see cref="Widgets.WidgetTexts.English"/>.
     /// </summary>
     public Widgets.WidgetTexts? WidgetTexts { get; init; }
 
     /// <summary>
-    /// Phase 11 (PHASE11-EXT V14): an unreadable preferences.json is copied to preferences.json.bak before the initial
+    /// An unreadable preferences.json is copied to preferences.json.bak before the initial
     /// preferences are served (true, the app). False for the Command Palette extension: the backup belongs to the app
     /// and the extension never overwrites it. Ignored in demo mode (no preferences.json read).
-    /// Phase 11 review: also governs alerts.json, moved to alerts.json.bak when corrupted only when true (the app); the
+    /// Also governs alerts.json, moved to alerts.json.bak when corrupted only when true (the app); the
     /// extension leaves it in place.
     /// </summary>
     public bool BackUpCorruptPreferences { get; init; } = true;

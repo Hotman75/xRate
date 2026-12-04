@@ -10,7 +10,7 @@ namespace xRate.Core.Parsing;
 /// No reflection (trim/AOT safe).
 /// </summary>
 /// <remarks>
-/// <para>Steps: <see cref="QueryDateParser"/> (final date clause "on 2024-03-01", phase 7b, additive) → <see cref="QueryLexer"/> (numbers in the given culture, operators, words, symbols) →
+/// <para>Steps: <see cref="QueryDateParser"/> (final date clause "on 2024-03-01", additive) → <see cref="QueryLexer"/> (numbers in the given culture, operators, words, symbols) →
 /// <see cref="QueryCurrencyResolver"/> (names, codes, connectors: see <see cref="CurrencyAliases"/>) →
 /// target → <see cref="QuerySegmenter"/> (terms) → <see cref="QueryTermBuilder"/> (amounts via <c>ExpressionEvaluator</c>).</para>
 /// <para>Target: the currency after the connector ("to", "en", "→"…, at most one connector), or, without connector,
@@ -50,7 +50,7 @@ public static class QueryParser
         ArgumentNullException.ThrowIfNull(culture);
         if (string.IsNullOrWhiteSpace(text)) return QueryParseResult.Failure(QueryParseStatus.Empty);
 
-        // Phase 7b: final date clause, removed only when it is entirely a date (otherwise the text is unchanged).
+        // Final date clause, removed only when it is entirely a date (otherwise the text is unchanged).
         QueryDateResult dated = QueryDateParser.Extract(text, culture, today);
         if (!dated.IsSuccess) return QueryParseResult.Failure(dated.Status, dated.Detail);
 

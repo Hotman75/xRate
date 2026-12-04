@@ -4,7 +4,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Settings;
 
-/// <summary><see cref="SharedFeeEditor"/> (Lot E, E9) : nœud Fees seul, fichier jamais créé. Toujours sur un dossier temporaire.</summary>
+/// <summary><see cref="SharedFeeEditor"/>: Fees node only, file never created. Always on a temporary folder.</summary>
 public sealed class SharedFeeEditorTests : IDisposable
 {
     private readonly TempDirectory _temp = new();

@@ -62,7 +62,7 @@ public sealed class DemoPreferencesSeedTests
         Assert.True(DemoPreferencesSeed.Create().Onboarding.Completed);
     }
 
-    // ---------- Phase 9 : profil de démo ----------
+    // ---------- Demo profile ----------
 
     [Theory]
     [InlineData(true)]
@@ -92,7 +92,7 @@ public sealed class DemoPreferencesSeedTests
         Assert.Equal(HistoryRange.Year, p.ChartRange);
         Assert.False(p.Onboarding.Completed);
         Assert.NotSame(profile.Favorites, p.Favorites);
-        // Le reste de la graine est inchangé.
+        // The rest of the seed is unchanged.
         Assert.Equal(AppTheme.System, p.Theme);
         Assert.True(p.ShowHistoryChart);
         Assert.Equal(0, p.Rating.ConversionCount);

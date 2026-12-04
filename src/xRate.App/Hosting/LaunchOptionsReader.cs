@@ -5,14 +5,14 @@ using xRate.Presentation.Launch;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Lit les options de lancement du processus : arguments de la ligne de commande (sans l'exécutable) et variable
-/// d'environnement XRATE_DEMO, interprétés par <see cref="LaunchOptionsParser"/>.
-/// Les arguments ne sont lus que pour une activation de type Launch : jamais de démo par une URI (xrate://),
-/// un fichier ou toute autre activation (seule la variable, locale, reste lue).
+/// Reads the launch options of the process: command line arguments (without the executable) and the
+/// XRATE_DEMO environment variable, interpreted by <see cref="LaunchOptionsParser"/>.
+/// Arguments are only read for a Launch activation: never demo mode through a URI (xrate://),
+/// a file or any other activation (only the local variable is still read).
 /// </summary>
 public static class LaunchOptionsReader
 {
-    /// <summary>Nom de la variable d'environnement lue en plus des arguments.</summary>
+    /// <summary>Name of the environment variable read in addition to the arguments.</summary>
     public const string DemoEnvironmentVariable = "XRATE_DEMO";
 
     public static LaunchOptions Read()

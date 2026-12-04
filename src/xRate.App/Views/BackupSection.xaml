@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    « Backup » (phase 7b §2, T22), section des réglages : « Export settings… » / « Import settings… », anneau pendant
-    l'opération, état (« Settings exported », erreur en rouge). Masquée quand l'export n'est pas disponible.
-    Lié à BackupViewModel par x:Bind compilé.
+    "Backup" settings section: "Export settings…" / "Import settings…", ring during
+    the operation, status ("Settings exported", error in red). Hidden when export is not available.
+    Bound to BackupViewModel by compiled x:Bind.
 -->
 <UserControl
     x:Class="xRate.App.Views.BackupSection"

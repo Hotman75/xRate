@@ -33,15 +33,15 @@ public enum PaletteRowKind
     /// <summary>Error row.</summary>
     Error,
 
-    // ---------- Lot E (docs/v2/PHASE11-EXT.md): appended at the end ----------
+    // ---------- Extension pages: appended at the end ----------
 
-    /// <summary>History page: one range of the pair (E2).</summary>
+    /// <summary>History page: one range of the pair.</summary>
     History,
 
-    /// <summary>Recent conversions page: one conversion made in the app (E3).</summary>
+    /// <summary>Recent conversions page: one conversion made in the app.</summary>
     Conversion,
 
-    /// <summary>Rate alerts page: one alert (E7).</summary>
+    /// <summary>Rate alerts page: one alert.</summary>
     Alert,
 
     /// <summary>Link to another page (recent conversions, alerts, clipboard, fees).</summary>

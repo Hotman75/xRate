@@ -4,7 +4,7 @@ using xRate.Core.Models;
 namespace xRate.Core.Rates;
 
 /// <summary>
-/// Last ETag and body per request URL, for <c>If-None-Match</c> / 304 (docs/v2/api-notes.md §1.7).
+/// Last ETag and body per request URL, for <c>If-None-Match</c> / 304.
 /// In memory only, bounded: cleared when it holds more than <see cref="MaxEntries"/> URLs.
 /// </summary>
 internal sealed class EtagCache

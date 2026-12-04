@@ -4,7 +4,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 11 T22 : cache LRU des séries de la carte graphe pendant la session.</summary>
+/// <summary>LRU cache of the chart card series during the session.</summary>
 public sealed class ChartSeriesCacheTests
 {
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");

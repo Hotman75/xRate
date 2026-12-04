@@ -12,22 +12,22 @@ namespace xRate.Core.Services;
 public class GlobalCache
 {
     /// <summary>
-    /// Date de dernière synchro. En mémoire : UTC. Sur disque : heure locale avec décalage
-    /// (compatibilité avec les anciennes versions) ; reconvertie en UTC au chargement.
+    /// Date of the last sync. In memory: UTC. On disk: local time with offset
+    /// (compatibility with older versions); converted back to UTC on load.
     /// </summary>
     public DateTime LastUpdate { get; set; }
 
     /// <summary>
-    /// Date de publication la plus récente des taux renvoyés par /rates.
-    /// Absente des anciens fichiers (null) ; ignorée par les anciennes versions.
+    /// Most recent publication date of the rates returned by /rates.
+    /// Absent from old files (null); ignored by older versions.
     /// </summary>
     public DateOnly? RatesDate { get; set; }
 
     public Dictionary<string, double> Rates { get; set; } = new();
 
     /// <summary>
-    /// Source des taux (<see cref="RateSourceNames"/>). Null = Frankfurter : absente des anciens
-    /// fichiers, ignorée et non réécrite par les anciennes versions (qui n'utilisent que Frankfurter).
+    /// Rate source (<see cref="RateSourceNames"/>). Null = Frankfurter: absent from old
+    /// files, ignored and not rewritten by older versions (which only use Frankfurter).
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Source { get; set; }
@@ -41,7 +41,7 @@ public class CurrencyService : IRatesService
 
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");
 
-    /// <summary>Longueur maximale conservée pour le nom de source lu dans le cache.</summary>
+    /// <summary>Maximum length kept for the source name read from the cache.</summary>
     private const int MaxSourceLength = 64;
 
     private readonly string _cacheFilePath;
@@ -49,14 +49,14 @@ public class CurrencyService : IRatesService
     private readonly Func<bool> _isInternetAvailable;
     private readonly TimeProvider _timeProvider;
 
-    // Instantané immuable : jamais modifié après publication, remplacé par assignation de référence.
+    // Immutable snapshot: never modified after publication, replaced by reference assignment.
     private volatile GlobalCache _globalCache = new();
 
-    // Date de modification (UTC) du fichier de cache au dernier chargement / dernière écriture.
+    // Modification date (UTC) of the cache file at the last load / last write.
     private long _cacheFileStampTicks = long.MinValue;
     private readonly object _reloadLock = new();
 
-    // Rafraîchissement en cours (un seul à la fois) : les appels concurrents le rejoignent.
+    // Refresh in progress (one at a time): concurrent calls join it.
     private readonly object _refreshGate = new();
     private Task<SyncStatus>? _inflightRefresh;
     private int _isRefreshingFlag;
@@ -67,23 +67,23 @@ public class CurrencyService : IRatesService
     private static readonly SemaphoreSlim _fileLock = new(1, 1);
     private static readonly TimeSpan CacheExpiry = TimeSpan.FromHours(1);
 
-    /// <summary>Tolérance d'horloge : au-delà, un horodatage dans le futur est considéré comme périmé.</summary>
+    /// <summary>Clock tolerance: beyond it, a timestamp in the future is considered stale.</summary>
     internal static readonly TimeSpan FutureTolerance = TimeSpan.FromMinutes(5);
 
-    /// <summary>Délai minimal entre deux <see cref="ForceRefreshAsync"/> qui interrogent le réseau.</summary>
+    /// <summary>Minimum delay between two <see cref="ForceRefreshAsync"/> calls that hit the network.</summary>
     internal static readonly TimeSpan ForceRefreshCooldown = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// Budget global d'un appel au fournisseur (conversion ou rafraîchissement), repli compris :
-    /// au-delà, l'appel est annulé et le cache sert de repli (au lieu de cumuler les délais par requête).
+    /// Overall budget of one provider call (conversion or refresh), fallback included:
+    /// beyond it, the call is cancelled and the cache is the fallback (instead of adding up per-request delays).
     /// </summary>
     internal static readonly TimeSpan DefaultNetworkBudget = TimeSpan.FromSeconds(10);
 
-    /// <summary>Budget effectif (modifiable par les tests).</summary>
+    /// <summary>Effective budget (can be changed by tests).</summary>
     internal TimeSpan NetworkBudget { get; set; } = DefaultNetworkBudget;
 
-    // Mode démo (DemoRateProvider) : taux gardés en mémoire ; le fichier de cache n'est ni lu ni écrit
-    // (un vrai cache plus récent masquerait les taux figés et leur date, et la démo ne doit pas l'écraser).
+    // Demo mode (DemoRateProvider): rates kept in memory; the cache file is neither read nor written
+    // (a newer real cache would hide the frozen rates and their date, and the demo must not overwrite it).
     private readonly bool _isDemo;
 
     public CurrencyService() : this(PathHelper.GetCachePath())
@@ -91,10 +91,10 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Chemin explicite du fichier de cache et dépendances injectables (tests unitaires).
-    /// Paramètres null : Frankfurter avec repli fawazahmed0 (<see cref="FailoverRateProvider"/>),
-    /// détection réseau Windows, horloge système. Un <paramref name="httpClient"/> fourni (pointant sur
-    /// l'API Frankfurter v2) donne Frankfurter seul : le repli interrogerait d'autres hôtes.
+    /// Explicit cache file path and injectable dependencies (unit tests).
+    /// Null parameters: Frankfurter with fawazahmed0 fallback (<see cref="FailoverRateProvider"/>),
+    /// Windows network detection, system clock. A supplied <paramref name="httpClient"/> (pointing at
+    /// the Frankfurter v2 API) gives Frankfurter alone: the fallback would query other hosts.
     /// </summary>
     internal CurrencyService(
         string cacheFilePath,
@@ -106,8 +106,8 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Fournisseur de taux injecté (tests unitaires, mode démo). Avec <see cref="DemoRateProvider"/>,
-    /// le fichier de cache n'est ni lu ni écrit : taux et dates viennent de la démo, le vrai rates_all.json est intact.
+    /// Injected rate provider (unit tests, demo mode). With <see cref="DemoRateProvider"/>,
+    /// the cache file is neither read nor written: rates and dates come from the demo, the real rates_all.json is untouched.
     /// </summary>
     internal CurrencyService(
         string cacheFilePath,
@@ -121,7 +121,7 @@ public class CurrencyService : IRatesService
         _isDemo = rateProvider is DemoRateProvider;
         _isInternetAvailable = isInternetAvailable ?? NetworkStatus.IsInternetAvailable;
         _timeProvider = timeProvider ?? TimeProvider.System;
-        // État initial cohérent : un démarrage hors ligne affiche tout de suite Offline.
+        // Consistent initial state: starting offline shows Offline right away.
         _lastSyncStatus = _isInternetAvailable() ? SyncStatus.Ok : SyncStatus.Offline;
         LoadGlobalCache();
     }
@@ -137,18 +137,18 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Levé au début et à la fin de chaque rafraîchissement du cache global, ainsi que lorsque
-    /// <see cref="LastSyncStatus"/> change en dehors d'un rafraîchissement (ex. perte de connexion
-    /// détectée pendant une conversion). Peut être levé depuis n'importe quel thread (souvent le
-    /// pool de threads) : l'UI doit repasser sur son thread (DispatcherQueue) avant de se mettre à jour.
-    /// Les exceptions levées par les abonnés sont ignorées.
+    /// Raised at the start and end of each refresh of the global cache, and when
+    /// <see cref="LastSyncStatus"/> changes outside a refresh (e.g. connection loss
+    /// detected during a conversion). May be raised from any thread (often the
+    /// thread pool): the UI must switch back to its own thread (DispatcherQueue) before updating.
+    /// Exceptions thrown by subscribers are ignored.
     /// </summary>
     public event EventHandler? SyncStateChanged;
 
-    /// <summary>Résultat de la dernière tentative de contact de l'API (Ok tant que rien n'a échoué).</summary>
+    /// <summary>Result of the last attempt to contact the API (Ok as long as nothing has failed).</summary>
     public SyncStatus LastSyncStatus => _lastSyncStatus;
 
-    /// <summary>Date (UTC) de la dernière synchro du cache partagé, par ce process ou l'autre ; null si jamais synchronisé.</summary>
+    /// <summary>Date (UTC) of the last sync of the shared cache, by this process or the other; null if never synced.</summary>
     public DateTime? LastSyncUtc
     {
         get
@@ -158,7 +158,7 @@ public class CurrencyService : IRatesService
         }
     }
 
-    /// <summary>Date de publication des taux du cache partagé ; null si inconnue (ancien cache).</summary>
+    /// <summary>Publication date of the shared cache rates; null if unknown (old cache).</summary>
     public DateOnly? RatesDate
     {
         get
@@ -169,8 +169,8 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Source des taux du cache partagé (<see cref="RateSourceNames.Frankfurter"/> ou
-    /// <see cref="RateSourceNames.Fawaz"/>) ; Frankfurter pour un cache ancien ou vide.
+    /// Rate source of the shared cache (<see cref="RateSourceNames.Frankfurter"/> or
+    /// <see cref="RateSourceNames.Fawaz"/>); Frankfurter for an old or empty cache.
     /// </summary>
     public string RatesSource
     {
@@ -181,25 +181,25 @@ public class CurrencyService : IRatesService
         }
     }
 
-    /// <summary>True pendant un rafraîchissement du cache global.</summary>
+    /// <summary>True while the global cache is being refreshed.</summary>
     public bool IsSyncing => Volatile.Read(ref _isRefreshingFlag) == 1;
 
     /// <summary>
-    /// Source optionnelle de codes connus en plus de la liste statique (ex. catalogue chargé depuis l'API :
+    /// Optional source of known codes in addition to the static list (e.g. catalog loaded from the API:
     /// <c>CurrencyService.KnownCodesProvider = code => catalog.TryGet(code, out _);</c>).
-    /// Reçoit un code déjà normalisé (3 à 5 lettres ASCII majuscules). Null par défaut ; une exception
-    /// levée par le fournisseur est traitée comme « inconnu ».
+    /// Receives an already normalized code (3 to 5 uppercase ASCII letters). Null by default; an exception
+    /// thrown by the provider is treated as "unknown".
     /// </summary>
     public static Func<string, bool>? KnownCodesProvider { get; set; }
 
     /// <summary>
-    /// Code de 3 à 5 lettres ASCII (sans espace, voir <see cref="CurrencyCode"/>) présent dans
-    /// <see cref="CurrencyMapper.SupportedCurrencies"/> ou reconnu par <see cref="KnownCodesProvider"/>.
+    /// Code of 3 to 5 ASCII letters (no spaces, see <see cref="CurrencyCode"/>) present in
+    /// <see cref="CurrencyMapper.SupportedCurrencies"/> or recognized by <see cref="KnownCodesProvider"/>.
     /// </summary>
     public static bool IsValidCurrencyCode(string? code)
     {
         if (!CurrencyCode.TryParse(code, out var parsed)) return false;
-        // TryParse tolère les espaces autour : ici on les refuse (le code part tel quel dans l'URL).
+        // TryParse tolerates surrounding spaces: here they are rejected (the code goes as is into the URL).
         if (parsed.Value.Length != code.Length) return false;
         if (_knownCodes.Contains(parsed.Value)) return true;
 
@@ -225,11 +225,11 @@ public class CurrencyService : IRatesService
     private static DateTime NormalizeToUtc(DateTime value) => value.Kind switch
     {
         DateTimeKind.Utc => value,
-        // Ancien cache écrit avec DateTime.Now : Local (offset sérialisé) ou Unspecified (heure locale supposée).
+        // Old cache written with DateTime.Now: Local (serialized offset) or Unspecified (local time assumed).
         _ => value == DateTime.MinValue ? DateTime.SpecifyKind(value, DateTimeKind.Utc) : value.ToUniversalTime()
     };
 
-    /// <summary>Nom de source lu dans le cache : null si absent, vide ou trop long (traité comme Frankfurter).</summary>
+    /// <summary>Source name read from the cache: null if absent, empty or too long (treated as Frankfurter).</summary>
     private static string? SanitizeSource(string? source)
     {
         var trimmed = source?.Trim();
@@ -268,7 +268,7 @@ public class CurrencyService : IRatesService
 
     private void LoadGlobalCache()
     {
-        if (_isDemo) return; // démo : taux figés en mémoire uniquement (voir _isDemo)
+        if (_isDemo) return; // demo: frozen rates in memory only (see _isDemo)
         lock (_reloadLock)
         {
             long stamp = GetCacheFileStampTicks();
@@ -294,9 +294,9 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Publie <paramref name="candidate"/> sauf s'il est plus ancien que l'instantané en mémoire
-    /// (règle « ne jamais régresser »), sauf si l'instantané courant est daté dans le futur au-delà
-    /// de <see cref="FutureTolerance"/> (horloge décalée). L'appelant doit détenir <see cref="_reloadLock"/>.
+    /// Publishes <paramref name="candidate"/> unless it is older than the in-memory snapshot
+    /// ("never regress" rule), or unless the current snapshot is dated in the future beyond
+    /// <see cref="FutureTolerance"/> (skewed clock). The caller must hold <see cref="_reloadLock"/>.
     /// </summary>
     private bool PublishIfNotOlder_NoLock(GlobalCache candidate)
     {
@@ -308,11 +308,11 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Vérification légère (date de modification du fichier) : relit le cache uniquement
-    /// s'il a été modifié par un autre process (app ou extension) depuis le dernier chargement.
-    /// Sans réseau ni écriture ; ne fait rien en mode démo. Déjà appelée par les lectures du cache
-    /// (<see cref="GetCachedConversion"/>, <see cref="GetCachedRates"/>) ; publique pour qu'un lecteur puisse
-    /// la déclencher explicitement, par ex. le résultat hors page de l'extension avant de juger la fraîcheur.
+    /// Lightweight check (file modification date): reloads the cache only
+    /// if it was modified by another process (app or extension) since the last load.
+    /// No network and no write; does nothing in demo mode. Already called by the cache reads
+    /// (<see cref="GetCachedConversion"/>, <see cref="GetCachedRates"/>); public so a reader can
+    /// trigger it explicitly, e.g. the extension's out-of-page result before judging freshness.
     /// </summary>
     public void ReloadCacheIfFileChanged()
     {
@@ -323,13 +323,13 @@ public class CurrencyService : IRatesService
 
     private async Task SaveCacheSafelyAsync(GlobalCache cache)
     {
-        if (_isDemo) return; // taux figés de la démo : jamais sur disque
+        if (_isDemo) return; // frozen demo rates: never on disk
 
         await _fileLock.WaitAsync().ConfigureAwait(false);
         try
         {
-            // UTC en mémoire, mais sérialisé en heure locale avec décalage (ex. 2026-11-29T18:00:00+01:00)
-            // pour qu'une ancienne version (calculs en DateTime.Now) partageant le fichier reste juste.
+            // UTC in memory, but serialized as local time with offset (e.g. 2026-11-29T18:00:00+01:00)
+            // so that an older version (computing with DateTime.Now) sharing the file stays correct.
             var onDisk = new GlobalCache
             {
                 LastUpdate = cache.LastUpdate.ToLocalTime(),
@@ -342,8 +342,8 @@ public class CurrencyService : IRatesService
             var writtenStampUtc = await AtomicFile.WriteAllTextAsync(_cacheFilePath, json).ConfigureAwait(false);
             if (writtenStampUtc.HasValue)
             {
-                // Notre propre écriture : date relevée sur le fichier temporaire avant le Move
-                // (conservée par le renommage), donc inutile de relire le fichier.
+                // Our own write: date taken from the temporary file before the Move
+                // (preserved by the rename), so there is no need to re-read the file.
                 Interlocked.Exchange(ref _cacheFileStampTicks, writtenStampUtc.Value.Ticks);
             }
         }
@@ -360,7 +360,7 @@ public class CurrencyService : IRatesService
     private bool IsFresh(GlobalCache cache)
     {
         var age = UtcNow - cache.LastUpdate;
-        // Horodatage dans le futur au-delà de la tolérance (horloge décalée) : périmé.
+        // Timestamp in the future beyond the tolerance (skewed clock): stale.
         return age >= -FutureTolerance && age < CacheExpiry;
     }
 
@@ -382,7 +382,7 @@ public class CurrencyService : IRatesService
         }
     }
 
-    /// <summary>Met à jour le statut hors rafraîchissement ; lève l'événement s'il change.</summary>
+    /// <summary>Updates the status outside a refresh; raises the event if it changes.</summary>
     private void SetStatusOutsideRefresh(SyncStatus status)
     {
         if (_lastSyncStatus == status) return;
@@ -391,8 +391,8 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Démarre un rafraîchissement ou rejoint celui déjà en cours (un seul à la fois).
-    /// Renvoie null si <paramref name="force"/> est faux et que le cache est encore frais.
+    /// Starts a refresh or joins the one already in progress (one at a time).
+    /// Returns null if <paramref name="force"/> is false and the cache is still fresh.
     /// </summary>
     private Task<SyncStatus>? StartOrJoinRefresh(bool force)
     {
@@ -404,7 +404,7 @@ public class CurrencyService : IRatesService
             {
                 var now = UtcNow;
                 var sinceLastForce = now - _lastForcedRefreshUtc;
-                // Anti-rebond seulement après un succès : après Offline/Error, l'utilisateur peut réessayer.
+                // Debounce only after a success: after Offline/Error, the user can retry.
                 if (_lastSyncStatus == SyncStatus.Ok
                     && sinceLastForce >= TimeSpan.Zero && sinceLastForce < ForceRefreshCooldown)
                     return Task.FromResult(_lastSyncStatus);
@@ -416,9 +416,9 @@ public class CurrencyService : IRatesService
             }
 
             Volatile.Write(ref _isRefreshingFlag, 1);
-            // Exécuté sur le pool de threads : l'appelant (qui détient _refreshGate) est libéré avant
-            // la levée de l'événement ; la fin du rafraîchissement attend ce verrou, donc
-            // _inflightRefresh est toujours assigné avant d'être remis à null.
+            // Runs on the thread pool: the caller (which holds _refreshGate) is released before
+            // the event is raised; the end of the refresh waits for this lock, so
+            // _inflightRefresh is always assigned before being reset to null.
             var task = Task.Run(RunRefreshAsync);
             _inflightRefresh = task;
             return task;
@@ -456,8 +456,8 @@ public class CurrencyService : IRatesService
     {
         if (!_isInternetAvailable()) return SyncStatus.Offline;
 
-        // Tous les taux en base EUR (Frankfurter : « rates », ou le repli fawazahmed0 en cas de panne),
-        // dans le budget global : dépassé, le cache existant est conservé.
+        // All rates in EUR base (Frankfurter: "rates", or the fawazahmed0 fallback on failure),
+        // within the global budget: if exceeded, the existing cache is kept.
         RateSnapshot? snapshot;
         using (var budget = new CancellationTokenSource(NetworkBudget))
         {
@@ -473,10 +473,10 @@ public class CurrencyService : IRatesService
         }
         if (snapshot == null || snapshot.Base != Eur) return SyncStatus.Error;
 
-        // Nouveau dictionnaire construit à part, puis publié atomiquement.
+        // New dictionary built separately, then published atomically.
         var newCache = new GlobalCache
         {
-            // Démo : heure de récupération figée du fournisseur (« synced 2 min ago » reproductible).
+            // Demo: frozen fetch time from the provider (reproducible "synced 2 min ago").
             LastUpdate = _isDemo ? NormalizeToUtc(snapshot.FetchedAtUtc) : UtcNow,
             RatesDate = snapshot.RatesDate,
             Source = SanitizeSource(snapshot.Source)
@@ -488,7 +488,7 @@ public class CurrencyService : IRatesService
             newCache.Rates[quote.Trim().ToUpperInvariant()] = rate;
         }
 
-        // Réponse vide ou sans taux valide (seul EUR) : on garde le cache existant.
+        // Empty response or no valid rate (only EUR): keep the existing cache.
         if (newCache.Rates.Count <= 1) return SyncStatus.Error;
 
         bool published;
@@ -503,19 +503,19 @@ public class CurrencyService : IRatesService
 
     private async Task RefreshGlobalCacheIfNeededAsync()
     {
-        // L'autre process a peut-être déjà rafraîchi le fichier : on le relit avant de décider.
+        // The other process may have already refreshed the file: re-read it before deciding.
         ReloadCacheIfFileChanged();
         var task = StartOrJoinRefresh(force: false);
         if (task != null) await task.ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Rafraîchit le cache global seulement s'il est périmé (plus d'une heure, ou daté dans le futur) ;
-    /// relit d'abord le fichier (l'autre process l'a peut-être rafraîchi) et rejoint un rafraîchissement
-    /// en cours (un seul à la fois, même logique que <see cref="GetConversionAsync"/>).
-    /// Cache frais : aucun appel réseau, renvoie <see cref="LastSyncStatus"/>.
-    /// Cache périmé hors ligne : <see cref="SyncStatus.Offline"/> sans appel réseau, cache conservé.
-    /// <paramref name="ct"/> n'annule que l'attente de l'appelant, pas le rafraîchissement partagé.
+    /// Refreshes the global cache only if it is stale (more than one hour old, or dated in the future);
+    /// first re-reads the file (the other process may have refreshed it) and joins a refresh
+    /// in progress (one at a time, same logic as <see cref="GetConversionAsync"/>).
+    /// Fresh cache: no network call, returns <see cref="LastSyncStatus"/>.
+    /// Stale cache while offline: <see cref="SyncStatus.Offline"/> without a network call, cache kept.
+    /// <paramref name="ct"/> only cancels the caller's wait, not the shared refresh.
     /// </summary>
     public Task<SyncStatus> RefreshIfStaleAsync(CancellationToken ct = default)
     {
@@ -526,11 +526,11 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Rafraîchit le cache global sans tenir compte de sa fraîcheur.
-    /// Si un rafraîchissement est déjà en cours, l'attend et renvoie son statut.
-    /// Si un forçage réussi (statut Ok) a eu lieu il y a moins de 30 s, renvoie le statut courant
-    /// sans appel réseau ; après un statut Offline ou Error, un nouvel essai est toujours permis.
-    /// <paramref name="ct"/> n'annule que l'attente de l'appelant, pas le rafraîchissement partagé.
+    /// Refreshes the global cache regardless of its freshness.
+    /// If a refresh is already in progress, waits for it and returns its status.
+    /// If a successful force (status Ok) happened less than 30 s ago, returns the current status
+    /// without a network call; after an Offline or Error status, a new attempt is always allowed.
+    /// <paramref name="ct"/> only cancels the caller's wait, not the shared refresh.
     /// </summary>
     public Task<SyncStatus> ForceRefreshAsync(CancellationToken ct = default)
     {
@@ -559,7 +559,7 @@ public class CurrencyService : IRatesService
             return CreateIdentityResult(quoteCurrency, isOffline: false);
         }
 
-        // Seuls des codes validés (3 à 5 lettres, connus) sont transmis au fournisseur de taux.
+        // Only validated codes (3 to 5 letters, known) are passed to the rate provider.
         if (!IsValidCurrencyCode(baseCurrency) || !IsValidCurrencyCode(quoteCurrency))
         {
             return CalculateFromCache(baseCurrency, quoteCurrency, SyncStatus.Ok);
@@ -574,7 +574,7 @@ public class CurrencyService : IRatesService
         try
         {
             var baseCode = CurrencyCode.Parse(baseCurrency);
-            // Budget global (repli compris) ; dépassé : OperationCanceledException, donc le cache ci-dessous.
+            // Overall budget (fallback included); if exceeded: OperationCanceledException, hence the cache below.
             using var budget = new CancellationTokenSource(NetworkBudget);
             var snapshot = await _rateProvider
                 .GetLatestAsync(baseCode, [CurrencyCode.Parse(quoteCurrency)], budget.Token)
@@ -631,7 +631,7 @@ public class CurrencyService : IRatesService
             {
                 Rates = [new RateResponse { Quote = to, Rate = crossRate }],
                 IsOffline = true,
-                // Exposé en heure locale : l'App et l'extension comparent avec DateTime.Now.
+                // Exposed in local time: the App and the extension compare against DateTime.Now.
                 OfflineDate = cache.LastUpdate.ToLocalTime(),
                 Source = RateSource.Cache,
                 SourceName = cache.Source ?? RateSourceNames.Frankfurter,
@@ -644,7 +644,7 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Conversion depuis le cache uniquement (aucun appel réseau).
+    /// Conversion from the cache only (no network call).
     /// <see cref="ConversionResult.Status"/> reprend <see cref="LastSyncStatus"/>.
     /// </summary>
     public ConversionResult? GetCachedConversion(string from, string to)
@@ -661,10 +661,10 @@ public class CurrencyService : IRatesService
     }
 
     /// <summary>
-    /// Taux croisés 1 <paramref name="from"/> = taux × devise, calculés depuis le cache partagé
-    /// (liste des favorites : aucun appel réseau). Clés en majuscules (comparaison insensible à la casse).
-    /// Codes de 3 à 5 lettres ASCII uniquement ; les devises invalides ou absentes du cache sont omises ;
-    /// <paramref name="from"/> lui-même vaut 1 ; sans <paramref name="from"/> valide dans le cache, rien d'autre.
+    /// Cross rates 1 <paramref name="from"/> = rate × currency, computed from the shared cache
+    /// (favorites list: no network call). Keys are uppercase (case-insensitive comparison).
+    /// Codes of 3 to 5 ASCII letters only; invalid currencies or ones missing from the cache are omitted;
+    /// <paramref name="from"/> itself is 1; without a valid <paramref name="from"/> in the cache, nothing else.
     /// </summary>
     public IReadOnlyDictionary<string, double> GetCachedRates(string from, IReadOnlyCollection<string> quotes)
     {

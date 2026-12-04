@@ -36,7 +36,7 @@ public sealed class CoreServices
     {
     }
 
-    /// <summary>Phase 7b: same services plus dated rates, free-range history, conversion history and backup.</summary>
+    /// <summary>Same services plus dated rates, free-range history, conversion history and backup.</summary>
     internal CoreServices(
         CurrencyService rates,
         CurrencyCatalog catalog,
@@ -120,7 +120,7 @@ public sealed class CoreServices
     /// <summary>True in demo mode (frozen rates, no write to the user's real files).</summary>
     public bool IsDemo { get; }
 
-    // ---------- Phase 7b ----------
+    // ---------- Dated rates, free-range history, conversion history, backup ----------
 
     /// <summary>Rates at a past date (in memory only; never the current rate as a fallback).</summary>
     public IHistoricalRates HistoricalRates { get; }
@@ -134,7 +134,7 @@ public sealed class CoreServices
     /// <summary>Settings export / import (xrate-backup.json).</summary>
     public ISettingsBackup Backup { get; }
 
-    // ---------- Lot E (docs/v2/PHASE11-EXT.md) ----------
+    // ---------- Extension read access and fee edit ----------
 
     /// <summary>
     /// Targeted edit of the fee in preferences.json (Command Palette extension, E9): never creates the file, keeps every

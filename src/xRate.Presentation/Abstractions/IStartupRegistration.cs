@@ -1,7 +1,7 @@
 namespace xRate.Presentation.Abstractions;
 
 /// <summary>
-/// Phase 11: "start with Windows" (implemented by the app over <c>Windows.ApplicationModel.StartupTask</c>; absent in
+/// "Start with Windows" (implemented by the app over <c>Windows.ApplicationModel.StartupTask</c>; absent in
 /// demo mode or without package identity). Off by default, only turned on by the user. Never throws.
 /// </summary>
 public interface IStartupRegistration

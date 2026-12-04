@@ -3,10 +3,10 @@ using static xRate.Core.Tests.Charting.MultiChartTestData;
 
 namespace xRate.Core.Tests.Charting;
 
-/// <summary>Lecture au pointeur / clavier du graphe Comparer : une date, une valeur par série.</summary>
+/// <summary>Pointer / keyboard reading of the Compare chart: one date, one value per series.</summary>
 public class MultiChartHitTesterTests
 {
-    // Colonnes aux jours 0, 10, 20, 30 → X = 0, 100, 200, 300 (surface 300 x 100 sans marge).
+    // Columns on days 0, 10, 20, 30 → X = 0, 100, 200, 300 (300 x 100 surface, no margin).
     private static readonly MultiChartLayout Layout = MultiChartGeometry.Build(
         [Series((0, 0), (20, 2), (30, 3)), Series((10, 0), (30, 5)), Series((30, 0)), Series()],
         300, 100, ChartPadding.None, 0);
@@ -28,10 +28,10 @@ public class MultiChartHitTesterTests
 
         Assert.Equal((Day0.AddDays(10), 100.0), (hit.Date, hit.X));
         Assert.Equal(4, hit.Readings.Count);
-        Assert.Equal(Day0, hit.Readings[0]!.Value.Date);         // valeur reportée (pas de point au jour 10)
+        Assert.Equal(Day0, hit.Readings[0]!.Value.Date);         // carried-over value (no point on day 10)
         Assert.Equal(0, hit.Readings[1]!.Value.Percent);
-        Assert.Null(hit.Readings[2]);                            // commence plus tard
-        Assert.Null(hit.Readings[3]);                            // série vide
+        Assert.Null(hit.Readings[2]);                            // starts later
+        Assert.Null(hit.Readings[3]);                            // empty series
     }
 
     [Fact]

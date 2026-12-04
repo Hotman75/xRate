@@ -6,9 +6,9 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.Rating;
 
 /// <summary>
-/// Demande de note (InfoBar), montée une seule fois : à une activation de la fenêtre principale, jamais pendant
-/// une saisie ni pendant l'accueil, jamais en démo, quand <see cref="RatingPolicy.ShouldPrompt"/> l'autorise.
-/// Marquée « demandée » dès l'affichage (<see cref="RatingPolicy.MarkPrompted"/>), quelle que soit la suite.
+/// Rating prompt (InfoBar), shown only once: on an activation of the main window, never during
+/// typing nor during the welcome, never in demo, when <see cref="RatingPolicy.ShouldPrompt"/> allows it.
+/// Marked "requested" as soon as it is displayed (<see cref="RatingPolicy.MarkPrompted"/>), whatever happens next.
 /// </summary>
 public sealed partial class RatingPromptViewModel : ObservableObject
 {
@@ -19,12 +19,12 @@ public sealed partial class RatingPromptViewModel : ObservableObject
     private readonly bool _isDemo;
     private bool _shown;
 
-    /// <param name="preferences">Lecture des compteurs de la note.</param>
-    /// <param name="updatePreferences">Seul point d'écriture des préférences (PreferencesUpdater.UpdateAsync côté app).</param>
-    /// <param name="storeReview">Demande de note du Store.</param>
-    /// <param name="time">Horloge (date de la demande).</param>
-    /// <param name="isDemo">Mode démo : jamais affichée.</param>
-    /// <param name="texts">Textes localisés de l'InfoBar.</param>
+    /// <param name="preferences">Reads the rating counters.</param>
+    /// <param name="updatePreferences">Only write point for the preferences (PreferencesUpdater.UpdateAsync on the app side).</param>
+    /// <param name="storeReview">Store rating prompt.</param>
+    /// <param name="time">Clock (date of the request).</param>
+    /// <param name="isDemo">Demo mode: never displayed.</param>
+    /// <param name="texts">Localized texts of the InfoBar.</param>
     public RatingPromptViewModel(
         IPreferencesService preferences,
         Func<Action<AppPreferences>, Task> updatePreferences,
@@ -46,20 +46,20 @@ public sealed partial class RatingPromptViewModel : ObservableObject
         Texts = texts;
     }
 
-    /// <summary>Textes de l'InfoBar (titre, message, boutons).</summary>
+    /// <summary>InfoBar texts (title, message, buttons).</summary>
     public IAppTexts Texts { get; }
 
-    /// <summary>InfoBar affichée.</summary>
+    /// <summary>InfoBar displayed.</summary>
     [ObservableProperty]
     public partial bool IsOpen { get; private set; }
 
-    /// <summary>Tâche de la dernière écriture lancée (tests, attente avant fermeture).</summary>
+    /// <summary>Task of the last write started (tests, wait before closing).</summary>
     internal Task LastWrite { get; private set; } = Task.CompletedTask;
 
     /// <summary>
-    /// À appeler à chaque activation de la fenêtre principale. Ouvre la demande si elle est due et si
-    /// l'utilisateur n'est ni en train de saisir (<paramref name="isEditing"/>) ni dans l'accueil
-    /// (<paramref name="isWelcomeOpen"/>). Renvoie true si la demande est (déjà) ouverte.
+    /// To call on every activation of the main window. Opens the prompt if it is due and if
+    /// the user is neither typing (<paramref name="isEditing"/>) nor in the welcome
+    /// (<paramref name="isWelcomeOpen"/>). Returns true if the prompt is (already) open.
     /// </summary>
     public bool TryShowOnActivation(bool isEditing, bool isWelcomeOpen)
     {
@@ -80,7 +80,7 @@ public sealed partial class RatingPromptViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>« Rate now » : ferme l'InfoBar et ouvre la demande de note du Store.</summary>
+    /// <summary>"Rate now": closes the InfoBar and opens the Store rating prompt.</summary>
     [RelayCommand]
     private async Task RateNowAsync()
     {
@@ -91,12 +91,12 @@ public sealed partial class RatingPromptViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            // Store indisponible (version non empaquetée, hors ligne) : rien à afficher de plus.
+            // Store unavailable (unpackaged version, offline): nothing more to display.
             System.Diagnostics.Debug.WriteLine($"RatingPromptViewModel: store review failed: {ex.Message}");
         }
     }
 
-    /// <summary>« Later » : ferme l'InfoBar (la demande ne reviendra pas).</summary>
+    /// <summary>"Later": closes the InfoBar (the prompt will not come back).</summary>
     [RelayCommand]
     private void Later() => IsOpen = false;
 

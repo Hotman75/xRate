@@ -8,7 +8,7 @@ namespace xRate.App.Views;
 
 /// <summary>
 /// Shows a <see cref="CustomRateFlyout"/> in a Flyout anchored to an element (menu "Set custom rate…" of a favorite
-/// on the main screen, phase 7b). Focus in the rate on Opened; the flyout closes when the editor raises
+/// on the main screen). Focus in the rate on Opened; the flyout closes when the editor raises
 /// <see cref="CustomRateFlyout.Completed"/> (saved, market rate restored). One-shot: released when it closes.
 /// </summary>
 public static class CustomRatePresenter

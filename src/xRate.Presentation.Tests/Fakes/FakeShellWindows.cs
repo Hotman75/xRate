@@ -2,7 +2,7 @@ using xRate.Presentation.Abstractions;
 
 namespace xRate.Presentation.Tests.Fakes;
 
-/// <summary>Fenêtres de test : visibilité en mémoire, appels enregistrés.</summary>
+/// <summary>Test windows: in-memory visibility, recorded calls.</summary>
 internal sealed class FakeShellWindows : IShellWindows
 {
     public bool IsMainVisible { get; set; }

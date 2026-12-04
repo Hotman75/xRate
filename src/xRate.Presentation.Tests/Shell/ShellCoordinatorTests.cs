@@ -3,7 +3,7 @@ using xRate.Presentation.Tests.Fakes;
 
 namespace xRate.Presentation.Tests.Shell;
 
-/// <summary>Tableau §2 de PHASE4-5 × StayInTray, et besoin de l'icône.</summary>
+/// <summary>Window lifecycle table x StayInTray, and need for the icon.</summary>
 public class ShellCoordinatorTests
 {
     private readonly FakeShellWindows _windows = new() { IsMainVisible = true };

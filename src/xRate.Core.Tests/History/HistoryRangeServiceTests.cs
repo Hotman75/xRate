@@ -5,7 +5,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 7b, T6 : plage libre (pas jour / semaine / mois, Chart échantillonné, Full complet).</summary>
+/// <summary>Free range (day / week / month step, sampled Chart, complete Full).</summary>
 public class HistoryRangeServiceTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);

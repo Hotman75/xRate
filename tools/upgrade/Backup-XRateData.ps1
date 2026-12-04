@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-  Copie horodatée du dossier de données xRate (lecture seule côté source).
+  Timestamped copy of the xRate data folder (read-only on the source side).
 .DESCRIPTION
-  Source : -DataDir, sinon le dossier résolu comme PathHelper (%LOCALAPPDATA%\Publishers\<publisherId>\xrate,
-  repli %LOCALAPPDATA%\xrate). Destination : <BackupRoot>\<yyyyMMdd-HHmmss> (défaut %USERPROFILE%\xRate-backups,
-  hors dépôt). Écrit backup-manifest.json (chemin d'origine, tailles, SHA256) puis vérifie la copie.
-  Affiche le chemin de la sauvegarde ; n'arrête aucun processus (prévient si xRate tourne : copie possiblement
-  incohérente, fermer xRate avant de sauvegarder).
+  Source: -DataDir, otherwise the folder resolved like PathHelper (%LOCALAPPDATA%\Publishers\<publisherId>\xrate,
+  fallback %LOCALAPPDATA%\xrate). Destination: <BackupRoot>\<yyyyMMdd-HHmmss> (default %USERPROFILE%\xRate-backups,
+  outside the repository). Writes backup-manifest.json (original path, sizes, SHA256) then verifies the copy.
+  Prints the backup path; stops no process (warns if xRate is running: the copy may be
+  inconsistent, close xRate before backing up).
 #>
 [CmdletBinding()]
 param(
@@ -17,18 +17,18 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\DataDir.ps1')
 
 $src = Resolve-XRateDataDir -DataDir $DataDir
-if (-not (Test-Path -LiteralPath $src)) { throw "Dossier de données introuvable : $src" }
+if (-not (Test-Path -LiteralPath $src)) { throw "Data folder not found: $src" }
 $running = Get-XRateRunningProcess
 if ($running.Count -gt 0) {
-    Write-Warning "xRate tourne ($(($running | ForEach-Object { "$($_.ProcessName) PID $($_.Id)" }) -join ', ')) : la copie peut être prise en cours d'écriture."
+    Write-Warning "xRate is running ($(($running | ForEach-Object { "$($_.ProcessName) PID $($_.Id)" }) -join ', ')): the copy may be taken while a file is being written."
 }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $dest = Join-Path $BackupRoot $stamp
-if (Test-Path -LiteralPath $dest) { throw "La destination existe déjà : $dest" }
+if (Test-Path -LiteralPath $dest) { throw "The destination already exists: $dest" }
 New-Item -ItemType Directory -Path $dest | Out-Null
 
-# Copie fichier par fichier avec partage permissif (un lecteur xRate ne gêne pas, et inversement).
+# File-by-file copy with permissive sharing (an xRate reader does not interfere, and vice versa).
 $srcRoot = (Resolve-Path -LiteralPath $src).Path.TrimEnd('\')
 foreach ($d in Get-ChildItem -LiteralPath $srcRoot -Recurse -Directory -Force) {
     New-Item -ItemType Directory -Force -Path (Join-Path $dest $d.FullName.Substring($srcRoot.Length + 1)) | Out-Null
@@ -53,11 +53,11 @@ $manifest = [ordered]@{
 $manifestPath = Join-Path $dest 'backup-manifest.json'
 $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath -Encoding utf8
 
-# Vérification : la copie doit être identique à la source (sauf écriture concurrente).
+# Verification: the copy must match the source (barring a concurrent write).
 $srcFiles = Get-DirectoryManifest -Dir $srcRoot
-# Compare-ManifestLines : dossier source vide (sauvegarde vide) sans échec de Compare-Object.
+# Compare-ManifestLines: empty source folder (empty backup) without a Compare-Object failure.
 $diff = @(Compare-ManifestLines (ConvertTo-ManifestLines $srcFiles) (ConvertTo-ManifestLines $files))
-if ($diff.Count -gt 0) { Write-Warning "Écart source/copie (écriture concurrente ?) : $(($diff | ForEach-Object { $_.InputObject }) -join '; ')" }
+if ($diff.Count -gt 0) { Write-Warning "Source/copy mismatch (concurrent write?): $(($diff | ForEach-Object { $_.InputObject }) -join '; ')" }
 
-Write-Host "Sauvegarde : $dest ($(@($files).Count) fichier(s))"
+Write-Host "Backup: $dest ($(@($files).Count) file(s))"
 $dest

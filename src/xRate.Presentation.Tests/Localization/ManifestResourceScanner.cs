@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace xRate.Presentation.Tests.Localization;
 
-/// <summary>Relève les références <c>ms-resource:</c> des manifestes.</summary>
+/// <summary>Collects the <c>ms-resource:</c> references of the manifests.</summary>
 internal static partial class ManifestResourceScanner
 {
     public static IReadOnlySet<string> Keys()

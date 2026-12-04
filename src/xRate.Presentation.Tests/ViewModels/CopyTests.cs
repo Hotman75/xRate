@@ -3,7 +3,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Copies (bouton, menu de ligne, Ctrl+C) au format de la langue, avec « Copied ».</summary>
+/// <summary>Copies (button, row menu, Ctrl+C) in the language's format, with "Copied".</summary>
 public class CopyTests
 {
     private static MainViewModelFixture French() => new(

@@ -17,7 +17,7 @@ public class ConversionRowComposerTests
         return ConversionRowComposer.Result(intent, computation, context, favorites ?? Favorites("USD", "GBP"));
     }
 
-    // Home (N2).
+    // Home.
 
     [Fact]
     public void Home_HintRateFavorites()
@@ -80,7 +80,7 @@ public class ConversionRowComposerTests
         Assert.Equal(V1Menu(withRefresh: true), Names(row.More));
     }
 
-    // Pending (N4).
+    // Pending.
 
     [Fact]
     public void Pending_V1Title()
@@ -113,7 +113,7 @@ public class ConversionRowComposerTests
         Assert.Equal(PaletteRowKind.Error, row.Kind);
     }
 
-    // Result (N3, N5, N8).
+    // Result.
 
     [Fact]
     public void Result_SinglePair_ResultThenRate()
@@ -266,7 +266,7 @@ public class ConversionRowComposerTests
         Assert.Equal("Unknown currency “xyz”", Assert.Single(ConversionRowComposer.Result(intent, computation, context, Favorites())).Title);
     }
 
-    // Error (N6).
+    // Error.
 
     [Theory]
     [InlineData(PaletteErrorKind.AmountTooHigh, null, "Amount too high")]

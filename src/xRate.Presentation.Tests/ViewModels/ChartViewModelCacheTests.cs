@@ -10,8 +10,8 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Tests.ViewModels;
 
 /// <summary>
-/// Phase 11 T22 : séries de la session gardées en mémoire (retour sur une paire ou une plage sans état vide),
-/// vidées au rafraîchissement des taux, anneau de chargement différé de 150 ms.
+/// Session series kept in memory (return to a pair or range without an empty state),
+/// cleared on rates refresh, 150 ms delayed loading ring.
 /// </summary>
 public sealed class ChartViewModelCacheTests : IDisposable
 {

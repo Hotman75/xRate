@@ -10,7 +10,7 @@ using xRate.Presentation.Rating;
 namespace xRate.Presentation.Conversions;
 
 /// <summary>
-/// Fills the conversion history (phase 7b §2.5).
+/// Fills the conversion history.
 /// <list type="bullet">
 /// <item>Board: a conversion is recorded once its amount stayed unchanged <see cref="ConversionTracker.StableDelay"/>
 /// (same rule as the rating tracker: non-zero amount, no error, a converted row; the state restored at launch is the

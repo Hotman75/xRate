@@ -1,11 +1,11 @@
 namespace xRate.Presentation.Windowing;
 
-/// <summary>Position par défaut d'une fenêtre dans la zone de travail.</summary>
+/// <summary>Default position of a window in the work area.</summary>
 public enum PlacementAnchor
 {
-    /// <summary>Centrée.</summary>
+    /// <summary>Centered.</summary>
     Center,
 
-    /// <summary>Coin haut-droite, avec une marge.</summary>
+    /// <summary>Top-right corner, with a margin.</summary>
     TopRight
 }

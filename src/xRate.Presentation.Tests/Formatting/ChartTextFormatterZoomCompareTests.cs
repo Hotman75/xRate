@@ -4,7 +4,7 @@ using xRate.Presentation.Formatting;
 
 namespace xRate.Presentation.Tests.Formatting;
 
-/// <summary>Phase 11 : textes du zoom (annonce, bulle de sélection) et du mode Compare (pourcentages, début tardif).</summary>
+/// <summary>Zoom texts (announcement, selection tooltip) and Compare mode texts (percentages, late start).</summary>
 public sealed class ChartTextFormatterZoomCompareTests
 {
     private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-US");

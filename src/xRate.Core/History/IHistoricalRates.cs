@@ -3,7 +3,7 @@ using xRate.Core.Currencies;
 namespace xRate.Core.History;
 
 /// <summary>
-/// Rates at a past date (phase 7b §2.2): last rate published on or before the date, within a 10-day window.
+/// Rates at a past date: last rate published on or before the date, within a 10-day window.
 /// <b>Never falls back to the current rate</b>: no rate = null. Kept in memory only.
 /// </summary>
 public interface IHistoricalRates

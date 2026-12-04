@@ -38,7 +38,7 @@ public class UserCultureTests
 
         using (UserCulture.Override(ja))
         {
-            await Task.Run(() => { }, TestContext.Current.CancellationToken); // même flux : hérite
+            await Task.Run(() => { }, TestContext.Current.CancellationToken); // same flow: inherits
             Assert.Same(ja, UserCulture.Current);
         }
 

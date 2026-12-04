@@ -23,7 +23,7 @@ public class Program
     {
         WinRT.ComWrappersSupport.InitializeComWrappers();
 
-        // Phase 6: headless COM modes (widget provider, background task) before anything else (no single
+        // Headless COM modes (widget provider, background task) before anything else (no single
         // instance, no UI); returns once the server has exited.
         if (ComServerHost.Run(ProcessModeParser.Parse(args))) return;
 
@@ -54,7 +54,7 @@ public class Program
 
         // Before Application.Start: demo language, otherwise reset (the override is persisted by Windows).
         StartupLanguage.ApplyBeforeStart(launch);
-        // Phase 8: culture of the numbers and dates (same override, demo --lang included), before any composition.
+        // Culture of the numbers and dates (same override, demo --lang included), before any composition.
         StartupCulture.Apply(StartupLanguage.EffectiveOverride);
 
         Application.Start((p) =>

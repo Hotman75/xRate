@@ -112,7 +112,7 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
     public string FavoritesFull(int max) =>
         ResourceFormat.Get("FavoritesFull", () => English.FavoritesFull(max), max.ToString(System.Globalization.CultureInfo.CurrentCulture));
 
-    // ---------- Phase 7b: fee, custom rates, past date ----------
+    // ---------- Fee, custom rates, past date ----------
 
     public string TagCustomRate => Loc.Get("TagCustomRate", English.TagCustomRate);
 
@@ -162,7 +162,7 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
 
     public string CommandFailed => Loc.Get("CommandFailed", English.CommandFailed);
 
-    // ---------- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees ----------
+    // ---------- 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees ----------
 
     public string TagWeekChange(string change) => ResourceFormat.Get("TagWeekChange", () => English.TagWeekChange(change), change);
 

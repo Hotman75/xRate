@@ -7,7 +7,7 @@ public class PlacementCalculatorAnchorTests
 {
     private static readonly ScreenRect Primary = new(0, 0, 1920, 1040);
     private static readonly ScreenRect Secondary = new(1920, 0, 2560, 1400);
-    // Fixed 300×140 size (former compact spec): these tests check the calculator, not the compact spec (R5).
+    // Fixed 300x140 size (former compact spec): these tests check the calculator, not the compact spec.
     private static readonly WindowSizeSpec Compact = new(300, 140, 300, 140);
 
     private static WindowPlacement P(int x, int y, int w, int h) => new() { X = x, Y = y, Width = w, Height = h };

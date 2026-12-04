@@ -18,7 +18,7 @@ public class SettingsService
     {
     }
 
-    /// <summary>Chemin explicite du fichier de réglages (tests unitaires).</summary>
+    /// <summary>Explicit path of the settings file (unit tests).</summary>
     internal SettingsService(string settingsFilePath)
     {
         _settingsFilePath = settingsFilePath;
@@ -49,9 +49,9 @@ public class SettingsService
     }
 
     /// <summary>
-    /// Un settings.json modifié à la main ne doit produire que des codes connus :
-    /// tout code inconnu est remplacé par la valeur par défaut correspondante.
-    /// Interne (et non privée) : réutilisée telle quelle par <see cref="Settings.LegacySettingsReader"/>.
+    /// A hand-edited settings.json must only produce known codes:
+    /// any unknown code is replaced by the corresponding default value.
+    /// Not private: reused as is by <see cref="Settings.LegacySettingsReader"/>.
     /// </summary>
     internal static UserSettings Validate(UserSettings? loaded)
     {
@@ -72,9 +72,9 @@ public class SettingsService
     }
 
     /// <summary>
-    /// Écrit settings.json (format v1 à deux champs, inchangé) via <see cref="AtomicFile"/>, en créant le dossier
-    /// parent s'il manque. Le cache de <see cref="GetSettings"/> prend les valeurs soumises quoi qu'il arrive (v1.1).
-    /// Renvoie true seulement si le fichier a bien été remplacé ; une erreur est journalisée, jamais levée.
+    /// Writes settings.json (unchanged v1 format with two fields) via <see cref="AtomicFile"/>, creating the parent
+    /// folder if missing. The <see cref="GetSettings"/> cache takes the submitted values whatever happens (v1.1).
+    /// Returns true only if the file was actually replaced; an error is logged, never thrown.
     /// </summary>
     public async Task<bool> SaveSettingsAsync(UserSettings settings)
     {

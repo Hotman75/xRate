@@ -6,7 +6,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.History;
 
-/// <summary>Phase 11 : plusieurs séries d'une même base (mode Comparer), requête groupée et repli par paire.</summary>
+/// <summary>Several series of one base (Compare mode), grouped request and per-pair fallback.</summary>
 public sealed class HistoryServiceManyTests : IDisposable
 {
     private static readonly DateTimeOffset Start = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
@@ -69,7 +69,7 @@ public sealed class HistoryServiceManyTests : IDisposable
 
         var many = await Service(provider).GetSeriesManyAsync(Eur, [Usd, Gbp, Jpy], HistoryRange.Week, Ct);
 
-        Assert.Equal(4, provider.Calls.Count); // 1 groupée + 3 par paire
+        Assert.Equal(4, provider.Calls.Count); // 1 grouped + 3 per pair
         Assert.Equal(3, provider.Calls[0].Quotes.Count);
         Assert.All(provider.Calls.Skip(1), c => Assert.Single(c.Quotes));
         Assert.Equal(["GBP", "JPY", "USD"], many.Keys.Order(StringComparer.Ordinal));
@@ -119,7 +119,7 @@ public sealed class HistoryServiceManyTests : IDisposable
         var many = await Service(provider).GetSeriesManyAsync(Eur, [Usd, Gbp], HistoryRange.Week, Ct);
 
         Assert.Empty(many);
-        Assert.Equal(3, provider.Calls.Count); // groupée puis une par paire, toutes en échec
+        Assert.Equal(3, provider.Calls.Count); // grouped then one per pair, all failing
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class HistoryServiceManyTests : IDisposable
         var call = Assert.Single(provider.Calls);
         Assert.Equal((QueryDateParser.MinDate, Today, SeriesGrouping.Month), (call.From, call.To, call.Grouping));
         Assert.Equal(new DateOnly(1999, 1, 1), many["USD"].Points[0].Date);
-        Assert.Equal(new DateOnly(2005, 1, 1), many["GBP"].Points[0].Date); // série tardive : depuis sa propre date
+        Assert.Equal(new DateOnly(2005, 1, 1), many["GBP"].Points[0].Date); // late-starting series: from its own date
     }
 
     [Fact]

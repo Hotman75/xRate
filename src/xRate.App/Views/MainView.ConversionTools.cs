@@ -8,9 +8,9 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Phase 7b part of the main screen. Rate context bar under the source card (« Fee 2.5% », « Rates of … »): the date
-/// pill and « Convert at a past date… » work from <c>Initialize</c> (IBoardController.SetAsOf); the fee pill, the
-/// « Fees and custom rates… » entry, the footer « History » flyout, « Set custom rate… » of a favorite and the
+/// Conversion tools part of the main screen. Rate context bar under the source card ("Fee 2.5%", "Rates of …"): the date
+/// pill and "Convert at a past date…" work from <c>Initialize</c> (IBoardController.SetAsOf); the fee pill, the
+/// "Fees and custom rates…" entry, the footer "History" flyout, "Set custom rate…" of a favorite and the
 /// Fees / Backup settings sections need <see cref="AttachConversionTools"/>.
 /// </summary>
 public sealed partial class MainView
@@ -19,7 +19,7 @@ public sealed partial class MainView
     private IAppTexts? _texts;
 
     /// <summary>
-    /// Phase 7b: conversion history, fees, custom rates and settings backup. Call once, after <c>Initialize</c>.
+    /// Conversion history, fees, custom rates and settings backup. Call once, after <c>Initialize</c>.
     /// </summary>
     public void AttachConversionTools(ConversionTools tools)
     {
@@ -43,7 +43,7 @@ public sealed partial class MainView
 
     /// <summary>
     /// Constructor: the bar collapses / shows itself, the body rows follow and the window height is fitted
-    /// (RETOURS-TESTS §7 R1; its later size changes go through OnFixedPartSizeChanged).
+    /// (its later size changes go through OnFixedPartSizeChanged).
     /// </summary>
     private void InitializeRateContext() =>
         ContextBarView.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
@@ -52,7 +52,7 @@ public sealed partial class MainView
             RequestContentFit();
         });
 
-    /// <summary><c>Initialize</c>: texts of the bar and of the date editor, date flyout of the « Rates of … » pill.</summary>
+    /// <summary><c>Initialize</c>: texts of the bar and of the date editor, date flyout of the "Rates of …" pill.</summary>
     private void AttachRateContext(IAppTexts texts)
     {
         _texts = texts;
@@ -108,7 +108,7 @@ public sealed partial class MainView
     private void OnDateFlyoutOpened(object? sender, object e) =>
         DispatcherQueue.TryEnqueue(() => DateEditorView.FocusPicker());
 
-    /// <summary>« Apply »: dated rates (null = today, current rates), then the flyout closes.</summary>
+    /// <summary>"Apply": dated rates (null = today, current rates), then the flyout closes.</summary>
     private void OnDateApplied(object? sender, DateOnly? date)
     {
         _viewModel?.Source.SetAsOf(date);
@@ -123,7 +123,7 @@ public sealed partial class MainView
 
     // ---------- Custom rate ----------
 
-    /// <summary>« Set custom rate… » of a row: editor for source → row currency, in a flyout anchored to the row.</summary>
+    /// <summary>"Set custom rate…" of a row: editor for source → row currency, in a flyout anchored to the row.</summary>
     private void OnSetCustomRateRequested(FavoriteRowViewModel row)
     {
         // The row menu is still closing: open the editor flyout on the next dispatcher turn.

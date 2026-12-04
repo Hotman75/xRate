@@ -3,9 +3,9 @@ using System.Text;
 namespace xRate.Core.Helpers;
 
 /// <summary>
-/// Lecture / écriture sûres de fichiers partagés entre plusieurs process (app + extension).
-/// Écriture : fichier temporaire dans le même dossier puis remplacement atomique.
-/// Les IOException (fichier verrouillé par l'autre process) sont retentées quelques fois.
+/// Safe reading / writing of files shared between several processes (app + extension).
+/// Writing: temporary file in the same folder, then atomic replacement.
+/// IOExceptions (file locked by the other process) are retried a few times.
 /// </summary>
 internal static class AtomicFile
 {
@@ -17,17 +17,17 @@ internal static class AtomicFile
     private static readonly TimeSpan StaleTempAge = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// Écrit <paramref name="content"/> dans <paramref name="path"/> de façon atomique.
-    /// Renvoie la date de modification (UTC) du fichier écrit, relevée sur le fichier temporaire
-    /// juste avant le renommage (qui la conserve), ou null si le remplacement a échoué après
-    /// plusieurs tentatives (sans lever d'IOException).
+    /// Writes <paramref name="content"/> to <paramref name="path"/> atomically.
+    /// Returns the modification date (UTC) of the written file, taken from the temporary file
+    /// just before the rename (which preserves it), or null if the replacement failed after
+    /// several attempts (without throwing an IOException).
     /// </summary>
     public static Task<DateTime?> WriteAllTextAsync(string path, string content) =>
         WriteAllTextAsync(path, content, static delay => Task.Delay(delay));
 
     /// <summary>
-    /// <see cref="WriteAllTextAsync(string, string)"/> avec l'attente entre deux remplacements injectable
-    /// (<see cref="Task.Delay(TimeSpan)"/> en production) : les tests y relâchent un verrou de façon déterministe.
+    /// <see cref="WriteAllTextAsync(string, string)"/> with the wait between two replacement attempts injectable
+    /// (<see cref="Task.Delay(TimeSpan)"/> in production): tests release a lock deterministically through it.
     /// </summary>
     internal static async Task<DateTime?> WriteAllTextAsync(string path, string content, Func<TimeSpan, Task> retryWait)
     {
@@ -66,8 +66,8 @@ internal static class AtomicFile
     }
 
     /// <summary>
-    /// Lit tout le texte du fichier en tolérant un remplacement concurrent par l'autre process.
-    /// Renvoie false si le fichier n'existe pas ou reste illisible après plusieurs tentatives.
+    /// Reads the whole text of the file, tolerating a concurrent replacement by the other process.
+    /// Returns false if the file does not exist or remains unreadable after several attempts.
     /// </summary>
     public static bool TryReadAllText(string path, out string content)
     {
@@ -99,8 +99,8 @@ internal static class AtomicFile
     }
 
     /// <summary>
-    /// Supprime les fichiers temporaires orphelins (.*.tmp) laissés dans <paramref name="directory"/>
-    /// depuis plus de 5 minutes (process interrompu pendant une écriture). Ne lève jamais d'exception.
+    /// Deletes orphan temporary files (.*.tmp) left in <paramref name="directory"/>
+    /// for more than 5 minutes (process interrupted during a write). Never throws.
     /// </summary>
     public static void CleanupStaleTempFiles(string directory)
     {
@@ -119,7 +119,7 @@ internal static class AtomicFile
                 }
                 catch
                 {
-                    // Fichier en cours d'utilisation ou déjà supprimé : on passe au suivant.
+                    // File in use or already deleted: move on to the next one.
                 }
             }
         }
@@ -137,7 +137,7 @@ internal static class AtomicFile
         }
         catch
         {
-            // Fichier temporaire orphelin : sans gravité.
+            // Orphan temporary file: harmless.
         }
     }
 }

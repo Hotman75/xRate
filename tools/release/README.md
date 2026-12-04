@@ -1,25 +1,27 @@
-# tools/release — publication, MSIX de test, WACK
+# tools/release - publish, test MSIX, WACK
 
-Scripts PowerShell 7 (`pwsh`), lancés depuis la racine du dépôt. Configuration Release uniquement.
+PowerShell 7 scripts (`pwsh`), run from the repository root. Release configuration only.
 
-| Script | Rôle |
+| Script | Purpose |
 |---|---|
-| `Publish-Trimmed.ps1 [-Project App\|Ext\|All] [-Platform x64\|ARM64\|All] [-OutDir <dossier>] [-SkipOutputCheck]` | Publication trimée **à froid** (`dotnet clean` puis `publish` : ILLink est incrémental et n'affiche plus ses avertissements au second passage), comparaison des `IL####` à `il-baseline.txt`, puis `Test-PublishOutput.ps1`. Sortie par défaut : `artifacts/publish/<Projet>-<Plateforme>`. Code 0 = OK. |
-| `Test-PublishOutput.ps1 -Path <dossier> -Project App\|Ext -Platform x64\|ARM64` | Contrôle d'un dossier publié : architecture PE, fichiers requis, `.winmd`, 7 langues dans `resources.pri`, pas de `.pdb` ni de binaire Debug parasite. |
-| `Build-Msix.ps1 [-Project App\|Ext\|All] [-Platform x64\|ARM64]` | MSIX Release signés avec un certificat de test auto-signé (sujet = Publisher des manifestes, nom convivial `xRate test (WACK)`), sans élévation. Sorties : `artifacts/msix/<Projet>-<Plateforme>/`, certificat `artifacts/wack/xRate-test.cer`. |
-| `Run-Wack.ps1 -Package <msix> [-Cer <cer>]` | Windows App Certification Kit. **Terminal administrateur** (à lancer par Othman). Importe le certificat de test dans `LocalMachine\TrustedPeople`, puis `appcert.exe test`. Rapport dans `artifacts/wack/`. |
-| `Read-WackReport.ps1 -Path <rapport.xml>` | Résumé d'un rapport `appcert` (résultat global, tests FAILED/WARNING). Code 0 si PASS. |
+| `Publish-Trimmed.ps1 [-Project App\|Ext\|All] [-Platform x64\|ARM64\|All] [-OutDir <folder>] [-SkipOutputCheck]` | **Cold** trimmed publish (`dotnet clean` then `publish`: ILLink is incremental and no longer prints its warnings on the second pass), comparison of the `IL####` warnings with `il-baseline.txt`, then `Test-PublishOutput.ps1`. Default output: `artifacts/publish/<Project>-<Platform>`. Exit code 0 = OK. |
+| `Test-PublishOutput.ps1 -Path <folder> -Project App\|Ext -Platform x64\|ARM64` | Checks a published folder: PE architecture, required files, `.winmd`, 7 languages in `resources.pri`, no `.pdb` or stray Debug binary. |
+| `Build-Msix.ps1 [-Project App\|Ext\|All] [-Platform x64\|ARM64]` | Release MSIX packages signed with a self-signed test certificate (subject = Publisher of the manifests, friendly name `xRate test (WACK)`), without elevation. Output: `artifacts/msix/<Project>-<Platform>/`, certificate `artifacts/wack/xRate-test.cer`. |
+| `Run-Wack.ps1 -Package <msix> [-Cer <cer>]` | Windows App Certification Kit. **Administrator terminal** required. Imports the test certificate into `LocalMachine\TrustedPeople`, then runs `appcert.exe test`. Report in `artifacts/wack/`. |
+| `Read-WackReport.ps1 -Path <report.xml>` | Summary of an `appcert` report (overall result, FAILED/WARNING tests). Exit code 0 if PASS. |
+| `Optimize-PackageImages.ps1 [-Path <folder>] [-FixBaseSizes] [-WhatIf]` | Shrinks package images that WACK rejects (over 200 KB) by palette quantization, keeping the exact pixel size. With `-FixBaseSizes`, also replaces unscaled base files (`SmallTile.png`, `Square150x150Logo.png`, `WideTile.png`, `LargeTile.png`, `SplashScreen.png`) that do not have the manifest-declared size, using the `scale-100` variant or a resize of the largest variant. See the script header. |
 
-## Garde-fou IL
+## IL guard
 
-`il-baseline.txt` liste les avertissements attendus. Référence actuelle : 2 `IL2104` pour l'app
-(`Microsoft.Windows.SDK.NET`, `WinRT.Runtime`), 0 pour l'extension. Tout nouvel avertissement fait échouer
-la publication : corriger la cause plutôt que d'étendre la référence.
+`il-baseline.txt` lists the expected warnings. Current baseline: 2 `IL2104` for the app
+(`Microsoft.Windows.SDK.NET`, `WinRT.Runtime`), 0 for the extension. Any new warning fails the publish:
+fix the cause rather than extending the baseline.
 
-## Avant une soumission Store
+## Before a Store submission
 
 1. `pwsh tools/release/Publish-Trimmed.ps1`
-2. Campagne UI sur l'exe trimé : `pwsh tools/ui/Run-UiTests.ps1 -ExePath artifacts/publish/App-x64/xRate.App.exe -Repeat 3`
-3. `pwsh tools/release/Build-Msix.ps1`, puis `Run-Wack.ps1` en administrateur et `Read-WackReport.ps1`.
+2. UI campaign on the trimmed exe: `pwsh tools/ui/Run-UiTests.ps1 -ExePath artifacts/publish/App-x64/xRate.App.exe -Repeat 3`
+3. `pwsh tools/release/Build-Msix.ps1`, then `Run-Wack.ps1` as administrator and `Read-WackReport.ps1`.
 
-Remise en état après WACK : `docs/v2/qualite/WACK.md`. Bibliothèques internes : `lib/` (dotnet, avertissements IL, certificat de test).
+Cleanup after WACK: remove the test certificate from `LocalMachine\TrustedPeople` and run `appcert.exe reset`.
+Internal libraries: `lib/` (dotnet, IL warnings, test certificate).

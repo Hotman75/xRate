@@ -33,7 +33,7 @@ public enum QueryParseStatus
     /// <summary>A connector without target currency ("100 usd to").</summary>
     MissingTarget,
 
-    // Phase 7b, date clause (QueryDateParser). Added at the end: the existing values keep their numbers.
+    // Date clause (QueryDateParser). Added at the end: the existing values keep their numbers.
 
     /// <summary>The date of the clause cannot be read ("on 2024-13-45"); see <see cref="QueryParseResult.Detail"/>.</summary>
     InvalidDate,

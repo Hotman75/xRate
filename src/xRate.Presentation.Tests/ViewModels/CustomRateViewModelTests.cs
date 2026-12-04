@@ -7,7 +7,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 7b §2.1 : taux personnalisé d'une paire.</summary>
+/// <summary>Custom rate of a pair.</summary>
 public class CustomRateViewModelTests
 {
     private static readonly CurrencyCode Eur = CurrencyCode.Parse("EUR");

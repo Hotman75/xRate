@@ -5,7 +5,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Phase 7b ViewModels of the main screen tools, built by <see cref="ConversionToolsFactory.CreateTools"/> and
+/// ViewModels of the main screen tools, built by <see cref="ConversionToolsFactory.CreateTools"/> and
 /// handed to <c>MainView.AttachConversionTools</c>: conversion history (footer "History" flyout), fees (settings
 /// section and fee pill flyout), settings backup, custom rate editor of a pair. Owned by the window coordinator,
 /// disposed at exit.

@@ -73,7 +73,7 @@ internal sealed class ListItemFactory
     /// <summary>
     /// Fallback glyph of a row without a currency icon, as in v1: E8EF hint, E825 rate with a value and catalog
     /// currency, E94E pending rate ("1 EUR = ... USD"), result and informative rows, E946 catalog header, E783 error.
-    /// Lot E: E9D2 history range, E81C recent conversion, EA8F alert, links by destination.
+    /// E9D2 history range, E81C recent conversion, EA8F alert, links by destination.
     /// </summary>
     private static string GlyphFor(PaletteRow row) => row.Kind switch
     {
@@ -89,7 +89,7 @@ internal sealed class ListItemFactory
         _ => "\uE94E" // Info, pending, Rate without value, Result, Term, Source, Favorite
     };
 
-    /// <summary>Glyph of a Lot E link row, by the page it opens.</summary>
+    /// <summary>Glyph of a link row, by the page it opens.</summary>
     private static string LinkGlyph(PaletteActionKind kind) => kind switch
     {
         PaletteActionKind.OpenClipboard => "\uE77F",

@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Hosting;
 namespace xRate.App.Charting;
 
 /// <summary>
-/// Left-to-right drawing of the history chart (constants of prototypes/VisualProto/Controls/HistoryChart):
+/// Left-to-right drawing of the history chart:
 /// a Composition <see cref="InsetClip"/> on the curve layer opens over 750 ms, the area fades in alongside,
 /// the reading layer fades in at the end (delay 500 ms, 250 ms). The right inset follows the current width
 /// (<see cref="UpdateWidth"/>), so a resize during the reveal leaves no artifact. The clip is removed when the

@@ -5,9 +5,9 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Gestion des favorites (ajout, retrait, déplacement) et rafraîchissement conditionnel.
-/// Règles de <see cref="FavoritesManager"/> appliquées à une copie de l'état affiché, puis la même opération
-/// est persistée via <see cref="PreferencesUpdater"/>. Commandes sur le thread UI, comme le reste du contrôleur.
+/// Favorites management (add, remove, move) and conditional refresh.
+/// <see cref="FavoritesManager"/> rules applied to a copy of the displayed state, then the same operation
+/// is persisted via <see cref="PreferencesUpdater"/>. Commands on the UI thread, like the rest of the controller.
 /// </summary>
 public sealed partial class BoardController
 {
@@ -24,7 +24,7 @@ public sealed partial class BoardController
 
         _favorites = ResolveFavorites(scratch.Favorites);
         string value = scratch.Favorites[^1];
-        // Retours 2.0 §1.3: a temporary currency is promoted (it leaves the temporaries; selection and pin stay on it).
+        // A temporary currency is promoted (it leaves the temporaries; selection and pin stay on it).
         bool promoted = PruneTemporaries();
         // Kept until the write ends: if the file refuses the favorite, the currency returns to the temporaries.
         if (promoted && CurrencyCode.TryParse(value, out var promotedCode)) _pendingPromotions.Add(promotedCode);
@@ -41,7 +41,7 @@ public sealed partial class BoardController
             var added = manager.Add(value);
             if (added != AddFavoriteResult.Added)
             {
-                // Fichier modifié entre-temps (limite atteinte, doublon…) : l'affichage est recalé à la fin de l'écriture.
+                // File modified in the meantime (limit reached, duplicate...): the display is realigned at the end of the write.
                 System.Diagnostics.Debug.WriteLine($"BoardController: favorite {value} not persisted ({added}).");
                 MarkFavoritesPersistRejected();
             }
@@ -67,8 +67,8 @@ public sealed partial class BoardController
         _favorites.RemoveAt(index);
         if (wasSelected)
         {
-            // La sélection passe à la ligne qui prend la place de la retirée, sinon à la précédente
-            // (sans favorite restante : la première devise temporaire, s'il y en a une).
+            // The selection moves to the row that takes the removed one's place, otherwise to the previous one
+            // (with no favorite left: the first temporary currency, if any).
             _selected = _favorites.Count == 0
                 ? (_temporaries.Count > 0 ? _temporaries.Items[0].Code : null)
                 : _favorites[Math.Min(index, _favorites.Count - 1)].Code;
@@ -86,7 +86,7 @@ public sealed partial class BoardController
             manager.Remove(removed);
             if (selected is not null) manager.Select(selected);
         });
-        // Les courbes déjà chargées couvrent les favorites restantes : rien à recharger.
+        // The curves already loaded cover the remaining favorites: nothing to reload.
         Publish();
         return true;
     }
@@ -101,7 +101,7 @@ public sealed partial class BoardController
         _favorites.RemoveAt(fromIndex);
         _favorites.Insert(toIndex, item);
 
-        // Persisté par code (l'index affiché peut différer de celui du fichier si ce dernier contient des entrées écartées).
+        // Persisted by code (the displayed index may differ from the file's if the latter contains discarded entries).
         string moved = item.Code.Value;
         string? anchor = toIndex > 0 ? _favorites[toIndex - 1].Code.Value : null;
         PersistFavorites(p =>
@@ -115,13 +115,13 @@ public sealed partial class BoardController
     public async Task<bool> RefreshIfStaleAsync(CancellationToken ct = default)
     {
         if (_disposed || !AreRatesStale()) return false;
-        // Déjà en cours (synchro du service ou RefreshAsync) : son résultat sera publié, inutile de relancer.
+        // Already running (service sync or RefreshAsync): its result will be published, no need to restart.
         if (_rates.IsSyncing || Volatile.Read(ref _refreshing) > 0) return false;
         await RefreshAsync(ct).ConfigureAwait(false);
         return true;
     }
 
-    /// <summary>Même règle de péremption que les conversions servies depuis le cache.</summary>
+    /// <summary>Same staleness rule as conversions served from the cache.</summary>
     private bool AreRatesStale()
     {
         var clock = _options.TimeProvider ?? TimeProvider.System;
@@ -164,7 +164,7 @@ public sealed partial class BoardController
         }
     }
 
-    /// <summary>Copie de l'état affiché (source, favorites, sélection) sur laquelle appliquer <see cref="FavoritesManager"/>.</summary>
+    /// <summary>Copy of the displayed state (source, favorites, selection) on which to apply <see cref="FavoritesManager"/>.</summary>
     private AppPreferences CreateFavoritesScratch() => new()
     {
         SourceCurrency = _source.Value,
@@ -173,8 +173,8 @@ public sealed partial class BoardController
     };
 
     /// <summary>
-    /// Place <paramref name="moved"/> juste après <paramref name="anchor"/> (en tête si null).
-    /// False si le fichier ne permet pas le déplacement (devise ou ancre absente, index refusé).
+    /// Places <paramref name="moved"/> right after <paramref name="anchor"/> (at the head if null).
+    /// False if the file does not allow the move (currency or anchor missing, index refused).
     /// </summary>
     private static bool MoveAfter(FavoritesManager manager, string moved, string? anchor)
     {

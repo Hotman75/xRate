@@ -9,7 +9,7 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.Tray;
 
-/// <summary>Phase 7b §2.8 : infobulle de l'icône, 127 caractères au plus.</summary>
+/// <summary>Icon tooltip, 127 characters at most.</summary>
 public class TrayToolTipBuilderTests
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;

@@ -1,8 +1,8 @@
 namespace xRate.Presentation.Abstractions;
 
-/// <summary>Affiche le menu de l'icône de notification (menu natif aujourd'hui, fenêtre XAML possible plus tard).</summary>
+/// <summary>Shows the notification icon menu (native menu today, XAML window possible later).</summary>
 public interface ITrayMenuPresenter
 {
-    /// <summary>Affiche <paramref name="items"/> à <paramref name="at"/> ; le choix est remonté par l'implémentation.</summary>
+    /// <summary>Shows <paramref name="items"/> at <paramref name="at"/>; the choice is reported by the implementation.</summary>
     void Show(IReadOnlyList<TrayMenuItem> items, ScreenPoint at);
 }

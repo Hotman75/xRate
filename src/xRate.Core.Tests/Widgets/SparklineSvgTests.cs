@@ -28,7 +28,7 @@ public class SparklineSvgTests
 
         Assert.DoesNotContain("<polygon", svg);
         Assert.DoesNotContain("<circle", svg);
-        Assert.Contains("points=\"2.5,21.5 61.5,21.5\"", svg);   // série plate : en bas, sans division par zéro
+        Assert.Contains("points=\"2.5,21.5 61.5,21.5\"", svg);   // flat series: at the bottom, no division by zero
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class SparklineSvgTests
     [Fact]
     public void DataUriOf_Series_Base64OfSvg()
     {
-        var series = Series(1.0, double.NaN, 2.0, 1.5);   // le point invalide est ignoré
+        var series = Series(1.0, double.NaN, 2.0, 1.5);   // the invalid point is ignored
 
         string uri = SparklineSvg.DataUriOf(series, "#4CA8FF");
 

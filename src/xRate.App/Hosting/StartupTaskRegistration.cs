@@ -8,7 +8,7 @@ using xRate.Presentation.Shell;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Phase 11 (PHASE11.md §3.5): "start with Windows" over <see cref="StartupTask"/> (<c>windows.startupTask</c> of
+/// "start with Windows" over <see cref="StartupTask"/> (<c>windows.startupTask</c> of
 /// Package.appxmanifest, <see cref="StartupTaskId.Value"/>). The system state is the only source of truth: read from
 /// Windows on every call. Never throws; any failure reads as <see cref="StartupState.Unavailable"/>.
 /// </summary>

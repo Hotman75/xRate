@@ -5,11 +5,11 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Cohabitation;
 
 /// <summary>
-/// Phase 10.5 : <see cref="AtomicFile"/> sous contention. Écrivains v2 concurrents (jamais de JSON invalide visible,
-/// aucun temporaire orphelin), écrivains mêlés à l'ancienne extension non atomique (état final valide), et lecteur qui
-/// tient le fichier ouvert : avec ou sans FILE_SHARE_DELETE (lecteur v2 ou v1 <c>File.ReadAllText</c>), le remplacement
-/// échoue tant que la poignée est ouverte ; relâchée pendant les essais, l'écriture passe ; tenue au-delà (~400 ms),
-/// elle est abandonnée sans erreur (risque 2 du lot 0, comportement figé ici).
+/// <see cref="AtomicFile"/> under contention. Concurrent v2 writers (never any visible invalid JSON,
+/// no orphan temporary file), writers mixed with the old non-atomic extension (valid final state), and a reader that
+/// keeps the file open: with or without FILE_SHARE_DELETE (v2 reader or v1 <c>File.ReadAllText</c>), the replacement
+/// fails while the handle is open; released during the retries, the write goes through; held beyond that (~400 ms),
+/// it is abandoned without error (behavior pinned here).
 /// </summary>
 public sealed class AtomicFileContentionTests : IDisposable
 {
@@ -137,7 +137,7 @@ public sealed class AtomicFileContentionTests : IDisposable
     [Fact]
     public async Task ReaderWithoutShareDelete_HeldThroughRetries_WriteGivesUpSilently()
     {
-        // Lot 0 risk (2), frozen: a v1 reader (File.ReadAllText, FileShare.Read) holding the file for the whole retry
+        // Pinned behavior: a v1 reader (File.ReadAllText, FileShare.Read) holding the file for the whole retry
         // window (5 attempts, ~400 ms) makes the write return null, without exception; the old content stays.
         await AtomicFile.WriteAllTextAsync(SettingsPath, Settings(0, 0));
 

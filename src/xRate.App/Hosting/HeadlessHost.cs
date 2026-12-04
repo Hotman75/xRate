@@ -16,7 +16,7 @@ namespace xRate.App.Hosting;
 /// <summary>
 /// Composition root of the headless COM modes (widget provider, background task): no <see cref="AppHost"/>, no
 /// window, no UI thread. <c>PathHelper.Initialize()</c> then <see cref="CoreServicesFactory.Create(CoreServicesOptions)"/>
-/// (never demo: COM activations come from Windows), plus the native services of phase 6.
+/// (never demo: COM activations come from Windows), plus the native services of the alerts.
 /// One instance per process (<see cref="CoreServicesFactory"/> sets process-wide state).
 /// </summary>
 public sealed class HeadlessHost
@@ -65,7 +65,7 @@ public sealed class HeadlessHost
     {
         PathHelper.Initialize();
 
-        // Phase 8 (PHASE6.md §12 Q7, PHASE8.md probe T0.a): same language and culture as the window, read from
+        // Same language and culture as the window, read from
         // preferences.json before the core. The global PrimaryLanguageOverride is never rewritten from here: the
         // strings use an explicit resource context (MrtStringSource).
         string? language = StartupLanguage.ReadPreferredLanguage();

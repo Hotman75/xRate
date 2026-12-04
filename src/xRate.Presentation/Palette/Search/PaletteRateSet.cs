@@ -8,7 +8,7 @@ namespace xRate.Presentation.Palette.Search;
 /// whose sync state is shown (<see cref="Sync"/>: suffix and Offline / Update failed badges). Immutable.
 /// </summary>
 /// <remarks>
-/// Phase 7b: a dated set (<see cref="AsOf"/> not null) only holds dated rates (<see cref="DatedRates"/>), never the
+/// A dated set (<see cref="AsOf"/> not null) only holds dated rates (<see cref="DatedRates"/>), never the
 /// current ones: <see cref="Rate"/> reads them alone (an identity pair is 1), <see cref="Sync"/> is null.
 /// </remarks>
 public sealed class PaletteRateSet

@@ -7,10 +7,10 @@ using xRate.Core.Currencies;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Sélecteur de devises : recherche par code, nom (localisé, et nom anglais du catalogue en phase 8), alias (« dollar », « bitcoin », « or ») ou symbole,
-/// filtre par nature (fiat / métaux / crypto), depuis <see cref="ICurrencyCatalog"/>.
-/// Recherche insensible à la casse et aux accents ; résultats classés (code exact, alias, début de code,
-/// début de nom ou de mot, nom contenant le texte), l'ordre du catalogue départageant les ex aequo.
+/// Currency picker: search by code, name (localized, and the catalog's English name), alias ("dollar", "bitcoin", "gold") or symbol,
+/// filter by kind (fiat / metals / crypto), from <see cref="ICurrencyCatalog"/>.
+/// Case- and accent-insensitive search; ranked results (exact code, alias, code prefix,
+/// name or word prefix, name containing the text), catalog order breaking ties.
 /// </summary>
 public sealed partial class CurrencyPickerViewModel : ObservableObject
 {
@@ -27,33 +27,33 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         RefreshResults();
     }
 
-    /// <summary>Filtres proposés, dans l'ordre d'affichage ; null = toutes les devises.</summary>
+    /// <summary>Filters offered, in display order; null = all currencies.</summary>
     public static IReadOnlyList<CurrencyKind?> KindFilters { get; } =
         [null, CurrencyKind.Fiat, CurrencyKind.Metal, CurrencyKind.Crypto];
 
-    /// <summary>Texte de recherche.</summary>
+    /// <summary>Search text.</summary>
     [ObservableProperty]
     public partial string SearchText { get; set; }
 
-    /// <summary>Nature affichée ; null = toutes.</summary>
+    /// <summary>Displayed kind; null = all.</summary>
     [ObservableProperty]
     public partial CurrencyKind? KindFilter { get; set; }
 
-    /// <summary>Devises correspondant à la recherche et au filtre, classées.</summary>
+    /// <summary>Currencies matching the search and the filter, ranked.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResults))]
     public partial IReadOnlyList<CurrencyInfo> Results { get; private set; }
 
-    /// <summary>Au moins un résultat (sinon : message « No currency found »).</summary>
+    /// <summary>At least one result (otherwise: "No currency found" message).</summary>
     public bool HasResults => Results.Count > 0;
 
-    /// <summary>Levé quand l'utilisateur choisit une devise.</summary>
+    /// <summary>Raised when the user chooses a currency.</summary>
     public event EventHandler<CurrencyInfo>? CurrencyChosen;
 
-    /// <summary>Devises masquées des résultats (mode « ajouter une favorite » : source et favorites présentes).</summary>
+    /// <summary>Currencies hidden from the results ("add a favorite" mode: source and present favorites).</summary>
     public IReadOnlyCollection<CurrencyCode> Excluded => _excluded;
 
-    /// <summary>Masque <paramref name="codes"/> des résultats (vide ou null : aucune exclusion), puis recalcule.</summary>
+    /// <summary>Hides <paramref name="codes"/> from the results (empty or null: no exclusion), then recomputes.</summary>
     public void SetExcluded(IEnumerable<CurrencyCode>? codes)
     {
         _excluded = codes is null ? [] : [.. codes];
@@ -61,8 +61,8 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Efface la recherche et le filtre et masque <paramref name="codes"/> (null : aucune exclusion),
-    /// avec un seul recalcul des résultats (ouverture du sélecteur).
+    /// Clears the search and the filter and hides <paramref name="codes"/> (null: no exclusion),
+    /// with a single recomputation of the results (picker opening).
     /// </summary>
     public void ResetAndExclude(IEnumerable<CurrencyCode>? codes)
     {
@@ -80,7 +80,7 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         RefreshResults();
     }
 
-    /// <summary>Recalcule les résultats (après un rafraîchissement du catalogue, par exemple).</summary>
+    /// <summary>Recomputes the results (after a catalog refresh, for example).</summary>
     public void RefreshResults()
     {
         if (_suspendRefresh) return;
@@ -93,11 +93,11 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         Results = results;
     }
 
-    /// <summary>Change le filtre de nature (null = toutes).</summary>
+    /// <summary>Changes the kind filter (null = all).</summary>
     [RelayCommand]
     private void SetKindFilter(CurrencyKind? kind) => KindFilter = kind;
 
-    /// <summary>Efface la recherche et le filtre (à l'ouverture du sélecteur).</summary>
+    /// <summary>Clears the search and the filter (when the picker opens).</summary>
     [RelayCommand]
     private void Reset()
     {
@@ -105,14 +105,14 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         KindFilter = null;
     }
 
-    /// <summary>Choisit <paramref name="currency"/> (clic, Entrée).</summary>
+    /// <summary>Chooses <paramref name="currency"/> (click, Enter).</summary>
     [RelayCommand]
     private void Choose(CurrencyInfo? currency)
     {
         if (currency is not null) CurrencyChosen?.Invoke(this, currency);
     }
 
-    /// <summary>Entrée dans la zone de recherche : choisit le premier résultat s'il existe.</summary>
+    /// <summary>Enter in the search box: chooses the first result if there is one.</summary>
     [RelayCommand]
     private void ChooseFirst()
     {
@@ -120,7 +120,7 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Star button of each result (docs/v2/RETOURS-TESTS.md §1.3) shown: "Add currency" mode only, false when choosing
+    /// Star button of each result shown: "Add currency" mode only, false when choosing
     /// the source and in the onboarding.
     /// </summary>
     [ObservableProperty]
@@ -147,7 +147,7 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
 
     partial void OnKindFilterChanged(CurrencyKind? value) => RefreshResults();
 
-    /// <summary>Filtre et classe <paramref name="all"/> ; sans texte, toutes les devises du filtre dans l'ordre du catalogue.</summary>
+    /// <summary>Filters and ranks <paramref name="all"/>; without text, all currencies of the filter in catalog order.</summary>
     internal static IReadOnlyList<CurrencyInfo> Search(IReadOnlyList<CurrencyInfo> all, string? text, CurrencyKind? kind)
     {
         string query = Normalize(text ?? string.Empty);
@@ -169,7 +169,7 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         return matches.ConvertAll(static m => m.Info);
     }
 
-    /// <summary>Rang de pertinence (plus petit = meilleur) ; -1 quand la devise ne correspond pas.</summary>
+    /// <summary>Relevance rank (smaller = better); -1 when the currency does not match.</summary>
     private static int Rank(CurrencyInfo info, string query, CurrencyCode? alias)
     {
         if (query.Length == 0) return 0;
@@ -180,7 +180,7 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         if (info.Symbol is { Length: > 0 } symbol && Normalize(symbol) == query) return 2;
         if (code.StartsWith(query, StringComparison.Ordinal)) return 3;
 
-        // Phase 8: localized name first, then the catalog's English name (always searchable).
+        // Localized name first, then the catalog's English name (always searchable).
         int rank = NameRank(info.Name, query);
         if (info.EnglishName is { Length: > 0 } english)
         {
@@ -200,7 +200,7 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         return -1;
     }
 
-    /// <summary>Minuscules, sans diacritiques latins, espaces réduits.</summary>
+    /// <summary>Lower case, without Latin diacritics, collapsed spaces.</summary>
     private static string Normalize(string text)
     {
         string decomposed = text.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);

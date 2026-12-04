@@ -7,7 +7,7 @@ using Windows.System;
 namespace xRate.App.Views;
 
 /// <summary>
-/// RETOURS-TESTS §7 R5: keyboard of the compact list. The rows are one tab stop (<c>TabFocusNavigation="Once"</c> on
+/// Keyboard of the compact list. The rows are one tab stop (<c>TabFocusNavigation="Once"</c> on
 /// the repeater): Tab enters on the target row, ↑↓ move between rows (↑ on the first row goes back to the amount),
 /// ↓ in the amount moves to the target row. Up to 17 rows no longer cost 17 Tab presses.
 /// </summary>

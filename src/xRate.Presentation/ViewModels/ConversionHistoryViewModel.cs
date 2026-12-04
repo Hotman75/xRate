@@ -11,9 +11,9 @@ using xRate.Presentation.Board;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// « History » flyout (phase 7b §2.5): conversions, newest first. Click = reload the conversion on the board
-/// (date, source, amount typed, target favorite); item menu « Copy result » / « Remove »; « Clear history »;
-/// empty state « No conversions yet ». Follows <see cref="IConversionHistory.Changed"/> (any thread → UI thread).
+/// "History" flyout: conversions, newest first. Click = reload the conversion on the board
+/// (date, source, amount typed, target favorite); item menu "Copy result" / "Remove"; "Clear history";
+/// empty state "No conversions yet". Follows <see cref="IConversionHistory.Changed"/> (any thread -> UI thread).
 /// </summary>
 public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisposable
 {
@@ -28,7 +28,7 @@ public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisp
 
     /// <param name="history">Conversion history (not owned).</param>
     /// <param name="board">Board on which a conversion is reloaded.</param>
-    /// <param name="copy">Copy feedback (« Copied »), not owned.</param>
+    /// <param name="copy">Copy feedback ("Copied"), not owned.</param>
     /// <param name="texts">App texts.</param>
     /// <param name="dispatcher">UI thread.</param>
     /// <param name="culture">Culture of the numbers and dates; null = <see cref="UserCulture.Current"/>.</param>
@@ -65,27 +65,27 @@ public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisp
     /// <summary>Entries, newest first.</summary>
     public ObservableCollection<ConversionHistoryItemViewModel> Items { get; } = [];
 
-    /// <summary>No entry: « No conversions yet ».</summary>
+    /// <summary>No entry: "No conversions yet".</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ClearCommand))]
     public partial bool IsEmpty { get; private set; } = true;
 
-    /// <summary>Copy feedback of « Copy result ».</summary>
+    /// <summary>Copy feedback of "Copy result".</summary>
     public CopyFeedbackViewModel CopyFeedback => _copy;
 
-    /// <summary>« History ».</summary>
+    /// <summary>"History".</summary>
     public string HeaderText => _texts.HistoryHeader;
 
-    /// <summary>« No conversions yet ».</summary>
+    /// <summary>"No conversions yet".</summary>
     public string EmptyText => _texts.NoConversionsYet;
 
-    /// <summary>« Copy result ».</summary>
+    /// <summary>"Copy result".</summary>
     public string CopyResultText => _texts.CopyResult;
 
-    /// <summary>« Remove ».</summary>
+    /// <summary>"Remove".</summary>
     public string RemoveText => _texts.Remove;
 
-    /// <summary>« Clear history ».</summary>
+    /// <summary>"Clear history".</summary>
     public string ClearText => _texts.ClearHistory;
 
     /// <summary>Last write started (tests).</summary>
@@ -113,7 +113,7 @@ public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisp
         ReloadDone?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>« Copy result »: the result alone (« 92.41 »), like « Copy amount ».</summary>
+    /// <summary>"Copy result": the result alone ("92.41"), like "Copy amount".</summary>
     [RelayCommand]
     private void CopyResult(ConversionHistoryItemViewModel? item)
     {
@@ -121,7 +121,7 @@ public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisp
         _copy.Copy(item.ResultText);
     }
 
-    /// <summary>« Remove ».</summary>
+    /// <summary>"Remove".</summary>
     [RelayCommand]
     private Task RemoveAsync(ConversionHistoryItemViewModel? item)
     {
@@ -129,7 +129,7 @@ public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisp
         return LastWrite = SafeAsync(_history.RemoveAsync(item.Record));
     }
 
-    /// <summary>« Clear history ».</summary>
+    /// <summary>"Clear history".</summary>
     [RelayCommand(CanExecute = nameof(CanClear))]
     private Task ClearAsync()
     {

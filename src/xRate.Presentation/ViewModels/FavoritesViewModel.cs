@@ -13,7 +13,7 @@ namespace xRate.Presentation.ViewModels;
 
 /// <summary>
 /// Favorites list: projection of <see cref="BoardState.Quotes"/>, selection (click, ↑↓) and
-/// inline amount editing state machine (docs/v2/PHASE2.md §A). The only way to change the board
+/// inline amount editing state machine. The only way to change the board
 /// is an explicit controller call (Select, SetRowText, SetSourceText to restore), never a reaction
 /// to PropertyChanged.
 /// </summary>
@@ -39,7 +39,7 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Same, with <see cref="ShowSparklines"/> following <see cref="AppPreferences.ShowSparklines"/>
     /// (<see cref="IPreferencesService.Changed"/>, brought back to the UI thread by <paramref name="dispatcher"/>).
-    /// Phase 11: Compare dots of the rows (<see cref="IsCompareMode"/>).
+    /// Compare dots of the rows (<see cref="IsCompareMode"/>).
     /// </summary>
     /// <param name="comparison">Compare choices shared with the chart; null: read-only session (dots shown, disabled).</param>
     public FavoritesViewModel(

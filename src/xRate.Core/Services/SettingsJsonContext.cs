@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace xRate.Core.Services;
 
 /// <summary>
-/// Sérialisation de settings.json par génération de source : compatible avec PublishTrimmed
-/// (la sérialisation par réflexion est désactivée dans l'App publiée en Release).
+/// Serialization of settings.json by source generation: compatible with PublishTrimmed
+/// (reflection-based serialization is disabled in the Release-published App).
 /// </summary>
 [JsonSourceGenerationOptions(WriteIndented = true)]
 [JsonSerializable(typeof(UserSettings))]

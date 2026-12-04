@@ -8,7 +8,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Controls;
 
 /// <summary>
-/// Compare chip under the chart (docs/v2/RETOURS-TESTS.md §1.2): toggle of one currency's curve. Active: color dot of
+/// Compare chip under the chart: toggle of one currency's curve. Active: color dot of
 /// the curve (slot 1 to 4, visual states Slot0 to Slot4), code and value; inactive: code only, muted. Disabled by the
 /// 4-curve limit (<see cref="CompareChipViewModel.CanToggle"/>). AutomationId CompareChip_{CODE} (on the ToggleButton: UIA Toggle and Enabled patterns).
 /// The state is applied from <see cref="Chip"/> by code (it follows its property changes while the chip is loaded);

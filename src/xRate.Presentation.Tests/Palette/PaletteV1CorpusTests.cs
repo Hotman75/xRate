@@ -7,20 +7,20 @@ using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 namespace xRate.Presentation.Tests.Palette;
 
 /// <summary>
-/// T6 corpus: every query of docs/v2/captures/phase7/baseline-v1.txt (and the N3 / N6 queries) gives the same
+/// Corpus: every query of the recorded v1 baseline gives the same
 /// triplet (amount, from, to) or the same error as v1, in en-US and fr-FR (v1 read numbers culture-independently).
-/// Deliberate differences (§2 of PHASE7.md) are listed in <see cref="Deviations"/> and tested on their own.
+/// Deliberate differences are listed in <see cref="Deviations"/> and tested on their own.
 /// </summary>
 public class PaletteV1CorpusTests
 {
     /// <summary>Queries whose v2 reading differs from v1 on purpose (see the tests of each one below).</summary>
     private static readonly HashSet<string> Deviations = new(StringComparer.Ordinal)
     {
-        "50 € en yens",                   // v1: 50 EUR → USD ("yens" ignored); v2: JPY (§2)
-        "100 xyz",                        // v1: 100 EUR → USD; v2: Unknown currency (§2)
+        "50 € en yens",                   // v1: 50 EUR -> USD ("yens" ignored); v2: JPY
+        "100 xyz",                        // v1: 100 EUR -> USD; v2: Unknown currency
         "abc",                            // v1: home rows; v2: Unknown currency (same rule as "100 xyz")
-        "100 usd + 50 eur in gbp",        // v1: 150 USD → EUR; v2: total + one row per term (§2)
-        "100 usd to eur on 2024-03-01",   // v1: 1002020 USD → EUR; v2: error (7b witness, §2)
+        "100 usd + 50 eur in gbp",        // v1: 150 USD -> EUR; v2: total + one row per term
+        "100 usd to eur on 2024-03-01",   // v1: 1002020 USD -> EUR; v2: error
         "10/0",                           // v1: "Amount too high"; v2: "Can't divide by zero"
         "1e3 usd",                        // v1: 13 "E" → USD (invalid code "E"); v2: Unknown currency "e"
         "100 to gbp",                     // v1: 100 GBP → USD (only currency = source); v2: 100 EUR → GBP (target)
@@ -116,7 +116,7 @@ public class PaletteV1CorpusTests
     [InlineData("fr-FR")]
     public void Deviation_DatedQuery_IsADatedConversion(string culture)
     {
-        // Phase 7b (historical rates): the former witness test is inverted, a dated query converts "as of" the date.
+        // Historical rates: the former witness test is inverted, a dated query converts "as of" the date.
         PaletteIntent intent = PaletteInterpreter.Interpret("100 usd to eur on 2024-03-01", Context(CultureInfo.GetCultureInfo(culture)));
         Assert.Equal(PaletteIntentKind.Convert, intent.Kind);
         Assert.Equal(new DateOnly(2024, 3, 1), intent.Query!.AsOf);

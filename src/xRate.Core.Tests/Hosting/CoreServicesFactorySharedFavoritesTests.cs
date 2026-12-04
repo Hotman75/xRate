@@ -7,8 +7,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Hosting;
 
 /// <summary>
-/// Phase 7 (T5) : <see cref="CoreServices.SharedFavorites"/>, surveillance de preferences.json, et invariant
-/// « la fabrique sur un dossier vide ne crée aucun fichier » (l'extension ne doit jamais créer preferences.json).
+/// <see cref="CoreServices.SharedFavorites"/>, preferences.json watching, and the invariant
+/// "the factory on an empty folder creates no file" (the extension must never create preferences.json).
 /// </summary>
 [Collection(KnownCodesProviderCollection.Name)]
 public sealed class CoreServicesFactorySharedFavoritesTests : IDisposable
@@ -71,7 +71,7 @@ public sealed class CoreServicesFactorySharedFavoritesTests : IDisposable
         var services = Create();
         Assert.Equal(["USD"], services.Preferences.Current.Favorites);
         Assert.True(((PreferencesService)services.Preferences).IsWatching);
-        await Task.Delay(40, Ct); // date de modification distincte de l'écriture du test
+        await Task.Delay(40, Ct); // modification date distinct from the test's write
 
         Assert.Equal(SharedFavoriteEditResult.Added, await services.SharedFavorites.AddAsync("GBP", Ct));
 

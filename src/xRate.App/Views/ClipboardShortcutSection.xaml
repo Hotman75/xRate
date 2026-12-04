@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    « Convert clipboard shortcut » (phase 7b §2, T22), section des réglages : activation, HotkeyRecorder, Reset
-    (Ctrl + Alt + C), état (conflit, échec) et deux options : copier le résultat, convertir le texte sélectionné.
-    Lié à SettingsViewModel (partie Clipboard) par x:Bind compilé ; titres tirés d'IAppTexts (propriété Texts).
+    "Convert clipboard shortcut" settings section: activation, HotkeyRecorder, Reset
+    (Ctrl + Alt + C), status (conflict, failure) and two options: copy the result, convert the selected text.
+    Bound to SettingsViewModel (Clipboard part) by compiled x:Bind; titles taken from IAppTexts (Texts property).
 -->
 <UserControl
     x:Class="xRate.App.Views.ClipboardShortcutSection"

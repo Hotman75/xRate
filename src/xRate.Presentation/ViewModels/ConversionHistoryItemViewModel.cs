@@ -8,8 +8,8 @@ using xRate.Presentation.Palette;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// One entry of the « History » flyout (phase 7b §2.5): « 100 USD → 92.41 EUR » and
-/// « Dec 1, 14:32 · rate 0.9241 · incl. 2.5% fee » (dated conversion: « · rate of Mar 1, 2024 »). Immutable.
+/// One entry of the "History" flyout: "100 USD -> 92.41 EUR" and
+/// "Dec 1, 14:32 · rate 0.9241 · incl. 2.5% fee" (dated conversion: "· rate of Mar 1, 2024"). Immutable.
 /// </summary>
 public sealed class ConversionHistoryItemViewModel
 {
@@ -35,13 +35,13 @@ public sealed class ConversionHistoryItemViewModel
     /// <summary>Entry shown.</summary>
     public ConversionRecord Record { get; }
 
-    /// <summary>« 100 USD → 92.41 EUR »; mixed currencies: « 100 usd + 50 gbp → 150.00 EUR ».</summary>
+    /// <summary>"100 USD -> 92.41 EUR"; mixed currencies: "100 usd + 50 gbp -> 150.00 EUR".</summary>
     public string Title { get; }
 
-    /// <summary>« Dec 1, 14:32 · rate 0.9241 · incl. 2.5% fee ».</summary>
+    /// <summary>"Dec 1, 14:32 · rate 0.9241 · incl. 2.5% fee".</summary>
     public string Details { get; }
 
-    /// <summary>Result copied by « Copy result » (« 92.41 »).</summary>
+    /// <summary>Result copied by "Copy result" ("92.41").</summary>
     public string ResultText { get; }
 
     /// <summary>Mixed currencies ("100 usd + 50 gbp"): only the total in the target is known (From = To, rate 1).</summary>

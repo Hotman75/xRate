@@ -6,7 +6,7 @@ using xRate.Presentation.Palette.Search;
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Fee, custom rates and rate date of a palette result (phase 7b §2.1 and §2.2). Pure, no I/O.
+/// Fee, custom rates and rate date of a palette result. Pure, no I/O.
 /// <list type="bullet">
 /// <item><see cref="Decorate"/> applies the <see cref="RateAdjustment"/> read in preferences.json to the rate lookup
 /// given to <see cref="PaletteCalculator"/> (same rule as the app: custom rate both ways without fee, otherwise

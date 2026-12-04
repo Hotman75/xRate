@@ -6,8 +6,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Settings;
 
 /// <summary>
-/// Champs IsChartCompare et CompareSelection de preferences.json (docs/v2/RETOURS-TESTS.md §1.2) : null par défaut,
-/// aller-retour null / [] / liste, nettoyage, ancienne clé ComparedFavorites ignorée.
+/// IsChartCompare and CompareSelection fields of preferences.json: null by default,
+/// round trip null / [] / list, sanitizing, old ComparedFavorites key ignored.
 /// </summary>
 public sealed class CompareSelectionPreferencesTests : IDisposable
 {

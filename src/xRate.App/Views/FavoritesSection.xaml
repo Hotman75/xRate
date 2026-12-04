@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Section des favorites (3.3, 3.5) : en-tête (titre, compteur, « Add currency »), carte avec la liste
-    virtualisée (FavoritesList, une FavoriteRow par ligne) ou l'état vide.
-    Lié à FavoritesViewModel par x:Bind compilé ; clavier de la liste et focus dans le code-behind.
-    « Add currency » lève AddRequested (MainView ouvre le sélecteur) ; désactivé quand plus rien ne peut être ajouté (CanOpenPicker).
-    FavoritesNoticeText : message annoncé (limite de temporaires ou de favorites).
+    Favorites section: header (title, counter, "Add currency"), card with the
+    virtualized list (FavoritesList, one FavoriteRow per row) or the empty state.
+    Bound to FavoritesViewModel by compiled x:Bind; list keyboard and focus in the code-behind.
+    "Add currency" raises AddRequested (MainView opens the picker); disabled when nothing more can be added (CanOpenPicker).
+    FavoritesNoticeText: announced message (temporary or favorites limit).
 -->
 <UserControl
     x:Class="xRate.App.Views.FavoritesSection"
@@ -15,8 +15,8 @@
     IsTabStop="False">
     <UserControl.Resources>
         <!--
-            Bouton texte d'action (.addbtn : 30 px, marges 0/10, 13/600, accent). Local faute de style partagé
-            dans Themes/Controls.xaml (à remonter en T19 si d'autres vues en ont besoin).
+            Text action button (30 px, margins 0/10, 13/600, accent). Local for lack of a shared style
+            in Themes/Controls.xaml (to move up if other views need it).
         -->
         <Style
             x:Key="FavoritesAddButtonStyle"
@@ -39,7 +39,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--  En-tête  -->
+        <!--  Header  -->
         <Grid
             Grid.Row="0"
             Height="{StaticResource AppSectionHeaderHeight}"
@@ -91,7 +91,7 @@
             </Button>
         </Grid>
 
-        <!--  Carte : liste ou état vide  -->
+        <!--  Card: list or empty state  -->
         <Border Grid.Row="1" Style="{StaticResource ListCardBorderStyle}">
             <Grid>
                 <ListView
@@ -136,7 +136,7 @@
             </Grid>
         </Border>
 
-        <!--  Message annoncé : limite de devises temporaires ou de favorites  -->
+        <!--  Announced message: temporary currency or favorites limit  -->
         <TextBlock
             x:Name="FavoritesNoticeText"
             Grid.Row="2"

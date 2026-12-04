@@ -4,9 +4,9 @@ using xRate.Core.Services;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Création des préférences v2 au premier lancement (depuis settings.json v1, lu seulement)
-/// et migrations de schéma de preferences.json.
-/// settings.json n'est JAMAIS modifié ici (l'ancienne extension le réécrit, format v1 intouchable).
+/// Creation of the v2 preferences at first launch (from the v1 settings.json, read only)
+/// and schema migrations of preferences.json.
+/// settings.json is NEVER modified here (the old extension rewrites it, v1 format untouchable).
 /// </summary>
 public static class PreferencesMigrator
 {
@@ -48,13 +48,13 @@ public static class PreferencesMigrator
         ArgumentNullException.ThrowIfNull(preferences);
         if (preferences.SchemaVersion >= AppPreferences.CurrentSchemaVersion) return false;
 
-        // Étapes successives : ajouter ici « case N: migrer vers N+1 » à chaque nouvelle version.
+        // Successive steps: add a "case N: migrate to N+1" here for each new version.
         while (preferences.SchemaVersion < AppPreferences.CurrentSchemaVersion)
         {
             switch (preferences.SchemaVersion)
             {
                 default:
-                    // Versions < 2 : aucun preferences.json n'a existé, rien à convertir.
+                    // Versions < 2: no preferences.json ever existed, nothing to convert.
                     preferences.SchemaVersion = AppPreferences.CurrentSchemaVersion;
                     break;
             }

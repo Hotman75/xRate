@@ -5,8 +5,8 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Settings;
 
 /// <summary>
-/// Écritures externes de preferences.json (phase 7, T5b) : surveillance du fichier, relecture forcée
-/// (<see cref="PreferencesService.ReadLatest"/>), écritures propres ignorées. Dossiers temporaires uniquement.
+/// External writes of preferences.json: file watching, forced re-read
+/// (<see cref="PreferencesService.ReadLatest"/>), own writes ignored. Temporary folders only.
 /// </summary>
 public sealed class PreferencesServiceWatchTests : IDisposable
 {
@@ -39,7 +39,7 @@ public sealed class PreferencesServiceWatchTests : IDisposable
     {
         var service = Create(clock);
         await service.SaveAsync(new AppPreferences { SourceCurrency = "EUR", Favorites = ["USD"], SelectedFavorite = "USD" }, Ct);
-        // Écritures distinguées par leur date de modification : l'écriture « externe » doit tomber sur un autre tic d'horloge.
+        // Writes are told apart by their modification date: the "external" write must land on another clock tick.
         await Task.Delay(40, Ct);
         return service;
     }
@@ -76,9 +76,9 @@ public sealed class PreferencesServiceWatchTests : IDisposable
         service.Changed += (_, _) => Interlocked.Increment(ref count);
 
         await service.SaveAsync(new AppPreferences { SourceCurrency = "EUR", Favorites = ["USD", "GBP"] }, Ct);
-        await Task.Delay(Debounce * 10, Ct); // laisse passer l'anti-rebond de la surveillance
+        await Task.Delay(Debounce * 10, Ct); // lets the watcher's debounce pass
 
-        Assert.Equal(1, Volatile.Read(ref count)); // celui de SaveAsync, aucun de la surveillance
+        Assert.Equal(1, Volatile.Read(ref count)); // the one from SaveAsync, none from the watcher
     }
 
     [Fact]
@@ -92,9 +92,9 @@ public sealed class PreferencesServiceWatchTests : IDisposable
 
         Assert.Equal(SharedFavoriteEditResult.Added, await new SharedFavoritesEditor(PreferencesPath).AddAsync("CHF", Ct));
 
-        // Même instant : Current ne revérifie pas encore le fichier (au plus une fois par seconde)…
+        // Same instant: Current does not re-check the file yet (at most once per second)…
         Assert.Equal(["USD"], service.Current.Favorites);
-        // … ReadLatest, si.
+        // … ReadLatest does.
         Assert.Equal(["USD", "CHF"], service.ReadLatest().Favorites);
         Assert.Equal(1, changed);
         Assert.Equal(["USD", "CHF"], service.Current.Favorites);
@@ -138,7 +138,7 @@ public sealed class PreferencesServiceWatchTests : IDisposable
     [Fact]
     public async Task FileCreatedLater_ByTheApp_IsWatched()
     {
-        // Fichier absent au démarrage (extension avant le premier lancement de l'app), créé ensuite par l'app.
+        // File missing at startup (extension before the app's first launch), then created by the app.
         var extension = Create();
         _ = extension.Current;
         Assert.True(extension.StartWatching(Debounce));

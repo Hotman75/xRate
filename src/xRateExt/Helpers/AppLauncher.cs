@@ -11,7 +11,7 @@ namespace xRateExt.Helpers;
 
 /// <summary>Opens the desktop app through its <c>xrate://</c> protocol, otherwise its Microsoft Store page.</summary>
 /// <remarks>
-/// Phase 11 (V7): never blocks the COM thread (the presence of the app is known in advance, <see cref="AppPresence"/>),
+/// Never blocks the COM thread (the presence of the app is known in advance, <see cref="AppPresence"/>),
 /// <see cref="Process.Start(ProcessStartInfo)"/> is guarded, the palette is dismissed only when the app is launched, and
 /// a missing app is announced by a toast before its Store page opens.
 /// </remarks>

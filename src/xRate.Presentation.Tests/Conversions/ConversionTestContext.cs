@@ -8,7 +8,7 @@ using xRate.Presentation.Tests.Fakes;
 namespace xRate.Presentation.Tests.Conversions;
 
 /// <summary>
-/// Moteur de conversion prêt à l'emploi : défauts USD → EUR, USD>EUR 0,92 et GBP>EUR 1,16 en cache,
+/// Ready-to-use conversion engine: defaults USD -> EUR, USD>EUR 0.92 and GBP>EUR 1.16 in cache,
 /// culture invariante, aujourd'hui 2026-11-30 (midi UTC).
 /// </summary>
 internal sealed class ConversionTestContext

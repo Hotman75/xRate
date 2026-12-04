@@ -27,7 +27,7 @@ internal sealed class FakeHistoryService : IHistoryService
         return Task.FromResult(result);
     }
 
-    /// <summary>Phase 11: one <see cref="GetSeriesAsync"/> per distinct quote; quotes without series are absent.</summary>
+    /// <summary>One <see cref="GetSeriesAsync"/> per distinct quote; quotes without series are absent.</summary>
     public async Task<IReadOnlyDictionary<string, RateSeries>> GetSeriesManyAsync(
         CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, HistoryRange range, CancellationToken ct)
     {

@@ -6,7 +6,7 @@ namespace xRate.Presentation.Palette;
 /// <summary>
 /// Defaults of an incomplete query (v1 rule): a term without currency uses <see cref="PaletteContext.DefaultSource"/>,
 /// a query without target uses <see cref="PaletteContext.DefaultTarget"/> (both from settings.json v1). Pure.
-/// Added by Lot B (not in the §3 contract) so that the extension resolves pairs the same way as the calculator.
+/// Lets the extension resolve pairs the same way as the calculator.
 /// </summary>
 public static class PaletteDefaults
 {

@@ -6,7 +6,7 @@ using xRate.Presentation.Tests.Fakes;
 
 namespace xRate.Presentation.Tests;
 
-/// <summary>Test témoin : le projet compile, les doublures sont utilisables.</summary>
+/// <summary>Sanity test: the project compiles, the test doubles are usable.</summary>
 public class SmokeTests
 {
     [Fact]

@@ -7,7 +7,7 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// "Convert clipboard shortcut" settings section (phase 7b §2, T22): toggle, <see cref="HotkeyRecorder"/> →
+/// "Convert clipboard shortcut" settings section: toggle, <see cref="HotkeyRecorder"/> →
 /// <see cref="SettingsViewModel.TrySetClipboardHotkey"/>, Reset (Ctrl + Alt + C), status, and the two options
 /// "Copy the result to the clipboard" / "Convert the selected text". The owner (Settings panel) assigns
 /// <see cref="ViewModel"/> and <see cref="Texts"/>. Recording suspends the clipboard shortcut and is canceled when the

@@ -12,7 +12,7 @@ namespace xRate.App.Controls;
 
 /// <summary>
 /// Inputs of <see cref="ComparisonChart"/>: pointer (mouse, pen, touch) and keyboard reading as HistoryChart, plus the
-/// phase 11 zoom (selection band, double-click, Ctrl+wheel, « + » « - » « 0 », three-level Esc).
+/// zoom (selection band, double-click, Ctrl+wheel, "+" "-" "0", three-level Esc).
 /// </summary>
 public sealed partial class ComparisonChart
 {
@@ -24,7 +24,7 @@ public sealed partial class ComparisonChart
     /// <summary>Selection band released: dates under its edges (forward to ChartViewModel.ZoomToDatesAsync).</summary>
     public event TypedEventHandler<ComparisonChart, PlotDateRange>? RangeSelected;
 
-    /// <summary>Zoom command (« + » « - » « 0 », double-click, Esc without reading); set Handled when it ran.</summary>
+    /// <summary>Zoom command ("+" "-" "0", double-click, Esc without reading); set Handled when it ran.</summary>
     public event TypedEventHandler<ComparisonChart, PlotZoomRequestedEventArgs>? ZoomRequested;
 
     /// <summary>Ctrl+wheel: +1 next longer preset range, -1 next shorter (forward to ChartViewModel.StepRange).</summary>

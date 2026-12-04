@@ -6,7 +6,7 @@ using xRate.Core.Services;
 namespace xRate.Core.Rates;
 
 /// <summary>
-/// fawazahmed0/exchange-api, the fallback source (docs/v2/api-notes.md §2).
+/// fawazahmed0/exchange-api, the fallback source.
 /// <list type="bullet">
 /// <item>Latest rates: <c>currencies/{base}.min.json</c> on jsDelivr, then on the currency-api.pages.dev
 /// mirror when jsDelivr fails (as the project README asks). Codes are lowercase in the URL.</item>

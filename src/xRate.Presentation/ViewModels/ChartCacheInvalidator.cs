@@ -4,7 +4,7 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Clears the session cache of the chart series (phase 11 T22) when the rates are refreshed: each completed sync with
+/// Clears the session cache of the chart series when the rates are refreshed: each completed sync with
 /// a new <see cref="IRatesService.LastSyncUtc"/> calls <see cref="ChartViewModel.InvalidateSeriesCache"/> on the UI thread.
 /// </summary>
 internal sealed class ChartCacheInvalidator : IDisposable

@@ -4,23 +4,23 @@ using xRate.Core.History;
 namespace xRate.Presentation.Board;
 
 /// <summary>
-/// Taux d'une date passée pour le tableau (phase 7b §2.2, mode de session, jamais persisté).
+/// Rates of a past date for the board (session mode, never persisted).
 /// <list type="bullet">
-/// <item>Une entrée par paire (source, devise) : en chargement, ou chargée (taux daté, ou null = introuvable).</item>
-/// <item>Le cache de <see cref="IHistoricalRates.TryGetCached"/> est lu d'abord ; au plus <see cref="MaxParallelLoads"/>
-/// chargements simultanés par date.</item>
-/// <item><see cref="Lookup"/> ne rend que des taux datés : <b>jamais</b> le taux du jour (une paire en chargement ou
-/// introuvable n'a pas de taux).</item>
-/// <item>Changer de date oublie les entrées ; un chargement d'une ancienne date est ignoré à son retour.</item>
+/// <item>One entry per pair (source, currency): loading, or loaded (dated rate, or null = not found).</item>
+/// <item>The <see cref="IHistoricalRates.TryGetCached"/> cache is read first; at most <see cref="MaxParallelLoads"/>
+/// simultaneous loads per date.</item>
+/// <item><see cref="Lookup"/> only returns dated rates: <b>never</b> today's rate (a pair that is loading or
+/// not found has no rate).</item>
+/// <item>Changing the date forgets the entries; a load of an old date is ignored when it returns.</item>
 /// </list>
-/// Thread UI : toutes les méthodes. Les fins de chargement asynchrones sont ramenées sur le thread UI par
-/// <c>post</c>, puis signalées par <c>loaded</c> ; un chargement terminé tout de suite est rangé sans signal
-/// (l'appelant est en train de calculer l'état).
+/// UI thread: all methods. Asynchronous load completions are brought back to the UI thread by
+/// <c>post</c>, then signaled by <c>loaded</c>; a load that completes immediately is stored without a signal
+/// (the caller is computing the state).
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "SemaphoreSlim sans AvailableWaitHandle : aucune ressource à libérer, chargements en vol encore en attente dessus.")]
 internal sealed class DatedRatesSession
 {
-    /// <summary>Chargements simultanés au plus (12 favorites en mode daté).</summary>
+    /// <summary>At most this many simultaneous loads (12 favorites in dated mode).</summary>
     public const int MaxParallelLoads = 4;
 
     private readonly IHistoricalRates? _source;
@@ -31,10 +31,10 @@ internal sealed class DatedRatesSession
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
     private int _version;
 
-    /// <param name="source">Taux datés ; null = aucun taux daté (toute paire introuvable).</param>
-    /// <param name="post">Exécute une action sur le thread UI.</param>
-    /// <param name="loaded">Appelé sur le thread UI quand un chargement asynchrone de la date courante se termine.</param>
-    /// <param name="lifetime">Annule les chargements (fermeture du contrôleur).</param>
+    /// <param name="source">Dated rates; null = no dated rate (every pair not found).</param>
+    /// <param name="post">Runs an action on the UI thread.</param>
+    /// <param name="loaded">Called on the UI thread when an asynchronous load of the current date completes.</param>
+    /// <param name="lifetime">Cancels the loads (controller closing).</param>
     public DatedRatesSession(IHistoricalRates? source, Action<Action> post, Action loaded, CancellationToken lifetime)
     {
         ArgumentNullException.ThrowIfNull(post);
@@ -45,22 +45,22 @@ internal sealed class DatedRatesSession
         _lifetime = lifetime;
     }
 
-    /// <summary>Date demandée ; null = taux courants (session inactive).</summary>
+    /// <summary>Requested date; null = current rates (session inactive).</summary>
     public DateOnly? Date { get; private set; }
 
-    /// <summary>Change la date ; false si elle est inchangée.</summary>
+    /// <summary>Changes the date; false if unchanged.</summary>
     public bool SetDate(DateOnly? date)
     {
         if (Date == date) return false;
         Date = date;
         _version++;
         _entries.Clear();
-        // Les chargements de l'ancienne date gardent leur propre limite : ils ne retardent pas ceux de la nouvelle.
+        // Loads of the old date keep their own limit: they do not delay those of the new one.
         _gate = new SemaphoreSlim(MaxParallelLoads, MaxParallelLoads);
         return true;
     }
 
-    /// <summary>Lance le chargement des paires (source, devise) absentes. Sans effet sans date.</summary>
+    /// <summary>Starts loading the missing pairs (source, currency). No effect without a date.</summary>
     public void Ensure(CurrencyCode source, IEnumerable<CurrencyCode> quotes)
     {
         if (Date is not { } date) return;
@@ -73,19 +73,19 @@ internal sealed class DatedRatesSession
         }
     }
 
-    /// <summary>État de la paire : null si absente ou en chargement.</summary>
+    /// <summary>State of the pair: null if absent or loading.</summary>
     public DatedEntryState StateOf(CurrencyCode source, CurrencyCode quote) =>
         _entries.TryGetValue(Key(source, quote), out var entry)
             ? entry.IsLoaded ? entry.Rate is null ? DatedEntryState.Missing : DatedEntryState.Loaded : DatedEntryState.Loading
             : DatedEntryState.Loading;
 
-    /// <summary>Taux daté chargé de la paire ; null sinon.</summary>
+    /// <summary>Loaded dated rate of the pair; null otherwise.</summary>
     public HistoricalRate? RateOf(CurrencyCode source, CurrencyCode quote) =>
         _entries.TryGetValue(Key(source, quote), out var entry) && entry.IsLoaded ? entry.Rate : null;
 
     /// <summary>
-    /// Recherche de taux du tableau en mode daté : (source, devise) → taux daté chargé ; null pour toute autre paire,
-    /// une paire en chargement ou introuvable. Jamais de repli sur les taux courants.
+    /// Board rate lookup in dated mode: (source, currency) -> loaded dated rate; null for any other pair,
+    /// a pair that is loading or not found. Never a fallback on current rates.
     /// </summary>
     public Func<string, string, double?> Lookup(CurrencyCode source)
     {
@@ -148,7 +148,7 @@ internal sealed class DatedRatesSession
         }
         catch (Exception ex)
         {
-            // Service censé ne jamais lever : la paire est simplement introuvable.
+            // Service expected never to throw: the pair is simply not found.
             System.Diagnostics.Debug.WriteLine($"DatedRatesSession: dated rate unavailable: {ex.Message}");
             return null;
         }

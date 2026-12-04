@@ -7,7 +7,7 @@ using xRate.Presentation.ViewModels;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Réglages du raccourci avec <see cref="HotkeyController"/> : texte, état, conflit.</summary>
+/// <summary>Hotkey settings with <see cref="HotkeyController"/>: text, state, conflict.</summary>
 public class SettingsViewModelHotkeyTests
 {
     private const HotkeyModifiers WinShift = HotkeyModifiers.Win | HotkeyModifiers.Shift;
@@ -153,7 +153,7 @@ public class SettingsViewModelHotkeyTests
         using (hotkeys)
         {
             Assert.False(hotkeys.IsActive);
-            _hotkey.Taken.Clear(); // l'autre application a libéré le raccourci
+            _hotkey.Taken.Clear(); // the other application released the hotkey
 
             Assert.True(vm.TrySetHotkey(CtrlAlt, 'X'));
 

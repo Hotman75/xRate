@@ -3,7 +3,7 @@ using xRate.Core.Tests.TestUtilities;
 
 namespace xRate.Core.Tests.Services;
 
-/// <summary><see cref="CurrencyService.ReloadCacheIfFileChanged"/> (phase 7, résultat hors page). Aucun appel réseau.</summary>
+/// <summary><see cref="CurrencyService.ReloadCacheIfFileChanged"/> (out-of-page result). No network call.</summary>
 public class CurrencyServiceReloadCacheTests
 {
     private static readonly DateTimeOffset Start = new(2026, 11, 29, 17, 0, 0, TimeSpan.Zero);
@@ -24,7 +24,7 @@ public class CurrencyServiceReloadCacheTests
         var service = new CurrencyService(cachePath, handler.CreateClient(), () => false, new ManualTimeProvider(Start));
         Assert.True(service.GetCachedConversion("EUR", "USD")!.IsStaleAt(Start.UtcDateTime));
 
-        // Autre process : cache plus récent, nouveau taux, date de fichier différente.
+        // Other process: newer cache, new rate, different file date.
         WriteCache(cachePath, Start - TimeSpan.FromMinutes(5), 1.2, new DateTime(2026, 11, 29, 16, 55, 0, DateTimeKind.Utc));
 
         service.ReloadCacheIfFileChanged();
@@ -44,7 +44,7 @@ public class CurrencyServiceReloadCacheTests
         WriteCache(cachePath, Start - TimeSpan.FromHours(3), 1.1, stamp);
         var service = new CurrencyService(cachePath, new FakeHttpHandler().CreateClient(), () => false, new ManualTimeProvider(Start));
 
-        // Contenu modifié mais même date de fichier : aucune relecture.
+        // Content modified but same file date: no re-read.
         WriteCache(cachePath, Start - TimeSpan.FromMinutes(5), 1.3, stamp);
         service.ReloadCacheIfFileChanged();
 

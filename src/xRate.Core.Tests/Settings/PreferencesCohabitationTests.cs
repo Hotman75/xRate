@@ -6,9 +6,9 @@ using xRate.Core.Tests.TestUtilities;
 namespace xRate.Core.Tests.Settings;
 
 /// <summary>
-/// Phase 11 (PHASE11-EXT V4, V14) : preferences.json partagé entre l'app et l'extension. Une valeur d'une version plus
-/// récente (plage inconnue) se lit sans exception ni .bak des deux côtés ; un fichier vraiment illisible est sauvegardé
-/// en .bak par l'app seulement, jamais par l'extension.
+/// preferences.json shared between the app and the extension. A value from a newer version
+/// (unknown range) reads without exception or .bak on both sides; a truly unreadable file is backed up
+/// to .bak by the app only, never by the extension.
 /// </summary>
 public sealed class PreferencesCohabitationTests : IDisposable
 {

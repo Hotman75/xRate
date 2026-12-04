@@ -3,7 +3,7 @@ using System;
 namespace xRate.App.Com;
 
 /// <summary>
-/// CLSID of the COM classes served by xRate.App.exe (phase 6). Must match Package.appxmanifest
+/// CLSID of the COM classes served by xRate.App.exe. Must match Package.appxmanifest
 /// (<c>com:ExeServer</c>, <c>ToastActivatorCLSID</c>, <c>CreateInstance ClassId</c>). Never change them once shipped:
 /// pinned widgets, registered background tasks and pending notifications refer to them.
 /// The string constants are for <c>[Guid(...)]</c> attributes; the <see cref="Guid"/> fields for code.

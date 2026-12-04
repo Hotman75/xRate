@@ -10,14 +10,14 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Legend and CSV export of the chart card (phase 7b §2.6).
+/// Legend and CSV export of the chart card.
 /// <list type="bullet">
-/// <item>« Low 1.0712 · Mar 3 », « High 1.0931 · Mar 21 », « Avg 1.0820 »: <see cref="SeriesStatistics"/> of the
+/// <item>"Low 1.0712 · Mar 3", "High 1.0931 · Mar 21", "Avg 1.0820": <see cref="SeriesStatistics"/> of the
 /// complete series (<see cref="HistoryDetail.Full"/>, before downsampling); without range service (constructor
-/// before phase 7b), of the series shown. The legend shows each value on two lines (<see cref="LowValueText"/> /
+/// before), of the series shown. The legend shows each value on two lines (<see cref="LowValueText"/> /
 /// <see cref="LowDateText"/>) so that a date never splits; the one-line texts stay for accessible names.</item>
-/// <item>« Export CSV »: complete series, <see cref="SeriesCsvWriter"/>, "xRate_EUR-USD_2024-01-01_2024-03-01.csv";
-/// « Saved » for <see cref="CopyFeedbackViewModel.VisibleFor"/>. Unavailable in demo mode.</item>
+/// <item>"Export CSV": complete series, <see cref="SeriesCsvWriter"/>, "xRate_EUR-USD_2024-01-01_2024-03-01.csv";
+/// "Saved" for <see cref="CopyFeedbackViewModel.VisibleFor"/>. Unavailable in demo mode.</item>
 /// </list>
 /// Fees and custom rates never apply here (market rates).
 /// </summary>
@@ -45,32 +45,32 @@ public sealed partial class ChartViewModel
     [ObservableProperty]
     public partial string AverageText { get; private set; } = string.Empty;
 
-    /// <summary>First line of the « Low » legend: "Low 1.0712"; empty without statistics.</summary>
+    /// <summary>First line of the "Low" legend: "Low 1.0712"; empty without statistics.</summary>
     [ObservableProperty]
     public partial string LowValueText { get; private set; } = string.Empty;
 
-    /// <summary>Second line of the « Low » legend: "Mar 3" (whole date, never split); empty without statistics.</summary>
+    /// <summary>Second line of the "Low" legend: "Mar 3" (whole date, never split); empty without statistics.</summary>
     [ObservableProperty]
     public partial string LowDateText { get; private set; } = string.Empty;
 
-    /// <summary>First line of the « High » legend: "High 1.0931"; empty without statistics.</summary>
+    /// <summary>First line of the "High" legend: "High 1.0931"; empty without statistics.</summary>
     [ObservableProperty]
     public partial string HighValueText { get; private set; } = string.Empty;
 
-    /// <summary>Second line of the « High » legend: "Mar 21" (whole date, never split); empty without statistics.</summary>
+    /// <summary>Second line of the "High" legend: "Mar 21" (whole date, never split); empty without statistics.</summary>
     [ObservableProperty]
     public partial string HighDateText { get; private set; } = string.Empty;
 
-    /// <summary>The legend has values (hidden in Compare mode, phase 11).</summary>
+    /// <summary>The legend has values (hidden in Compare mode).</summary>
     public bool HasStatistics => Statistics is not null && !IsCompare;
 
-    /// <summary>« Export CSV » is shown (phase 7b constructor, not in demo mode, not in Compare mode).</summary>
+    /// <summary>"Export CSV" is shown (extended constructor, not in demo mode, not in Compare mode).</summary>
     public bool IsExportAvailable => !_isDemo && _fileDialogs is not null && _rangeService is not null && !IsCompare;
 
-    /// <summary>« Export CSV ».</summary>
+    /// <summary>"Export CSV".</summary>
     public string ExportCsvText => _texts.ExportCsv;
 
-    /// <summary>« Saved ».</summary>
+    /// <summary>"Saved".</summary>
     public string SavedText => _texts.Saved;
 
     /// <summary>Export in progress.</summary>
@@ -78,11 +78,11 @@ public sealed partial class ChartViewModel
     [NotifyCanExecuteChangedFor(nameof(ExportCsvCommand))]
     public partial bool IsExporting { get; private set; }
 
-    /// <summary>True while « Saved » is shown after an export.</summary>
+    /// <summary>True while "Saved" is shown after an export.</summary>
     [ObservableProperty]
     public partial bool IsSavedVisible { get; private set; }
 
-    /// <summary>« Export CSV » enabled: available, a curve shown, no export in progress.</summary>
+    /// <summary>"Export CSV" enabled: available, a curve shown, no export in progress.</summary>
     public bool CanExportCsv => IsExportAvailable && HasData && !IsExporting;
 
     /// <summary>Statistics loading of the last series (tests).</summary>

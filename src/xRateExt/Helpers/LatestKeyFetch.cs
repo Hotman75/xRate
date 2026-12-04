@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace xRateExt.Helpers;
 
 /// <summary>
-/// Background fetch of the value of the latest key only (Lot E: dated rates of the favorites page, 7-day series of the
+/// Background fetch of the value of the latest key only (dated rates of the favorites page, 7-day series of the
 /// favorites, dated prefetch of the fallback). A key is fetched once: its result, even a failure (default value), is
 /// kept until another key is asked, so a redraw after the fetch never starts it again (no loop when offline).
 /// A new key cancels the pending fetch of the previous one. Phase 11 review: <see cref="Invalidate"/> (after a successful

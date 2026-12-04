@@ -3,7 +3,7 @@ using xRate.Core.Settings;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Source swap seen from the Compare choice (docs/v2/RETOURS-TESTS.md §1.2): when a favorite F becomes the source, the
+/// Source swap seen from the Compare choice: when a favorite F becomes the source, the
 /// old source S takes its place in the favorites, and <see cref="FavoritesManager.SetSource"/> replaces F by S in the
 /// stored <see cref="AppPreferences.CompareSelection"/>. The list shows the swap at once, the stored values only after
 /// the grouped write: this mirrors the replacement in memory so that the curve of S does not disappear meanwhile.

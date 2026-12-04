@@ -10,7 +10,7 @@ using xRate.Presentation.Text;
 
 namespace xRate.Presentation.Tests.Clipboard;
 
-/// <summary>Phase 7b §2.3 : raccourci « Convertir le presse-papiers ».</summary>
+/// <summary>"Convert clipboard" shortcut.</summary>
 public sealed class ClipboardConversionControllerTests : IDisposable
 {
     private readonly ConversionTestContext _ctx = new();

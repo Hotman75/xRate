@@ -6,9 +6,9 @@ using System.Runtime.InteropServices;
 namespace xRate.App.Tray;
 
 /// <summary>
-/// NOTIFYICONDATAW, version complète (Vista+). Structure entièrement blittable (tampons de caractères en
-/// tableaux en ligne de ushort, sans code unsafe) : passée par référence épinglée, aucune marshalisation,
-/// compatible découpage/AOT. Taille 976 octets en x64 et ARM64 (alignement naturel, LayoutKind.Sequential).
+/// NOTIFYICONDATAW, full version (Vista+). Fully blittable structure (character buffers as
+/// inline ushort arrays, no unsafe code): passed by pinned reference, no marshalling,
+/// trimming/AOT compatible. Size 976 bytes on x64 and ARM64 (natural alignment, LayoutKind.Sequential).
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 internal struct NotifyIconData
@@ -29,7 +29,7 @@ internal struct NotifyIconData
     public Guid guidItem;
     public nint hBalloonIcon;
 
-    /// <summary>Taille attendue de NOTIFYICONDATAW en 64 bits (x64, ARM64).</summary>
+    /// <summary>Expected size of NOTIFYICONDATAW on 64-bit (x64, ARM64).</summary>
     internal const int ExpectedSize64 = 976;
 
     public static NotifyIconData Create(nint hwnd, uint id)
@@ -45,7 +45,7 @@ internal struct NotifyIconData
         };
     }
 
-    /// <summary>Copie <paramref name="text"/> tronqué, terminé par un zéro, dans <paramref name="buffer"/>.</summary>
+    /// <summary>Copies <paramref name="text"/> truncated, zero-terminated, into <paramref name="buffer"/>.</summary>
     public static void Write(Span<ushort> buffer, string? text)
     {
         var chars = MemoryMarshal.Cast<ushort, char>(buffer);

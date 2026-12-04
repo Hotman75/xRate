@@ -6,7 +6,7 @@ using xRate.Core.Settings;
 namespace xRateExt.Hosting;
 
 /// <summary>
-/// Fee and custom rates of preferences.json (phase 7b §2.1), read only: the extension never writes them.
+/// Fee and custom rates of preferences.json, read only: the extension never writes them.
 /// <see cref="Read"/> goes through <see cref="IPreferencesService.ReadLatest"/> (file date checked, parsed again only
 /// when it changed); <see cref="Changed"/> is raised when an external write (the app) changes the adjustment itself,
 /// not on every write of preferences.json. Thread-safe.

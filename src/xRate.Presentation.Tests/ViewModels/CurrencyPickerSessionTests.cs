@@ -11,7 +11,7 @@ using static xRate.Presentation.Tests.Fakes.StubCurrencyCatalog;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Session du sélecteur avec un vrai tableau (EUR source ; favorites USD, GBP, JPY, CHF).</summary>
+/// <summary>Picker session with a real board (EUR source; favorites USD, GBP, JPY, CHF).</summary>
 public sealed class CurrencyPickerSessionTests : IDisposable
 {
     private static readonly CurrencyCode Cad = CurrencyCode.Parse("CAD");
