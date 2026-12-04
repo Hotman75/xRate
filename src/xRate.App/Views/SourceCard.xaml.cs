@@ -25,6 +25,7 @@ public sealed partial class SourceCard : UserControl
     public SourceCard()
     {
         InitializeComponent();
+        InitializeCaretBehavior();
         // Hidden hint: no SizeChanged, the room of the amount is recomputed here.
         DriverHint.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdateAmountMaxWidth());
         Loaded += OnLoaded;

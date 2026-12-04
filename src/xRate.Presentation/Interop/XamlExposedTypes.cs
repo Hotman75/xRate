@@ -24,14 +24,15 @@ using xRate.Presentation.ViewModels;
 [assembly: GeneratedWinRTExposedExternalType(typeof(ObservableCollection<FavoriteRowViewModel>))]       // FavoritesViewModel.Rows
 [assembly: GeneratedWinRTExposedExternalType(typeof(ObservableCollection<AlertItemViewModel>))]         // AlertsViewModel.Items
 [assembly: GeneratedWinRTExposedExternalType(typeof(ObservableCollection<ConversionHistoryItemViewModel>))] // ConversionHistoryViewModel.Items
-[assembly: GeneratedWinRTExposedExternalType(typeof(ObservableCollection<CompactRowViewModel>))]        // CompactViewModel.OtherRows
+[assembly: GeneratedWinRTExposedExternalType(typeof(ObservableCollection<CompactRowViewModel>))]        // CompactViewModel.Rows
 [assembly: GeneratedWinRTExposedExternalType(typeof(ObservableCollection<CurrencyInfo>))]               // OnboardingViewModel.Favorites
 [assembly: GeneratedWinRTExposedExternalType(typeof(List<CurrencyInfo>))]                               // CurrencyPickerViewModel.Results (résultats)
 [assembly: GeneratedWinRTExposedExternalType(typeof(CurrencyInfo[]))]                                   // CurrencyPickerViewModel.Results (vide initial)
 [assembly: GeneratedWinRTExposedExternalType(typeof(List<CurrencyItem>))]                               // V1MainView : CurrencyMapper.SupportedCurrencies
 [assembly: GeneratedWinRTExposedExternalType(typeof(ComparisonSeriesViewModel[]))]                      // ComparisonViewModel.Slots (puces Compare)
 [assembly: GeneratedWinRTExposedExternalType(typeof(List<ComparisonSeriesViewModel>))]                  // ComparisonViewModel.Slots (garde-fou : liste typée par interface)
-[assembly: GeneratedWinRTExposedExternalType(typeof(string[]))]                                         // ChartViewModel.CompareCandidates, ComparisonViewModel.Codes
+[assembly: GeneratedWinRTExposedExternalType(typeof(ObservableCollection<CompareChipViewModel>))]      // ChartViewModel.CompareChips (puces Compare)
+[assembly: GeneratedWinRTExposedExternalType(typeof(string[]))]                                         // ComparisonViewModel.Codes (garde-fou : codes passés à XAML en object)
 [assembly: GeneratedWinRTExposedExternalType(typeof(List<string>))]                                     // idem (garde-fou : liste typée par interface)
 
 // --- Éléments et objets (DataTemplate, SelectedItem, Tag) ---
@@ -42,7 +43,8 @@ using xRate.Presentation.ViewModels;
 [assembly: GeneratedWinRTExposedExternalType(typeof(CurrencyInfo))]
 [assembly: GeneratedWinRTExposedExternalType(typeof(CurrencyItem))]
 [assembly: GeneratedWinRTExposedExternalType(typeof(ComparisonViewModel))]                              // ChartViewModel.Comparison
-[assembly: GeneratedWinRTExposedExternalType(typeof(ComparisonSeriesViewModel))]                        // ComparisonViewModel.Series1..4, Slots
+[assembly: GeneratedWinRTExposedExternalType(typeof(ComparisonSeriesViewModel))]                        // ComparisonViewModel.Series1..4, Slots, CompareChipViewModel.Series
+[assembly: GeneratedWinRTExposedExternalType(typeof(CompareChipViewModel))]                             // ChartViewModel.CompareChips (DataTemplate)
 
 // --- Commandes (Command="{x:Bind …Command}") ---
 [assembly: GeneratedWinRTExposedExternalType(typeof(RelayCommand))]
@@ -55,7 +57,7 @@ using xRate.Presentation.ViewModels;
 [assembly: GeneratedWinRTExposedExternalType(typeof(AsyncRelayCommand<ConversionHistoryItemViewModel>))] // HistoryPanel : Remove (menu)
 [assembly: GeneratedWinRTExposedExternalType(typeof(RelayCommand<string>))]                              // FavoriteRowMenu : BeginEditCommand
 [assembly: GeneratedWinRTExposedExternalType(typeof(AsyncRelayCommand<HistoryRange>))]                   // ChartViewModel.SelectRangeCommand
-[assembly: GeneratedWinRTExposedExternalType(typeof(AsyncRelayCommand<string>))]                         // ChartViewModel.ToggleComparedCommand (menu « + », retrait de puce)
+[assembly: GeneratedWinRTExposedExternalType(typeof(AsyncRelayCommand<string>))]                         // ChartViewModel.ToggleComparedCommand
 [assembly: GeneratedWinRTExposedExternalType(typeof(RelayCommand<CurrencyKind?>))]                       // CurrencyPickerViewModel.SetKindFilterCommand
 [assembly: GeneratedWinRTExposedExternalType(typeof(RelayCommand<CurrencyInfo>))]                        // CurrencyPicker.ChooseCommand, Onboarding.RemoveFavoriteCommand
 [assembly: GeneratedWinRTExposedExternalType(typeof(RelayCommand<CurrencyCode>))]                        // SourceCardViewModel.ChangeSourceCommand

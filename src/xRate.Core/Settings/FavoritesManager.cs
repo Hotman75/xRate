@@ -47,7 +47,9 @@ public sealed class FavoritesManager
         int index = IndexOf(code);
         if (index < 0) return false;
 
+        string removed = _preferences.Favorites[index];
         _preferences.Favorites.RemoveAt(index);
+        _preferences.CompareSelection?.RemoveAll(c => IsSameCode(c, removed));
         EnsureSelectionValid();
         return true;
     }
@@ -77,7 +79,8 @@ public sealed class FavoritesManager
 
     /// <summary>
     /// Changes the source currency. If the new source was a favorite, it is replaced in place by
-    /// the old source (swap), and the selection follows.
+    /// the old source (swap), and the selection follows (selected favorite and Compare choice,
+    /// <see cref="AppPreferences.CompareSelection"/>).
     /// </summary>
     public bool SetSource(string? code)
     {
@@ -93,6 +96,8 @@ public sealed class FavoritesManager
             _preferences.Favorites[index] = oldSource;
             if (IsSameCode(_preferences.SelectedFavorite, normalized))
                 _preferences.SelectedFavorite = oldSource;
+            // The old source takes the place of the favorite in the Compare choice too.
+            ReplaceInCompareSelection(normalized, oldSource);
         }
 
         _preferences.SourceCurrency = normalized;
@@ -128,6 +133,13 @@ public sealed class FavoritesManager
     {
         var normalized = code?.Trim().ToUpperInvariant();
         return CurrencyService.IsValidCurrencyCode(normalized) ? normalized : null;
+    }
+
+    private void ReplaceInCompareSelection(string oldCode, string newCode)
+    {
+        if (_preferences.CompareSelection is not { } selection) return;
+        int index = selection.FindIndex(c => IsSameCode(c, oldCode));
+        if (index >= 0) selection[index] = newCode;
     }
 
     private void EnsureSelectionValid()

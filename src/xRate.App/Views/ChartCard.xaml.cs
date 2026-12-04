@@ -28,7 +28,7 @@ namespace xRate.App.Views;
 /// Phase 11 (T36-T38): four rows (header with the Compare toggle; ranges + « Reset zoom »; plot; legend or Compare chips).
 /// Selection band, Ctrl+wheel, keys + / - / 0, Esc and double-click of the plots → ChartViewModel zoom (ZoomToDatesAsync,
 /// StepRange, ZoomIn / ZoomOut / ResetZoom commands). <see cref="ComparisonChart"/> replaces <see cref="HistoryChart"/>
-/// in Compare mode (own size: value gutter); « + » opens a menu of <see cref="ChartViewModel.CompareCandidates"/>.
+/// in Compare mode (own size: value gutter). Compare chips: <see cref="ChartViewModel.CompareChips"/> in an ItemsControl of <see cref="ComparisonChip"/> (lot C3).
 /// </summary>
 public sealed partial class ChartCard : UserControl
 {
@@ -104,6 +104,22 @@ public sealed partial class ChartCard : UserControl
 
     public static readonly DependencyProperty IsHeaderOnlyProperty = DependencyProperty.Register(
         nameof(IsHeaderOnly), typeof(bool), typeof(ChartCard), new PropertyMetadata(false));
+
+    /// <summary>
+    /// RETOURS-TESTS §7 R1: height of the card reduced to its header (collapsed or header only), card paddings and border
+    /// included, from the laid out header (follows the Windows text scale); 0 while the header was never laid out.
+    /// </summary>
+    public double HeaderOnlyHeight
+    {
+        get
+        {
+            double header = HeaderGrid.ActualHeight;
+            if (header <= 0) return 0;
+            var padding = CardBorder.Padding;
+            var border = CardBorder.BorderThickness;
+            return header + padding.Top + padding.Bottom + border.Top + border.Bottom;
+        }
+    }
 
     // ---------- Lifetime ----------
 
@@ -210,24 +226,6 @@ public sealed partial class ChartCard : UserControl
 
     private void OnComparisonHoverCleared(ComparisonChart sender, object? args) => _viewModel?.Comparison.ClearHover();
 
-    /// <summary>« + » chip: menu of the favorites not compared yet (closures: no Command / Tag passed to XAML).</summary>
-    private void AddToComparisonButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel is not { } vm || vm.CompareCandidates.Count == 0) return;
-        var menu = new MenuFlyout { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
-        foreach (string code in vm.CompareCandidates)
-        {
-            var item = new MenuFlyoutItem { Text = code };
-            AutomationProperties.SetAutomationId(item, $"ChartCompareCandidate_{code}");
-            item.Click += (_, _) =>
-            {
-                if (vm.ToggleComparedCommand.CanExecute(code)) vm.ToggleComparedCommand.Execute(code);
-            };
-            menu.Items.Add(item);
-        }
-        menu.ShowAt(AddToComparisonButton);
-    }
-
     // ---------- Zoom (phase 11) ----------
 
     /// <summary>Selection band released: zoom on its dates (any order; widened to 7 days by the ViewModel).</summary>
@@ -329,16 +327,6 @@ public sealed partial class ChartCard : UserControl
     /// <summary>Phase 11: Compare chips under the plot, in place of the legend.</summary>
     internal static Visibility ChipsVisibility(bool expanded, bool headerOnly, bool compare) =>
         expanded && !headerOnly && compare ? Visibility.Visible : Visibility.Collapsed;
-
-    /// <summary>Phase 11: « + » enabled while fewer than four series are shown and a favorite remains.</summary>
-    internal static bool CanAdd(bool canAdd, IReadOnlyList<string>? candidates) => canAdd && candidates is { Count: > 0 };
-
-    /// <summary>Phase 11: disabled « + » chip at 0.38 (mockup .chip.add.dis).</summary>
-    internal static double AddChipOpacity(bool canAdd, IReadOnlyList<string>? candidates) => CanAdd(canAdd, candidates) ? 1 : 0.38;
-
-    /// <summary>Phase 11: « Add to comparison », or « Up to 4 currencies » once the limit is reached.</summary>
-    internal static string AddTooltip(bool canAdd, string? addText, string? limitText) =>
-        (canAdd ? addText : limitText) ?? string.Empty;
 
     /// <summary>Phase 7b: legend row shown with the plot, when it has statistics or the export button.</summary>
     internal static Visibility LegendVisibility(bool expanded, bool headerOnly, bool hasStatistics, bool exportAvailable) =>

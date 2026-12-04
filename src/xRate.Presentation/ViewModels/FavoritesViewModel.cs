@@ -58,7 +58,7 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     /// <summary>Raised when an edit ends (validated or cancelled): the view gives focus back to the row.</summary>
     public event EventHandler<FavoriteRowViewModel>? EditEnded;
 
-    /// <summary>Rows, in the order of the favorites.</summary>
+    /// <summary>Rows: temporary currencies first, then the favorites in their order.</summary>
     public ObservableCollection<FavoriteRowViewModel> Rows { get; } = [];
 
     /// <summary>Selected row; null when none.</summary>
@@ -70,10 +70,15 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsEditing))]
     public partial FavoriteRowViewModel? EditingRow { get; private set; }
 
-    /// <summary>Number of favorites.</summary>
+    /// <summary>Number of favorites ("Favorites · N"; temporary currencies not counted).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAdd))]
+    [NotifyPropertyChangedFor(nameof(CanOpenPicker))]
     public partial int Count { get; private set; }
+
+    /// <summary>Number of rows (favorites and temporary currencies): the list is visible as soon as it has one.</summary>
+    [ObservableProperty]
+    public partial int RowCount { get; private set; }
 
     /// <summary>
     /// 7-day mini curves shown (Settings, <see cref="AppPreferences.ShowSparklines"/>); true without preferences service.
@@ -82,7 +87,10 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool ShowSparklines { get; private set; } = true;
 
-    /// <summary>False when the limit (<see cref="AppPreferences.MaxFavorites"/>) is reached ("Add currency" disabled).</summary>
+    /// <summary>
+    /// False when the favorites limit (<see cref="AppPreferences.MaxFavorites"/>) is reached. "Add currency" now follows
+    /// <see cref="CanOpenPicker"/> (a temporary currency stays possible).
+    /// </summary>
     public bool CanAdd => Count < AppPreferences.MaxFavorites;
 
     /// <summary>True while a row amount is edited.</summary>
@@ -111,12 +119,17 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
         }
 
         SyncRows(ordered);
-        Count = Rows.Count;
+        Count = state.FavoriteCount;
+        RowCount = Rows.Count;
+        // Move up / Move down work among the favorites only (temporary currencies come first and never move).
+        int temporaries = Rows.Count - state.FavoriteCount;
         for (int i = 0; i < Rows.Count; i++)
         {
             Rows[i].ShowSparkline = ShowSparklines;
-            Rows[i].SetPosition(i, Rows.Count);
+            if (Rows[i].IsTemporary) Rows[i].SetPosition(0, 1);
+            else Rows[i].SetPosition(i - temporaries, state.FavoriteCount);
         }
+        ApplyTemporaryState(state);
 
         // The edited row was removed, the source changed under the edit, or the row lost its rate (no longer
         // editable; the controller already dropped its pin): the edit is dropped. No restore from here, to avoid

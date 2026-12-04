@@ -1,147 +1,234 @@
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Rules of the Compare mode of the history chart (PHASE11 §3.4), on currency codes (case ignored):
-/// series 1 = selected favorite, series 2 to <see cref="MaxSeries"/> = the compared favorites in their stored order,
-/// selected one excluded. The stored list (<see cref="AppPreferences.ComparedFavorites"/>) may keep the selected favorite
-/// or more codes than shown: changing the selection then brings them back without losing the user's choice.
+/// Rules of the Compare mode of the history chart (docs/v2/RETOURS-TESTS.md §1.2), on currency codes (case ignored).
+/// <list type="bullet">
+/// <item><b>Wanted</b>: a favorite is wanted when there is no explicit choice (<see cref="ComparisonChoice.Favorites"/>
+/// null) or when the choice holds it; a temporary currency is wanted unless it was turned off
+/// (<see cref="ComparisonChoice.TemporariesOff"/>).</item>
+/// <item><b>Active</b>: the first <see cref="MaxSeries"/> wanted currencies, in list order. When no wanted currency is
+/// shown, the first <see cref="MaxSeries"/> shown.</item>
+/// <item><b>Toggle</b> of a favorite: the explicit choice becomes the active favorites, plus or minus that code (the
+/// favorites that overflowed leave). Toggle of a temporary currency: only <see cref="ComparisonChoice.TemporariesOff"/>
+/// changes. Refused: turning off the last active curve, turning on a fifth one.</item>
+/// </list>
 /// Pure functions: inputs are never modified.
 /// </summary>
 public static class ComparisonSelection
 {
-    /// <summary>Maximum number of series shown in Compare mode (selected favorite included).</summary>
+    /// <summary>Maximum number of curves shown at once in Compare mode.</summary>
     public const int MaxSeries = 4;
 
-    /// <summary>Number of favorites preselected on the first activation (<see cref="Prefill"/>).</summary>
-    public const int PrefillCount = 2;
-
-    /// <summary>
-    /// Favorite shown as series 1: <paramref name="selected"/> when it is one of <paramref name="favorites"/>,
-    /// else the first favorite (as <see cref="AppPreferences.SelectedFavorite"/> null); null without favorites.
-    /// </summary>
-    public static string? EffectiveSelection(IReadOnlyList<string> favorites, string? selected)
+    /// <summary>True when <paramref name="candidate"/> is wanted by <paramref name="choice"/> (see the class rules).</summary>
+    public static bool IsWanted(CompareCandidate candidate, ComparisonChoice choice)
     {
-        ArgumentNullException.ThrowIfNull(favorites);
-        string? match = Find(favorites, selected);
-        return match ?? (favorites.Count > 0 ? favorites[0] : null);
+        ArgumentNullException.ThrowIfNull(choice);
+        return candidate.IsTemporary
+            ? !choice.IsTemporaryOff(candidate.Code)
+            : choice.Favorites is null || choice.HasFavorite(candidate.Code);
     }
 
     /// <summary>
-    /// Series shown, in order: the selected favorite, then at most <see cref="MaxSeries"/> - 1 codes of
-    /// <paramref name="compared"/> that are favorites, without the selected one or duplicates. Codes are returned as
-    /// written in <paramref name="favorites"/>. Empty without favorites.
+    /// Active curves, in list order: the first <see cref="MaxSeries"/> wanted currencies of <paramref name="displayed"/>,
+    /// or its first <see cref="MaxSeries"/> currencies when none is wanted. Codes as written in
+    /// <paramref name="displayed"/>; duplicates and blank codes ignored. Empty when nothing is shown.
     /// </summary>
-    public static IReadOnlyList<string> Resolve(IReadOnlyList<string> favorites, string? selected, IReadOnlyList<string>? compared)
+    public static IReadOnlyList<string> Resolve(IReadOnlyList<CompareCandidate> displayed, ComparisonChoice choice)
     {
-        ArgumentNullException.ThrowIfNull(favorites);
-        string? first = EffectiveSelection(favorites, selected);
-        if (first is null) return [];
+        ArgumentNullException.ThrowIfNull(displayed);
+        ArgumentNullException.ThrowIfNull(choice);
 
-        var series = new List<string>(MaxSeries) { first };
-        if (compared is null) return series;
-
-        foreach (var code in compared)
+        var active = new List<string>(MaxSeries);
+        foreach (var candidate in displayed)
         {
-            if (series.Count == MaxSeries) break;
-            string? favorite = Find(favorites, code);
-            if (favorite is null || Contains(series, favorite)) continue;
-            series.Add(favorite);
+            if (active.Count == MaxSeries) break;
+            if (IsUsable(candidate, active) && IsWanted(candidate, choice)) active.Add(candidate.Code);
         }
-        return series;
+        if (active.Count > 0) return active;
+
+        foreach (var candidate in displayed)
+        {
+            if (active.Count == MaxSeries) break;
+            if (IsUsable(candidate, active)) active.Add(candidate.Code);
+        }
+        return active;
     }
 
-    /// <summary>True when one more favorite can be compared (fewer than <see cref="MaxSeries"/> series shown).</summary>
-    public static bool CanAdd(IReadOnlyList<string> favorites, string? selected, IReadOnlyList<string>? compared) =>
-        Resolve(favorites, selected, compared).Count < MaxSeries;
-
-    /// <summary>True when <paramref name="code"/> is shown as a compared series (2 to <see cref="MaxSeries"/>).</summary>
-    public static bool IsCompared(IReadOnlyList<string> favorites, string? selected, IReadOnlyList<string>? compared, string? code)
+    /// <summary>True when no shown currency is wanted: the first <see cref="MaxSeries"/> shown are active by default.</summary>
+    public static bool IsFallback(IReadOnlyList<CompareCandidate> displayed, ComparisonChoice choice)
     {
-        var series = Resolve(favorites, selected, compared);
-        for (int i = 1; i < series.Count; i++)
+        ArgumentNullException.ThrowIfNull(displayed);
+        ArgumentNullException.ThrowIfNull(choice);
+        foreach (var candidate in displayed)
         {
-            if (Same(series[i], code)) return true;
+            if (!string.IsNullOrWhiteSpace(candidate.Code) && IsWanted(candidate, choice)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Choice after a click on the chip of <paramref name="code"/>; null when refused: code not shown, last active curve
+    /// turned off, or a fifth curve turned on. In the default state (<see cref="IsFallback"/>), the curves still active
+    /// are written into the choice, so that the click is always visible.
+    /// </summary>
+    public static ComparisonChoice? Toggle(IReadOnlyList<CompareCandidate> displayed, ComparisonChoice choice, string? code)
+    {
+        ArgumentNullException.ThrowIfNull(displayed);
+        ArgumentNullException.ThrowIfNull(choice);
+
+        int index = IndexOf(displayed, code);
+        if (index < 0) return null;
+        CompareCandidate candidate = displayed[index];
+
+        IReadOnlyList<string> active = Resolve(displayed, choice);
+        bool isActive = ContainsCode(active, candidate.Code);
+        if (isActive && active.Count <= 1) return null;
+        if (!isActive && active.Count >= MaxSeries) return null;
+
+        var target = new List<string>(active);
+        if (isActive) RemoveCode(target, candidate.Code);
+        else target.Add(candidate.Code);
+
+        bool fallback = IsFallback(displayed, choice);
+        var off = new List<string>(choice.TemporariesOff);
+        IReadOnlyList<string>? favorites = choice.Favorites;
+
+        if (candidate.IsTemporary)
+        {
+            if (isActive) AddCode(off, candidate.Code);
+            else RemoveCode(off, candidate.Code);
+        }
+
+        if (!candidate.IsTemporary || fallback) favorites = FavoritesIn(displayed, target);
+        if (fallback)
+        {
+            // Default state: the temporary currencies still active become wanted (otherwise they would leave).
+            foreach (var shown in displayed)
+            {
+                if (shown.IsTemporary && ContainsCode(target, shown.Code)) RemoveCode(off, shown.Code);
+            }
+        }
+        return new ComparisonChoice(favorites, off);
+    }
+
+    /// <summary>
+    /// Choice after the list changed from <paramref name="previous"/> to <paramref name="displayed"/>: a temporary
+    /// currency that was active and became a favorite joins the explicit choice (when there is one, at most
+    /// <see cref="MaxSeries"/> codes: beyond, the choice becomes the favorites that were active plus the new ones), and
+    /// codes no longer shown as temporary currencies leave <see cref="ComparisonChoice.TemporariesOff"/>.
+    /// Returns <paramref name="choice"/> itself when nothing changes.
+    /// </summary>
+    public static ComparisonChoice Reconcile(
+        IReadOnlyList<CompareCandidate> previous, IReadOnlyList<CompareCandidate> displayed, ComparisonChoice choice)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        ArgumentNullException.ThrowIfNull(displayed);
+        ArgumentNullException.ThrowIfNull(choice);
+
+        var off = new List<string>(choice.TemporariesOff.Count);
+        foreach (var code in choice.TemporariesOff)
+        {
+            int index = IndexOf(displayed, code);
+            if (index >= 0 && displayed[index].IsTemporary && !ContainsCode(off, code)) off.Add(code);
+        }
+        bool offChanged = off.Count != choice.TemporariesOff.Count;
+
+        IReadOnlyList<string>? favorites = choice.Favorites;
+        bool favoritesChanged = false;
+        if (choice.Favorites is { } chosen)
+        {
+            IReadOnlyList<string> wasActive = Resolve(previous, choice);
+            var promoted = new List<string>();
+            foreach (var code in wasActive)
+            {
+                int before = IndexOf(previous, code);
+                int now = IndexOf(displayed, code);
+                if (before >= 0 && previous[before].IsTemporary && now >= 0 && !displayed[now].IsTemporary
+                    && !ContainsCode(chosen, code))
+                {
+                    promoted.Add(displayed[now].Code);
+                }
+            }
+
+            if (promoted.Count > 0)
+            {
+                var merged = new List<string>(chosen);
+                merged.AddRange(promoted);
+                if (merged.Count > MaxSeries)
+                {
+                    merged.Clear();
+                    foreach (var code in wasActive)
+                    {
+                        int now = IndexOf(displayed, code);
+                        if (now >= 0 && !displayed[now].IsTemporary) merged.Add(displayed[now].Code);
+                    }
+                }
+                favorites = InDisplayOrder(merged, displayed);
+                favoritesChanged = true;
+            }
+        }
+
+        return offChanged || favoritesChanged ? new ComparisonChoice(favorites, off) : choice;
+    }
+
+    /// <summary>True when <paramref name="codes"/> holds <paramref name="code"/> (case and surrounding spaces ignored).</summary>
+    internal static bool ContainsCode(IEnumerable<string> codes, string? code)
+    {
+        foreach (var c in codes)
+        {
+            if (Same(c, code)) return true;
         }
         return false;
     }
 
-    /// <summary>
-    /// New stored list after a click on the dot of <paramref name="code"/>: a compared series is removed, another
-    /// favorite is appended when <see cref="CanAdd"/>. Unchanged (cleaned copy) for the selected favorite (locked), a
-    /// code that is not a favorite, or an addition beyond <see cref="MaxSeries"/>. The result only keeps favorites,
-    /// without duplicates, and never holds more than <see cref="MaxSeries"/> codes.
-    /// </summary>
-    public static List<string> Toggle(IReadOnlyList<string> favorites, string? selected, IReadOnlyList<string>? compared, string code)
-    {
-        ArgumentNullException.ThrowIfNull(favorites);
-        var result = Clean(favorites, compared);
-
-        string? favorite = Find(favorites, code);
-        if (favorite is null || Same(favorite, EffectiveSelection(favorites, selected))) return result;
-
-        int index = IndexOf(result, favorite);
-        if (index >= 0)
-        {
-            result.RemoveAt(index);
-        }
-        else if (CanAdd(favorites, selected, result))
-        {
-            result.Add(favorite);
-        }
-        return result;
-    }
-
-    /// <summary>
-    /// Preselection of the first activation: the <see cref="PrefillCount"/> favorites following the selected one in the
-    /// display order, wrapping around to the top of the list; fewer when there are not enough other favorites.
-    /// </summary>
-    public static List<string> Prefill(IReadOnlyList<string> favorites, string? selected)
-    {
-        ArgumentNullException.ThrowIfNull(favorites);
-        var result = new List<string>(PrefillCount);
-        string? first = EffectiveSelection(favorites, selected);
-        if (first is null) return result;
-
-        int start = IndexOf(favorites, first);
-        for (int step = 1; step < favorites.Count && result.Count < PrefillCount; step++)
-        {
-            string candidate = favorites[(start + step) % favorites.Count];
-            if (!Same(candidate, first) && !Contains(result, candidate)) result.Add(candidate);
-        }
-        return result;
-    }
-
-    /// <summary>Stored codes that are favorites, without duplicates, at most <see cref="MaxSeries"/>, order kept.</summary>
-    private static List<string> Clean(IReadOnlyList<string> favorites, IReadOnlyList<string>? compared)
+    /// <summary>Favorites of <paramref name="displayed"/> that are in <paramref name="codes"/>, in list order.</summary>
+    private static List<string> FavoritesIn(IReadOnlyList<CompareCandidate> displayed, IReadOnlyList<string> codes)
     {
         var result = new List<string>(MaxSeries);
-        if (compared is null) return result;
-        foreach (var code in compared)
+        foreach (var candidate in displayed)
         {
-            if (result.Count == MaxSeries) break;
-            string? favorite = Find(favorites, code);
-            if (favorite is not null && !Contains(result, favorite)) result.Add(favorite);
+            if (!candidate.IsTemporary && ContainsCode(codes, candidate.Code) && !ContainsCode(result, candidate.Code))
+            {
+                result.Add(candidate.Code);
+            }
         }
         return result;
     }
 
-    private static string? Find(IReadOnlyList<string> codes, string? code)
+    /// <summary><paramref name="codes"/> sorted by their place in <paramref name="displayed"/>; codes not shown at the end.</summary>
+    private static List<string> InDisplayOrder(IReadOnlyList<string> codes, IReadOnlyList<CompareCandidate> displayed)
     {
-        int index = IndexOf(codes, code);
-        return index >= 0 ? codes[index] : null;
+        var result = new List<string>(codes.Count);
+        foreach (var candidate in displayed)
+        {
+            if (ContainsCode(codes, candidate.Code) && !ContainsCode(result, candidate.Code)) result.Add(candidate.Code);
+        }
+        foreach (var code in codes)
+        {
+            if (!ContainsCode(result, code)) result.Add(code);
+        }
+        return result;
     }
 
-    private static int IndexOf(IReadOnlyList<string> codes, string? code)
+    private static bool IsUsable(CompareCandidate candidate, List<string> taken) =>
+        !string.IsNullOrWhiteSpace(candidate.Code) && !ContainsCode(taken, candidate.Code);
+
+    private static int IndexOf(IReadOnlyList<CompareCandidate> displayed, string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return -1;
-        for (int i = 0; i < codes.Count; i++)
+        for (int i = 0; i < displayed.Count; i++)
         {
-            if (Same(codes[i], code)) return i;
+            if (Same(displayed[i].Code, code)) return i;
         }
         return -1;
     }
 
-    private static bool Contains(IReadOnlyList<string> codes, string code) => IndexOf(codes, code) >= 0;
+    private static void AddCode(List<string> codes, string code)
+    {
+        if (!ContainsCode(codes, code)) codes.Add(code);
+    }
+
+    private static void RemoveCode(List<string> codes, string code) => codes.RemoveAll(c => Same(c, code));
 
     private static bool Same(string? a, string? b) =>
         a is not null && b is not null && string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);

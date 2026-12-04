@@ -43,7 +43,7 @@ public sealed class EnglishAppTexts : IAppTexts
     public string FavoritesCount(int count) => count.ToString(CultureInfo.InvariantCulture);
 
     public string FavoritesCountAccessible(int count) =>
-        count == 1 ? "1 favorite" : $"{count.ToString(CultureInfo.InvariantCulture)} favorites";
+        count == 1 ? "1 currency" : $"{count.ToString(CultureInfo.InvariantCulture)} currencies";
 
     public string NoFavoritesTitle => "No favorites yet";
 
@@ -51,6 +51,17 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string FavoritesLimitReached(int max) =>
         $"You can have up to {max.ToString(CultureInfo.InvariantCulture)} favorites";
+
+    public string TemporaryLimitReached(int max) =>
+        $"You can show up to {max.ToString(CultureInfo.InvariantCulture)} temporary currencies. Remove one or add it to favorites.";
+
+    public string AddToFavoritesNamed(string code) => $"Add {code} to favorites";
+
+    public string RemoveTemporaryNamed(string code) => $"Remove {code} from the list";
+
+    public string NotInFavorites => "not in favorites";
+
+    public string FavoriteAdded(string code) => $"{code} added to favorites";
 
     public string FromCode(string code) => $"from {code}";
 
@@ -327,18 +338,17 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string ChartCompare => "Compare";
 
-    public string AddToComparison => "Add to comparison";
 
-    public string RemoveFromComparison => "Remove from comparison";
-
-    public string CompareLimitReached(int max) =>
-        $"Up to {max.ToString(CultureInfo.InvariantCulture)} currencies";
 
     public string CompareSeriesFrom(string startDate) => $"from {startDate}";
 
     public string CompareSeriesUnavailable => "unavailable";
 
-    public string CompareToggleName(string code) => $"Compare {code}";
+
+    public string CompareLimitHint(int max) =>
+        $"Up to {max.ToString(CultureInfo.InvariantCulture)} curves at a time. Turn one off to show another.";
+
+    public string CompareLastCurveHint => "At least one curve stays on.";
 
     public string BackupHeader => "Backup";
 

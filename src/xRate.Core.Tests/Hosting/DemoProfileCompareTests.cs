@@ -103,7 +103,8 @@ public sealed class DemoProfileCompareTests
         var p = DemoPreferencesSeed.Create(onboardingCompleted: true, DemoProfile.Create(range: HistoryRange.Max, compare: ["JPY", "GBP"]));
 
         Assert.True(p.IsChartCompare);
-        Assert.Equal(["JPY", "GBP"], p.ComparedFavorites);
+        // Selected favorite (USD) first, then the compared ones: the curves are those currencies, in list order.
+        Assert.Equal(["USD", "JPY", "GBP"], p.CompareSelection);
         Assert.Equal(HistoryRange.Max, p.ChartRange);
     }
 
@@ -114,9 +115,9 @@ public sealed class DemoProfileCompareTests
         var noCompare = DemoPreferencesSeed.Create(onboardingCompleted: true, DemoProfile.Create(range: HistoryRange.ThreeMonths));
 
         Assert.False(fixedSeed.IsChartCompare);
-        Assert.Empty(fixedSeed.ComparedFavorites);
+        Assert.Null(fixedSeed.CompareSelection);
         Assert.False(noCompare.IsChartCompare);
-        Assert.Empty(noCompare.ComparedFavorites);
+        Assert.Null(noCompare.CompareSelection);
         Assert.Equal(HistoryRange.ThreeMonths, noCompare.ChartRange);
     }
 
@@ -126,7 +127,7 @@ public sealed class DemoProfileCompareTests
         var profile = DemoProfile.Create(compare: ["GBP"]);
         var p = DemoPreferencesSeed.Create(onboardingCompleted: true, profile);
 
-        p.ComparedFavorites.Add("JPY");
+        p.CompareSelection!.Add("JPY");
 
         Assert.Equal(["GBP"], profile.ComparedFavorites);
     }

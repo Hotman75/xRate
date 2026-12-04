@@ -8,10 +8,12 @@ namespace xRate.Presentation.ViewModels;
 
 /// <summary>
 /// Session du sélecteur de devises (Flyout) au-dessus de <see cref="CurrencyPickerViewModel"/> :
-/// mode « changer la source » (carte source) ou « ajouter une favorite » (Add currency).
-/// En mode ajout, la source et les favorites déjà présentes sont masquées ; à la limite
-/// (<see cref="AppPreferences.MaxFavorites"/>), <see cref="Message"/> l'explique et rien n'est ajouté.
-/// Le choix est transmis au tableau (<see cref="IBoardController.SetSource"/> / <see cref="IBoardController.AddFavorite"/>).
+/// mode « changer la source » (carte source) ou « ajouter une devise » (Add currency).
+/// En mode ajout, la source, les favorites et les devises temporaires déjà présentes sont masquées (D10).
+/// Retours 2.0 §1.3 : en mode ajout, choisir une devise l'affiche en temporaire (<see cref="IBoardController.ShowTemporary"/>) ;
+/// l'étoile d'une ligne (<see cref="CurrencyPickerViewModel.FavoriteRequested"/>) l'ajoute aux favorites
+/// (<see cref="IBoardController.AddFavorite"/>). À une limite, <see cref="Message"/> l'explique (annoncé) et le sélecteur reste ouvert.
+/// En mode source, le choix est transmis à <see cref="IBoardController.SetSource"/>.
 /// </summary>
 public sealed partial class CurrencyPickerSession : ObservableObject, IDisposable
 {
@@ -21,9 +23,9 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     private bool _disposed;
 
     /// <param name="picker">Recherche et filtres (réinitialisés à chaque ouverture).</param>
-    /// <param name="board">Tableau : source, favorites.</param>
+    /// <param name="board">Tableau : source, favorites, devises temporaires.</param>
     /// <param name="announcer">Annonce du message de limite au lecteur d'écran.</param>
-    /// <param name="texts">Textes localisés (message de limite).</param>
+    /// <param name="texts">Textes localisés (messages de limite).</param>
     public CurrencyPickerSession(CurrencyPickerViewModel picker, IBoardController board, IAnnouncer announcer, IAppTexts texts)
     {
         ArgumentNullException.ThrowIfNull(picker);
@@ -36,6 +38,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
         _texts = texts;
 
         Picker.CurrencyChosen += OnCurrencyChosen;
+        Picker.FavoriteRequested += OnFavoriteRequested;
         _board.StateChanged += OnBoardStateChanged;
     }
 
@@ -51,19 +54,23 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     [ObservableProperty]
     public partial bool IsOpen { get; private set; }
 
-    /// <summary>Message à afficher dans le sélecteur (limite de favorites atteinte) ; null sinon.</summary>
+    /// <summary>Message à afficher dans le sélecteur (limite de favorites ou de devises temporaires atteinte) ; null sinon.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMessage))]
     public partial string? Message { get; private set; }
 
-    /// <summary>Mode « ajouter une favorite ».</summary>
+    /// <summary>Mode « ajouter une devise ».</summary>
     public bool IsAddMode => Mode == CurrencyPickerMode.AddFavorite;
 
     /// <summary>Un message est affiché.</summary>
     public bool HasMessage => Message is not null;
 
-    /// <summary>La liste des favorites est pleine (Add currency désactivable).</summary>
-    public bool IsFavoritesLimitReached => _board.State.Quotes.Count >= AppPreferences.MaxFavorites;
+    /// <summary>La liste des favorites est pleine (devises temporaires non comptées).</summary>
+    public bool IsFavoritesLimitReached => _board.State.FavoriteCount >= AppPreferences.MaxFavorites;
+
+    /// <summary>Favorites et devises temporaires pleines : plus rien ne peut être ajouté (Add currency désactivable).</summary>
+    public bool IsAddLimitReached =>
+        IsFavoritesLimitReached && _board.State.TemporaryCount >= TemporaryList.MaxTemporaries;
 
     /// <summary>Levé à la fermeture (choix appliqué ou <see cref="Close"/>) : la vue ferme le Flyout et rend le focus.</summary>
     public event EventHandler? Closed;
@@ -76,16 +83,17 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     }
 
     /// <summary>
-    /// Ouvre le sélecteur pour ajouter une favorite (source et favorites présentes masquées).
-    /// Renvoie false si la limite est atteinte : le sélecteur s'ouvre quand même avec <see cref="Message"/>, annoncé.
+    /// Ouvre le sélecteur pour ajouter une devise (source, favorites et temporaires présentes masquées).
+    /// Renvoie false si plus rien ne peut être ajouté (<see cref="IsAddLimitReached"/>) : le sélecteur s'ouvre quand
+    /// même avec <see cref="Message"/>, annoncé.
     /// </summary>
     public bool OpenForAdd()
     {
         if (_disposed) return false;
         Open(CurrencyPickerMode.AddFavorite, CurrentExclusions());
-        if (!IsFavoritesLimitReached) return true;
+        if (!IsAddLimitReached) return true;
 
-        ShowLimitMessage();
+        ShowMessage(_texts.FavoritesLimitReached(AppPreferences.MaxFavorites));
         return false;
     }
 
@@ -95,6 +103,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
         if (!IsOpen) return;
         IsOpen = false;
         Message = null;
+        Picker.ShowFavoriteAction = false;
         if (Picker.Excluded.Count > 0) Picker.SetExcluded(null);
         Closed?.Invoke(this, EventArgs.Empty);
     }
@@ -104,6 +113,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
         if (_disposed) return;
         _disposed = true;
         Picker.CurrencyChosen -= OnCurrencyChosen;
+        Picker.FavoriteRequested -= OnFavoriteRequested;
         _board.StateChanged -= OnBoardStateChanged;
     }
 
@@ -112,6 +122,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     {
         Mode = mode;
         Message = null;
+        Picker.ShowFavoriteAction = mode == CurrencyPickerMode.AddFavorite;
         Picker.ResetAndExclude(excluded);
         IsOpen = true;
     }
@@ -127,9 +138,23 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
             return;
         }
 
+        if (_board.ShowTemporary(currency.Code) == ShowCurrencyResult.LimitReached)
+        {
+            ShowMessage(_texts.TemporaryLimitReached(TemporaryList.MaxTemporaries));
+            return;
+        }
+
+        // Shown / AlreadyTemporary / AlreadyFavorite (sélectionnée) ; IsSource / InvalidCode (masqués en principe) : on ferme.
+        Close();
+    }
+
+    private void OnFavoriteRequested(object? sender, CurrencyInfo currency)
+    {
+        if (_disposed || !IsOpen || !IsAddMode) return;
+
         if (_board.AddFavorite(currency.Code) == AddFavoriteResult.LimitReached)
         {
-            ShowLimitMessage();
+            ShowMessage(_texts.FavoritesLimitReached(AppPreferences.MaxFavorites));
             return;
         }
 
@@ -140,11 +165,12 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
     private void OnBoardStateChanged(object? sender, EventArgs e)
     {
         OnPropertyChanged(nameof(IsFavoritesLimitReached));
+        OnPropertyChanged(nameof(IsAddLimitReached));
         if (IsOpen && IsAddMode) ApplyExclusionsIfChanged();
     }
 
     /// <summary>
-    /// Suit la source et les favorites pendant l'ajout. Le tableau publie à chaque frappe : les résultats
+    /// Suit la source, les favorites et les temporaires pendant l'ajout. Le tableau publie à chaque frappe : les résultats
     /// ne sont recréés (défilement et sélection perdus) que si l'ensemble des exclusions a changé.
     /// </summary>
     private void ApplyExclusionsIfChanged()
@@ -154,7 +180,7 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
         Picker.SetExcluded(excluded);
     }
 
-    /// <summary>Source et favorites présentes (masquées en mode ajout).</summary>
+    /// <summary>Source, favorites et temporaires présentes (masquées en mode ajout).</summary>
     private HashSet<CurrencyCode> CurrentExclusions()
     {
         var state = _board.State;
@@ -163,9 +189,8 @@ public sealed partial class CurrencyPickerSession : ObservableObject, IDisposabl
         return excluded;
     }
 
-    private void ShowLimitMessage()
+    private void ShowMessage(string message)
     {
-        string message = _texts.FavoritesLimitReached(AppPreferences.MaxFavorites);
         Message = message;
         _announcer.Announce(message);
     }

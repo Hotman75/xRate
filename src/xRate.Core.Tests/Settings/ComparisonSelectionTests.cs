@@ -2,131 +2,262 @@ using xRate.Core.Settings;
 
 namespace xRate.Core.Tests.Settings;
 
-/// <summary>Phase 11 (§3.4) : séries du mode Compare (sélection = série 1, 4 séries au plus, préremplissage).</summary>
+/// <summary>Règles de Compare (docs/v2/RETOURS-TESTS.md §1.2) : voulues, actives, bascule, refus, réconciliation.</summary>
 public sealed class ComparisonSelectionTests
 {
-    private static readonly string[] Favorites = ["USD", "GBP", "JPY", "CHF", "XAU", "CAD"];
+    private static CompareCandidate F(string code) => new(code, IsTemporary: false);
+
+    private static CompareCandidate T(string code) => new(code, IsTemporary: true);
+
+    private static ComparisonChoice Choice(IReadOnlyList<string>? favorites = null, params string[] temporariesOff) =>
+        new(favorites, temporariesOff);
+
+    private static readonly CompareCandidate[] FiveFavorites = [F("USD"), F("GBP"), F("JPY"), F("CHF"), F("CAD")];
+
+    // ---------- Resolve ----------
 
     [Fact]
-    public void Resolve_SelectedFirst_ThenComparedInStoredOrder()
+    public void NoChoice_FirstFourInListOrder()
     {
-        Assert.Equal(["USD", "JPY", "GBP"], ComparisonSelection.Resolve(Favorites, "USD", ["JPY", "GBP"]));
+        Assert.Equal(["USD", "GBP", "JPY", "CHF"], ComparisonSelection.Resolve(FiveFavorites, ComparisonChoice.Default));
     }
 
     [Fact]
-    public void Resolve_SkipsSelectedUnknownAndDuplicates_CaseIgnored()
+    public void NoChoice_FewerThanFour_AllShown()
     {
-        Assert.Equal(
-            ["GBP", "USD", "CHF"],
-            ComparisonSelection.Resolve(Favorites, "gbp", ["GBP", "usd", "ZZZ", " Usd ", "", "chf"]));
+        Assert.Equal(["USD", "GBP"], ComparisonSelection.Resolve([F("USD"), F("GBP")], ComparisonChoice.Default));
+        Assert.Empty(ComparisonSelection.Resolve([], ComparisonChoice.Default));
     }
 
     [Fact]
-    public void Resolve_AtMostFourSeries()
+    public void NoChoice_TemporaryAddedOnTop_EntersTheChart()
     {
-        var series = ComparisonSelection.Resolve(Favorites, "USD", ["GBP", "JPY", "CHF", "XAU", "CAD"]);
+        CompareCandidate[] displayed = [T("BRL"), .. FiveFavorites];
 
-        Assert.Equal(ComparisonSelection.MaxSeries, series.Count);
-        Assert.Equal(["USD", "GBP", "JPY", "CHF"], series);
+        Assert.Equal(["BRL", "USD", "GBP", "JPY"], ComparisonSelection.Resolve(displayed, ComparisonChoice.Default));
     }
 
     [Fact]
-    public void Resolve_SelectionNotAFavorite_UsesTheFirstFavorite()
+    public void ExplicitChoice_KeepsListOrder_CaseIgnored()
     {
-        Assert.Equal(["USD", "JPY"], ComparisonSelection.Resolve(Favorites, "EUR", ["JPY"]));
-        Assert.Equal(["USD"], ComparisonSelection.Resolve(Favorites, null, null));
+        var choice = Choice(["chf", " gbp "]);
+
+        Assert.Equal(["GBP", "CHF"], ComparisonSelection.Resolve(FiveFavorites, choice));
     }
 
     [Fact]
-    public void Resolve_NoFavorites_IsEmpty()
+    public void ExplicitChoice_TemporariesStayWanted_UnlessTurnedOff()
     {
-        Assert.Empty(ComparisonSelection.Resolve([], "USD", ["GBP"]));
-        Assert.Null(ComparisonSelection.EffectiveSelection([], "USD"));
+        CompareCandidate[] displayed = [T("BRL"), T("MXN"), .. FiveFavorites];
+
+        Assert.Equal(["BRL", "MXN", "GBP"], ComparisonSelection.Resolve(displayed, Choice(["GBP"])));
+        Assert.Equal(["BRL", "GBP"], ComparisonSelection.Resolve(displayed, Choice(["GBP"], "mxn")));
     }
 
     [Fact]
-    public void CanAdd_FalseAtFourSeries()
+    public void NothingWanted_FallsBackToTheFirstFour()
     {
-        Assert.True(ComparisonSelection.CanAdd(Favorites, "USD", ["GBP", "JPY"]));
-        Assert.False(ComparisonSelection.CanAdd(Favorites, "USD", ["GBP", "JPY", "CHF"]));
+        CompareCandidate[] displayed = [T("BRL"), .. FiveFavorites];
+        var choice = Choice([], "BRL");
+
+        Assert.True(ComparisonSelection.IsFallback(displayed, choice));
+        Assert.Equal(["BRL", "USD", "GBP", "JPY"], ComparisonSelection.Resolve(displayed, choice));
     }
 
     [Fact]
-    public void IsCompared_OnlyForSeries2To4()
+    public void Resolve_IgnoresDuplicatesAndBlankCodes()
     {
-        string[] compared = ["GBP", "JPY", "CHF", "XAU"];
+        CompareCandidate[] displayed = [F("USD"), F(" "), F("usd"), F("GBP")];
 
-        Assert.True(ComparisonSelection.IsCompared(Favorites, "USD", compared, "jpy"));
-        Assert.False(ComparisonSelection.IsCompared(Favorites, "USD", compared, "USD")); // series 1
-        Assert.False(ComparisonSelection.IsCompared(Favorites, "USD", compared, "XAU")); // beyond 4
-        Assert.False(ComparisonSelection.IsCompared(Favorites, "USD", compared, null));
+        Assert.Equal(["USD", "GBP"], ComparisonSelection.Resolve(displayed, ComparisonChoice.Default));
     }
 
     [Fact]
-    public void Toggle_AddsThenRemoves()
+    public void IsWanted_FollowsTheRules()
     {
-        var added = ComparisonSelection.Toggle(Favorites, "USD", ["GBP"], "jpy");
-        Assert.Equal(["GBP", "JPY"], added);
+        Assert.True(ComparisonSelection.IsWanted(F("USD"), ComparisonChoice.Default));
+        Assert.False(ComparisonSelection.IsWanted(F("USD"), Choice(["GBP"])));
+        Assert.True(ComparisonSelection.IsWanted(T("BRL"), Choice([])));
+        Assert.False(ComparisonSelection.IsWanted(T("BRL"), Choice(null, "BRL")));
+    }
 
-        var removed = ComparisonSelection.Toggle(Favorites, "USD", added, "GBP");
-        Assert.Equal(["JPY"], removed);
+    // ---------- Toggle ----------
+
+    [Fact]
+    public void ToggleFavoriteOff_MaterializesTheActiveFavorites()
+    {
+        var next = ComparisonSelection.Toggle(FiveFavorites, ComparisonChoice.Default, "gbp");
+
+        Assert.NotNull(next);
+        Assert.Equal(["USD", "JPY", "CHF"], next.Favorites);
+        // The favorite that overflowed (CAD) does not come in.
+        Assert.Equal(["USD", "JPY", "CHF"], ComparisonSelection.Resolve(FiveFavorites, next));
     }
 
     [Fact]
-    public void Toggle_SelectedFavorite_IsLocked()
+    public void ToggleFavoriteOn_AddsItInListOrder()
     {
-        Assert.Equal(["GBP"], ComparisonSelection.Toggle(Favorites, "USD", ["GBP"], "USD"));
+        var next = ComparisonSelection.Toggle(FiveFavorites, Choice(["JPY"]), "USD");
+
+        Assert.NotNull(next);
+        Assert.Equal(["USD", "JPY"], next.Favorites);
     }
 
     [Fact]
-    public void Toggle_NotAFavorite_LeavesACleanedCopy()
+    public void ToggleFifthCurve_IsRefused()
     {
-        Assert.Equal(["GBP"], ComparisonSelection.Toggle(Favorites, "USD", ["GBP", "ZZZ", "gbp"], "EUR"));
+        Assert.Null(ComparisonSelection.Toggle(FiveFavorites, ComparisonChoice.Default, "CAD"));
     }
 
     [Fact]
-    public void Toggle_BeyondFourSeries_IsRefused()
+    public void ToggleLastCurve_IsRefused()
     {
-        Assert.Equal(["GBP", "JPY", "CHF"], ComparisonSelection.Toggle(Favorites, "USD", ["GBP", "JPY", "CHF"], "XAU"));
+        Assert.Null(ComparisonSelection.Toggle(FiveFavorites, Choice(["JPY"]), "JPY"));
     }
 
     [Fact]
-    public void Toggle_NeverModifiesItsInput_AndKeepsAtMostFourCodes()
+    public void ToggleUnknownCode_IsRefused()
     {
-        string[] compared = ["GBP", "JPY", "CHF", "XAU", "CAD"];
-
-        var result = ComparisonSelection.Toggle(Favorites, "USD", compared, "CAD");
-
-        Assert.Equal(["GBP", "JPY", "CHF", "XAU", "CAD"], compared);
-        Assert.True(result.Count <= ComparisonSelection.MaxSeries);
+        Assert.Null(ComparisonSelection.Toggle(FiveFavorites, ComparisonChoice.Default, "BRL"));
+        Assert.Null(ComparisonSelection.Toggle(FiveFavorites, ComparisonChoice.Default, null));
     }
 
     [Fact]
-    public void Toggle_StoredSelection_IsKeptForLater()
+    public void ToggleTemporary_OnlyChangesTheTemporariesOff()
     {
-        // GBP was compared, then became the selected favorite: kept in the list, shown again after a reselection.
-        var result = ComparisonSelection.Toggle(Favorites, "GBP", ["GBP", "JPY"], "CHF");
+        CompareCandidate[] displayed = [T("BRL"), F("USD"), F("GBP")];
 
-        Assert.Equal(["GBP", "JPY", "CHF"], result);
-        Assert.Equal(["USD", "GBP", "JPY", "CHF"], ComparisonSelection.Resolve(Favorites, "USD", result));
-    }
+        var off = ComparisonSelection.Toggle(displayed, ComparisonChoice.Default, "brl");
+        Assert.NotNull(off);
+        Assert.Null(off.Favorites);
+        Assert.True(off.IsTemporaryOff("BRL"));
+        Assert.Equal(["USD", "GBP"], ComparisonSelection.Resolve(displayed, off));
 
-    [Theory]
-    [InlineData("USD", new[] { "GBP", "JPY" })]
-    [InlineData("CHF", new[] { "XAU", "CAD" })]
-    [InlineData("XAU", new[] { "CAD", "USD" })]
-    [InlineData("CAD", new[] { "USD", "GBP" })]
-    [InlineData(null, new[] { "GBP", "JPY" })]
-    public void Prefill_TwoFollowingFavorites_WrappingAround(string? selected, string[] expected)
-    {
-        Assert.Equal(expected, ComparisonSelection.Prefill(Favorites, selected));
+        var on = ComparisonSelection.Toggle(displayed, off, "BRL");
+        Assert.NotNull(on);
+        Assert.Null(on.Favorites);
+        Assert.Empty(on.TemporariesOff);
     }
 
     [Fact]
-    public void Prefill_FewFavorites()
+    public void ToggleTemporaryOff_NextWantedComesIn()
     {
-        Assert.Equal(["GBP"], ComparisonSelection.Prefill(["USD", "GBP"], "USD"));
-        Assert.Empty(ComparisonSelection.Prefill(["USD"], "USD"));
-        Assert.Empty(ComparisonSelection.Prefill([], null));
+        CompareCandidate[] displayed = [T("BRL"), .. FiveFavorites];
+
+        var next = ComparisonSelection.Toggle(displayed, ComparisonChoice.Default, "BRL");
+
+        Assert.NotNull(next);
+        Assert.Equal(["USD", "GBP", "JPY", "CHF"], ComparisonSelection.Resolve(displayed, next));
+    }
+
+    [Fact]
+    public void ToggleInFallback_KeepsTheOtherActiveCurves()
+    {
+        CompareCandidate[] displayed = [T("BRL"), F("USD"), F("GBP")];
+        var choice = Choice([], "BRL");
+        Assert.Equal(["BRL", "USD", "GBP"], ComparisonSelection.Resolve(displayed, choice));
+
+        var next = ComparisonSelection.Toggle(displayed, choice, "USD");
+
+        Assert.NotNull(next);
+        Assert.Equal(["GBP"], next.Favorites);
+        Assert.False(next.IsTemporaryOff("BRL"));
+        Assert.Equal(["BRL", "GBP"], ComparisonSelection.Resolve(displayed, next));
+    }
+
+    [Fact]
+    public void Toggle_NeverModifiesItsInputs()
+    {
+        var favorites = new List<string> { "USD", "GBP" };
+        var off = new List<string> { "BRL" };
+        var choice = new ComparisonChoice(favorites, off);
+        CompareCandidate[] displayed = [T("BRL"), .. FiveFavorites];
+
+        _ = ComparisonSelection.Toggle(displayed, choice, "JPY");
+        _ = ComparisonSelection.Toggle(displayed, choice, "BRL");
+
+        Assert.Equal(["USD", "GBP"], favorites);
+        Assert.Equal(["BRL"], off);
+    }
+
+    [Fact]
+    public void Toggle_ResultNeverExceedsFour()
+    {
+        CompareCandidate[] displayed = [.. FiveFavorites, F("XAU"), F("AUD")];
+        var next = ComparisonSelection.Toggle(displayed, ComparisonChoice.Default, "USD");
+
+        Assert.NotNull(next);
+        Assert.True(next.Favorites!.Count <= ComparisonSelection.MaxSeries);
+    }
+
+    // ---------- Reconcile ----------
+
+    [Fact]
+    public void Reconcile_ActiveTemporaryPromoted_JoinsTheExplicitChoice()
+    {
+        CompareCandidate[] before = [T("BRL"), F("USD"), F("GBP"), F("JPY")];
+        CompareCandidate[] after = [F("USD"), F("GBP"), F("JPY"), F("BRL")];
+        var choice = Choice(["GBP"]);
+
+        var next = ComparisonSelection.Reconcile(before, after, choice);
+
+        Assert.Equal(["GBP", "BRL"], next.Favorites);
+        Assert.Equal(["GBP", "BRL"], ComparisonSelection.Resolve(after, next));
+    }
+
+    [Fact]
+    public void Reconcile_PromotedWithoutChoice_NothingToDo()
+    {
+        CompareCandidate[] before = [T("BRL"), F("USD")];
+        CompareCandidate[] after = [F("USD"), F("BRL")];
+
+        Assert.Same(ComparisonChoice.Default, ComparisonSelection.Reconcile(before, after, ComparisonChoice.Default));
+    }
+
+    [Fact]
+    public void Reconcile_InactiveTemporaryPromoted_StaysOut()
+    {
+        CompareCandidate[] before = [T("BRL"), F("USD"), F("GBP")];
+        CompareCandidate[] after = [F("USD"), F("GBP"), F("BRL")];
+        var choice = Choice(["USD"], "BRL");
+
+        var next = ComparisonSelection.Reconcile(before, after, choice);
+
+        Assert.Equal(["USD"], next.Favorites);
+        Assert.Empty(next.TemporariesOff); // BRL is no longer a temporary currency.
+    }
+
+    [Fact]
+    public void Reconcile_PromotedBeyondFour_KeepsTheCurvesThatWereActive()
+    {
+        CompareCandidate[] before = [T("BRL"), F("USD"), F("GBP"), F("JPY"), F("CHF")];
+        CompareCandidate[] after = [F("USD"), F("GBP"), F("JPY"), F("CHF"), F("BRL")];
+        var choice = Choice(["USD", "GBP", "JPY", "CHF"]);
+        Assert.Equal(["BRL", "USD", "GBP", "JPY"], ComparisonSelection.Resolve(before, choice));
+
+        var next = ComparisonSelection.Reconcile(before, after, choice);
+
+        Assert.Equal(["USD", "GBP", "JPY", "BRL"], next.Favorites);
+    }
+
+    [Fact]
+    public void Reconcile_ClosedTemporary_LeavesTheTemporariesOff()
+    {
+        CompareCandidate[] before = [T("BRL"), F("USD"), F("GBP")];
+        CompareCandidate[] after = [F("USD"), F("GBP")];
+
+        var next = ComparisonSelection.Reconcile(before, after, Choice(null, "BRL"));
+
+        Assert.Empty(next.TemporariesOff);
+        Assert.Null(next.Favorites);
+    }
+
+    [Fact]
+    public void Reconcile_SameList_ReturnsTheSameChoice()
+    {
+        var choice = Choice(["USD"], "BRL");
+        CompareCandidate[] displayed = [T("BRL"), F("USD"), F("GBP")];
+
+        Assert.Same(choice, ComparisonSelection.Reconcile(displayed, displayed, choice));
     }
 }

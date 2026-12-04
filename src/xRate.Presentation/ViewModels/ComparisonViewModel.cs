@@ -37,7 +37,7 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
     private double _height;
     private bool _disposed;
 
-    /// <summary>Number of slots (series 1 + up to three compared favorites).</summary>
+    /// <summary>Number of slots (at most four active curves, <see cref="Core.Settings.ComparisonSelection.MaxSeries"/>).</summary>
     public const int ComparisonSlotCount = 4;
 
     internal ComparisonViewModel(
@@ -47,18 +47,16 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
         IUiDispatcher dispatcher,
         Func<TimeProvider> time,
         ChartPadding padding,
-        IAppTexts texts,
-        Func<string, Task> remove)
+        IAppTexts texts)
     {
         _history = history ?? throw new ArgumentNullException(nameof(history));
         _rangeService = rangeService;
         _cache = cache ?? throw new ArgumentNullException(nameof(cache));
         _padding = padding;
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
-        ArgumentNullException.ThrowIfNull(remove);
 
         _slots = new ComparisonSeriesViewModel[ComparisonSlotCount];
-        for (int i = 0; i < _slots.Length; i++) _slots[i] = new ComparisonSeriesViewModel(i, texts, remove);
+        for (int i = 0; i < _slots.Length; i++) _slots[i] = new ComparisonSeriesViewModel(i, texts);
         Slots = _slots;
         _loadingIndicator = new DelayedLoadingIndicator(time, dispatcher, visible => IsLoadingIndicatorVisible = visible);
 
@@ -67,7 +65,7 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
         ValueLabels = [];
     }
 
-    /// <summary>Slot 1: selected favorite (brand blue).</summary>
+    /// <summary>Slot 1: first active curve in list order (brand blue).</summary>
     public ComparisonSeriesViewModel Series1 => _slots[0];
 
     /// <summary>Slot 2.</summary>
@@ -161,7 +159,7 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
     public void ClearHover() => Hover = null;
 
     /// <summary>
-    /// Shows <paramref name="codes"/> (series 1 first, at most four) for <paramref name="base"/> over the preset
+    /// Shows <paramref name="codes"/> (active curves in list order, at most four) for <paramref name="base"/> over the preset
     /// <paramref name="range"/>, or over <paramref name="from"/> – <paramref name="to"/> when both are given (free range or
     /// zoom; <paramref name="range"/> then gives the date formats). Same request as the one shown: nothing fetched.
     /// </summary>

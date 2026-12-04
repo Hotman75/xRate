@@ -11,6 +11,9 @@ namespace xRate.Presentation.Board;
 /// </summary>
 public sealed partial class BoardController
 {
+    // Temporary currencies promoted by AddFavorite whose write has not ended yet (see RestoreRefusedPromotions).
+    private readonly List<CurrencyCode> _pendingPromotions = [];
+
     public AddFavoriteResult AddFavorite(CurrencyCode code)
     {
         if (_disposed) return AddFavoriteResult.InvalidCode;
@@ -21,8 +24,16 @@ public sealed partial class BoardController
 
         _favorites = ResolveFavorites(scratch.Favorites);
         string value = scratch.Favorites[^1];
-        bool selectNew = _selected is null;
-        if (selectNew) _selected = ResolveSelected(value);
+        // Retours 2.0 §1.3: a temporary currency is promoted (it leaves the temporaries; selection and pin stay on it).
+        bool promoted = PruneTemporaries();
+        // Kept until the write ends: if the file refuses the favorite, the currency returns to the temporaries.
+        if (promoted && CurrencyCode.TryParse(value, out var promotedCode)) _pendingPromotions.Add(promotedCode);
+        bool selectNew = _selected is null || (promoted && _selected == ResolveSelected(value));
+        if (selectNew)
+        {
+            _selected = ResolveSelected(value);
+            _lastFavoriteSelected = _selected;
+        }
 
         PersistFavorites(p =>
         {
@@ -37,7 +48,8 @@ public sealed partial class BoardController
             if (selectNew) manager.Select(value);
         });
         Publish();
-        StartSparklines();
+        // A promoted currency already has its curve.
+        if (!promoted) StartSparklines();
         return result;
     }
 
@@ -49,16 +61,25 @@ public sealed partial class BoardController
 
         bool wasSelected = _selected == code;
         if (_pin is { } pin && pin.Code == code) DropPin();
+        // Removed by the user: never brought back as a temporary currency.
+        _pendingPromotions.Remove(code);
 
         _favorites.RemoveAt(index);
         if (wasSelected)
         {
-            // La sélection passe à la ligne qui prend la place de la retirée, sinon à la précédente.
-            _selected = _favorites.Count == 0 ? null : _favorites[Math.Min(index, _favorites.Count - 1)].Code;
+            // La sélection passe à la ligne qui prend la place de la retirée, sinon à la précédente
+            // (sans favorite restante : la première devise temporaire, s'il y en a une).
+            _selected = _favorites.Count == 0
+                ? (_temporaries.Count > 0 ? _temporaries.Items[0].Code : null)
+                : _favorites[Math.Min(index, _favorites.Count - 1)].Code;
+        }
+        if (_lastFavoriteSelected == code || wasSelected)
+        {
+            _lastFavoriteSelected = _selected is { } next && IndexOfFavorite(next) >= 0 ? next : null;
         }
 
         string removed = code.Value;
-        string? selected = wasSelected ? _selected?.Value : null;
+        string? selected = wasSelected && _selected is { } s && IndexOfFavorite(s) >= 0 ? s.Value : null;
         PersistFavorites(p =>
         {
             var manager = new FavoritesManager(p);
@@ -108,12 +129,47 @@ public sealed partial class BoardController
         return cached.IsStaleAt(clock.GetUtcNow().UtcDateTime);
     }
 
+    /// <summary>
+    /// Takes the temporary currencies promoted by <see cref="AddFavorite"/> since the last end of write (oldest first).
+    /// Called once all the writes ended: they are then either favorites in the file or refused.
+    /// </summary>
+    private List<CurrencyCode> TakePendingPromotions()
+    {
+        if (_pendingPromotions.Count == 0) return [];
+        var taken = new List<CurrencyCode>(_pendingPromotions);
+        _pendingPromotions.Clear();
+        return taken;
+    }
+
+    /// <summary>
+    /// A promoted temporary currency the file did not keep as a favorite (limit reached meanwhile, write failed) returns
+    /// at the head of the temporaries, so it does not vanish; the selection stays on it. Called by
+    /// <see cref="SyncFavoritesFromPreferences"/> once the favorites follow the file, before the selection is checked.
+    /// </summary>
+    private void RestoreRefusedPromotions(IReadOnlyList<CurrencyCode> promotions)
+    {
+        // Oldest first: the latest promoted ends at the head, as when it was shown.
+        foreach (var code in promotions)
+        {
+            if (code == _source || IndexOfFavorite(code) >= 0) continue;
+            if (_temporaries.AddFirst(InfoOf(code)))
+            {
+                _temporaryLimitReached = false;
+                continue;
+            }
+            if (!_temporaries.Contains(code))
+            {
+                System.Diagnostics.Debug.WriteLine($"BoardController: refused favorite {code.Value} not restored (temporaries full).");
+            }
+        }
+    }
+
     /// <summary>Copie de l'état affiché (source, favorites, sélection) sur laquelle appliquer <see cref="FavoritesManager"/>.</summary>
     private AppPreferences CreateFavoritesScratch() => new()
     {
         SourceCurrency = _source.Value,
         Favorites = _favorites.Select(f => f.Code.Value).ToList(),
-        SelectedFavorite = _selected?.Value,
+        SelectedFavorite = SelectedFavorite()?.Value,
     };
 
     /// <summary>

@@ -27,7 +27,7 @@
     @{ Do = 'assert-exists'; Id = 'CurrencyPickerSearchBox'; Timeout = 5 }
     @{ Do = 'value'; Id = 'CurrencyPickerSearchBox'; Value = 'CHF' }
     @{ Do = 'assert-exists'; Id = 'CurrencyPickerResults' }
-    @{ Do = 'pick'; Within = 'CurrencyPickerResults'; Name = 'CHF, Swiss Franc' }
+    @{ Do = 'invoke'; Id = 'CurrencyPickerStar_CHF'; Note = 'etoile : ajout aux favorites' }
     @{ Do = 'assert-exists'; Id = 'FavoriteRow_CHF'; Timeout = 5; Note = 'CHF ajoutee' }
     @{ Do = 'assert-absent'; Id = 'CurrencyPickerSearchBox'; Timeout = 5; Note = 'selecteur ferme' }
     @{ Do = 'assert-ratio'; Num = @{ Id = 'FavoritesCount' }; Den = '1'; Expected = 4; Tolerance = 0; Note = 'compteur = 4' }

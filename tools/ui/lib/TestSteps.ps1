@@ -126,6 +126,12 @@ function Invoke-UiTestStep {
         -FracX $fx -FracY $fy -Clicks ([int]$Step.Clicks) -Ctrl:($mod -eq 'ctrl')
       $res.Detail = "$($Step.Clicks) cran(s)$(if ($mod) { " + $mod" }) en $($pt.X),$($pt.Y)"
     }
+    'click' {
+      $fx = if ($Step.ContainsKey('X')) { [double]$Step.X } else { 0.5 }
+      $fy = if ($Step.ContainsKey('Y')) { [double]$Step.Y } else { 0.5 }
+      $pt = Invoke-UiClick -ProcessId $ProcessId -Id $Step.Id -Within $Step.Within -Raw:([bool]$Step.Raw) -FracX $fx -FracY $fy
+      $res.Detail = "clic en $($pt.X),$($pt.Y)"
+    }
     'doubleclick' {
       $fx = if ($Step.ContainsKey('X')) { [double]$Step.X } else { 0.5 }
       $fy = if ($Step.ContainsKey('Y')) { [double]$Step.Y } else { 0.5 }

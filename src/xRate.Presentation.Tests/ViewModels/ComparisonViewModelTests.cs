@@ -21,18 +21,13 @@ public sealed class ComparisonViewModelTests : IDisposable
     private readonly FakeHistoryRangeService _ranges = new();
     private readonly ChartSeriesCache _cache = new();
     private readonly TimerTimeProvider _clock = new(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
-    private readonly List<string> _removed = [];
 
     public void Dispose() => _culture.Dispose();
 
     private ComparisonViewModel Create(IHistoryService? history = null)
     {
         var vm = new ComparisonViewModel(history ?? _history, _ranges, _cache, new ImmediateDispatcher(), () => _clock,
-            ChartPadding.HistoryChart, EnglishAppTexts.Instance, code =>
-            {
-                _removed.Add(code);
-                return Task.CompletedTask;
-            });
+            ChartPadding.HistoryChart, EnglishAppTexts.Instance);
         vm.Resize(300, 140);
         return vm;
     }
@@ -49,11 +44,8 @@ public sealed class ComparisonViewModelTests : IDisposable
         Assert.Same(vm.Series1, vm.Slots[0]);
         Assert.Same(vm.Series4, vm.Slots[3]);
         Assert.Equal([1, 2, 3, 4], vm.Slots.Select(s => s.Slot));
-        Assert.True(vm.Series1.IsPrimary);
-        Assert.False(vm.Series2.IsPrimary);
         Assert.All(vm.Slots, s => Assert.False(s.IsActive));
         Assert.False(vm.HasData);
-        Assert.Equal("Remove from comparison", vm.Series2.RemoveText);
     }
 
     [Fact]
@@ -264,7 +256,7 @@ public sealed class ComparisonViewModelTests : IDisposable
     {
         _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1);
         var vm = new ComparisonViewModel(_history, _ranges, _cache, new ImmediateDispatcher(), () => _clock,
-            ChartPadding.HistoryChart, EnglishAppTexts.Instance, _ => Task.CompletedTask);
+            ChartPadding.HistoryChart, EnglishAppTexts.Instance);
         using (vm)
         {
             Assert.False(vm.HasSeries);
@@ -314,20 +306,6 @@ public sealed class ComparisonViewModelTests : IDisposable
         Assert.False(vm.HasData);
         Assert.Empty(vm.Codes);
         Assert.Empty(vm.AccessibleSummary);
-    }
-
-    [Fact]
-    public async Task ChipRemove_CallsBackWithItsCode()
-    {
-        _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1);
-        _history.Add("EUR", "GBP", HistoryRange.Month, 0.8, 0.84);
-        using var vm = Create();
-        await LoadAsync(vm, "USD", "GBP");
-
-        Assert.False(vm.Series1.RemoveCommand.CanExecute(null));
-        await vm.Series2.RemoveCommand.ExecuteAsync(null);
-
-        Assert.Equal(["GBP"], _removed);
     }
 
     /// <summary>Historique dont chaque série commence à une date donnée (série qui démarre plus tard).</summary>

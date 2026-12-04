@@ -67,6 +67,21 @@ public interface IAppTexts
     /// <summary>"You can have up to {max} favorites" (Add currency refused, limit reached).</summary>
     string FavoritesLimitReached(int max);
 
+    /// <summary>"You can show up to {max} temporary currencies. …" (temporary currency refused, limit reached).</summary>
+    string TemporaryLimitReached(int max);
+
+    /// <summary>"Add {code} to favorites" (star of a temporary row, picker star; accessible name).</summary>
+    string AddToFavoritesNamed(string code);
+
+    /// <summary>"Remove {code} from the list" (close button of a temporary row; accessible name).</summary>
+    string RemoveTemporaryNamed(string code);
+
+    /// <summary>"not in favorites" (suffix of the accessible name of a temporary row).</summary>
+    string NotInFavorites { get; }
+
+    /// <summary>"{code} added to favorites" (announced when a temporary currency becomes a favorite).</summary>
+    string FavoriteAdded(string code);
+
     /// <summary>"from {code}" (source card, when its amount is driven by an edited row).</summary>
     string FromCode(string code);
 
@@ -422,23 +437,20 @@ public interface IAppTexts
     /// <summary>"Compare" (tooltip and accessible name of the chart Compare toggle).</summary>
     string ChartCompare { get; }
 
-    /// <summary>"Add to comparison" (favorite row menu, Compare mode).</summary>
-    string AddToComparison { get; }
-
-    /// <summary>"Remove from comparison" (favorite row menu and legend chip remove button, Compare mode).</summary>
-    string RemoveFromComparison { get; }
-
-    /// <summary>"Up to {max} currencies" (Compare mode, series limit reached).</summary>
-    string CompareLimitReached(int max);
-
     /// <summary>"from {startDate}" (legend chip of a series that starts late; date already formatted, e.g. "Mar 2021").</summary>
     string CompareSeriesFrom(string startDate);
 
     /// <summary>"unavailable" (legend chip of a series without data).</summary>
     string CompareSeriesUnavailable { get; }
 
-    /// <summary>"Compare {code}" (accessible name of the compare toggle of a favorite row).</summary>
-    string CompareToggleName(string code);
+    /// <summary>
+    /// "Up to {max} curves at a time. Turn one off to show another." (Compare mode, more currencies shown than curves;
+    /// hint under the chips and help text of the disabled chips).
+    /// </summary>
+    string CompareLimitHint(int max);
+
+    /// <summary>"At least one curve stays on." (tooltip of the last active Compare chip).</summary>
+    string CompareLastCurveHint { get; }
 
     /// <summary>"Backup" (settings section).</summary>
     string BackupHeader { get; }

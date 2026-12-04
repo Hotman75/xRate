@@ -40,8 +40,8 @@
   <data name="DefaultPairRestored" xml:space="preserve"><value>De volta ao par padrão, {0} para {1}</value></data>
   <data name="DefaultPairFavoritesFull" xml:space="preserve"><value>Não é possível restaurar o par padrão: os favoritos estão cheios</value></data>
   <data name="FavoritesHeader" xml:space="preserve"><value>Favoritos</value></data>
-  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} favorito</value></data>
-  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} favoritos</value></data>
+  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} moeda</value></data>
+  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} moedas</value></data>
   <data name="NoFavoritesTitle" xml:space="preserve"><value>Nenhum favorito ainda</value></data>
   <data name="NoFavoritesHelp" xml:space="preserve"><value>Adicione uma moeda para converter em várias de uma vez.</value></data>
   <data name="FavoritesLimitReached" xml:space="preserve"><value>Você pode ter até {0} favoritos</value></data>
@@ -83,12 +83,15 @@
   <data name="ChartZoomShowing" xml:space="preserve"><value>Mostrando de {0} a {1}</value></data>
   <data name="ChartZoomReset" xml:space="preserve"><value>Zoom redefinido</value></data>
   <data name="ChartCompare" xml:space="preserve"><value>Comparar</value></data>
-  <data name="AddToComparison" xml:space="preserve"><value>Adicionar à comparação</value></data>
-  <data name="RemoveFromComparison" xml:space="preserve"><value>Remover da comparação</value></data>
-  <data name="CompareLimitReached" xml:space="preserve"><value>Até {0} moedas</value></data>
+  <data name="TemporaryLimitReached" xml:space="preserve"><value>Você pode exibir até {0} moedas temporárias. Remova uma ou adicione-a aos favoritos.</value></data>
+  <data name="AddToFavoritesNamed" xml:space="preserve"><value>Adicionar {0} aos favoritos</value></data>
+  <data name="RemoveTemporaryNamed" xml:space="preserve"><value>Remover {0} da lista</value></data>
+  <data name="NotInFavorites" xml:space="preserve"><value>fora dos favoritos</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} adicionada aos favoritos</value></data>
+  <data name="CompareLimitHint" xml:space="preserve"><value>Até {0} curvas por vez. Desative uma para exibir outra.</value></data>
+  <data name="CompareLastCurveHint" xml:space="preserve"><value>Pelo menos uma curva permanece visível.</value></data>
   <data name="CompareSeriesFrom" xml:space="preserve"><value>desde {0}</value></data>
   <data name="CompareSeriesUnavailable" xml:space="preserve"><value>indisponível</value></data>
-  <data name="CompareToggleName" xml:space="preserve"><value>Comparar {0}</value></data>
   <data name="CompactMode" xml:space="preserve"><value>Modo compacto</value></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>Fixar no topo</value></data>
   <data name="CompactUnpin" xml:space="preserve"><value>Desafixar</value></data>
@@ -248,8 +251,6 @@
   <data name="AlertsSection_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Novo alerta</value></data>
   <data name="AlertsSection_New.Content" xml:space="preserve"><value>Novo alerta</value></data>
   <data name="ChartCard_LoadingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Carregando histórico</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Copiar valor convertido</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copiar valor convertido</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Copiar valor</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copiar valor</value></data>
   <data name="CurrencyPickerView_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Pesquisar moedas</value></data>
@@ -274,10 +275,16 @@
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>Mover para baixo</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>Criar alerta…</value></data>
   <data name="FavoriteRowMenu_Remove.Text" xml:space="preserve"><value>Remover</value></data>
-  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="FavoriteRowMenu_AddToFavorites.Text" xml:space="preserve"><value>Adicionar aos favoritos</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Adicionar aos favoritos</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Adicionar aos favoritos</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remover</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Remover</value></data>
+  <data name="CurrencyPickerView_StarButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Adicionar aos favoritos</value></data>
+  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>Moedas</value></data>
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Adicionar moeda</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>Adicionar moeda</value></data>
-  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Moedas</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Atalho global</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Atalho para converter a Área de Transferência</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Clique e pressione um novo atalho</value></data>

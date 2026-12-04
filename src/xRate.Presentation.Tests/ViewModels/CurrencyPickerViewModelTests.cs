@@ -154,6 +154,51 @@ public class CurrencyPickerViewModelTests
     }
 
     [Fact]
+    public void ShowFavoriteAction_FalseByDefault_StarIgnored()
+    {
+        var vm = new CurrencyPickerViewModel(_catalog);
+        var raised = false;
+        vm.FavoriteRequested += (_, _) => raised = true;
+
+        Assert.False(vm.ShowFavoriteAction);
+        vm.AddToFavoritesCommand.Execute(_catalog.All[2]);
+        vm.AddFirstToFavoritesCommand.Execute(null);
+
+        Assert.False(raised);
+    }
+
+    [Fact]
+    public void AddToFavorites_RaisesFavoriteRequested_NotCurrencyChosen()
+    {
+        var vm = new CurrencyPickerViewModel(_catalog) { ShowFavoriteAction = true };
+        CurrencyInfo? requested = null;
+        var chosen = false;
+        vm.FavoriteRequested += (_, c) => requested = c;
+        vm.CurrencyChosen += (_, _) => chosen = true;
+
+        vm.AddToFavoritesCommand.Execute(_catalog.All[2]);
+
+        Assert.Equal("CAD", requested?.Code.Value);
+        Assert.False(chosen);
+    }
+
+    [Fact]
+    public void AddFirstToFavorites_FirstResult_NoResultDoesNothing()
+    {
+        var vm = new CurrencyPickerViewModel(_catalog) { ShowFavoriteAction = true, SearchText = "gbp" };
+        CurrencyInfo? requested = null;
+        vm.FavoriteRequested += (_, c) => requested = c;
+
+        vm.AddFirstToFavoritesCommand.Execute(null);
+        Assert.Equal("GBP", requested?.Code.Value);
+
+        requested = null;
+        vm.SearchText = "zzz";
+        vm.AddFirstToFavoritesCommand.Execute(null);
+        Assert.Null(requested);
+    }
+
+    [Fact]
     public void RefreshResults_AfterCatalogChange_UsesNewList()
     {
         var vm = new CurrencyPickerViewModel(_catalog) { SearchText = "jp" };

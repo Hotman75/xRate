@@ -5,64 +5,44 @@ using xRate.Presentation.Abstractions;
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Compare mode of the favorites list (phase 11 §3.4): Compare requested (<see cref="AppPreferences.IsChartCompare"/>),
-/// history chart shown and at least two favorites. Each row gets its series (<see cref="FavoriteRowViewModel.CompareSlot"/>)
-/// from <see cref="ComparisonSession"/>, shared with the chart; follows the board, the preferences and the session.
+/// Compare mode of the favorites list (docs/v2/RETOURS-TESTS.md §1.2): Compare requested
+/// (<see cref="AppPreferences.IsChartCompare"/>), history chart shown and at least two currencies shown. Each row gets the
+/// rank of its curve (<see cref="FavoriteRowViewModel.CompareSlot"/>, color dot, not interactive) from
+/// <see cref="ComparisonSession"/>, shared with the chart; curves are turned on or off only with the chips of the chart.
+/// Follows the board, the preferences and the session.
 /// </summary>
 public sealed partial class FavoritesViewModel
 {
     private readonly ComparisonSession? _comparison;
 
-    /// <summary>The list is in Compare mode (dots shown).</summary>
+    /// <summary>The list is in Compare mode (color dots shown).</summary>
     [ObservableProperty]
     public partial bool IsCompareMode { get; private set; }
 
     /// <summary>Localized texts (rows).</summary>
     internal IAppTexts Texts => _texts;
 
-    /// <summary>Click on the dot of <paramref name="row"/>: adds or removes it from the comparison.</summary>
-    internal async Task ToggleCompareAsync(FavoriteRowViewModel row)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (_disposed || _comparison is null || !row.CanToggleCompare) return;
-        var (favorites, selected) = CompareFavorites();
-        await _comparison.ToggleAsync(favorites, selected, row.Code.Value);
-    }
-
     /// <summary>Recomputes the Compare state of the list and its rows.</summary>
     private void RefreshCompare()
     {
-        var (favorites, selected) = CompareFavorites();
+        IReadOnlyList<CompareCandidate> displayed = CompareCandidates.Of(_board.State);
+        _comparison?.Reconcile(displayed);
         bool mode = _comparison is not null && _preferences is not null
             && _comparison.IsCompareRequested
             && _preferences.Current.ShowHistoryChart
-            && favorites.Count >= 2;
-        IReadOnlyList<string> series = mode ? _comparison!.Resolve(favorites, selected) : [];
-        bool canAdd = series.Count < ComparisonSelection.MaxSeries;
-        bool canWrite = _comparison?.CanWrite ?? false;
+            && displayed.Count >= 2;
+        IReadOnlyList<string> series = mode ? _comparison!.Resolve(displayed) : [];
 
         IsCompareMode = mode;
         foreach (var row in Rows)
         {
-            row.SetCompare(mode, SlotOf(series, row.Code.Value), canAdd, canWrite);
+            row.SetCompare(mode, SlotOf(series, row.Code.Value));
         }
     }
 
     private void OnComparisonChanged(object? sender, EventArgs e)
     {
         if (!_disposed) RefreshCompare();
-    }
-
-    /// <summary>Favorites in display order (source excluded) and the selected one.</summary>
-    private (IReadOnlyList<string> Favorites, string? Selected) CompareFavorites()
-    {
-        var source = _board.State.Source;
-        var favorites = new List<string>(Rows.Count);
-        foreach (var row in Rows)
-        {
-            if (row.Code != source) favorites.Add(row.Code.Value);
-        }
-        return (favorites, SelectedRow?.Code.Value);
     }
 
     private static int SlotOf(IReadOnlyList<string> series, string code)

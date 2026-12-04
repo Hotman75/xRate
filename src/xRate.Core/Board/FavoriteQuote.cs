@@ -22,4 +22,10 @@ public sealed record FavoriteQuote(
     /// Used where the market must be shown (chart header, alert editor), never the adjusted rate.
     /// </summary>
     public double? MarketRate { get; init; } = Rate;
+
+    /// <summary>
+    /// True for a temporary (session-only, non-favorite) currency shown at the top of the list for a spontaneous
+    /// look-up (docs/v2/RETOURS-TESTS.md §1.3). Never persisted.
+    /// </summary>
+    public bool IsTemporary { get; init; }
 }

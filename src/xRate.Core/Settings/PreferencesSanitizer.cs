@@ -17,7 +17,7 @@ internal static class PreferencesSanitizer
         if (!Enum.IsDefined(p.Theme)) p.Theme = defaults.Theme;
 
         p.Compact ??= new CompactPreferences();
-        p.Compact.RowCount = Math.Clamp(p.Compact.RowCount, 1, AppPreferences.MaxFavorites);
+        p.Compact.RowCount = Math.Clamp(p.Compact.RowCount, 1, AppPreferences.MaxFavorites); // obsolete (R5), still kept sane for older versions
         const HotkeyModifiers allModifiers = HotkeyModifiers.Alt | HotkeyModifiers.Control | HotkeyModifiers.Shift | HotkeyModifiers.Win;
         p.Compact.HotkeyModifiers &= allModifiers;
 
@@ -39,22 +39,23 @@ internal static class PreferencesSanitizer
         p.ClipboardHotkey.Modifiers &= allModifiers;
         if (p.ClipboardHotkey.Key is <= 0 or > 0xFF) p.ClipboardHotkey.Key = ClipboardHotkeyPreferences.DefaultKey;
 
-        // Phase 11 (after the favorites are normalized).
-        p.ComparedFavorites = SanitizeCompared(p.ComparedFavorites, p.Favorites);
+        // Phase 11 (after the favorites are normalized). Null (no explicit choice) is kept.
+        p.CompareSelection = SanitizeCompareSelection(p.CompareSelection, p.Favorites);
 
         return p;
     }
 
     /// <summary>
-    /// Compared favorites: valid codes (upper case), present in <paramref name="favorites"/>, without duplicates,
-    /// at most <see cref="ComparisonSelection.MaxSeries"/>, order kept.
+    /// Compare selection (<see cref="AppPreferences.CompareSelection"/>): null kept (no explicit choice); otherwise valid
+    /// codes (upper case), present in <paramref name="favorites"/>, without duplicates, at most
+    /// <see cref="ComparisonSelection.MaxSeries"/>, order kept.
     /// </summary>
-    internal static List<string> SanitizeCompared(List<string>? compared, List<string> favorites)
+    internal static List<string>? SanitizeCompareSelection(List<string>? selection, List<string> favorites)
     {
-        var cleaned = new List<string>(ComparisonSelection.MaxSeries);
-        if (compared is null) return cleaned;
+        if (selection is null) return null;
 
-        foreach (var raw in compared)
+        var cleaned = new List<string>(ComparisonSelection.MaxSeries);
+        foreach (var raw in selection)
         {
             var code = FavoritesManager.NormalizeCode(raw);
             if (code is null

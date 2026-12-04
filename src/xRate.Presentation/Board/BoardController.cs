@@ -124,12 +124,16 @@ public sealed partial class BoardController : IBoardController, IDisposable
             : CurrencyCode.Parse(new AppPreferences().SourceCurrency);
         _favorites = ResolveFavorites(p.Favorites);
         _selected = ResolveSelected(p.SelectedFavorite);
+        _lastFavoriteSelected = _selected;
         _adjustment = RateAdjustmentFactory.FromPreferences(p);
         _dated = new DatedRatesSession(historicalRates, RunOnUi, OnDatedRateLoaded, _lifetime.Token);
         // Revue phase 7b : jamais de retour en mode daté au relancement (un ancien texte mémorisé perd sa clause).
         _sourceText = StripDateClause(p.LastAmountText ?? _options.DefaultAmountText);
         _persistedAmountText = _sourceText;
-        ApplyBoardInput(EvaluateBoard(_sourceText));
+        var startInput = EvaluateBoard(_sourceText);
+        ApplyBoardInput(startInput);
+        SelectQueryTargetFavorite(startInput);
+        InitializeTypedTarget(startInput.Target);
         _state = ComputeState();
 
         _rates.SyncStateChanged += OnSyncStateChanged;
@@ -173,19 +177,22 @@ public sealed partial class BoardController : IBoardController, IDisposable
             && ChangeSource(code);
 
         ApplyBoardInput(input);
+        // Retours 2.0 §1.3: the typed target selects its row or shows a temporary currency; one publication.
+        bool temporaryAdded = ApplyTypedTarget(input.Target, text);
         Publish();
-        if (sourceChanged) StartSparklines();
+        if (sourceChanged || temporaryAdded) StartSparklines();
     }
 
     public bool SetRowText(CurrencyCode row, string text)
     {
-        if (_disposed || IndexOfFavorite(row) < 0) return false;
+        if (_disposed || !IsRow(row)) return false;
         text ??= string.Empty;
         if (_pin is { } pin && pin.Code == row && string.Equals(pin.Text, text, StringComparison.Ordinal)) return true;
 
         if (AmountInputEvaluator.EvaluateRow(text, UserCulture.Current) is not { } amount) return false;
-        if (BoardBuilder.ApplyRowEdit(_source, row, amount, _favorites, CreateRateLookup(), _sparklines) is null) return false;
+        if (BoardBuilder.ApplyRowEdit(_source, row, amount, Rows(), CreateRateLookup(), _sparklines, temporaryCount: _temporaries.Count) is null) return false;
 
+        ConfirmProvisional(row);
         _pin = new PinnedRow(row, amount, text);
         _error = null;
         _errorKind = BoardInputError.None;
@@ -214,11 +221,12 @@ public sealed partial class BoardController : IBoardController, IDisposable
 
     public void Select(CurrencyCode code)
     {
-        if (_disposed || IndexOfFavorite(code) < 0 || _selected == code) return;
+        if (_disposed || !IsRow(code)) return;
+        // Clicked by the user: a provisional temporary is adopted (D4), even when already selected.
+        ConfirmProvisional(code);
+        if (_selected == code) return;
 
-        _selected = code;
-        string value = code.Value;
-        Persist(p => new FavoritesManager(p).Select(value));
+        SelectRow(code);
         Publish();
     }
 
@@ -291,9 +299,11 @@ public sealed partial class BoardController : IBoardController, IDisposable
     {
         var market = CreateMarketLookup();
         var rateOf = Adjust(market);
+        var rows = Rows();
+        int temporaryCount = _temporaries.Count;
         if (_pin is { } pin)
         {
-            var edit = BoardBuilder.ApplyRowEdit(_source, pin.Code, pin.Amount, _favorites, rateOf, _sparklines, market);
+            var edit = BoardBuilder.ApplyRowEdit(_source, pin.Code, pin.Amount, rows, rateOf, _sparklines, market, temporaryCount);
             if (edit is not null)
             {
                 _query = null;
@@ -307,6 +317,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
                 return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Row(pin.Code, pin.Amount), edit.Quotes, _selected, null)
                 {
                     Context = ComputeContext(),
+                    TemporaryLimitReached = _temporaryLimitReached,
                 };
             }
 
@@ -317,11 +328,12 @@ public sealed partial class BoardController : IBoardController, IDisposable
         BoardQuerySummary? summary = null;
         if (_query is not null) summary = ComputeQueryTotal(market);
 
-        var quotes = BoardBuilder.Build(_source, _sourceAmount, _favorites, rateOf, _sparklines, market);
+        var quotes = BoardBuilder.Build(_source, _sourceAmount, rows, rateOf, _sparklines, market, temporaryCount);
         return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Source, quotes, _selected, _error, _errorKind)
         {
             Context = ComputeContext(),
             Query = summary,
+            TemporaryLimitReached = _temporaryLimitReached,
         };
     }
 
@@ -362,21 +374,14 @@ public sealed partial class BoardController : IBoardController, IDisposable
     }
 
     /// <summary>
-    /// Phase 7b : lecture v1 (<see cref="ApplyInput"/>), requête multi-devises (total recalculé par <see cref="ComputeState"/> ;
-    /// « … to jpy » sélectionne JPY si c'est une favorite) et date de la clause finale (une saisie sans clause retire
-    /// la date venue d'une saisie précédente, pas celle choisie par <see cref="SetAsOf"/>).
+    /// Phase 7b : lecture v1 (<see cref="ApplyInput"/>), requête multi-devises (total recalculé par <see cref="ComputeState"/>)
+    /// et date de la clause finale (une saisie sans clause retire la date venue d'une saisie précédente, pas celle
+    /// choisie par <see cref="SetAsOf"/>). The typed target (« … to jpy ») is handled by <see cref="ApplyTypedTarget"/>.
     /// </summary>
     private void ApplyBoardInput(BoardInput input)
     {
         ApplyInput(input.Source);
         _query = input.Query;
-
-        if (input.Query?.Target is { } target && IndexOfFavorite(target) >= 0 && _selected != target)
-        {
-            _selected = target;
-            string value = target.Value;
-            Persist(p => new FavoritesManager(p).Select(value));
-        }
 
         if (input.AsOf is { } date)
         {
@@ -388,6 +393,15 @@ public sealed partial class BoardController : IBoardController, IDisposable
             _asOfFromInput = false;
             SetAsOfCore(null);
         }
+    }
+
+    /// <summary>
+    /// Startup only: « … to jpy » of the remembered multi-currency query selects JPY when it is a favorite (phase 7b
+    /// behavior kept; never a temporary currency at startup, D3).
+    /// </summary>
+    private void SelectQueryTargetFavorite(BoardInput input)
+    {
+        if (input.Query?.Target is { } target && IndexOfFavorite(target) >= 0 && _selected != target) SelectRow(target);
     }
 
     private static bool IsDateError(BoardInputError error) =>
@@ -406,22 +420,43 @@ public sealed partial class BoardController : IBoardController, IDisposable
     /// <summary>
     /// Change la source selon <see cref="FavoritesManager.SetSource"/> (une favorite devenue source est remplacée
     /// par l'ancienne source, la sélection suit) et persiste le changement.
+    /// Retours 2.0 D9: a temporary currency that becomes the source leaves its place to the old source, which becomes
+    /// temporary (the selection follows). A selected temporary currency stays selected.
     /// </summary>
     private bool ChangeSource(string code)
     {
         if (!CurrencyCode.TryParse(code, out var newSource)) return false;
 
+        var oldSource = _source;
         var scratch = new AppPreferences
         {
             SourceCurrency = _source.Value,
             Favorites = _favorites.Select(f => f.Code.Value).ToList(),
-            SelectedFavorite = _selected?.Value,
+            SelectedFavorite = SelectedFavorite()?.Value,
         };
         if (!new FavoritesManager(scratch).SetSource(code)) return false;
 
+        bool selectedIsTemporary = _selected is { } current && _temporaries.Contains(current);
+        int temporaryIndex = _temporaries.IndexOf(newSource);
+
         _source = newSource;
         _favorites = ResolveFavorites(scratch.Favorites);
-        _selected = ResolveSelected(scratch.SelectedFavorite);
+        var favoriteSelection = ResolveSelected(scratch.SelectedFavorite);
+        _lastFavoriteSelected = favoriteSelection;
+
+        if (temporaryIndex >= 0)
+        {
+            _temporaries.ReplaceAt(temporaryIndex, InfoOf(oldSource));
+            if (_provisional?.Code == newSource) _provisional = null;
+            if (_selected == newSource) _selected = oldSource;
+        }
+        else if (!selectedIsTemporary)
+        {
+            _selected = favoriteSelection;
+        }
+
+        PruneTemporaries();
+        if (_selected is not { } selected || !IsRow(selected)) _selected = FallbackSelection();
         PersistFavorites(p => new FavoritesManager(p).SetSource(code));
         return true;
     }
@@ -458,7 +493,11 @@ public sealed partial class BoardController : IBoardController, IDisposable
         return -1;
     }
 
-    private bool SyncFavoritesFromPreferences()
+    /// <param name="promotions">
+    /// Temporary currencies promoted by <see cref="AddFavorite"/> during the writes just ended: those the file did not keep
+    /// return to the temporaries (<see cref="RestoreRefusedPromotions"/>).
+    /// </param>
+    private bool SyncFavoritesFromPreferences(IReadOnlyList<CurrencyCode>? promotions = null)
     {
         if (_disposed) return false;
 
@@ -467,8 +506,16 @@ public sealed partial class BoardController : IBoardController, IDisposable
         if (favorites.Select(f => f.Code).SequenceEqual(_favorites.Select(f => f.Code))) return false;
 
         _favorites = favorites;
-        if (_pin is { } pin && IndexOfFavorite(pin.Code) < 0) DropPin();
-        if (_selected is not { } selected || IndexOfFavorite(selected) < 0) _selected = ResolveSelected(p.SelectedFavorite);
+        // Retours 2.0 §1.3: a temporary currency that became a favorite elsewhere leaves the temporaries (still shown).
+        PruneTemporaries();
+        if (promotions is { Count: > 0 }) RestoreRefusedPromotions(promotions);
+        if (_pin is { } pin && !IsRow(pin.Code)) DropPin();
+        if (_selected is not { } selected || !IsRow(selected))
+        {
+            _selected = ResolveSelected(p.SelectedFavorite) ?? FallbackSelection();
+        }
+        if (_selected is { } kept && IndexOfFavorite(kept) >= 0) _lastFavoriteSelected = kept;
+        else if (_lastFavoriteSelected is { } last && IndexOfFavorite(last) < 0) _lastFavoriteSelected = ResolveSelected(p.SelectedFavorite);
         Publish();
         StartSparklines();
         return true;
@@ -543,10 +590,12 @@ public sealed partial class BoardController : IBoardController, IDisposable
         RunOnUi(() =>
         {
             if (_disposed || Volatile.Read(ref _writesInFlight) > 0) return;
+            // All the writes ended: a promoted temporary is now a favorite in the file, or was refused.
+            var promotions = TakePendingPromotions();
             bool rejected = Interlocked.Exchange(ref _favoritesPersistRejected, 0) != 0;
             if (!_preferencesChangeDeferred && !rejected) return;
             _preferencesChangeDeferred = false;
-            SyncFavoritesFromPreferences();
+            SyncFavoritesFromPreferences(promotions);
         });
     }
 
@@ -578,7 +627,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         try
         {
             var request = await InvokeOnUiAsync(() => new SparklineRequest(
-                ++_sparklineVersion, _source, _favorites.Select(f => f.Code).ToArray())).ConfigureAwait(false);
+                ++_sparklineVersion, _source, Rows().Select(f => f.Code).ToArray())).ConfigureAwait(false);
             if (_disposed || request.Quotes.Length == 0) return;
 
             var result = await _history.GetSparklinesAsync(request.Source, request.Quotes, ct).ConfigureAwait(false);

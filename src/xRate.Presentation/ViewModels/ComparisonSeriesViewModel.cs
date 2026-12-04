@@ -1,6 +1,5 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Charting;
 using xRate.Core.Helpers;
 using xRate.Presentation.Abstractions;
@@ -10,46 +9,35 @@ namespace xRate.Presentation.ViewModels;
 
 /// <summary>
 /// One of the four fixed slots of the Compare chart (phase 11 §3.4): always instantiated (compiled bindings never meet
-/// null), inactive when fewer series are compared. Slot 1 is the selected favorite (brand blue, locked); slots 2 to 4 are
-/// the compared favorites, color by rank. Chip: dot, code, change over the window, or value at the point read; states
-/// loading, unavailable ("unavailable"), stale, late start ("from Mar 2021").
+/// null), inactive when fewer curves are active. Slots follow the active curves in list order (docs/v2/RETOURS-TESTS.md
+/// §1.2), color by rank (slot 1 brand blue). Values shown by the matching
+/// <see cref="CompareChipViewModel"/>: dot, code, change over the window, or value at the point read; states loading,
+/// unavailable ("unavailable"), stale, late start ("from Mar 2021").
 /// </summary>
 public sealed partial class ComparisonSeriesViewModel : ObservableObject
 {
     private readonly IAppTexts _texts;
-    private readonly Func<string, Task> _remove;
     private bool _isReading;
 
-    internal ComparisonSeriesViewModel(int index, IAppTexts texts, Func<string, Task> remove)
+    internal ComparisonSeriesViewModel(int index, IAppTexts texts)
     {
         Index = index;
         _texts = texts;
-        _remove = remove;
         Geometry = MultiChartSeries.Empty(index);
     }
 
     /// <summary>Index of the slot, 0 to 3 (color rank; <see cref="MultiChartLayout.Series"/> index).</summary>
     public int Index { get; }
 
-    /// <summary>Slot number, 1 to 4 (as <see cref="FavoriteRowViewModel.CompareSlot"/>).</summary>
+    /// <summary>Slot number, 1 to 4 (as <see cref="FavoriteRowViewModel.CompareSlot"/> and <see cref="CompareChipViewModel.Slot"/>).</summary>
     public int Slot => Index + 1;
-
-    /// <summary>True for slot 1 (selected favorite): never removable from the chips.</summary>
-    public bool IsPrimary => Index == 0;
-
-    /// <summary>« Remove from comparison » (remove button of the chip).</summary>
-    public string RemoveText => _texts.RemoveFromComparison;
 
     /// <summary>Currency code shown ("USD"); empty when the slot is unused.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanRemove))]
-    [NotifyCanExecuteChangedFor(nameof(RemoveCommand))]
     public partial string Code { get; private set; } = string.Empty;
 
     /// <summary>The slot holds a series (chip shown).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanRemove))]
-    [NotifyCanExecuteChangedFor(nameof(RemoveCommand))]
     public partial bool IsActive { get; private set; }
 
     /// <summary>The series of the slot is being loaded.</summary>
@@ -106,13 +94,6 @@ public sealed partial class ComparisonSeriesViewModel : ObservableObject
     /// <summary>Stroke of the slot in <see cref="ComparisonViewModel.Layout"/> (empty series when unused or unavailable).</summary>
     [ObservableProperty]
     public partial MultiChartSeries Geometry { get; private set; }
-
-    /// <summary>The chip shows a remove button (slots 2 to 4).</summary>
-    public bool CanRemove => IsActive && !IsPrimary && Code.Length > 0;
-
-    /// <summary>Removes the series from the comparison (chip remove button).</summary>
-    [RelayCommand(CanExecute = nameof(CanRemove))]
-    private Task RemoveAsync() => CanRemove ? _remove(Code) : Task.CompletedTask;
 
     /// <summary>Slot unused: chip hidden.</summary>
     internal void Clear()

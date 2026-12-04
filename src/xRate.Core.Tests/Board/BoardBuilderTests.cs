@@ -23,6 +23,42 @@ public class BoardBuilderTests
     }
 
     [Fact]
+    public void Build_TemporaryCount_MarksHeadRowsOnly()
+    {
+        var quotes = BoardBuilder.Build(Eur, 1250, Favorites, RateOf, null, temporaryCount: 2);
+
+        Assert.Equal([true, true, false, false, false], quotes.Select(q => q.IsTemporary));
+        Assert.Equal(1371.125, quotes[0].Amount!.Value, Tolerance);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(-3, 0)]
+    [InlineData(99, 5)]
+    public void Build_TemporaryCount_Clamped(int temporaryCount, int expected)
+    {
+        var quotes = BoardBuilder.Build(Eur, 1, Favorites, RateOf, null, temporaryCount: temporaryCount);
+
+        Assert.Equal(expected, quotes.Count(q => q.IsTemporary));
+    }
+
+    [Fact]
+    public void ApplyRowEdit_TemporaryCount_KeptOnEveryRow()
+    {
+        var edit = BoardBuilder.ApplyRowEdit(Eur, Favorites[0].Code, 100, Favorites, RateOf, null, temporaryCount: 1)!;
+
+        Assert.True(edit.Quotes[0].IsTemporary);
+        Assert.Equal(100, edit.Quotes[0].Amount);
+        Assert.All(edit.Quotes.Skip(1), q => Assert.False(q.IsTemporary));
+    }
+
+    [Fact]
+    public void Build_WithoutTemporaryCount_NoTemporary()
+    {
+        Assert.All(BoardBuilder.Build(Eur, 1, Favorites, RateOf, null), q => Assert.False(q.IsTemporary));
+    }
+
+    [Fact]
     public void Build_UnknownOrInvalidRate_AmountAndRateNull()
     {
         var quotes = BoardBuilder.Build(Eur, 10, [UsDollar, Pound, Yen], (_, to) => to switch

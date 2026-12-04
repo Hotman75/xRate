@@ -49,20 +49,15 @@ public sealed partial class ResourceAppTexts
 
     public string ChartCompare => Text.Get(nameof(ChartCompare), _english.ChartCompare);
 
-    public string AddToComparison => Text.Get(nameof(AddToComparison), _english.AddToComparison);
-
-    public string RemoveFromComparison => Text.Get(nameof(RemoveFromComparison), _english.RemoveFromComparison);
-
-    public string CompareLimitReached(int max) =>
-        Text.Format(nameof(CompareLimitReached), () => _english.CompareLimitReached(max), Number(max));
-
     public string CompareSeriesFrom(string startDate) =>
         Text.Format(nameof(CompareSeriesFrom), () => _english.CompareSeriesFrom(startDate), startDate);
 
     public string CompareSeriesUnavailable => Text.Get(nameof(CompareSeriesUnavailable), _english.CompareSeriesUnavailable);
 
-    public string CompareToggleName(string code) =>
-        Text.Format(nameof(CompareToggleName), () => _english.CompareToggleName(code), code);
+    public string CompareLimitHint(int max) =>
+        Text.Format(nameof(CompareLimitHint), () => _english.CompareLimitHint(max), Number(max));
+
+    public string CompareLastCurveHint => Text.Get(nameof(CompareLastCurveHint), _english.CompareLastCurveHint);
 
     /// <summary>Key of a range segment label; null for an unknown value (the fallback decides; English throws).</summary>
     private static string? ShortLabelKey(HistoryRange range) => range switch

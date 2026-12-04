@@ -1,6 +1,6 @@
 # 05-resize : tailles minimale, par defaut (440x744) et grande ; elements essentiels dans la fenetre, defilement
 # jusqu'a la derniere favorite a la taille minimale (la liste defile en elle-meme). Une demande de 200x200 DIP doit donner une fenetre au moins egale au
-# minimum impose par l'app (360x480) : lu avec les jetons {width} / {height} (taille obtenue).
+# minimum impose par l'app (360x450 depuis RETOURS-TESTS 7 R1) : lu avec les jetons {width} / {height} (taille obtenue).
 # 5 favorites (et non 3) pour que la liste depasse a la taille minimale.
 @{
   Id       = '05-resize'
@@ -22,7 +22,7 @@
     # taille minimale (200x200 demandes : l'app impose son minimum)
     @{ Do = 'resize'; Width = 200; Height = 200; Note = 'demande sous le minimum' }
     @{ Do = 'assert-ratio'; Num = '{width}'; Den = '1'; Expected = 360; Tolerance = 0.08; Note = 'largeur plancher ~ 360 DIP (cadre visible, ombre exclue, +/- 8 %)' }
-    @{ Do = 'assert-ratio'; Num = '{height}'; Den = '1'; Expected = 480; Tolerance = 0.08; Note = 'hauteur plancher ~ 480 DIP (cadre visible, +/- 8 %)' }
+    @{ Do = 'assert-ratio'; Num = '{height}'; Den = '1'; Expected = 450; Tolerance = 0.08; Note = 'hauteur plancher ~ 450 DIP (cadre visible, +/- 8 %)' }
     @{ Do = 'assert-inside'; Id = 'SourceCurrencyButton'; Timeout = 8 }
     @{ Do = 'assert-inside'; Id = 'SwapButton' }
     @{ Do = 'assert-inside'; Id = 'FromAmountTextBox' }

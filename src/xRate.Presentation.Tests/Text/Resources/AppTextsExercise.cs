@@ -89,12 +89,10 @@ public static class AppTextsExercise
         Add(nameof(t.ChartZoomShowing), t.ChartZoomShowing("12 Nov", "3 Dec 2026"));
         Add(nameof(t.ChartZoomReset), t.ChartZoomReset);
         Add(nameof(t.ChartCompare), t.ChartCompare);
-        Add(nameof(t.AddToComparison), t.AddToComparison);
-        Add(nameof(t.RemoveFromComparison), t.RemoveFromComparison);
-        foreach (int n in Counts) Add($"{nameof(t.CompareLimitReached)}({n})", t.CompareLimitReached(n));
         Add(nameof(t.CompareSeriesFrom), t.CompareSeriesFrom("Mar 2021"));
         Add(nameof(t.CompareSeriesUnavailable), t.CompareSeriesUnavailable);
-        Add(nameof(t.CompareToggleName), t.CompareToggleName("USD"));
+        foreach (int n in Counts) Add($"{nameof(t.CompareLimitHint)}({n})", t.CompareLimitHint(n));
+        Add(nameof(t.CompareLastCurveHint), t.CompareLastCurveHint);
 
         // Shell
         Add(nameof(t.CompactMode), t.CompactMode);

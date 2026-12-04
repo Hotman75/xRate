@@ -95,6 +95,7 @@
                 AutomationProperties.AutomationId="CurrencyPickerResults"
                 AutomationProperties.Name="Currencies"
                 IsItemClickEnabled="True"
+                ContainerContentChanging="OnContainerContentChanging"
                 ItemClick="OnItemClick"
                 ItemsSource="{x:Bind ViewModel.Results, Mode=OneWay}"
                 SelectionMode="None">
@@ -113,6 +114,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="52" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <controls:RoundFlag
                                 Grid.Column="0"
@@ -130,6 +132,18 @@
                                 Style="{StaticResource RowNameTextStyle}"
                                 Text="{x:Bind Name}"
                                 TextTrimming="CharacterEllipsis" />
+                            <!-- Étoile (mode ajout seulement) : ajoute aux favorites ; le clic ne choisit pas la ligne. -->
+                            <Button
+                                x:Name="StarButton"
+                                x:Uid="CurrencyPickerView_StarButton"
+                                Grid.Column="3"
+                                VerticalAlignment="Center"
+                                Click="OnStarClick"
+                                Content="&#xE734;"
+                                Style="{StaticResource RowCopyButtonStyle}"
+                                Tag="{x:Bind}"
+                                ToolTipService.ToolTip="Add to favorites"
+                                Visibility="Collapsed" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>

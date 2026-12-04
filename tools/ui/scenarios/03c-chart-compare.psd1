@@ -1,65 +1,70 @@
-# 03c-chart-compare (phase 11) : mode Compare (--compare=GBP,JPY, selection USD : trois series). ComparisonChart et puces,
-# retrait d'une puce, ajout via « + » et candidat, pastilles des favorites (FavoriteCompareToggle_{code}), sortie du mode.
-# 4 favorites : CHF reste candidat a l'ajout. Les statistiques (ChartLow) n'existent pas en Compare.
+# 03c-chart-compare (retours 2.0, §1.2) : mode Compare (--compare=GBP,JPY, selection USD : trois courbes actives). Les puces
+# CompareChip_{CODE} (une par devise affichee hors source, ToggleButton) sont le seul moyen d'activer ou desactiver une
+# courbe. 5 favorites : au-dela de 4 courbes actives, les puces restantes sont desactivees et ChartCompareLimitText
+# s'affiche. Plus de pastille cliquable, de puce « + » ni de bouton de retrait. ChartLow n'existe pas en Compare.
 @{
   Id       = '03c-chart-compare'
-  Title    = 'Graphe : comparaison (puces, ajout, retrait, sortie)'
-  Args     = @('--lang=en-US', '--theme=light', '--amount=100', '--favorites=USD,GBP,JPY,CHF', '--selected=USD', '--range=3m', '--compare=GBP,JPY')
+  Title    = 'Graphe : comparaison (puces, plafond de 4 courbes, sortie)'
+  Args     = @('--lang=en-US', '--theme=light', '--amount=100', '--favorites=USD,GBP,JPY,CHF,CAD', '--selected=USD', '--range=3m', '--compare=GBP,JPY')
   Requires = @('Interactive')
   Steps    = @(
     @{ Do = 'assert-exists'; Id = 'ComparisonChart'; Timeout = 10; Note = 'graphe de comparaison present' }
     @{ Do = 'assert-absent'; Id = 'ChartCard'; Note = 'trace simple masque en Compare' }
     @{ Do = 'assert-absent'; Id = 'ChartLow'; Note = 'ChartLow absent en Compare' }
     @{ Do = 'assert-toggle'; Id = 'ChartCompareToggle'; State = 'On' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChip_1' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChip_2' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChip_3' }
-    @{ Do = 'assert-absent'; Id = 'ComparisonChip_4' }
-    @{ Do = 'assert-absent'; Id = 'ComparisonChipRemove_1'; Note = 'la serie selectionnee ne se retire pas' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChipRemove_2' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChipRemove_3' }
-    @{ Do = 'assert-disjoint'; A = @{ Id = 'ComparisonChip_1' }; B = @{ Id = 'ComparisonChip_2' }; Note = 'puces 1 / 2 disjointes' }
-    @{ Do = 'assert-disjoint'; A = @{ Id = 'ComparisonChart' }; B = @{ Id = 'ComparisonChip_1' }; Note = 'graphe / puces disjoints' }
-    @{ Do = 'assert-inside'; Id = 'ChartCompareAddButton' }
 
-    # pastilles des favorites
-    @{ Do = 'assert-exists'; Id = 'FavoriteCompareToggle_GBP'; Timeout = 5 }
-    @{ Do = 'assert-toggle'; Id = 'FavoriteCompareToggle_GBP'; State = 'On'; Note = 'GBP compare' }
-    @{ Do = 'assert-toggle'; Id = 'FavoriteCompareToggle_JPY'; State = 'On'; Note = 'JPY compare' }
-    @{ Do = 'assert-toggle'; Id = 'FavoriteCompareToggle_CHF'; State = 'Off'; Note = 'CHF non compare' }
+    # une puce par devise affichee, etat = courbe active
+    @{ Do = 'assert-exists'; Id = 'CompareChip_USD'; Timeout = 5 }
+    @{ Do = 'assert-exists'; Id = 'CompareChip_GBP' }
+    @{ Do = 'assert-exists'; Id = 'CompareChip_JPY' }
+    @{ Do = 'assert-exists'; Id = 'CompareChip_CHF' }
+    @{ Do = 'assert-exists'; Id = 'CompareChip_CAD' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_USD'; State = 'On'; Note = 'USD active (selection)' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_GBP'; State = 'On'; Note = 'GBP active' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_JPY'; State = 'On'; Note = 'JPY active' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_CHF'; State = 'Off'; Note = 'CHF inactive' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_CAD'; State = 'Off'; Note = 'CAD inactive' }
+    @{ Do = 'assert-text'; Id = 'CompareChip_CAD'; Prop = 'Enabled'; Equals = 'True'; Note = '3 courbes : CAD activable' }
+    @{ Do = 'assert-exists'; Id = 'ChartCompareLimitText'; Note = 'message de limite (5 devises, 4 courbes au plus)' }
+    @{ Do = 'assert-disjoint'; A = @{ Id = 'CompareChip_USD' }; B = @{ Id = 'CompareChip_GBP' }; Note = 'puces USD / GBP disjointes' }
+    @{ Do = 'assert-disjoint'; A = @{ Id = 'ComparisonChart' }; B = @{ Id = 'CompareChip_USD' }; Note = 'graphe / puces disjoints' }
     @{ Do = 'shot'; Name = 'compare' }
 
-    # retrait d'une puce (la 3e : JPY)
-    @{ Do = 'invoke'; Id = 'ComparisonChipRemove_3' }
-    @{ Do = 'assert-absent'; Id = 'ComparisonChip_3'; Timeout = 8; Note = 'puce retiree' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChip_2' }
-    @{ Do = 'assert-toggle'; Id = 'FavoriteCompareToggle_JPY'; State = 'Off'; Timeout = 5; Note = 'pastille JPY decochee' }
+    # bascule : retrait puis remise d'une courbe
+    @{ Do = 'toggle'; Id = 'CompareChip_JPY'; State = 'Off' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_JPY'; State = 'Off'; Timeout = 5; Note = 'JPY desactivee' }
     @{ Do = 'assert-exists'; Id = 'ComparisonChart' }
+    @{ Do = 'toggle'; Id = 'CompareChip_JPY'; State = 'On' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_JPY'; State = 'On'; Timeout = 5; Note = 'JPY reactivee' }
 
-    # ajout via « + » et candidat
-    @{ Do = 'invoke'; Id = 'ChartCompareAddButton' }
-    @{ Do = 'assert-exists'; Id = 'ChartCompareCandidate_CHF'; Timeout = 5; Note = 'CHF propose' }
-    @{ Do = 'assert-exists'; Id = 'ChartCompareCandidate_JPY'; Note = 'JPY propose' }
-    @{ Do = 'invoke'; Id = 'ChartCompareCandidate_CHF' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChip_3'; Timeout = 8; Note = 'puce ajoutee' }
-    @{ Do = 'assert-toggle'; Id = 'FavoriteCompareToggle_CHF'; State = 'On'; Timeout = 5; Note = 'pastille CHF cochee' }
+    # 4 courbes actives : les autres puces sont desactivees
+    @{ Do = 'toggle'; Id = 'CompareChip_CHF'; State = 'On' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_CHF'; State = 'On'; Timeout = 5; Note = 'CHF activee (4 courbes)' }
+    @{ Do = 'assert-text'; Id = 'CompareChip_CAD'; Prop = 'Enabled'; Equals = 'False'; Timeout = 5; Note = '4 courbes : CAD desactivee' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_CAD'; State = 'Off'; Note = 'CAD reste inactive' }
+    @{ Do = 'assert-text'; Id = 'CompareChip_GBP'; Prop = 'Enabled'; Equals = 'True'; Note = 'une puce active reste desactivable' }
+    @{ Do = 'assert-exists'; Id = 'ChartCompareLimitText' }
+    @{ Do = 'shot'; Name = 'compare-4-courbes' }
 
-    # pastille : retrait puis ajout depuis la liste
-    @{ Do = 'toggle'; Id = 'FavoriteCompareToggle_GBP'; State = 'Off' }
-    @{ Do = 'assert-toggle'; Id = 'FavoriteCompareToggle_GBP'; State = 'Off'; Timeout = 5; Note = 'GBP retire par la pastille' }
-    @{ Do = 'assert-absent'; Id = 'ComparisonChip_3'; Timeout = 8; Note = 'deux series restantes (USD, CHF)' }
-    @{ Do = 'toggle'; Id = 'FavoriteCompareToggle_GBP'; State = 'On' }
-    @{ Do = 'assert-toggle'; Id = 'FavoriteCompareToggle_GBP'; State = 'On'; Timeout = 5; Note = 'GBP remis par la pastille' }
-    @{ Do = 'assert-exists'; Id = 'ComparisonChip_3'; Timeout = 8 }
+    # on en desactive une : la 5e devise redevient activable
+    @{ Do = 'toggle'; Id = 'CompareChip_GBP'; State = 'Off' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_GBP'; State = 'Off'; Timeout = 5; Note = 'GBP desactivee' }
+    @{ Do = 'assert-text'; Id = 'CompareChip_CAD'; Prop = 'Enabled'; Equals = 'True'; Timeout = 5; Note = 'CAD de nouveau activable' }
+    @{ Do = 'toggle'; Id = 'CompareChip_CAD'; State = 'On' }
+    @{ Do = 'assert-toggle'; Id = 'CompareChip_CAD'; State = 'On'; Timeout = 5; Note = 'CAD activee' }
     @{ Do = 'shot'; Name = 'compare-modifie' }
+
+    # les anciennes commandes n'existent plus
+    @{ Do = 'assert-absent'; Id = 'FavoriteCompareToggle_GBP'; Note = 'plus de pastille cliquable' }
+    @{ Do = 'assert-absent'; Id = 'ChartCompareAddButton'; Note = 'plus de puce +' }
+    @{ Do = 'assert-absent'; Id = 'ComparisonChipRemove_2'; Note = 'plus de bouton de retrait' }
 
     # sortie du mode
     @{ Do = 'toggle'; Id = 'ChartCompareToggle'; State = 'Off' }
     @{ Do = 'assert-toggle'; Id = 'ChartCompareToggle'; State = 'Off' }
     @{ Do = 'assert-exists'; Id = 'ChartCard'; Timeout = 8; Note = 'trace simple de retour' }
     @{ Do = 'assert-absent'; Id = 'ComparisonChart'; Timeout = 5 }
-    @{ Do = 'assert-absent'; Id = 'ComparisonChip_1' }
-    @{ Do = 'assert-absent'; Id = 'FavoriteCompareToggle_GBP'; Note = 'pastilles masquees hors Compare' }
+    @{ Do = 'assert-absent'; Id = 'CompareChip_USD'; Note = 'puces masquees hors Compare' }
     @{ Do = 'assert-text'; Id = 'ChartLow'; Regex = '\d'; Timeout = 8; Note = 'statistiques de retour' }
     @{ Do = 'shot'; Name = 'fin' }
   )

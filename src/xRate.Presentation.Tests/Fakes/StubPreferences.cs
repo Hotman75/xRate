@@ -8,7 +8,11 @@ namespace xRate.Presentation.Tests.Fakes;
 /// </summary>
 internal sealed class StubPreferences : IPreferencesService
 {
-    public AppPreferences Current { get; private set; } = new();
+    /// <summary>
+    /// Préférences courantes. Graphe déplié : les tests du graphe ont été écrits avec ce défaut, devenu « replié » pour
+    /// une nouvelle installation (RETOURS-TESTS §7 R3) ; les tests du repli le fixent eux-mêmes.
+    /// </summary>
+    public AppPreferences Current { get; private set; } = new() { IsChartExpanded = true };
 
     public event EventHandler? Changed;
 

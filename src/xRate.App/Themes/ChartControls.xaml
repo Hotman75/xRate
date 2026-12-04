@@ -5,7 +5,6 @@
       accent, soulignement 2 px (bas 3, gauche / droite 9) ; contraste élevé = fond surbrillance, sans soulignement.
     - ChartResetZoomButtonStyle (.resetbtn) : 28×28, loupe « moins » accent sur fond accent doux ; contraste élevé =
       fond surbrillance, glyphe texte de surbrillance (ChartResetZoom*Brush de Tokens.xaml).
-    - ChartAddChipButtonStyle (.chip.add) : « + » 26×26 accent, fond carte secondaire, contour carte ; 0,38 désactivé.
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -136,17 +135,5 @@
         <Setter Property="FontSize" Value="15" />
         <Setter Property="Background" Value="{ThemeResource ChartResetZoomBackgroundBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource ChartResetZoomForegroundBrush}" />
-    </Style>
-
-    <Style
-        x:Key="ChartAddChipButtonStyle"
-        BasedOn="{StaticResource AppIconButtonStyle}"
-        TargetType="Button">
-        <Setter Property="Width" Value="24" />
-        <Setter Property="Height" Value="24" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="CornerRadius" Value="3" />
-        <Setter Property="Foreground" Value="{ThemeResource BrandAccentBrush}" />
-        <Setter Property="FocusVisualMargin" Value="-2" />
     </Style>
 </ResourceDictionary>

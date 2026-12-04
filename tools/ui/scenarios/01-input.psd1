@@ -62,5 +62,13 @@
     @{ Do = 'assert-ratio'; Num = @{ Clipboard = $true }; Den = @{ Within = 'FavoriteRow_USD'; Id = 'AmountText' }; Expected = 1; Tolerance = 0.0005; Note = 'presse-papiers = montant USD' }
     @{ Do = 'shot'; Name = 'toast' }
     @{ Do = 'assert-absent'; Id = 'CopiedToast'; Timeout = 8; Note = 'le toast disparait' }
+
+    # curseur : un clic dans le champ non focalise place le curseur en fin de texte (retours 2.0, D1)
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '1250' }
+    @{ Do = 'select'; Id = 'FavoriteRow_USD'; Note = 'le champ perd le focus' }
+    @{ Do = 'click'; Id = 'FromAmountTextBox'; X = 0.2; Note = 'clic au milieu du texte, champ non focalise' }
+    @{ Do = 'keys'; Keys = '5'; Ms = 600 }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Regex = '5$'; Note = 'le 5 est ajoute a la fin' }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Regex = '^12505$'; Note = 'texte d''origine intact devant le 5' }
   )
 }

@@ -10,22 +10,23 @@ using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
 using xRate.Presentation.Formatting;
 using xRate.Presentation.Shell;
+using xRate.Presentation.Windowing;
 
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// Compact window: editable source amount (same parsing and errors as the source card), main line =
-/// target favorite (<see cref="BoardTarget"/>: selected, otherwise the first), then up to
-/// <see cref="RowCount"/> − 1 other favorites; pin on top (<see cref="CompactPreferences.AlwaysOnTop"/>),
-/// copy of the converted amount, Expand and Close. Shares the <see cref="IBoardController"/> of the main window.
+/// Compact window (docs/v2/RETOURS-TESTS.md §7 R5): editable source amount (same parsing and errors as the source
+/// card), then a vertical list of every displayed currency (<see cref="Rows"/>: temporaries then favorites, same order
+/// as the main list), the target currency (<see cref="BoardTarget"/>: selected, otherwise the first) highlighted;
+/// at most <see cref="MaxVisibleRows"/> visible lines, the list scrolls beyond. Pin on top
+/// (<see cref="CompactPreferences.AlwaysOnTop"/>), copy of the converted amounts, Expand and Close.
+/// <see cref="CompactPreferences.RowCount"/> is ignored (kept in the JSON for compatibility).
+/// Shares the <see cref="IBoardController"/> of the main window.
 /// </summary>
 public sealed partial class CompactViewModel : ObservableObject, IDisposable
 {
-    /// <summary>Smallest number of lines (main line included).</summary>
-    public const int MinRowCount = 1;
-
-    /// <summary>Largest number of lines (main line included).</summary>
-    public const int MaxRowCount = AppPreferences.MaxFavorites;
+    /// <summary>Largest number of visible lines; the list scrolls beyond (R5).</summary>
+    public const int MaxVisibleRows = CompactLayout.MaxVisibleRows;
 
     private readonly IBoardController _board;
     private readonly CopyFeedbackViewModel _copy;
@@ -124,30 +125,38 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
 
     /// <summary>Error message ("Amount too high", "Can't divide by zero"); null when none.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(HasError), nameof(VisibleRowCount))]
     public partial string? ErrorText { get; private set; }
 
     /// <summary>True when an error is shown.</summary>
     public bool HasError => !string.IsNullOrEmpty(ErrorText);
 
-    /// <summary>Main line (target favorite); null without favorite.</summary>
+    /// <summary>Row of the target currency (highlighted, <see cref="CopyConvertedCommand"/>); null without currency.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFavorites), nameof(IsEmpty))]
     [NotifyCanExecuteChangedFor(nameof(CopyConvertedCommand))]
     public partial CompactRowViewModel? Target { get; private set; }
 
-    /// <summary>Other favorites, in order, at most <see cref="RowCount"/> − 1.</summary>
-    public ObservableCollection<CompactRowViewModel> OtherRows { get; } = [];
+    /// <summary>Every displayed currency, in the order of the main list (temporaries then favorites).</summary>
+    public ObservableCollection<CompactRowViewModel> Rows { get; } = [];
 
-    /// <summary>True when there is at least one favorite.</summary>
+    /// <summary>True when there is at least one currency.</summary>
     public bool HasFavorites => Target is not null;
 
-    /// <summary>True without favorite (empty state shown).</summary>
+    /// <summary>True without currency (empty state shown).</summary>
     public bool IsEmpty => Target is null;
 
-    /// <summary>Number of lines (main line included), <see cref="CompactPreferences.RowCount"/> clamped to 1–12.</summary>
+    /// <summary>Number of rows (<see cref="Rows"/>.Count).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisibleRowCount))]
     public partial int RowCount { get; private set; }
+
+    /// <summary>
+    /// Lines the window shows: <see cref="RowCount"/> clamped to 1–<see cref="MaxVisibleRows"/> (1 = empty state), at
+    /// least <see cref="CompactLayout.ErrorRows"/> while the error message replaces the list;
+    /// the window height follows it (<see cref="CompactLayout.HeightFor"/>).
+    /// </summary>
+    public int VisibleRowCount => CompactLayout.VisibleRows(RowCount, HasError);
 
     /// <summary>Window kept on top (<see cref="CompactPreferences.AlwaysOnTop"/>).</summary>
     [ObservableProperty]
@@ -200,6 +209,9 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
 
     private bool CanCopyConverted() => Target?.Amount is not null;
 
+    /// <summary>Texts (accessible names of the rows).</summary>
+    internal IAppTexts Texts => _texts;
+
     /// <summary>Copy of a row amount (rows and main line).</summary>
     internal void CopyAmount(double? amount) => _copy.Copy(CopyTextBuilder.Amount(amount, UserCulture.Current));
 
@@ -230,15 +242,13 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
     private void ReloadPreferences()
     {
         if (_disposed) return;
-        int before = RowCount;
         LoadPreferences(_preferences.Current);
-        if (RowCount != before) ApplyRows(_board.State, UserCulture.Current);
     }
 
+    /// <summary>Pin only: <see cref="CompactPreferences.RowCount"/> is ignored since R5 (every currency is listed).</summary>
     private void LoadPreferences(AppPreferences p)
     {
         var compact = p.Compact ?? new CompactPreferences();
-        RowCount = Math.Clamp(compact.RowCount, MinRowCount, MaxRowCount);
         IsPinned = compact.AlwaysOnTop;
     }
 
@@ -263,51 +273,54 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
     private void ApplyRows(BoardState state, CultureInfo culture)
     {
         var target = BoardTarget.QuoteOf(state) ?? (state.Quotes.Count > 0 ? state.Quotes[0] : null);
-        if (target is null)
-        {
-            Target = null;
-        }
-        else if (Target is { } current && current.Code == target.Currency.Code)
-        {
-            current.Apply(target, culture);
-        }
-        else
-        {
-            Target = new CompactRowViewModel(this, target, isTarget: true, culture);
-        }
-        CopyConvertedCommand.NotifyCanExecuteChanged();
+        SyncRows(state.Quotes, culture);
 
-        var others = new List<FavoriteQuote>();
-        if (target is not null)
+        CompactRowViewModel? targetRow = null;
+        foreach (var row in Rows)
         {
-            foreach (var quote in state.Quotes)
-            {
-                if (others.Count >= RowCount - 1) break;
-                if (quote.Currency.Code != target.Currency.Code) others.Add(quote);
-            }
+            bool isTarget = target is not null && row.Code == target.Currency.Code;
+            row.IsTarget = isTarget;
+            if (isTarget) targetRow = row;
         }
-        SyncOtherRows(others, culture);
+        Target = targetRow;
+        RowCount = Rows.Count;
+        CopyConvertedCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>Updates <see cref="OtherRows"/> in place (rows of the same currency are kept).</summary>
-    private void SyncOtherRows(List<FavoriteQuote> quotes, CultureInfo culture)
+    /// <summary>
+    /// Updates <see cref="Rows"/> in place: the row of a currency is kept (moved when the order changed), new
+    /// currencies get a row, the others are removed.
+    /// </summary>
+    private void SyncRows(IReadOnlyList<FavoriteQuote> quotes, CultureInfo culture)
     {
         for (int i = 0; i < quotes.Count; i++)
         {
             var quote = quotes[i];
-            if (i < OtherRows.Count && OtherRows[i].Code == quote.Currency.Code)
+            int existing = IndexOfRow(quote.Currency.Code, i);
+            if (existing == i)
             {
-                OtherRows[i].Apply(quote, culture);
+                Rows[i].Apply(quote, culture);
             }
-            else if (i < OtherRows.Count)
+            else if (existing > i)
             {
-                OtherRows[i] = new CompactRowViewModel(this, quote, isTarget: false, culture);
+                Rows.Move(existing, i);
+                Rows[i].Apply(quote, culture);
             }
             else
             {
-                OtherRows.Add(new CompactRowViewModel(this, quote, isTarget: false, culture));
+                Rows.Insert(i, new CompactRowViewModel(this, quote, isTarget: false, culture));
             }
         }
-        while (OtherRows.Count > quotes.Count) OtherRows.RemoveAt(OtherRows.Count - 1);
+        while (Rows.Count > quotes.Count) Rows.RemoveAt(Rows.Count - 1);
+    }
+
+    /// <summary>Index of the row of <paramref name="code"/> at or after <paramref name="start"/>; −1 when none.</summary>
+    private int IndexOfRow(CurrencyCode code, int start)
+    {
+        for (int j = start; j < Rows.Count; j++)
+        {
+            if (Rows[j].Code == code) return j;
+        }
+        return -1;
     }
 }

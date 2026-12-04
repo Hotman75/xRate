@@ -19,16 +19,22 @@ public static class BoardBuilder
     /// <param name="rateOf">Rate (from, to): 1 from = rate × to; null when unknown. Not called when a favorite is the source (rate 1).</param>
     /// <param name="marketRateOf">Market rate before fees and custom rates (<see cref="FavoriteQuote.MarketRate"/>); null = same as <paramref name="rateOf"/>.</param>
     /// <param name="sparklines">7-day series per quote code (uppercase), base = <paramref name="source"/>; series of another pair are ignored.</param>
+    /// <param name="temporaryCount">
+    /// Number of temporary currencies at the head of <paramref name="favorites"/> (docs/v2/RETOURS-TESTS.md §1.3):
+    /// their quotes get <see cref="FavoriteQuote.IsTemporary"/>. Clamped to [0, favorites.Count].
+    /// </param>
     public static IReadOnlyList<FavoriteQuote> Build(
         CurrencyCode source,
         double? amount,
         IReadOnlyList<CurrencyInfo> favorites,
         Func<string, string, double?> rateOf,
         IReadOnlyDictionary<string, RateSeries>? sparklines,
-        Func<string, string, double?>? marketRateOf = null)
+        Func<string, string, double?>? marketRateOf = null,
+        int temporaryCount = 0)
     {
         ArgumentNullException.ThrowIfNull(favorites);
         ArgumentNullException.ThrowIfNull(rateOf);
+        int temporaries = Math.Clamp(temporaryCount, 0, favorites.Count);
 
         double? validAmount = amount is { } a && double.IsFinite(a) ? a : null;
         var quotes = new FavoriteQuote[favorites.Count];
@@ -40,7 +46,7 @@ public static class BoardBuilder
             var series = SparklineOf(source, currency.Code, sparklines);
             double? change = series is null ? null : TrendCalculator.ComputeWeek(series.Points)?.ChangePercent;
             double? market = marketRateOf is null ? rate : RateOf(source, currency.Code, marketRateOf);
-            quotes[i] = new FavoriteQuote(currency, converted, rate, change, series) { MarketRate = market };
+            quotes[i] = new FavoriteQuote(currency, converted, rate, change, series) { MarketRate = market, IsTemporary = i < temporaries };
         }
         return quotes;
     }
@@ -69,6 +75,7 @@ public static class BoardBuilder
     /// Reverse input: <paramref name="rowAmount"/> typed in the row of <paramref name="editedFavorite"/>
     /// gives the new source amount and recalculates every row; the edited row shows exactly the typed amount
     /// (no rounding drift). Null when the source amount cannot be computed (see <see cref="SourceAmountFromRow"/>).
+    /// <paramref name="temporaryCount"/>: temporary rows at the head of <paramref name="favorites"/> (see <see cref="Build"/>).
     /// </summary>
     public static BoardRowEdit? ApplyRowEdit(
         CurrencyCode source,
@@ -77,12 +84,13 @@ public static class BoardBuilder
         IReadOnlyList<CurrencyInfo> favorites,
         Func<string, string, double?> rateOf,
         IReadOnlyDictionary<string, RateSeries>? sparklines,
-        Func<string, string, double?>? marketRateOf = null)
+        Func<string, string, double?>? marketRateOf = null,
+        int temporaryCount = 0)
     {
         ArgumentNullException.ThrowIfNull(favorites);
         if (SourceAmountFromRow(source, editedFavorite, rowAmount, rateOf) is not { } sourceAmount) return null;
 
-        var quotes = Build(source, sourceAmount, favorites, rateOf, sparklines, marketRateOf);
+        var quotes = Build(source, sourceAmount, favorites, rateOf, sparklines, marketRateOf, temporaryCount);
         var adjusted = new FavoriteQuote[quotes.Count];
         for (int i = 0; i < quotes.Count; i++)
         {

@@ -158,6 +158,59 @@ public class FavoritesManagerTests
     }
 
     [Fact]
+    public void SetSource_FavoriteInCompareSelection_ReplacedByTheOldSource()
+    {
+        var (prefs, manager) = Create("EUR", "USD", "GBP", "JPY");
+        prefs.CompareSelection = ["USD", "gbp"];
+
+        Assert.True(manager.SetSource("GBP"));
+
+        Assert.Equal(["USD", "EUR"], prefs.CompareSelection);
+    }
+
+    [Fact]
+    public void SetSource_CompareSelectionNull_StaysNull()
+    {
+        var (prefs, manager) = Create("EUR", "USD", "GBP");
+
+        Assert.True(manager.SetSource("GBP"));
+
+        Assert.Null(prefs.CompareSelection);
+    }
+
+    [Fact]
+    public void SetSource_NonFavorite_KeepsTheCompareSelection()
+    {
+        var (prefs, manager) = Create("EUR", "USD", "GBP");
+        prefs.CompareSelection = ["GBP"];
+
+        Assert.True(manager.SetSource("CHF"));
+
+        Assert.Equal(["GBP"], prefs.CompareSelection);
+    }
+
+    [Fact]
+    public void Remove_DropsTheCodeFromTheCompareSelection()
+    {
+        var (prefs, manager) = Create("EUR", "USD", "GBP", "JPY");
+        prefs.CompareSelection = ["usd", "JPY"];
+
+        Assert.True(manager.Remove("USD"));
+
+        Assert.Equal(["JPY"], prefs.CompareSelection);
+    }
+
+    [Fact]
+    public void Remove_CompareSelectionNull_StaysNull()
+    {
+        var (prefs, manager) = Create("EUR", "USD", "GBP");
+
+        Assert.True(manager.Remove("USD"));
+
+        Assert.Null(prefs.CompareSelection);
+    }
+
+    [Fact]
     public void SetSource_Invalid_IsRejected()
     {
         var (prefs, manager) = Create("EUR", "USD");

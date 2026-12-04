@@ -24,7 +24,7 @@ public class PreferencesServiceTests
         Assert.Null(p.SelectedFavorite);
         Assert.True(p.ShowSparklines);
         Assert.True(p.ShowHistoryChart);
-        Assert.True(p.IsChartExpanded);
+        Assert.False(p.IsChartExpanded);
         Assert.Equal(HistoryRange.Month, p.ChartRange);
         Assert.Equal(AppTheme.System, p.Theme);
         Assert.False(p.UseWindowsAccent);
@@ -63,7 +63,7 @@ public class PreferencesServiceTests
             LastAmountText = "12,5",
             ShowSparklines = false,
             ShowHistoryChart = false,
-            IsChartExpanded = false,
+            IsChartExpanded = true, // non-default since R3 (collapsed by default): an existing file keeps its value
             ChartRange = HistoryRange.FiveYears,
             Theme = AppTheme.Dark,
             UseWindowsAccent = true,
@@ -96,6 +96,18 @@ public class PreferencesServiceTests
         string actual = JsonSerializer.Serialize(loaded, PreferencesJsonContext.Default.AppPreferences);
         Assert.Equal(expected, actual);
         Assert.Equal(DateTimeKind.Utc, loaded.Rating.PromptedUtc!.Value.Kind);
+    }
+
+    [Fact]
+    public async Task Save_WritesChartExpandedEvenAtDefault()
+    {
+        // R3: the default became false; the value is always written, so a file saved before keeps its own.
+        using var temp = new TempDirectory();
+
+        await Create(temp).SaveAsync(new AppPreferences(), TestContext.Current.CancellationToken);
+
+        string json = File.ReadAllText(temp.File("preferences.json"));
+        Assert.Contains("\"IsChartExpanded\": false", json);
     }
 
     [Fact]

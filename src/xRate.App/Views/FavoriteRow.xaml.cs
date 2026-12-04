@@ -3,6 +3,7 @@ using System.ComponentModel;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -161,10 +162,11 @@ public sealed partial class FavoriteRow : UserControl
             case nameof(FavoriteRowViewModel.Currency):
                 UpdateAutomation();
                 break;
+            case nameof(FavoriteRowViewModel.IsTemporary):
+                UpdateAutomation();
+                break;
             case nameof(FavoriteRowViewModel.IsCompareMode):
             case nameof(FavoriteRowViewModel.CompareSlot):
-            case nameof(FavoriteRowViewModel.CanToggleCompare):
-            case nameof(FavoriteRowViewModel.IsCompareLimitReached):
                 UpdateCompare();
                 break;
             case nameof(FavoriteRowViewModel.HasEditError):
@@ -242,10 +244,18 @@ public sealed partial class FavoriteRow : UserControl
         else EditBox.Select(EditBox.Text.Length, 0);
     }
 
-    private void UpdateCopyButton() =>
-        CopyButton.Visibility = _viewModel is not null && (_viewModel.IsSelected || _isPointerOver)
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+    /// <summary>
+    /// Shows the copy button on hover or selection. It always keeps its place in the layout (nothing moves under the
+    /// pointer): hidden = transparent, not clickable, not a tab stop and out of the accessibility tree.
+    /// </summary>
+    private void UpdateCopyButton()
+    {
+        bool shown = _viewModel is not null && (_viewModel.IsSelected || _isPointerOver);
+        CopyButton.Opacity = shown ? 1 : 0;
+        CopyButton.IsHitTestVisible = shown;
+        CopyButton.IsTabStop = shown;
+        AutomationProperties.SetAccessibilityView(CopyButton, shown ? AccessibilityView.Control : AccessibilityView.Raw);
+    }
 
     /// <summary>Edit affordance of the selected row: dotted underline, I-beam cursor, "Click to edit amount" tooltip.</summary>
     private void UpdateAffordance()
@@ -277,10 +287,12 @@ public sealed partial class FavoriteRow : UserControl
         string code = row.Code.Value;
         AutomationProperties.SetAutomationId(CopyButton, "RowCopyButton_" + code);
         AutomationProperties.SetName(CopyButton, _texts.CopyAmountIn(code));
+        UpdateTemporaryAutomation();
         if (_container is null) return;
         string? change = string.IsNullOrEmpty(row.ChangeText) ? null : _texts.ChangeAccessible(row.Trend, row.ChangeText);
         AutomationProperties.SetAutomationId(_container, "FavoriteRow_" + code);
-        AutomationProperties.SetName(_container, _texts.FavoriteRowAccessibleName(code, row.Currency.Name, row.AmountText, change));
+        string name = _texts.FavoriteRowAccessibleName(code, row.Currency.Name, row.AmountText, change);
+        AutomationProperties.SetName(_container, row.IsTemporary ? name + ", " + row.NotInFavoritesText : name);
     }
 
     // ---------- Pointer gestures ----------
@@ -328,7 +340,7 @@ public sealed partial class FavoriteRow : UserControl
     {
         if (_viewModel is not { IsEditing: false } row) return; // double-click inside the field selects a word
         if (IsWithin(e.OriginalSource as DependencyObject, CopyButton)) return;
-        if (IsWithin(e.OriginalSource as DependencyObject, CompareDotHost)) return;
+        if (IsOnTemporaryActions(e.OriginalSource as DependencyObject)) return;
         if (row.BeginEditCommand.CanExecute(null)) row.BeginEditCommand.Execute(null);
         e.Handled = true;
     }

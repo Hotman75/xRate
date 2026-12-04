@@ -9,11 +9,13 @@ using xRate.Presentation.ViewModels;
 namespace xRate.App.Views;
 
 /// <summary>
-/// Content of the compact window (T13, 300×140): title bar with the drag area (<see cref="DragRegion"/>) and the Pin,
-/// Expand and Close buttons, main line (editable source amount, target amount — click copies), secondary line
-/// (other favorites, shortcut reminder from <see cref="HotkeyText"/>), input error and empty state.
+/// Content of the compact window (T13; vertical list R5, width 300, height from <c>CompactLayout</c>): title bar with
+/// the drag area (<see cref="DragRegion"/>) and the Pin, Expand and Close buttons, input line (editable source amount,
+/// shortcut reminder from <see cref="HotkeyText"/>), then one <see cref="CompactRow"/> per displayed currency (target
+/// highlighted, click copies; scrolls beyond 6 lines), input error and empty state in place of the list.
 /// Set <see cref="ViewModel"/> after creation. Code-behind: input → <see cref="CompactViewModel.UpdateText"/>,
-/// focus, Escape → <see cref="CompactViewModel.CloseCommand"/>, key caps.
+/// focus, Escape → <see cref="CompactViewModel.CloseCommand"/>, key caps; rows keyboard (one tab stop, ↑↓) in
+/// CompactView.Keyboard.cs.
 /// </summary>
 public sealed partial class CompactView : UserControl
 {
@@ -23,6 +25,8 @@ public sealed partial class CompactView : UserControl
     public CompactView()
     {
         InitializeComponent();
+        CaretToEndOnPointerFocus.Attach(AmountBox);
+        InitializeRowsKeyboard();
         BuildKeyCaps();
     }
 
@@ -116,17 +120,8 @@ public sealed partial class CompactView : UserControl
     internal static string CodeText(CurrencyCode code) => code.Value ?? string.Empty;
 
     // Pitfall: the XAML compiler generates broken fallback code when the same function, with the same arguments,
-    // is bound twice in one view → one function per use (RowCode/TargetFlagCode, RowsVisibility/KeyCapsVisibility).
-    internal static string RowCode(CompactRowViewModel? row) => row is null ? string.Empty : CodeText(row.Code);
-
-    internal static string TargetFlagCode(CompactRowViewModel? row) => RowCode(row);
-
-    /// <summary>Accessible name of a value: "83,50 GBP" (data only, nothing to translate).</summary>
-    internal static string RowName(string? amountText, CurrencyCode code) =>
-        string.IsNullOrEmpty(amountText) ? CodeText(code) : $"{amountText} {CodeText(code)}";
-
-    internal static string TargetName(string? amountText, CompactRowViewModel? target) =>
-        target is null ? string.Empty : RowName(amountText, target.Code);
+    // is bound twice in one view → one function per use (RowsVisibility/KeyCapsVisibility).
+    // Row texts (code, amount, accessible name) live in CompactRow / CompactRowViewModel since R5.
 
     internal static Visibility CollapsedIf(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 

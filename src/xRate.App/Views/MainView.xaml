@@ -4,7 +4,8 @@
     graphe, pied de synchro. Sélecteur de devise et réglages dans des Flyouts, toast « Copied », région live
     pour le Narrateur. La barre de titre et Mica sont portés par la coquille MainWindow.
     Hauteurs : MainLayout (favorites à leur hauteur naturelle, 2 lignes minimum ; graphe au reste ;
-    en-tête du graphe seul sous ~600 px de fenêtre).
+    en-tête du graphe seul sous ~600 px de fenêtre ou quand toutes les lignes et le graphe minimal ne tiennent pas).
+    RETOURS-TESTS §7 R1-R2 : la hauteur de la fenêtre suit le contenu (MainView.ContentFit.cs, ContentHeightFitter).
     Phase 7b : barre de contexte (frais, date passée) sous la carte source, flyouts Fees / date / History.
 -->
 <UserControl
@@ -92,9 +93,9 @@
                 Modifiers="Control" />
         </Grid.KeyboardAccelerators>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="PromptRow" Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="FooterRow" Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Demande de note (phase 5) : InfoBar non bloquante ; repliée (marge comprise) tant qu'elle est fermée,
@@ -125,7 +126,7 @@
                 CurrencyPickRequested="OnSourceCurrencyPickRequested"
                 FeesRequested="OnSourceFeesRequested"
                 PastDateRequested="OnSourcePastDateRequested"
-                SizeChanged="OnLayoutInputChanged" />
+                SizeChanged="OnFixedPartSizeChanged" />
 
             <!-- Phase 7b : pastilles « Fee 2.5% » / « Rates of … » (masquée sans frais ni date) -->
             <local:RateContextBar
@@ -135,7 +136,7 @@
                 Context="{x:Bind ViewModel.Source.RateContext, Mode=OneWay}"
                 DateRemoveRequested="OnDateRemoveRequested"
                 FeeRemoveRequested="OnFeeRemoveRequested"
-                SizeChanged="OnLayoutInputChanged"
+                SizeChanged="OnFixedPartSizeChanged"
                 Visibility="Collapsed" />
 
             <local:FavoritesSection

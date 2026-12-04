@@ -1,6 +1,7 @@
 using System.Globalization;
 using xRate.Core.Board;
 using xRate.Core.Helpers;
+using xRate.Core.Settings;
 using xRate.Presentation.Board;
 using xRate.Presentation.Tests.Fakes;
 using xRate.Presentation.Text;
@@ -9,7 +10,10 @@ using static xRate.Presentation.Tests.Fakes.BoardStates;
 
 namespace xRate.Presentation.Tests.ViewModels;
 
-/// <summary>Phase 11 §3.4 : pastilles Compare des favorites (emplacements, sélection verrouillée, limite de 4).</summary>
+/// <summary>
+/// Pastilles de couleur des lignes en mode Compare (docs/v2/RETOURS-TESTS.md §1.2, D6) : rang de la courbe, non
+/// interactives, indépendantes de la sélection.
+/// </summary>
 public sealed class FavoritesViewModelCompareTests : IDisposable
 {
     private readonly IDisposable _culture = UserCulture.Override(CultureInfo.GetCultureInfo("en-US"));
@@ -37,15 +41,19 @@ public sealed class FavoritesViewModelCompareTests : IDisposable
         _culture.Dispose();
     }
 
+    /// <summary>Lignes ; un code préfixé de « ~ » est une devise temporaire.</summary>
     private static BoardState WithQuotes(params string[] codes) =>
-        Default() with { Quotes = codes.Select((c, i) => Quote(c, 10 + i, 1 + i)).ToList() };
+        Default() with
+        {
+            Quotes = codes.Select((c, i) => Quote(c.TrimStart('~'), 10 + i, 1 + i) with { IsTemporary = c.StartsWith('~') }).ToList(),
+        };
 
     private FavoriteRowViewModel Row(string code) => _vm.Rows.Single(r => r.Code.Value == code);
 
-    private void CompareOn(params string[] compared) => _preferences.ChangeExternally(p =>
+    private void CompareOn(List<string>? selection) => _preferences.ChangeExternally(p =>
     {
         p.IsChartCompare = true;
-        p.ComparedFavorites = [.. compared];
+        p.CompareSelection = selection;
     });
 
     [Fact]
@@ -56,106 +64,85 @@ public sealed class FavoritesViewModelCompareTests : IDisposable
         {
             Assert.False(r.IsCompareMode);
             Assert.Equal(0, r.CompareSlot);
-            Assert.False(r.CanToggleCompare);
-            Assert.False(r.ToggleCompareCommand.CanExecute(null));
         });
     }
 
     [Fact]
-    public void CompareMode_SlotsFollowTheSeries()
+    public void CompareMode_NoChoice_FirstFourInListOrder()
     {
-        CompareOn("JPY", "GBP");
+        CompareOn(null);
 
         Assert.True(_vm.IsCompareMode);
         Assert.Equal(1, Row("USD").CompareSlot);
+        Assert.Equal(2, Row("GBP").CompareSlot);
+        Assert.Equal(3, Row("JPY").CompareSlot);
+        Assert.Equal(4, Row("CHF").CompareSlot);
+        Assert.Equal(0, Row("CAD").CompareSlot);
+    }
+
+    [Fact]
+    public void CompareMode_ExplicitChoice_RankAmongTheActiveCurves()
+    {
+        CompareOn(["JPY", "GBP"]);
+
+        Assert.Equal(0, Row("USD").CompareSlot);
+        Assert.Equal(1, Row("GBP").CompareSlot);
         Assert.Equal(2, Row("JPY").CompareSlot);
-        Assert.Equal(3, Row("GBP").CompareSlot);
         Assert.Equal(0, Row("CHF").CompareSlot);
-        Assert.True(Row("JPY").IsCompared);
-        Assert.False(Row("CHF").IsCompared);
-        Assert.Equal("Remove from comparison", Row("JPY").CompareMenuText);
-        Assert.Equal("Add to comparison", Row("CHF").CompareMenuText);
-        Assert.Equal("Compare CHF", Row("CHF").CompareToggleName);
     }
 
     [Fact]
-    public void SelectedFavorite_IsLocked()
+    public void SelectionChange_DoesNotMoveTheCurves()
     {
-        CompareOn("GBP");
+        CompareOn(["GBP"]);
 
-        var usd = Row("USD");
-        Assert.True(usd.IsCompareLocked);
-        Assert.False(usd.CanToggleCompare);
-        Assert.False(usd.ToggleCompareCommand.CanExecute(null));
+        _board.Publish(_board.State with { Selected = Code("CHF") });
+
+        Assert.Equal(1, Row("GBP").CompareSlot);
+        Assert.Equal(0, Row("CHF").CompareSlot);
+        Assert.Equal(0, Row("USD").CompareSlot);
     }
 
     [Fact]
-    public void LimitOfFour_DisablesTheOtherDots()
+    public void TemporaryRow_GetsItsSlot()
     {
-        CompareOn("GBP", "JPY", "CHF");
+        _board.Publish(WithQuotes("~BRL", "USD", "GBP") with { Selected = Code("USD") });
 
-        var cad = Row("CAD");
-        Assert.Equal(0, cad.CompareSlot);
-        Assert.True(cad.IsCompareLimitReached);
-        Assert.False(cad.CanToggleCompare);
-        Assert.NotEmpty(cad.CompareLimitText);
-        Assert.True(Row("GBP").CanToggleCompare); // A compared series can still be removed.
-        Assert.False(Row("GBP").IsCompareLimitReached);
-    }
+        CompareOn(["GBP"]);
 
-    [Fact]
-    public async Task ToggleCompare_WritesThePreferences()
-    {
-        CompareOn("GBP");
-
-        await Row("CHF").ToggleCompareCommand.ExecuteAsync(null);
-
-        Assert.Equal(["GBP", "CHF"], _preferences.Current.ComparedFavorites);
-        Assert.Equal(3, Row("CHF").CompareSlot);
-
-        await Row("GBP").ToggleCompareCommand.ExecuteAsync(null);
-
-        Assert.Equal(["CHF"], _preferences.Current.ComparedFavorites);
-        Assert.Equal(0, Row("GBP").CompareSlot);
-        Assert.Equal(2, Row("CHF").CompareSlot);
+        Assert.Equal(1, Row("BRL").CompareSlot);
+        Assert.Equal(2, Row("GBP").CompareSlot);
+        Assert.Equal(0, Row("USD").CompareSlot);
     }
 
     [Fact]
     public async Task SessionChange_FromTheChart_UpdatesTheDots()
     {
-        await _session.SetCompareAsync(true, ["USD", "GBP", "JPY", "CHF", "CAD"], "USD");
+        CompareOn(null);
+        CompareCandidate[] displayed = [.. _vm.Rows.Select(r => new CompareCandidate(r.Code.Value, false))];
 
-        Assert.True(_vm.IsCompareMode);
-        Assert.Equal(2, Row("GBP").CompareSlot);
-        Assert.Equal(3, Row("JPY").CompareSlot);
+        await _session.ToggleAsync(displayed, "GBP");
+
+        Assert.Equal(["USD", "JPY", "CHF"], _preferences.Current.CompareSelection);
+        Assert.Equal(0, Row("GBP").CompareSlot);
+        Assert.Equal(2, Row("JPY").CompareSlot);
     }
 
     [Fact]
     public void ChartHidden_NoCompareMode()
     {
-        CompareOn("GBP");
+        CompareOn(["GBP"]);
 
         _preferences.ChangeExternally(p => p.ShowHistoryChart = false);
 
         Assert.False(_vm.IsCompareMode);
-        Assert.Equal(0, Row("USD").CompareSlot);
+        Assert.Equal(0, Row("GBP").CompareSlot);
     }
 
     [Fact]
-    public void SelectionChange_MovesTheLock()
+    public void OneCurrency_NoCompareMode()
     {
-        CompareOn("GBP");
-
-        _board.Publish(_board.State with { Selected = Code("GBP") });
-
-        Assert.True(Row("GBP").IsCompareLocked);
-        Assert.Equal(0, Row("USD").CompareSlot);
-    }
-
-    [Fact]
-    public void OneFavorite_NoCompareMode()
-    {
-        CompareOn("GBP");
+        CompareOn(["GBP"]);
 
         _board.Publish(WithQuotes("USD") with { Selected = Code("USD") });
 
@@ -163,15 +150,15 @@ public sealed class FavoritesViewModelCompareTests : IDisposable
     }
 
     [Fact]
-    public void WithoutWriter_DotsShownButDisabled()
+    public void WithoutWriter_DotsStillShown()
     {
         using var vm = new FavoritesViewModel(_board, _copy, new FakeAnnouncer(), EnglishAppTexts.Instance, _preferences,
             new ImmediateDispatcher());
         vm.Apply(_board.State);
 
-        CompareOn("GBP");
+        CompareOn(["GBP"]);
 
         Assert.True(vm.IsCompareMode);
-        Assert.All(vm.Rows, r => Assert.False(r.CanToggleCompare));
+        Assert.Equal(1, vm.Rows.Single(r => r.Code.Value == "GBP").CompareSlot);
     }
 }

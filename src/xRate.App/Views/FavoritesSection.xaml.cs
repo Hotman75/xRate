@@ -35,10 +35,26 @@ public sealed partial class FavoritesSection : UserControl
     {
         InitializeComponent();
         if (!AnimationPreference.IsEnabled) FavoritesList.ItemContainerTransitions = new TransitionCollection();
+        FavoritesNoticeText.SizeChanged += OnNoticeSizeChanged;
+    }
+
+    /// <summary>Only a new height matters: a width-only change (horizontal window resize) never re-fits the window.</summary>
+    private void OnNoticeSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.NewSize.Height != e.PreviousSize.Height) NoticeHeightChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>"Add currency" clicked: the host opens the currency picker in "add a favorite" mode.</summary>
     public event EventHandler? AddRequested;
+
+    /// <summary>RETOURS-TESTS §7 R1: the notice line under the list was laid out with a new height (the host relayouts).</summary>
+    public event EventHandler? NoticeHeightChanged;
+
+    /// <summary>Height of the notice line under the list, margin included; 0 while hidden.</summary>
+    public double NoticeHeight =>
+        FavoritesNoticeText.Visibility == Visibility.Visible
+            ? FavoritesNoticeText.ActualHeight + FavoritesNoticeText.Margin.Top + FavoritesNoticeText.Margin.Bottom
+            : 0;
 
     /// <summary>ViewModel bound with compiled x:Bind.</summary>
     public FavoritesViewModel? ViewModel

@@ -47,11 +47,16 @@
   <data name="DefaultPairFavoritesFull" xml:space="preserve"><value>Can't restore the default pair: favorites are full</value><comment>Reset refused</comment></data>
   <!-- Favorites -->
   <data name="FavoritesHeader" xml:space="preserve"><value>Favorites</value><comment>Title of the favorites section</comment></data>
-  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} favorite</value><comment>Accessible name of the counter, singular form; {0} = number</comment></data>
-  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} favorites</value><comment>Accessible name of the counter, plural form; {0} = number</comment></data>
+  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} currency</value><comment>Accessible name of the counter, singular form; {0} = number</comment></data>
+  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} currencies</value><comment>Accessible name of the counter, plural form; {0} = number</comment></data>
   <data name="NoFavoritesTitle" xml:space="preserve"><value>No favorites yet</value><comment>Empty state title</comment></data>
   <data name="NoFavoritesHelp" xml:space="preserve"><value>Add a currency to convert into several at once.</value><comment>Empty state help, under the title</comment></data>
   <data name="FavoritesLimitReached" xml:space="preserve"><value>You can have up to {0} favorites</value><comment>Add currency refused; {0} = maximum number of favorites (always more than 1)</comment></data>
+  <data name="TemporaryLimitReached" xml:space="preserve"><value>You can show up to {0} temporary currencies. Remove one or add it to favorites.</value><comment>Temporary currency refused; {0} = maximum number of temporary currencies (always more than 1)</comment></data>
+  <data name="AddToFavoritesNamed" xml:space="preserve"><value>Add {0} to favorites</value><comment>Accessible name of the star of a temporary row or picker row; {0} = currency code</comment></data>
+  <data name="RemoveTemporaryNamed" xml:space="preserve"><value>Remove {0} from the list</value><comment>Accessible name of the close button of a temporary row; {0} = currency code</comment></data>
+  <data name="NotInFavorites" xml:space="preserve"><value>not in favorites</value><comment>Suffix of the accessible name of a temporary row</comment></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} added to favorites</value><comment>Announced when a temporary currency becomes a favorite; {0} = currency code</comment></data>
   <data name="FavoriteRowAccessibleName" xml:space="preserve"><value>{0}, {1}, {2}, {3}</value><comment>Accessible name of a favorite row; {0} = code, {1} = currency name, {2} = amount, {3} = spoken change (ChangeAccessible_*)</comment></data>
   <data name="FavoriteRowAccessibleName_NoChange" xml:space="preserve"><value>{0}, {1}, {2}</value><comment>Same without change; {0} = code, {1} = currency name, {2} = amount</comment></data>
   <data name="ChangeAccessible_Up" xml:space="preserve"><value>up {0}</value><comment>Spoken change; {0} = percent without sign ("0.4 %")</comment></data>
@@ -90,13 +95,11 @@
   <data name="ChartResetZoom" xml:space="preserve"><value>Reset zoom</value><comment>Chart button that resets the zoom (tooltip and accessible name)</comment></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>Showing {0} to {1}</value><comment>Announced after a zoom; {0} and {1} = formatted dates</comment></data>
   <data name="ChartZoomReset" xml:space="preserve"><value>Zoom reset</value><comment>Announced after the zoom is reset</comment></data>
-  <data name="ChartCompare" xml:space="preserve"><value>Compare</value><comment>Chart toggle: compare several favorites in % (tooltip and accessible name)</comment></data>
-  <data name="AddToComparison" xml:space="preserve"><value>Add to comparison</value><comment>Favorite row menu, Compare mode</comment></data>
-  <data name="RemoveFromComparison" xml:space="preserve"><value>Remove from comparison</value><comment>Favorite row menu and legend chip remove button, Compare mode</comment></data>
-  <data name="CompareLimitReached" xml:space="preserve"><value>Up to {0} currencies</value><comment>Compare mode, series limit reached; {0} = maximum number of series (4)</comment></data>
+  <data name="ChartCompare" xml:space="preserve"><value>Compare</value><comment>Chart toggle: compare the displayed currencies in % (tooltip and accessible name)</comment></data>
   <data name="CompareSeriesFrom" xml:space="preserve"><value>from {0}</value><comment>Legend chip of a series that starts later; {0} = month and year (e.g. Mar 2021)</comment></data>
   <data name="CompareSeriesUnavailable" xml:space="preserve"><value>unavailable</value><comment>Legend chip of a series without data</comment></data>
-  <data name="CompareToggleName" xml:space="preserve"><value>Compare {0}</value><comment>Accessible name of the compare toggle of a favorite row; {0} = currency code</comment></data>
+  <data name="CompareLimitHint" xml:space="preserve"><value>Up to {0} curves at a time. Turn one off to show another.</value><comment>Compare mode, hint under the chips when more currencies are shown than curves; {0} = maximum number of curves (4)</comment></data>
+  <data name="CompareLastCurveHint" xml:space="preserve"><value>At least one curve stays on.</value><comment>Compare mode, tooltip of the last active chip (it cannot be turned off)</comment></data>
   <!-- Shell: compact window, notification area, shortcut, welcome, rating, widget, Quick convert, backup -->
   <data name="CompactMode" xml:space="preserve"><value>Compact mode</value><comment>Title bar button and tray menu</comment></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>Pin on top</value><comment>Compact window button</comment></data>
@@ -261,8 +264,6 @@
   <data name="AlertsSection_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>New alert</value></data>
   <data name="AlertsSection_New.Content" xml:space="preserve"><value>New alert</value></data>
   <data name="ChartCard_LoadingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Loading history</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Copy converted amount</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copy converted amount</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Copy amount</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copy amount</value></data>
   <data name="CurrencyPickerView_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search currencies</value></data>
@@ -287,10 +288,16 @@
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>Move down</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>Create alert…</value></data>
   <data name="FavoriteRowMenu_Remove.Text" xml:space="preserve"><value>Remove</value></data>
-  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>Favorites</value></data>
+  <data name="FavoriteRowMenu_AddToFavorites.Text" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remove</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Remove</value></data>
+  <data name="CurrencyPickerView_StarButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>Currencies</value></data>
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add currency</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>Add currency</value></data>
-  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favorites</value></data>
+  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Currencies</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Global shortcut</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Convert clipboard shortcut</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Click, then press a new shortcut</value></data>

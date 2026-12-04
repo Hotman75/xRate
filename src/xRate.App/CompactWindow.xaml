@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Fenêtre compacte (T13 ; prototype VisualProto/CompactWindow) : 300×140, sans barre de titre système, non
+    Fenêtre compacte (T13 ; prototype VisualProto/CompactWindow) : largeur 300, hauteur selon le nombre de lignes
+    (R5, CompactLayout), sans barre de titre système, non
     redimensionnable, absente d'Alt+Tab, acrylique qui reste actif (AlwaysActiveAcrylicBackdrop, posé dans le
     code-behind avec repli sur un fond uni). Le X ne ferme jamais : il lève CloseRequested (l'intégrateur masque).
 -->

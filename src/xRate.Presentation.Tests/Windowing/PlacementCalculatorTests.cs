@@ -76,7 +76,7 @@ public class PlacementCalculatorTests
         var r = PlacementCalculator.Compute(P(100, 100, 200, 300), [Primary], Primary, 1.0, Spec);
 
         Assert.Equal(360, r.Width);
-        Assert.Equal(480, r.Height);
+        Assert.Equal(450, r.Height);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class PlacementCalculatorTests
         var r = PlacementCalculator.Compute(P(100, 100, 400, 600), [Secondary, Primary], Primary, 2.0, Spec);
 
         Assert.Equal(720, r.Width);
-        Assert.Equal(960, r.Height);
+        Assert.Equal(900, r.Height);
     }
 
     [Fact]
@@ -157,8 +157,8 @@ public class PlacementCalculatorTests
     [Fact]
     public void MinimumSize_Scales()
     {
-        Assert.Equal((360, 480), PlacementCalculator.MinimumSize(1.0, Spec));
-        Assert.Equal((450, 600), PlacementCalculator.MinimumSize(1.25, Spec));
+        Assert.Equal((360, 450), PlacementCalculator.MinimumSize(1.0, Spec));
+        Assert.Equal((450, 563), PlacementCalculator.MinimumSize(1.25, Spec));
     }
 
     [Fact]

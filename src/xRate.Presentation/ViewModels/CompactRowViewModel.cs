@@ -2,13 +2,15 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Board;
+using xRate.Core.Charting;
 using xRate.Core.Currencies;
 using xRate.Presentation.Formatting;
 
 namespace xRate.Presentation.ViewModels;
 
 /// <summary>
-/// One favorite in the compact window: converted amount and rate (read only).
+/// One displayed currency (temporary or favorite) in the compact window list: converted amount, rate and 7-day change
+/// (read only); <see cref="IsTarget"/> marks the target currency (selected, otherwise the first).
 /// The copy goes through the owning <see cref="CompactViewModel"/> ("Copied" feedback).
 /// </summary>
 public sealed partial class CompactRowViewModel : ObservableObject
@@ -41,14 +43,37 @@ public sealed partial class CompactRowViewModel : ObservableObject
 
     /// <summary>Displayed amount ("1 371,13", "—").</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
     public partial string AmountText { get; private set; } = string.Empty;
 
     /// <summary>Displayed rate ("1,0969", "—").</summary>
     [ObservableProperty]
     public partial string RateText { get; private set; } = string.Empty;
 
-    /// <summary>True for the main line (target favorite, <see cref="Board.BoardTarget"/>).</summary>
-    public bool IsTarget { get; }
+    /// <summary>7-day change without sign ("0,4 %"); empty when unknown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
+    public partial string ChangeText { get; private set; } = string.Empty;
+
+    /// <summary>Direction of the 7-day change (▲▼ badge and color).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
+    public partial TrendDirection Trend { get; private set; }
+
+    /// <summary>True for the target currency (<see cref="Board.BoardTarget"/>: selected, otherwise the first): highlighted.</summary>
+    [ObservableProperty]
+    public partial bool IsTarget { get; internal set; }
+
+    /// <summary>Accessible name of the row: "83,50 GBP" (data), then the change ("down 0,2 %") when known.</summary>
+    public string AccessibleName
+    {
+        get
+        {
+            string code = Code.Value ?? string.Empty;
+            string value = string.IsNullOrEmpty(AmountText) ? code : $"{AmountText} {code}";
+            return string.IsNullOrEmpty(ChangeText) ? value : $"{value}, {_owner.Texts.ChangeAccessible(Trend, ChangeText)}";
+        }
+    }
 
     /// <summary>Copies the converted amount, then "Copied"; disabled when unknown.</summary>
     [RelayCommand(CanExecute = nameof(CanCopyAmount))]
@@ -64,5 +89,7 @@ public sealed partial class CompactRowViewModel : ObservableObject
         Rate = quote.Rate;
         AmountText = AmountFormatter.Format(quote.Amount, culture);
         RateText = AmountFormatter.FormatRate(quote.Rate, culture);
+        ChangeText = ChangeFormatter.Format(quote.ChangePercent7d, culture);
+        Trend = ChangeFormatter.DirectionOf(quote.ChangePercent7d);
     }
 }

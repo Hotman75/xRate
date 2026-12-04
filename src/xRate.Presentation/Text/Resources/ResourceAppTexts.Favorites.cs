@@ -20,6 +20,20 @@ public sealed partial class ResourceAppTexts
     public string FavoritesLimitReached(int max) =>
         Text.Format(nameof(FavoritesLimitReached), () => _english.FavoritesLimitReached(max), Number(max));
 
+    public string TemporaryLimitReached(int max) =>
+        Text.Format(nameof(TemporaryLimitReached), () => _english.TemporaryLimitReached(max), Number(max));
+
+    public string AddToFavoritesNamed(string code) =>
+        Text.Format(nameof(AddToFavoritesNamed), () => _english.AddToFavoritesNamed(code), code);
+
+    public string RemoveTemporaryNamed(string code) =>
+        Text.Format(nameof(RemoveTemporaryNamed), () => _english.RemoveTemporaryNamed(code), code);
+
+    public string NotInFavorites => Text.Get(nameof(NotInFavorites), _english.NotInFavorites);
+
+    public string FavoriteAdded(string code) =>
+        Text.Format(nameof(FavoriteAdded), () => _english.FavoriteAdded(code), code);
+
     public string FavoriteRowAccessibleName(string code, string name, string amount, string? change) =>
         string.IsNullOrEmpty(change)
             ? Text.Format("FavoriteRowAccessibleName_NoChange",

@@ -143,7 +143,7 @@ public sealed partial class FavoriteRowViewModel : ObservableObject
     [RelayCommand]
     private void CopyRate() => _owner.Copy(this, CopyKind.Rate);
 
-    /// <summary>Removes the currency from the favorites (menu, Delete).</summary>
+    /// <summary>Removes the currency from the favorites (menu, Delete); closes a temporary currency.</summary>
     [RelayCommand]
     private void Remove() => _owner.Remove(this);
 
@@ -174,5 +174,6 @@ public sealed partial class FavoriteRowViewModel : ObservableObject
         RateText = AmountFormatter.FormatRate(quote.Rate, culture);
         ChangeText = ChangeFormatter.Format(quote.ChangePercent7d, culture);
         Trend = ChangeFormatter.DirectionOf(quote.ChangePercent7d);
+        IsTemporary = quote.IsTemporary;
     }
 }

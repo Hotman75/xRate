@@ -17,6 +17,7 @@ internal static class BoardStateEquality
             && a.ErrorKind == b.ErrorKind
             && Equals(a.Context, b.Context)
             && Equals(a.Query, b.Query)
+            && a.TemporaryLimitReached == b.TemporaryLimitReached
             && a.Quotes.SequenceEqual(b.Quotes);
     }
 }

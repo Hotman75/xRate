@@ -41,9 +41,16 @@ public sealed partial class MainView
         _favorites.SetCustomRateRequested += OnSetCustomRateRequested;
     }
 
-    /// <summary>Constructor: the bar collapses / shows itself, the body rows follow.</summary>
+    /// <summary>
+    /// Constructor: the bar collapses / shows itself, the body rows follow and the window height is fitted
+    /// (RETOURS-TESTS §7 R1; its later size changes go through OnFixedPartSizeChanged).
+    /// </summary>
     private void InitializeRateContext() =>
-        ContextBarView.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdateLayoutRows());
+        ContextBarView.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
+        {
+            UpdateLayoutRows();
+            RequestContentFit();
+        });
 
     /// <summary><c>Initialize</c>: texts of the bar and of the date editor, date flyout of the « Rates of … » pill.</summary>
     private void AttachRateContext(IAppTexts texts)

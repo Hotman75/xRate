@@ -9,7 +9,8 @@ using xRate.Presentation.Windowing;
 namespace xRate.App;
 
 /// <summary>
-/// Compact window (T13, 300×140 logical pixels at the window DPI): no system title bar, not resizable, hidden from
+/// Compact window (T13; R5: width 300, height following <see cref="CompactViewModel.VisibleRowCount"/> through
+/// <see cref="CompactLayout.HeightFor"/>, logical pixels at the window DPI): no system title bar, not resizable by the user, hidden from
 /// Alt+Tab and the taskbar (<see cref="CompactWindowChrome"/>), acrylic kept when inactive
 /// (<see cref="AlwaysActiveAcrylicBackdrop"/>, solid background when unsupported), always on top while
 /// <see cref="CompactViewModel.IsPinned"/>. Content: <see cref="Views.CompactView"/>.
@@ -70,6 +71,7 @@ public sealed partial class CompactWindow : Window
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         ContentView.ViewModel = viewModel;
         _chrome.IsAlwaysOnTop = viewModel.IsPinned;
+        UpdateHeight();
     }
 
     /// <summary>Gives the focus to the amount input and selects its text (call after showing/activating the window).</summary>
@@ -95,6 +97,14 @@ public sealed partial class CompactWindow : Window
         if (_isClosed || _viewModel is null) return;
         if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(CompactViewModel.IsPinned))
             _chrome.IsAlwaysOnTop = _viewModel.IsPinned;
+        if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(CompactViewModel.VisibleRowCount))
+            UpdateHeight();
+    }
+
+    /// <summary>Window height from the number of visible rows (R5: 1 to 6, the list scrolls beyond).</summary>
+    private void UpdateHeight()
+    {
+        if (_viewModel is not null) _chrome.SetContentHeight(CompactLayout.HeightFor(_viewModel.VisibleRowCount));
     }
 
     private void OnClosed(object sender, WindowEventArgs args)

@@ -100,9 +100,13 @@
     @{ Do = 'toggle'; Id = 'ChartExpandToggle'; State = 'Off' }
     @{ Do = 'assert-toggle'; Id = 'ChartExpandToggle'; State = 'Off'; Note = 'graphe replie' }
     @{ Do = 'assert-absent'; Id = 'ChartCard'; Timeout = 5; Note = 'courbe masquee quand replie' }
+    @{ Do = 'assert-absent'; Id = 'RangeSelector'; Timeout = 5; Note = 'R4 : plages masquees quand replie' }
+    @{ Do = 'assert-inside'; Id = 'RefreshButton'; Timeout = 5; Note = 'R1 : fenetre ajustee, pied visible' }
+    @{ Do = 'shot'; Name = 'replie' }
     @{ Do = 'toggle'; Id = 'ChartExpandToggle'; State = 'On' }
     @{ Do = 'assert-toggle'; Id = 'ChartExpandToggle'; State = 'On'; Note = 'graphe agrandi' }
     @{ Do = 'assert-exists'; Id = 'ChartCard'; Timeout = 5; Note = 'courbe de nouveau visible' }
+    @{ Do = 'assert-exists'; Id = 'RangeSelector'; Timeout = 5; Note = 'R4 : plages de nouveau visibles' }
     @{ Do = 'assert-inside'; Id = 'ChartCard' }
     @{ Do = 'shot'; Name = 'fin' }
   )

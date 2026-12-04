@@ -27,7 +27,7 @@ public interface IBoardController
     /// <summary>Échange la source et la devise sélectionnée.</summary>
     void Swap();
 
-    /// <summary>Sélectionne une devise.</summary>
+    /// <summary>Sélectionne une devise (favorite or temporary; only a favorite selection is persisted).</summary>
     void Select(CurrencyCode code);
 
     /// <summary>Rafraîchit les taux puis recalcule l'état.</summary>
@@ -36,6 +36,7 @@ public interface IBoardController
     /// <summary>
     /// Ajoute une favorite en fin de liste (au plus <see cref="AppPreferences.MaxFavorites"/>, sans doublon,
     /// jamais la source). L'état ne change que si le résultat est <see cref="AddFavoriteResult.Added"/>.
+    /// A temporary currency is promoted: it leaves the temporary currencies and joins the end of the favorites.
     /// Après <c>Dispose</c>, renvoie <see cref="AddFavoriteResult.InvalidCode"/> sans rien faire.
     /// </summary>
     AddFavoriteResult AddFavorite(CurrencyCode code);
@@ -45,6 +46,19 @@ public interface IBoardController
     /// la sélection passe à la suivante (ou à la précédente si c'était la dernière). Renvoie false si absente.
     /// </summary>
     bool RemoveFavorite(CurrencyCode code);
+
+    /// <summary>
+    /// Shows <paramref name="code"/> as a temporary currency (docs/v2/RETOURS-TESTS.md §1.3): added at the head of the
+    /// list and selected, never written to the preferences, at most <see cref="TemporaryList.MaxTemporaries"/>.
+    /// <see cref="ShowCurrencyResult.AlreadyTemporary"/> and <see cref="ShowCurrencyResult.AlreadyFavorite"/> only select it.
+    /// </summary>
+    ShowCurrencyResult ShowTemporary(CurrencyCode code);
+
+    /// <summary>
+    /// Closes a temporary currency. The pin drops when it was the pinned row; when it was selected, the selection goes
+    /// back to the last selected favorite, otherwise to the first row. False when absent.
+    /// </summary>
+    bool RemoveTemporary(CurrencyCode code);
 
     /// <summary>Déplace la favorite d'index <paramref name="fromIndex"/> vers <paramref name="toIndex"/>. False si un index est hors limites.</summary>
     bool MoveFavorite(int fromIndex, int toIndex);

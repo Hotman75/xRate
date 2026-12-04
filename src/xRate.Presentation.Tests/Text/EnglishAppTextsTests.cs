@@ -34,12 +34,17 @@ public class EnglishAppTextsTests
     {
         Assert.Equal("Favorites", _texts.FavoritesHeader);
         Assert.Equal("5", _texts.FavoritesCount(5));
-        Assert.Equal("1 favorite", _texts.FavoritesCountAccessible(1));
-        Assert.Equal("12 favorites", _texts.FavoritesCountAccessible(12));
-        Assert.Equal("0 favorites", _texts.FavoritesCountAccessible(0));
+        Assert.Equal("1 currency", _texts.FavoritesCountAccessible(1));
+        Assert.Equal("12 currencies", _texts.FavoritesCountAccessible(12));
+        Assert.Equal("0 currencies", _texts.FavoritesCountAccessible(0));
         Assert.Equal("No favorites yet", _texts.NoFavoritesTitle);
         Assert.False(string.IsNullOrWhiteSpace(_texts.NoFavoritesHelp));
         Assert.Equal("You can have up to 12 favorites", _texts.FavoritesLimitReached(AppPreferences.MaxFavorites));
+        Assert.Equal("You can show up to 5 temporary currencies. Remove one or add it to favorites.", _texts.TemporaryLimitReached(5));
+        Assert.Equal("Add USD to favorites", _texts.AddToFavoritesNamed("USD"));
+        Assert.Equal("Remove USD from the list", _texts.RemoveTemporaryNamed("USD"));
+        Assert.Equal("not in favorites", _texts.NotInFavorites);
+        Assert.Equal("USD added to favorites", _texts.FavoriteAdded("USD"));
         Assert.Equal("from USD", _texts.FromCode("USD"));
         Assert.Equal("Copy amount in USD", _texts.CopyAmountIn("USD"));
         Assert.Equal("Click to edit amount", _texts.ClickToEditAmount);

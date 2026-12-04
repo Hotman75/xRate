@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Core.Parsing;
 
@@ -50,11 +51,26 @@ internal static partial class AmountInputEvaluator
         if (!dated.IsSuccess) return new BoardInput(new SourceInput(null, DateErrorOf(dated.Status), null), null, null);
 
         string body = dated.Text;
-        if (QueryParser.Parse(body, culture, today) is { IsSuccess: true, Query: { } query } && IsMultiCurrency(query))
+        ConversionQuery? parsed = QueryParser.Parse(body, culture, today) is { IsSuccess: true, Query: { } q } ? q : null;
+        if (parsed is not null && IsMultiCurrency(parsed))
         {
-            return new BoardInput(new SourceInput(null, BoardInputError.None, null), query, dated.AsOf);
+            return new BoardInput(new SourceInput(null, BoardInputError.None, null), parsed, dated.AsOf, parsed.Target);
         }
-        return new BoardInput(EvaluateSource(body, culture), null, dated.AsOf);
+        var source = EvaluateSource(body, culture);
+        return new BoardInput(source, null, dated.AsOf, SimpleTarget(parsed, source));
+    }
+
+    /// <summary>
+    /// Target of a single-currency input (docs/v2/RETOURS-TESTS.md §1.3, D3): the <see cref="QueryParser"/> target, only
+    /// when its single term has the same currency as the v1 reading (<see cref="SourceInput.Currency"/>) and the target
+    /// differs from it. "150 eur usd" → USD; "100 to eur" (term without currency) keeps its v1 behavior → null.
+    /// </summary>
+    internal static CurrencyCode? SimpleTarget(ConversionQuery? query, SourceInput source)
+    {
+        if (query is not { Target: { IsEmpty: false } target, Terms.Count: 1 }) return null;
+        if (query.Terms[0].Currency is not { IsEmpty: false } term || source.Currency is not { } from) return null;
+        if (!string.Equals(term.Value, from, StringComparison.OrdinalIgnoreCase)) return null;
+        return string.Equals(target.Value, from, StringComparison.OrdinalIgnoreCase) ? null : target;
     }
 
     /// <summary>

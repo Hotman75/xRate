@@ -69,6 +69,8 @@ public sealed record DemoProfile
     /// <summary>
     /// Phase 11, <c>--compare</c>: favorites compared with the selected one (codes of <see cref="Favorites"/>, never the
     /// selected one, at most <see cref="ComparisonSelection.MaxSeries"/> - 1). Empty: the chart is not in Compare mode.
+    /// The demo seed turns them into <see cref="AppPreferences.CompareSelection"/> = [selected, compared...]
+    /// (<see cref="DemoPreferencesSeed"/>): the curves are those currencies, in list order.
     /// </summary>
     public IReadOnlyList<string> ComparedFavorites { get; private init; }
 

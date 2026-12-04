@@ -53,7 +53,8 @@
 
 
 	<ItemGroup>
-		<Content Include="Assets\**\*.png" />
+		<!-- Also copied to the build output, so the Debug layout registered by hand (ExtHarness README) has its icons. -->
+		<Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<Target Name="PrepareAssets" BeforeTargets="BeforeBuild">

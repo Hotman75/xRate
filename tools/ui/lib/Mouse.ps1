@@ -139,3 +139,16 @@ function Invoke-UiDoubleClick {
   Start-Sleep -Milliseconds $SettleMs
   [pscustomobject]@{ X = $p.X; Y = $p.Y }
 }
+
+function Invoke-UiClick {
+  # Clic gauche simple au point (FracX, FracY) de l'element ; le champ prend le focus au pointeur (FocusState.Pointer).
+  param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$Id, [string]$Within, [switch]$Raw,
+        [double]$FracX = 0.5, [double]$FracY = 0.5, [int]$SettleMs = 400)
+  $p = Get-UiElementPoint -ProcessId $ProcessId -Id $Id -Within $Within -Raw:$Raw -FracX $FracX -FracY $FracY
+  Move-UiMouse -X $p.X -Y $p.Y
+  Start-Sleep -Milliseconds 150
+  [XrUiInput]::Mouse($script:XrLeftDown, 0); Start-Sleep -Milliseconds 40
+  [XrUiInput]::Mouse($script:XrLeftUp, 0)
+  Start-Sleep -Milliseconds $SettleMs
+  [pscustomobject]@{ X = $p.X; Y = $p.Y }
+}

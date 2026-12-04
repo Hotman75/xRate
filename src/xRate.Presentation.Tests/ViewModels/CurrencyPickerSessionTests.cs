@@ -1,3 +1,4 @@
+using xRate.Core.Board;
 using xRate.Core.Currencies;
 using xRate.Core.Settings;
 using xRate.Presentation.Board;
@@ -82,7 +83,7 @@ public sealed class CurrencyPickerSessionTests : IDisposable
     }
 
     [Fact]
-    public void AddFavorite_Choose_AppendsAndCloses()
+    public void AddMode_Choose_ShowsTemporaryAndCloses()
     {
         var board = _ctx.Create();
         using var session = Create(board);
@@ -90,9 +91,85 @@ public sealed class CurrencyPickerSessionTests : IDisposable
 
         _picker.ChooseCommand.Execute(Pick(_picker, "CAD"));
 
-        Assert.Equal(Cad, board.State.Quotes[^1].Currency.Code);
+        Assert.Equal(Cad, board.State.Quotes[0].Currency.Code);
+        Assert.True(board.State.Quotes[0].IsTemporary);
+        Assert.Equal(Cad, board.State.Selected);
+        Assert.Equal(4, board.State.FavoriteCount);
         Assert.Equal(Eur, board.State.Source);
         Assert.False(session.IsOpen);
+    }
+
+    [Fact]
+    public void AddMode_Star_AppendsFavoriteAndCloses()
+    {
+        var board = _ctx.Create();
+        using var session = Create(board);
+        session.OpenForAdd();
+        Assert.True(_picker.ShowFavoriteAction);
+
+        _picker.AddToFavoritesCommand.Execute(Pick(_picker, "CAD"));
+
+        Assert.Equal(Cad, board.State.Quotes[^1].Currency.Code);
+        Assert.False(board.State.Quotes[^1].IsTemporary);
+        Assert.Equal(Eur, board.State.Source);
+        Assert.False(session.IsOpen);
+        Assert.False(_picker.ShowFavoriteAction);
+    }
+
+    [Fact]
+    public void SourceMode_NoFavoriteAction()
+    {
+        var board = _ctx.Create();
+        using var session = Create(board);
+        session.OpenForAdd();
+        session.Close();
+
+        session.OpenForSource();
+
+        Assert.False(_picker.ShowFavoriteAction);
+    }
+
+    [Fact]
+    public void OpenForAdd_ExcludesTemporaries()
+    {
+        var board = _ctx.Create();
+        using var session = Create(board);
+        board.ShowTemporary(Cad);
+
+        Assert.True(session.OpenForAdd());
+
+        Assert.Equal(["AUD"], Results(_picker));
+    }
+
+    [Fact]
+    public void AddMode_Choose_TemporaryLimit_StaysOpenWithMessage()
+    {
+        var board = new FakeBoardController(BoardStates.Default()) { ShowTemporaryResult = ShowCurrencyResult.LimitReached };
+        using var session = Create(board);
+        session.OpenForAdd();
+
+        _picker.ChooseCommand.Execute(Pick(_picker, "CAD"));
+
+        Assert.Contains("ShowTemporary:CAD", board.Calls);
+        Assert.True(session.IsOpen);
+        Assert.Equal("You can show up to 5 temporary currencies. Remove one or add it to favorites.", session.Message);
+        Assert.Equal(session.Message, _announcer.Last);
+    }
+
+    [Theory]
+    [InlineData(ShowCurrencyResult.AlreadyFavorite)]
+    [InlineData(ShowCurrencyResult.AlreadyTemporary)]
+    [InlineData(ShowCurrencyResult.IsSource)]
+    public void AddMode_Choose_OtherResults_Close(ShowCurrencyResult result)
+    {
+        var board = new FakeBoardController(BoardStates.Default()) { ShowTemporaryResult = result };
+        using var session = Create(board);
+        session.OpenForAdd();
+
+        _picker.ChooseCommand.Execute(Pick(_picker, "CAD"));
+
+        Assert.False(session.IsOpen);
+        Assert.DoesNotContain(board.Calls, c => c.StartsWith("AddFavorite", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -109,16 +186,33 @@ public sealed class CurrencyPickerSessionTests : IDisposable
         Assert.Equal(7, _picker.Results.Count);
     }
 
+    private static FavoriteQuote[] FullFavorites() => Enumerable.Range(0, AppPreferences.MaxFavorites)
+        .Select(i => BoardStates.Quote(((char)('A' + i)).ToString() + "AA", 1, 1))
+        .ToArray();
+
     [Fact]
-    public void OpenForAdd_LimitReached_MessageAnnounced()
+    public void OpenForAdd_FavoritesFull_TemporaryStillPossible_NoMessage()
     {
-        var full = Enumerable.Range(0, AppPreferences.MaxFavorites)
-            .Select(i => BoardStates.Quote(((char)('A' + i)).ToString() + "AA", 1, 1))
-            .ToArray();
-        var board = new FakeBoardController(BoardStates.Default() with { Quotes = full });
+        var board = new FakeBoardController(BoardStates.Default() with { Quotes = FullFavorites() });
         using var session = Create(board);
 
         Assert.True(session.IsFavoritesLimitReached);
+        Assert.False(session.IsAddLimitReached);
+        Assert.True(session.OpenForAdd());
+
+        Assert.True(session.IsOpen);
+        Assert.False(session.HasMessage);
+    }
+
+    [Fact]
+    public void OpenForAdd_FavoritesAndTemporariesFull_MessageAnnounced()
+    {
+        var temporaries = Enumerable.Range(0, TemporaryList.MaxTemporaries)
+            .Select(i => BoardStates.Quote("T" + ((char)('A' + i)).ToString() + "A", 1, 1) with { IsTemporary = true });
+        var board = new FakeBoardController(BoardStates.Default() with { Quotes = [.. temporaries, .. FullFavorites()] });
+        using var session = Create(board);
+
+        Assert.True(session.IsAddLimitReached);
         Assert.False(session.OpenForAdd());
 
         Assert.True(session.IsOpen);
@@ -127,17 +221,18 @@ public sealed class CurrencyPickerSessionTests : IDisposable
     }
 
     [Fact]
-    public void AddFavorite_BoardRefusesLimit_StaysOpenWithMessage()
+    public void Star_BoardRefusesLimit_StaysOpenWithMessage()
     {
         var board = new FakeBoardController(BoardStates.Default()) { AddFavoriteResult = AddFavoriteResult.LimitReached };
         using var session = Create(board);
         session.OpenForAdd();
 
-        _picker.ChooseCommand.Execute(Pick(_picker, "CAD"));
+        _picker.AddToFavoritesCommand.Execute(Pick(_picker, "CAD"));
 
         Assert.Contains("AddFavorite:CAD", board.Calls);
         Assert.True(session.IsOpen);
-        Assert.True(session.HasMessage);
+        Assert.Equal($"You can have up to {AppPreferences.MaxFavorites} favorites", session.Message);
+        Assert.Equal(session.Message, _announcer.Last);
     }
 
     [Fact]

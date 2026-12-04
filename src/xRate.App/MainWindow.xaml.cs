@@ -19,6 +19,7 @@ namespace xRate.App;
 /// Main window shell (phase 3): sizing and saved placement, custom title bar, Mica, theme (<see cref="AppearanceBinder"/>),
 /// hosting of the v2 screen (<see cref="Views.MainView"/>), activation refresh and "synced N min ago" timer.
 /// Phases 4-5: "Compact mode" button in the title bar (outside the drag area: Passthrough region), rating prompt.
+/// RETOURS-TESTS §7 R1-R2: height fitted to the content (<see cref="ContentHeightFitter"/>), except after <see cref="ResizeTo"/>.
 /// The window lifecycle (hide on X, exit, preferences flush) belongs to <see cref="WindowCoordinator"/>.
 /// The v1.1 interface is kept unchanged in <see cref="Views.Legacy.V1MainView"/> (compiled, not displayed).
 /// </summary>
@@ -30,6 +31,7 @@ public sealed partial class MainWindow : Window
     private readonly AppearanceBinder? _appearanceBinder;
     private WindowSizer? _windowSizer;
     private WindowPlacementTracker? _placementTracker;
+    private ContentHeightFitter? _contentFitter;
     private XamlRoot? _titleBarXamlRoot;
     private bool _isClosed;
 
@@ -56,6 +58,12 @@ public sealed partial class MainWindow : Window
         _viewModel = MainViewModelFactory.Create(_host, defaultPairs, settings, FileDialogs);
         Settings = _viewModel.Settings;
         MainScreen.Initialize(_viewModel, _host.Texts, _host.Announcer, Settings, ratingPrompt);
+        // RETOURS-TESTS §7 R1-R2: window height fitted to the content (rows, chart state), from the first layout on.
+        if (_windowSizer is not null) _contentFitter = new ContentHeightFitter(this, MainScreen, AppTitleBar, _windowSizer);
+        // No saved placement (fresh install): the hidden window takes an estimated fitted height before it is first shown,
+        // so it does not appear at the 744 px default and then shrink. A saved placement keeps its (previously fitted)
+        // height; demo --size (ResizeTo, after this constructor) still wins.
+        if (_host.Core.Preferences.Current.MainPlacement is null) _contentFitter?.ApplyInitialEstimate(MainScreen.EstimateContent());
         SetupCompactModeButton(_host.Texts);
 
         // Theme + accent (caption buttons included) from the settings, followed on every change.
@@ -102,11 +110,13 @@ public sealed partial class MainWindow : Window
 
     /// <summary>
     /// Resizes to <paramref name="width"/> × <paramref name="height"/> logical pixels, centered on the primary screen
-    /// (demo <c>--size</c>; the minimum size of <see cref="WindowSizeSpec.Main"/> still applies).
+    /// (demo <c>--size</c>; the minimum size of <see cref="WindowSizeSpec.Main"/> still applies). The height is no longer
+    /// fitted to the content afterwards (RETOURS-TESTS §7 R1: fixed size Store captures).
     /// </summary>
     public void ResizeTo(int width, int height)
     {
         if (_isClosed || width <= 0 || height <= 0) return;
+        if (_contentFitter is not null) _contentFitter.IsEnabled = false;
         double scale = _windowSizer?.Scale ?? 1.0;
         var workArea = DisplayArea.Primary is { } primary
             ? new ScreenRect(primary.WorkArea.X, primary.WorkArea.Y, primary.WorkArea.Width, primary.WorkArea.Height)
@@ -208,6 +218,7 @@ public sealed partial class MainWindow : Window
     private void MainWindow_Closed(object sender, WindowEventArgs args)
     {
         _isClosed = true;
+        _contentFitter?.Dispose();
         this.Activated -= MainWindow_Activated;
         AppWindow.Changed -= AppWindow_Changed;
         AppTitleBar.Loaded -= OnTitleBarLayoutChanged;

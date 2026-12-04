@@ -46,10 +46,14 @@ public sealed partial class BoardController
             string.Equals(from, source, StringComparison.OrdinalIgnoreCase) && rates.TryGetValue(to, out double rate) ? rate : null;
     }
 
-    /// <summary>Favorites, puis devises des termes de la requête multi-devises (sans la source ni doublon).</summary>
+    /// <summary>
+    /// Rows (temporary currencies, then favorites), puis devises des termes de la requête multi-devises (sans la source
+    /// ni doublon).
+    /// </summary>
     private List<CurrencyCode> NeededQuotes()
     {
-        var quotes = new List<CurrencyCode>(_favorites.Count + 2);
+        var quotes = new List<CurrencyCode>(_temporaries.Count + _favorites.Count + 2);
+        foreach (var temporary in _temporaries.Items) quotes.Add(temporary.Code);
         foreach (var favorite in _favorites) quotes.Add(favorite.Code);
         if (_query is not null)
         {

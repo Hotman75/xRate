@@ -1,4 +1,5 @@
-# 07-compact : mode compact (300x140), saisie proportionnelle, copie + presse-papiers, epingle, retour a la fenetre
+# 07-compact : mode compact (largeur 300, une ligne par devise : R5 ; la ligne cible garde CompactCopyButton et
+# TargetAmountText), saisie proportionnelle, copie + presse-papiers, epingle, retour a la fenetre
 # principale (Expand), re-compact puis fermeture. Ctrl+Alt+X : IGNORE en demo (raccourci global jamais enregistre,
 # motif donne par le verbe hotkey).
 # Langue en-US ; aucun libelle formate n'est compare en dur : montants lus comme des nombres, nom du bouton

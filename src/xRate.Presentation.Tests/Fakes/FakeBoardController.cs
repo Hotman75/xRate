@@ -75,6 +75,24 @@ internal sealed class FakeBoardController : IBoardController
         return RemoveFavoriteResult;
     }
 
+    /// <summary>Valeur renvoyée par <see cref="ShowTemporary"/>.</summary>
+    public ShowCurrencyResult ShowTemporaryResult { get; set; } = ShowCurrencyResult.Shown;
+
+    /// <summary>Valeur renvoyée par <see cref="RemoveTemporary"/>.</summary>
+    public bool RemoveTemporaryResult { get; set; } = true;
+
+    public ShowCurrencyResult ShowTemporary(CurrencyCode code)
+    {
+        Calls.Add($"ShowTemporary:{code}");
+        return ShowTemporaryResult;
+    }
+
+    public bool RemoveTemporary(CurrencyCode code)
+    {
+        Calls.Add($"RemoveTemporary:{code}");
+        return RemoveTemporaryResult;
+    }
+
     public bool MoveFavorite(int fromIndex, int toIndex)
     {
         Calls.Add($"MoveFavorite:{fromIndex}:{toIndex}");

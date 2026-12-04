@@ -40,8 +40,8 @@
   <data name="DefaultPairRestored" xml:space="preserve"><value>既定のペア ({0} から {1}) に戻しました</value></data>
   <data name="DefaultPairFavoritesFull" xml:space="preserve"><value>お気に入りがいっぱいのため、既定のペアに戻せません</value></data>
   <data name="FavoritesHeader" xml:space="preserve"><value>お気に入り</value></data>
-  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>お気に入り {0} 件</value></data>
-  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>お気に入り {0} 件</value></data>
+  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>通貨 {0} 件</value></data>
+  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>通貨 {0} 件</value></data>
   <data name="NoFavoritesTitle" xml:space="preserve"><value>お気に入りはまだありません</value></data>
   <data name="NoFavoritesHelp" xml:space="preserve"><value>通貨を追加すると、複数の通貨に一度に換算できます。</value></data>
   <data name="FavoritesLimitReached" xml:space="preserve"><value>お気に入りは最大 {0} 件までです</value></data>
@@ -83,12 +83,15 @@
   <data name="ChartZoomShowing" xml:space="preserve"><value>{0} から {1} を表示中</value></data>
   <data name="ChartZoomReset" xml:space="preserve"><value>ズームをリセットしました</value></data>
   <data name="ChartCompare" xml:space="preserve"><value>比較</value></data>
-  <data name="AddToComparison" xml:space="preserve"><value>比較に追加</value></data>
-  <data name="RemoveFromComparison" xml:space="preserve"><value>比較から削除</value></data>
-  <data name="CompareLimitReached" xml:space="preserve"><value>最大 {0} 通貨</value></data>
+  <data name="TemporaryLimitReached" xml:space="preserve"><value>一時的な通貨は最大 {0} 件まで表示できます。1 件削除するか、お気に入りに追加してください。</value></data>
+  <data name="AddToFavoritesNamed" xml:space="preserve"><value>{0} をお気に入りに追加</value></data>
+  <data name="RemoveTemporaryNamed" xml:space="preserve"><value>{0} をリストから削除</value></data>
+  <data name="NotInFavorites" xml:space="preserve"><value>お気に入りに未登録</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>{0} をお気に入りに追加しました</value></data>
+  <data name="CompareLimitHint" xml:space="preserve"><value>曲線は同時に最大 {0} 本までです。別の曲線を表示するには 1 本オフにしてください。</value></data>
+  <data name="CompareLastCurveHint" xml:space="preserve"><value>曲線は少なくとも 1 本表示されます。</value></data>
   <data name="CompareSeriesFrom" xml:space="preserve"><value>{0} から</value></data>
   <data name="CompareSeriesUnavailable" xml:space="preserve"><value>利用できません</value></data>
-  <data name="CompareToggleName" xml:space="preserve"><value>{0} を比較</value></data>
   <data name="CompactMode" xml:space="preserve"><value>コンパクト モード</value></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>最前面に固定</value></data>
   <data name="CompactUnpin" xml:space="preserve"><value>固定を解除</value></data>
@@ -248,8 +251,6 @@
   <data name="AlertsSection_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>新しいアラート</value></data>
   <data name="AlertsSection_New.Content" xml:space="preserve"><value>新しいアラート</value></data>
   <data name="ChartCard_LoadingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>履歴を読み込み中</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>換算後の金額をコピー</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>換算後の金額をコピー</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>金額をコピー</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>金額をコピー</value></data>
   <data name="CurrencyPickerView_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨を検索</value></data>
@@ -274,10 +275,16 @@
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>下へ移動</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>アラートを作成…</value></data>
   <data name="FavoriteRowMenu_Remove.Text" xml:space="preserve"><value>削除</value></data>
-  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="FavoriteRowMenu_AddToFavorites.Text" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>削除</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>削除</value></data>
+  <data name="CurrencyPickerView_StarButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>お気に入りに追加</value></data>
+  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>通貨</value></data>
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨を追加</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>通貨を追加</value></data>
-  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>グローバル ショートカット</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>クリップボードを変換するショートカット</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>クリックしてから新しいショートカットを押してください</value></data>

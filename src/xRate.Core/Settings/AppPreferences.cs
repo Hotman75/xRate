@@ -32,8 +32,11 @@ public sealed class AppPreferences
 
     public bool ShowHistoryChart { get; set; } = true;
 
-    /// <summary>History chart card expanded (true) or collapsed.</summary>
-    public bool IsChartExpanded { get; set; } = true;
+    /// <summary>
+    /// History chart card expanded (true) or collapsed. Collapsed by default for a new installation
+    /// (RETOURS-TESTS §7 R3); an existing preferences.json keeps its stored value (always written).
+    /// </summary>
+    public bool IsChartExpanded { get; set; }
 
     /// <summary>Range of the history chart; an unknown name reads as <see cref="HistoryRange.Month"/> (phase 11).</summary>
     [JsonConverter(typeof(HistoryRangeJsonConverter))]
@@ -84,9 +87,11 @@ public sealed class AppPreferences
     public bool IsChartCompare { get; set; }
 
     /// <summary>
-    /// Favorites compared with the selected one, in order (codes of <see cref="Favorites"/>, no duplicates, at most
-    /// <see cref="ComparisonSelection.MaxSeries"/>; sanitized on load). The series shown are resolved by
-    /// <see cref="ComparisonSelection.Resolve"/>.
+    /// Favorites left on in the Compare chart (docs/v2/RETOURS-TESTS.md §1.2): null = no explicit choice (the first
+    /// <see cref="ComparisonSelection.MaxSeries"/> currencies shown); a list = the favorites left on (codes of
+    /// <see cref="Favorites"/>, no duplicates, at most <see cref="ComparisonSelection.MaxSeries"/>; sanitized on load).
+    /// The curves shown are resolved by <see cref="ComparisonSelection.Resolve"/>. Replaces the phase 11
+    /// <c>ComparedFavorites</c> key (never published), now ignored on read.
     /// </summary>
-    public List<string> ComparedFavorites { get; set; } = [];
+    public List<string>? CompareSelection { get; set; }
 }

@@ -20,12 +20,14 @@ namespace xRate.App.Views;
 /// Phase 7b: rate context bar (fee / past date pills), <see cref="AttachConversionTools"/> (history, fees, custom
 /// rates, backup); see MainView.ConversionTools.cs.
 /// Code-behind: wiring of the views, flyouts, F5 / Ctrl+R, and the vertical layout (<see cref="MainLayout"/>).
+/// RETOURS-TESTS §7 R1-R2: natural heights for the window fitted to its content, see MainView.ContentFit.cs.
 /// </summary>
 public sealed partial class MainView : UserControl
 {
     // Header-only chart card height (gap above included) until it is measured.
     // Phase 11: 96 -> 138, the range selector has its own row under the header.
-    private const double DefaultChartCompactHeight = 138;
+    // RETOURS-TESTS §7 R4: back to 96, the range row is hidden with the plot (collapsed or header only).
+    private const double DefaultChartCompactHeight = 96;
 
     private MainViewModel? _viewModel;
     private CurrencyPickerSession? _picker;
@@ -42,6 +44,9 @@ public sealed partial class MainView : UserControl
         InitializeComponent();
         FooterView.SettingsFlyout = SettingsFlyout;
         InitializeRateContext();
+        InitializeContentFit();
+        // The body row follows the view height even while BodyGrid keeps a larger desired height (BodyRoomHeight).
+        SizeChanged += OnLayoutInputChanged;
         Unloaded += OnUnloaded;
     }
 
@@ -102,6 +107,7 @@ public sealed partial class MainView : UserControl
         _picker = viewModel.Picker;
         if (_picker is not null)
         {
+            PickerView.Texts = texts;
             PickerView.ViewModel = _picker.Picker;
             _picker.Closed += OnPickerSessionClosed;
         }
@@ -110,6 +116,7 @@ public sealed partial class MainView : UserControl
         _favorites.PropertyChanged += OnFavoritesPropertyChanged;
         _chart = viewModel.Chart;
         if (_chart is not null) _chart.PropertyChanged += OnChartPropertyChanged;
+        SeedContentFitState();
 
         Bindings.Update();
         UpdateLayoutRows();
@@ -161,8 +168,14 @@ public sealed partial class MainView : UserControl
     }
 
     /// <summary>Collapsed with its margin while closed: the screen keeps the layout of the mockup.</summary>
-    private void UpdateRatingPromptVisibility() =>
-        RatingPromptView.Visibility = _ratingPrompt?.IsOpen == true ? Visibility.Visible : Visibility.Collapsed;
+    private void UpdateRatingPromptVisibility()
+    {
+        var visibility = _ratingPrompt?.IsOpen == true ? Visibility.Visible : Visibility.Collapsed;
+        if (RatingPromptView.Visibility == visibility) return;
+        RatingPromptView.Visibility = visibility;
+        // RETOURS-TESTS §7 R1: the prompt adds (or frees) height above the body.
+        RequestContentFit();
+    }
 
     // ---------- Currency picker ----------
 
@@ -242,17 +255,33 @@ public sealed partial class MainView : UserControl
 
     private void OnLayoutInputChanged(object sender, SizeChangedEventArgs e) => UpdateLayoutRows();
 
+    /// <summary>
+    /// Fixed part of the body (source card, context bar) laid out with a new size: relayout, and a content fit only when
+    /// its height really changed (a width-only change never re-fits the window height).
+    /// </summary>
+    private void OnFixedPartSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateLayoutRows();
+        if (e.NewSize.Height != e.PreviousSize.Height) RequestContentFit();
+    }
+
     private void OnChartSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        // Only a chart sized by its content (collapsed or header only) gives its compact height.
-        if (!_chartFills && ChartView.Visibility == Visibility.Visible && e.NewSize.Height > 0)
-            _chartCompactHeight = e.NewSize.Height + ChartView.Margin.Top;
+        // Collapsed / header only: measured card; expanded: its laid out header (RefreshChartCompactHeight).
+        if (e.NewSize.Height > 0) RefreshChartCompactHeight();
         UpdateLayoutRows();
     }
 
     private void OnFavoritesPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(FavoritesViewModel.Count) or null or "") UpdateLayoutRows();
+        // RowCount: temporaries + favorites (every displayed row); HasNotice: limit message under the list.
+        if (e.PropertyName is nameof(FavoritesViewModel.RowCount) or nameof(FavoritesViewModel.Count)
+            or nameof(FavoritesViewModel.HasNotice) or null or "")
+        {
+            UpdateLayoutRows();
+            if (_favorites is { } favorites && RememberFavoritesFitState(favorites.RowCount, favorites.HasNotice))
+                RequestContentFit();
+        }
     }
 
     private void OnChartPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -260,7 +289,13 @@ public sealed partial class MainView : UserControl
         // Phase 11: Compare mode has its own minimum height (MainLayout.CompareChartMinHeight).
         if (e.PropertyName is nameof(ChartViewModel.IsVisible) or nameof(ChartViewModel.IsExpanded)
             or nameof(ChartViewModel.IsCompare) or null or "")
+        {
             UpdateLayoutRows();
+            // IsVisible is also raised by every Quote change (another selected currency): fit only on a real change,
+            // so a manual height resize survives selections.
+            if (_chart is { } chart && RememberChartFitState(chart.IsVisible, chart.IsExpanded, chart.IsCompare))
+                RequestContentFit();
+        }
     }
 
     /// <summary>Applies <see cref="MainLayout.Compute"/> to the body rows; assignments only on change (no layout loop).</summary>
@@ -268,18 +303,15 @@ public sealed partial class MainView : UserControl
     {
         if (_viewModel is null || BodyGrid.ActualHeight <= 0) return;
 
-        double available = BodyGrid.ActualHeight - BodyGrid.Padding.Top - BodyGrid.Padding.Bottom
-            - SourceCardView.ActualHeight - SourceCardView.Margin.Top - SourceCardView.Margin.Bottom
-            - ContextBarHeight();
-
         var layout = MainLayout.Compute(
             viewHeight: ActualHeight,
-            availableHeight: available,
-            favoriteCount: _viewModel.Favorites.Count,
+            availableHeight: AvailableBodyHeight(),
+            rowCount: _viewModel.Favorites.RowCount,
             chartVisible: _chart?.IsVisible == true,
             chartExpanded: _chart?.IsExpanded == true,
             chartCompactHeight: _chartCompactHeight,
-            chartCompare: _chart?.IsCompare == true);
+            chartCompare: _chart?.IsCompare == true,
+            noticeHeight: FavoritesView.NoticeHeight);
 
         _chartFills = layout.ChartFills;
         if (ChartView.IsHeaderOnly != layout.ChartHeaderOnly) ChartView.IsHeaderOnly = layout.ChartHeaderOnly;
@@ -288,6 +320,21 @@ public sealed partial class MainView : UserControl
         SetRowHeight(ChartRow, layout.ChartFills ? new GridLength(1, GridUnitType.Star) : GridLength.Auto);
         SetRowHeight(FillerRow, layout.ChartFills ? new GridLength(0) : new GridLength(1, GridUnitType.Star));
     }
+
+    /// <summary>Height left for favorites + chart: body minus its paddings, the source card and the context bar.</summary>
+    private double AvailableBodyHeight() =>
+        BodyRoomHeight() - BodyGrid.Padding.Top - BodyGrid.Padding.Bottom
+        - SourceCardView.ActualHeight - SourceCardView.Margin.Top - SourceCardView.Margin.Bottom
+        - ContextBarHeight();
+
+    /// <summary>
+    /// Height the body row really gets: the view minus the rating prompt and footer rows. Not
+    /// <c>BodyGrid.ActualHeight</c>: an element arranged in less than its desired height keeps its desired height
+    /// (clipped), so once the favorites row was sized for a taller window the body would never report the smaller
+    /// window and the list would neither shrink nor scroll (UI scenario 05-resize at the minimum size).
+    /// </summary>
+    private double BodyRoomHeight() =>
+        Math.Max(0, ActualHeight - PromptRow.ActualHeight - FooterRow.ActualHeight);
 
     private static void SetRowHeight(RowDefinition row, GridLength height)
     {

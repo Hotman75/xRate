@@ -19,7 +19,6 @@ public sealed partial class FavoriteRowMenu : MenuFlyout
     public FavoriteRowMenu()
     {
         InitializeComponent();
-        Opening += (_, _) => UpdateCompareItem();
     }
 
     /// <summary>Row the menu acts on (set by <see cref="FavoriteRow"/>, follows container recycling).</summary>
@@ -37,17 +36,26 @@ public sealed partial class FavoriteRowMenu : MenuFlyout
             MoveUpItem.Command = value?.MoveUpCommand;
             MoveDownItem.Command = value?.MoveDownCommand;
             RemoveItem.Command = value?.RemoveCommand;
-            CompareItem.Command = value?.ToggleCompareCommand;
-            UpdateCompareItem();
+            AddToFavoritesItem.Command = value?.AddToFavoritesCommand;
+            ApplyTemporaryLayout();
         }
     }
 
-    // Compare entry: visible in Compare mode only, text follows the state of the row (CompareMenuText).
-    private void UpdateCompareItem()
+    // IsTemporary may change while the menu is closed (promotion): the items are rearranged each time it opens.
+    private void OnOpening(object? sender, object e) => ApplyTemporaryLayout();
+
+    /// <summary>Temporary currency: "Add to favorites" shown; Move up / Move down and "Set custom rate…" hidden.</summary>
+    private void ApplyTemporaryLayout()
     {
-        bool visible = _viewModel is { IsCompareMode: true };
-        CompareItem.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (_viewModel is { } row) CompareItem.Text = row.CompareMenuText;
+        bool temporary = _viewModel?.IsTemporary == true;
+        var temporaryOnly = temporary ? Visibility.Visible : Visibility.Collapsed;
+        var favoriteOnly = temporary ? Visibility.Collapsed : Visibility.Visible;
+        AddToFavoritesItem.Visibility = temporaryOnly;
+        AddToFavoritesSeparator.Visibility = temporaryOnly;
+        MoveSeparator.Visibility = favoriteOnly;
+        MoveUpItem.Visibility = favoriteOnly;
+        MoveDownItem.Visibility = favoriteOnly;
+        SetCustomRateItem.Visibility = favoriteOnly;
     }
 
     private void OnCreateAlertClick(object sender, RoutedEventArgs e)

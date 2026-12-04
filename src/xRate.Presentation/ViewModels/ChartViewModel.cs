@@ -140,7 +140,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         _announcer = announcer;
         _comparison = comparison ?? new ComparisonSession(preferences, updatePreferences, dispatcher);
         Comparison = new ComparisonViewModel(
-            history, rangeService, _cache, dispatcher, () => _time, _padding, _texts, ToggleComparedAsync);
+            history, rangeService, _cache, dispatcher, () => _time, _padding, _texts);
 
         PairText = string.Empty;
         RateText = AmountFormatter.Unknown;
@@ -450,7 +450,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     private void OnBoardStateChanged(object? sender, EventArgs e)
     {
         bool pairChanged = ApplyPair(_board.State);
-        // Phase 11 : favorites ajoutées, retirées ou réordonnées, sélection : séries comparées à revoir.
+        // Compare : devises affichées ajoutées, retirées ou réordonnées (favorites et temporaires) : courbes à revoir.
         bool compareChanged = RefreshCompare();
         if (pairChanged || compareChanged) _ = EnsureLoadedAsync();
         if (!pairChanged) RefreshRateTexts(); // Même paire (frappe, nouveaux taux) : seul le taux courant a pu changer.

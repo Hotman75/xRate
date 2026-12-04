@@ -40,8 +40,8 @@
   <data name="DefaultPairRestored" xml:space="preserve"><value>已恢复默认货币对，{0} 兑 {1}</value></data>
   <data name="DefaultPairFavoritesFull" xml:space="preserve"><value>无法恢复默认货币对：收藏夹已满</value></data>
   <data name="FavoritesHeader" xml:space="preserve"><value>收藏夹</value></data>
-  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} 个收藏</value></data>
-  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} 个收藏</value></data>
+  <data name="FavoritesCountAccessible_One" xml:space="preserve"><value>{0} 种货币</value></data>
+  <data name="FavoritesCountAccessible_Other" xml:space="preserve"><value>{0} 种货币</value></data>
   <data name="NoFavoritesTitle" xml:space="preserve"><value>还没有收藏</value></data>
   <data name="NoFavoritesHelp" xml:space="preserve"><value>添加货币，即可同时换算为多种货币。</value></data>
   <data name="FavoritesLimitReached" xml:space="preserve"><value>最多可以有 {0} 个收藏</value></data>
@@ -83,12 +83,15 @@
   <data name="ChartZoomShowing" xml:space="preserve"><value>显示 {0} 至 {1}</value></data>
   <data name="ChartZoomReset" xml:space="preserve"><value>缩放已重置</value></data>
   <data name="ChartCompare" xml:space="preserve"><value>比较</value></data>
-  <data name="AddToComparison" xml:space="preserve"><value>添加到比较</value></data>
-  <data name="RemoveFromComparison" xml:space="preserve"><value>从比较中移除</value></data>
-  <data name="CompareLimitReached" xml:space="preserve"><value>最多 {0} 种货币</value></data>
+  <data name="TemporaryLimitReached" xml:space="preserve"><value>最多可以显示 {0} 种临时货币。请移除一种,或将其添加到收藏夹。</value></data>
+  <data name="AddToFavoritesNamed" xml:space="preserve"><value>将 {0} 添加到收藏夹</value></data>
+  <data name="RemoveTemporaryNamed" xml:space="preserve"><value>从列表中移除 {0}</value></data>
+  <data name="NotInFavorites" xml:space="preserve"><value>未收藏</value></data>
+  <data name="FavoriteAdded" xml:space="preserve"><value>已将 {0} 添加到收藏夹</value></data>
+  <data name="CompareLimitHint" xml:space="preserve"><value>最多同时显示 {0} 条曲线。关闭一条即可显示另一条。</value></data>
+  <data name="CompareLastCurveHint" xml:space="preserve"><value>至少保留一条曲线。</value></data>
   <data name="CompareSeriesFrom" xml:space="preserve"><value>自 {0} 起</value></data>
   <data name="CompareSeriesUnavailable" xml:space="preserve"><value>不可用</value></data>
-  <data name="CompareToggleName" xml:space="preserve"><value>比较 {0}</value></data>
   <data name="CompactMode" xml:space="preserve"><value>紧凑模式</value></data>
   <data name="CompactPinOnTop" xml:space="preserve"><value>置顶</value></data>
   <data name="CompactUnpin" xml:space="preserve"><value>取消置顶</value></data>
@@ -248,8 +251,6 @@
   <data name="AlertsSection_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>新建警报</value></data>
   <data name="AlertsSection_New.Content" xml:space="preserve"><value>新建警报</value></data>
   <data name="ChartCard_LoadingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>正在加载历史记录</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>复制换算后的金额</value></data>
-  <data name="CompactView_CopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>复制换算后的金额</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>复制金额</value></data>
   <data name="CompactView_RowCopyButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>复制金额</value></data>
   <data name="CurrencyPickerView_SearchBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>搜索货币</value></data>
@@ -274,10 +275,16 @@
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>下移</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>创建警报…</value></data>
   <data name="FavoriteRowMenu_Remove.Text" xml:space="preserve"><value>移除</value></data>
-  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="FavoriteRowMenu_AddToFavorites.Text" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoriteRow_FavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>移除</value></data>
+  <data name="FavoriteRow_CloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>移除</value></data>
+  <data name="CurrencyPickerView_StarButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>添加到收藏夹</value></data>
+  <data name="FavoritesSection_Title.Text" xml:space="preserve"><value>货币</value></data>
   <data name="FavoritesSection_AddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>添加货币</value></data>
   <data name="FavoritesSection_AddLabel.Text" xml:space="preserve"><value>添加货币</value></data>
-  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>货币</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>全局快捷键</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>转换剪贴板快捷键</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>单击，然后按下新的快捷键</value></data>

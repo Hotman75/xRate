@@ -119,6 +119,30 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         if (Results.Count > 0) Choose(Results[0]);
     }
 
+    /// <summary>
+    /// Star button of each result (docs/v2/RETOURS-TESTS.md §1.3) shown: "Add currency" mode only, false when choosing
+    /// the source and in the onboarding.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ShowFavoriteAction { get; set; }
+
+    /// <summary>Raised by the star of a result (or Ctrl+Enter): add <see cref="CurrencyInfo"/> to the favorites.</summary>
+    public event EventHandler<CurrencyInfo>? FavoriteRequested;
+
+    /// <summary>Star of <paramref name="currency"/>: requests its addition to the favorites. Ignored when <see cref="ShowFavoriteAction"/> is false.</summary>
+    [RelayCommand]
+    private void AddToFavorites(CurrencyInfo? currency)
+    {
+        if (currency is not null && ShowFavoriteAction) FavoriteRequested?.Invoke(this, currency);
+    }
+
+    /// <summary>Ctrl+Enter in the search box: adds the first result to the favorites when it exists.</summary>
+    [RelayCommand]
+    private void AddFirstToFavorites()
+    {
+        if (Results.Count > 0) AddToFavorites(Results[0]);
+    }
+
     partial void OnSearchTextChanged(string value) => RefreshResults();
 
     partial void OnKindFilterChanged(CurrencyKind? value) => RefreshResults();
