@@ -2,6 +2,7 @@ using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using xRate.App.Helpers;
 using xRate.Presentation.Sync;
 
 namespace xRate.App.Views;
@@ -18,6 +19,10 @@ public sealed partial class SyncFooter : UserControl
     public SyncFooter()
     {
         InitializeComponent();
+        // Footer buttons regain focus on window activation: no tooltip unless hovered.
+        PointerOnlyToolTip.Attach(SettingsButton);
+        PointerOnlyToolTip.Attach(HistoryButton);
+        PointerOnlyToolTip.Attach(RefreshButton);
     }
 
     /// <summary>Raised when the Settings button is clicked.</summary>

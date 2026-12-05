@@ -11,7 +11,7 @@
 	<Identity
 	  Name="OthmanAMOR.xRate-CommandPaletteExtension"
 	  Publisher="CN=CA938298-1CC2-4C29-B546-D8367F20D6A1"
-	  Version="2.0.0.0" />
+	  Version="2.1.0.0" />
 
 	<mp:PhoneIdentity PhoneProductId="277a8c52-34b3-4323-bb7e-6dcacf6d0863" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
