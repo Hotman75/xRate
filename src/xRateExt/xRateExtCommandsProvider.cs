@@ -5,7 +5,7 @@ using xRateExt.Hosting;
 namespace xRateExt;
 
 /// <summary>
-/// Commands of the extension: "xRate" (v1 command, unchanged), "xRate favorites" and the conversion
+/// Commands of the extension: "xRate" (v1 command, unchanged), "xRate favorites", "Convert clipboard" and the conversion
 /// fallback shown in the Command Palette root results. Building it reads no file (Core services are lazy).
 /// </summary>
 public partial class xRateExtCommandsProvider : CommandProvider
@@ -34,6 +34,13 @@ public partial class xRateExtCommandsProvider : CommandProvider
                 Title = composition.Host.Texts.FavoritesTopLevelTitle,
                 Subtitle = composition.Host.Texts.FavoritesCommandSubtitle,
                 Icon = icon
+            },
+            // Stable Id (ClipboardCommandId): the same command in the home links, the Dock and an Alt+number binding.
+            new ListItem(composition.Clipboard)
+            {
+                Title = composition.Host.Texts.ConvertClipboard,
+                Subtitle = "xRate",
+                Icon = composition.Clipboard.Icon
             }
         ];
 
