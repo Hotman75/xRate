@@ -237,8 +237,9 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// <c>xrate://pair</c>, widget or notification click: main window shown and activated, then the pair opened
     /// (<see cref="PairNavigator"/>: source = base, quote added when absent and selected). Favorites full: source only,
     /// with the limit announced. No pair: main window only.
-    /// <c>xrate://alert</c>: same, once both codes are found in the catalog (<see cref="AlertLinkNavigator"/>), then
-    /// the alert creation editor (threshold prefilled with <c>rate</c> when given).
+    /// <c>xrate://alert</c>: once both codes are found in the catalog (<see cref="AlertLinkNavigator.TryGetPair"/>),
+    /// the alert creation editor for that pair (threshold prefilled with <c>rate</c> when given), without changing the
+    /// source nor the favorites.
     /// </summary>
     public void OpenPair(ActivationRequest request)
     {
@@ -250,14 +251,17 @@ public sealed partial class WindowCoordinator : IShellWindows
 
         try
         {
-            // xrate://alert: codes checked against the catalog, pair opened, then the alert editor.
-            var result = request.CreateAlert
-                ? AlertLinkNavigator.Open(board, _host.Core.Catalog, request)
-                : PairNavigator.Open(board, request);
-            if (result == PairNavigationResult.OpenedWithoutFavorite)
+            if (request.CreateAlert)
+            {
+                // xrate://alert: codes checked against the catalog, then the editor for the pair itself; the board
+                // (source, favorites, selection) is left as it is.
+                if (AlertLinkNavigator.TryGetPair(_host.Core.Catalog, request, out var @base, out var quote))
+                    _main?.Screen.OpenAlertEditor(@base, quote, request.AlertRate);
+                return;
+            }
+
+            if (PairNavigator.Open(board, request) == PairNavigationResult.OpenedWithoutFavorite)
                 _host.Announcer.Announce(_host.Texts.FavoritesLimitReached(AppPreferences.MaxFavorites));
-            if (request.CreateAlert && result != PairNavigationResult.MainOnly)
-                _main?.Screen.OpenAlertEditor(CurrencyCode.Parse(request.Quote!), request.AlertRate);
         }
         catch (Exception ex)
         {
@@ -492,9 +496,11 @@ public sealed partial class WindowCoordinator : IShellWindows
         }
 
         _welcomeOpen = true;
-        var onboarding = ShellViewModelsFactory.CreateOnboarding(_host);
+        OnboardingViewModel? onboarding = null;
         try
         {
+            // Created inside the try: a failure while reading the preferences never escapes the async void handler.
+            onboarding = ShellViewModelsFactory.CreateOnboarding(_host);
             await WelcomeDialog.ShowAsync(xamlRoot, onboarding, _main);
         }
         catch (Exception ex)
@@ -503,7 +509,7 @@ public sealed partial class WindowCoordinator : IShellWindows
         }
         finally
         {
-            onboarding.Dispose();
+            onboarding?.Dispose();
             _welcomeOpen = false;
             _welcomePending = false;
         }

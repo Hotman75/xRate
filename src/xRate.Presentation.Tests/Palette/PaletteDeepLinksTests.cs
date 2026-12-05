@@ -47,6 +47,23 @@ public class PaletteDeepLinksTests
     [InlineData(double.PositiveInfinity)]
     public void Alert_InvalidRate_Null(double rate) => Assert.Null(PaletteDeepLinks.Alert(Eur, Usd, rate));
 
+    [Theory]
+    [InlineData(1e-20)]
+    [InlineData(4e-16)]
+    public void Alert_RateRoundedToZero_LeavesTheRateOut(double rate)
+    {
+        Uri? uri = PaletteDeepLinks.Alert(Eur, Usd, rate);
+
+        Assert.Equal("xrate://alert?from=EUR&to=USD", uri!.OriginalString);
+        var request = xRate.Presentation.Launch.ActivationParser.FromProtocol(uri);
+        Assert.True(request.CreateAlert);
+        Assert.Null(request.AlertRate);
+    }
+
+    [Fact]
+    public void Alert_SmallestRateKept_StaysPositive() =>
+        Assert.EndsWith("rate=0.000000000000001", PaletteDeepLinks.Alert(Eur, Usd, 6e-16)!.OriginalString, StringComparison.Ordinal);
+
     [Fact]
     public void Alert_SamePairOrEmptyCode_Null()
     {

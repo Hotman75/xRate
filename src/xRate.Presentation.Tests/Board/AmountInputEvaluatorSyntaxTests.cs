@@ -92,4 +92,36 @@ public class AmountInputEvaluatorSyntaxTests
     {
         Assert.Equal(AmountInputEvaluator.EvaluateSource(text, Invariant), Evaluate(text).Source);
     }
+
+    [Theory]
+    [InlineData("1.234", "en-US")]
+    [InlineData("1,234", "en-US")]
+    [InlineData("1 234", "en-US")]
+    [InlineData("1.234 eur", "en-US")]
+    [InlineData("1,234 usd", "en-US")]
+    [InlineData("1.234", "fr-FR")]
+    [InlineData("1,234", "fr-FR")]
+    [InlineData("1 234", "fr-FR")]
+    [InlineData("1 234 eur", "fr-FR")]
+    [InlineData("1.234,5 eur", "fr-FR")]
+    public void GroupedOrDecimalNumbers_KeepTheirV1Reading(string text, string culture)
+    {
+        CultureInfo info = CultureInfo.GetCultureInfo(culture);
+
+        Assert.Equal(AmountInputEvaluator.EvaluateSource(text, info), Evaluate(text, info).Source);
+    }
+
+    [Theory]
+    [InlineData("2k eur", true)]
+    [InlineData("1.5 m usd", true)]
+    [InlineData("2K", true)]
+    [InlineData("15% of 200 eur", true)]
+    [InlineData(" 15 % 200", true)]
+    [InlineData("1.234", false)]
+    [InlineData("1 234 eur", false)]
+    [InlineData("100 mxn", false)]
+    [InlineData("5mxn", false)]
+    [InlineData("100 eur + 20%", false)]
+    public void OnlyParserReads_KmMagnitudeOrLeadingPercent(string text, bool expected) =>
+        Assert.Equal(expected, QueryAmountReading.OnlyParserReads(text));
 }

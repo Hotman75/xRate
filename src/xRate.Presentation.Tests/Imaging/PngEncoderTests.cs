@@ -54,6 +54,12 @@ public sealed class PngEncoderTests
     public void Encode_WrongBufferLength_Throws() =>
         Assert.Throws<ArgumentException>(() => PngEncoder.Encode(new byte[15], 2, 2));
 
+    [Theory]
+    [InlineData(int.MaxValue / 2, 1)]       // stride overflows
+    [InlineData(1 << 20, 1 << 10)]          // filtered buffer overflows
+    public void FilterScanlines_OversizedImage_OverflowsInsteadOfWrapping(int width, int height) =>
+        Assert.Throws<OverflowException>(() => PngEncoder.FilterScanlines([], width, height));
+
     [Fact]
     public void Crc32_MatchesKnownCheckValue() =>
         Assert.Equal(0xCBF43926u, Crc32.Compute("123456789"u8));

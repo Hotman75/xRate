@@ -77,6 +77,51 @@ public sealed class AlertLinkNavigatorTests
     }
 
     [Fact]
+    public void TryGetPair_KnownPair_CodesWithoutTouchingTheBoard()
+    {
+        Assert.True(AlertLinkNavigator.TryGetPair(_catalog, Alert("CHF", "CAD"), out var @base, out var quote));
+
+        Assert.Equal("CHF", @base.Value);
+        Assert.Equal("CAD", quote.Value);
+        Assert.Empty(_board.Calls);
+    }
+
+    [Theory]
+    [InlineData("XYZ", "USD")]
+    [InlineData("EUR", "XYZ")]
+    [InlineData("EUR", "EUR")]
+    public void TryGetPair_UnknownOrSameCodes_False(string from, string to)
+    {
+        Assert.False(AlertLinkNavigator.TryGetPair(_catalog, Alert(from, to), out var @base, out var quote));
+        Assert.True(@base.IsEmpty);
+        Assert.True(quote.IsEmpty);
+    }
+
+    [Fact]
+    public void TryGetPair_NotAnAlertOrNoPair_False()
+    {
+        Assert.False(AlertLinkNavigator.TryGetPair(_catalog, new ActivationRequest("CHF", "CAD"), out _, out _));
+        Assert.False(AlertLinkNavigator.TryGetPair(_catalog, ActivationRequest.None with { CreateAlert = true }, out _, out _));
+    }
+
+    [Fact]
+    public void TryGetPair_ParsedLink_EndToEnd()
+    {
+        var request = ActivationParser.FromProtocol(new Uri("xrate://alert?from=chf&to=cad&rate=0.65"));
+
+        Assert.True(AlertLinkNavigator.TryGetPair(_catalog, request, out var @base, out var quote));
+        Assert.Equal("CHF", @base.Value);
+        Assert.Equal("CAD", quote.Value);
+    }
+
+    [Fact]
+    public void TryGetPair_NullArguments_Throw()
+    {
+        Assert.Throws<ArgumentNullException>(() => AlertLinkNavigator.TryGetPair(null!, Alert("EUR", "USD"), out _, out _));
+        Assert.Throws<ArgumentNullException>(() => AlertLinkNavigator.TryGetPair(_catalog, null!, out _, out _));
+    }
+
+    [Fact]
     public void NullArguments_Throw()
     {
         Assert.Throws<ArgumentNullException>(() => AlertLinkNavigator.Open(null!, _catalog, Alert("EUR", "USD")));

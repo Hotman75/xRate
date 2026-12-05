@@ -14,7 +14,23 @@ public sealed partial class AlertsViewModel
     /// </summary>
     public AlertEditorViewModel? BeginCreate(CurrencyCode quote, double? threshold)
     {
-        var editor = BeginCreate(quote);
+        return Prefill(BeginCreate(quote), threshold);
+    }
+
+    /// <summary>
+    /// Editor for <paramref name="base"/> → <paramref name="quote"/> whatever the board shows: the link opens the
+    /// editor without changing the source nor adding a favorite. Threshold prefilled like
+    /// <see cref="BeginCreate(CurrencyCode, double?)"/>; current rate from the board when it shows the pair, otherwise
+    /// from the rate lookup. Null when a code is empty, both codes are the same, or the list is full (announced).
+    /// </summary>
+    public AlertEditorViewModel? BeginCreate(CurrencyCode @base, CurrencyCode quote, double? threshold)
+    {
+        if (@base.IsEmpty) return null;
+        return Prefill(BeginCreate(@base, quote, inline: false), threshold);
+    }
+
+    private static AlertEditorViewModel? Prefill(AlertEditorViewModel? editor, double? threshold)
+    {
         if (editor is not null && threshold is { } t && AlertEvaluator.IsValidRate(t))
             editor.ThresholdText = RoundTripAmountFormatter.Format(t, UserCulture.Current);
         return editor;

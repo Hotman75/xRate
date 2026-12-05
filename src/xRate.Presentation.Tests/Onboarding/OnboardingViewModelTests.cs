@@ -152,6 +152,57 @@ public class OnboardingViewModelTests
     }
 
     [Fact]
+    public async Task Complete_SourceLeftAsPrefilled_DoesNotChangeTheBoard_EvenWhenItsSourceDiffers()
+    {
+        _board.Publish(_board.State with { Source = CurrencyCode.Parse("CHF") });
+        using var vm = Create();
+
+        await vm.CompleteCommand.ExecuteAsync(null);
+
+        Assert.DoesNotContain(_board.Calls, c => c.StartsWith("SetSource", StringComparison.Ordinal));
+        Assert.Equal("EUR", _preferences.Current.SourceCurrency);
+    }
+
+    [Fact]
+    public async Task CompleteUnchanged_StoredFavoritesNeedingCleaning_WritesTheCleanedList()
+    {
+        _preferences.Current.Favorites = ["USD", "ZZZ", "EUR", "USD", "GBP"];
+        _preferences.Current.SelectedFavorite = "ZZZ";
+        using var vm = Create();
+
+        await vm.CompleteCommand.ExecuteAsync(null);
+
+        var p = _preferences.Current;
+        Assert.Equal(["USD", "GBP"], p.Favorites);
+        Assert.Equal("USD", p.SelectedFavorite);
+        Assert.Equal("EUR", p.SourceCurrency);
+        Assert.DoesNotContain(_board.Calls, c => c.StartsWith("SetSource", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task CompleteUnchanged_CleanStoredFavorites_AreNotRewritten()
+    {
+        using var vm = Create();
+
+        await vm.CompleteCommand.ExecuteAsync(null);
+
+        Assert.Equal(["USD", "GBP"], _preferences.Current.Favorites);
+        Assert.Equal("GBP", _preferences.Current.SelectedFavorite);
+    }
+
+    [Fact]
+    public async Task CompleteUnchanged_StoredFavoritesRewrittenMeanwhile_AreKept()
+    {
+        _preferences.Current.Favorites = ["USD", "USD", "GBP"];
+        using var vm = Create();
+        _preferences.ChangeExternally(p => p.Favorites = ["USD", "USD", "GBP", "CHF"]);
+
+        await vm.CompleteCommand.ExecuteAsync(null);
+
+        Assert.Equal(["USD", "USD", "GBP", "CHF"], _preferences.Current.Favorites);
+    }
+
+    [Fact]
     public async Task Skip_OnlyMarksCompleted()
     {
         using var vm = Create();

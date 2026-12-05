@@ -47,8 +47,8 @@ public static class PngEncoder
     /// <summary>Filtered image data: for each row, one filter-type byte then the filtered bytes.</summary>
     internal static byte[] FilterScanlines(ReadOnlySpan<byte> rgba, int width, int height)
     {
-        int stride = width * BytesPerPixel;
-        var filtered = new byte[(stride + 1) * height];
+        int stride = checked(width * BytesPerPixel);
+        var filtered = new byte[checked((stride + 1) * height)];
         var candidate = new byte[stride];
         var best = new byte[stride];
         ReadOnlySpan<byte> previous = new byte[stride]; // the row above the first one is all zeros
