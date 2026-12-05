@@ -2,9 +2,10 @@ namespace xRate.Presentation.Launch;
 
 /// <summary>
 /// Commands of the Jump List tasks: <c>xrate://compact</c>, <c>xrate://quick</c>, <c>xrate://clipboard</c>
-/// (<see cref="ActivationCommand"/>). Read from a protocol activation (<see cref="FromProtocol"/>; the query is ignored)
-/// or from the arguments of a launch (<see cref="FromLaunchArguments"/>: a Jump List task launches the app with
-/// arguments, never with a URI, so the task's argument is that URI). Targets are case-insensitive.
+/// (<see cref="ActivationCommand"/>). Read only from the arguments of a launch (<see cref="FromLaunchArguments"/>: a
+/// Jump List task launches the app with arguments, never with a URI, so the task's argument is that URI; the query is
+/// ignored). A protocol activation (<see cref="FromProtocol"/>) never carries a command: any web page can launch
+/// <c>xrate://clipboard</c>, while launch arguments come from the Jump List. Targets are case-insensitive.
 /// </summary>
 public static partial class ActivationParser
 {
@@ -38,8 +39,8 @@ public static partial class ActivationParser
             if (!token.StartsWith(Scheme + ":", StringComparison.OrdinalIgnoreCase)) continue;
             if (!Uri.TryCreate(token, UriKind.Absolute, out var uri)) continue;
 
-            var request = FromProtocol(uri);
-            if (request.HasCommand) return request;
+            if (ProtocolTargetOf(uri) is { } target && CommandOfTarget(target) is var command and not ActivationCommand.None)
+                return CommandRequest(command);
         }
         return ActivationRequest.None;
     }

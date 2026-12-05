@@ -2,7 +2,7 @@ using xRate.Presentation.Launch;
 
 namespace xRate.Presentation.Tests.Launch;
 
-/// <summary>Jump List task commands: <c>xrate://compact|quick|clipboard</c>, as protocol or launch arguments.</summary>
+/// <summary>Jump List task commands: <c>xrate://compact|quick|clipboard</c>, from launch arguments only.</summary>
 public class ActivationParserCommandTests
 {
     [Theory]
@@ -13,14 +13,27 @@ public class ActivationParserCommandTests
     [InlineData("xrate://compact/", ActivationCommand.CompactWindow)]
     [InlineData("xrate:clipboard", ActivationCommand.ConvertClipboard)]
     [InlineData("xrate://quick?base=EUR&quote=USD", ActivationCommand.QuickConvert)]
-    public void FromProtocol_Command(string uri, ActivationCommand command)
+    public void FromLaunchArguments_CommandUri(string uri, ActivationCommand command)
     {
-        var request = ActivationParser.FromProtocol(new Uri(uri));
+        var request = ActivationParser.FromLaunchArguments(uri);
 
         Assert.Equal(command, request.Command);
         Assert.True(request.HasCommand);
         Assert.False(request.HasPair);
         Assert.False(request.CreateAlert);
+    }
+
+    [Theory]
+    [InlineData("xrate://compact")]
+    [InlineData("xrate://quick")]
+    [InlineData("xrate://clipboard")]
+    [InlineData("XRATE://QUICK")]
+    [InlineData("xrate:clipboard")]
+    [InlineData("xrate://quick?base=EUR&quote=USD")]
+    public void FromProtocol_CommandUri_IsNone(string uri)
+    {
+        // A web page can launch any protocol URI: commands come only from a Jump List task (launch arguments).
+        Assert.Equal(ActivationRequest.None, ActivationParser.FromProtocol(new Uri(uri)));
     }
 
     [Theory]
@@ -43,8 +56,8 @@ public class ActivationParserCommandTests
         var uri = ActivationParser.ToProtocolUri(command);
 
         Assert.Equal(expected, uri.OriginalString);
-        Assert.Equal(command, ActivationParser.FromProtocol(uri).Command);
         Assert.Equal(command, ActivationParser.FromLaunchArguments(uri.OriginalString).Command);
+        Assert.Equal(ActivationCommand.None, ActivationParser.FromProtocol(uri).Command);
     }
 
     [Fact]

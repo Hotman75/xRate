@@ -11,7 +11,7 @@ namespace xRate.App.Hosting;
 /// Pair requested by an activation of the GUI process: <c>xrate://pair?base=…&amp;quote=…</c> (protocol, widget),
 /// <c>xrate://alert?from=…&amp;to=…&amp;rate=…</c> (alert editor) or
 /// a rate alert notification click (<see cref="ExtendedActivationKind.AppNotification"/>); command of a Jump List task
-/// (<c>xrate://compact|quick|clipboard</c>, as protocol or as launch arguments).
+/// (<c>xrate://compact|quick|clipboard</c>, as launch arguments only: never read from a protocol activation).
 /// Anything else (plain launch, <c>xrate://open</c>, unreadable data) gives <see cref="ActivationRequest.None"/>: main
 /// window only. Read on the thread that receives the activation, before going to the UI thread.
 /// </summary>

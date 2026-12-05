@@ -7,8 +7,8 @@ namespace xRate.Presentation.Launch;
 /// <list type="bullet">
 /// <item>protocol: <c>xrate://pair?base=EUR&amp;quote=USD</c> (widget, links);</item>
 /// <item>protocol: <c>xrate://alert?from=EUR&amp;to=USD&amp;rate=1.08</c> (alert editor; see ActivationParser.Alert.cs);</item>
-/// <item>protocol or launch arguments: <c>xrate://compact</c>, <c>xrate://quick</c>, <c>xrate://clipboard</c> (Jump List
-/// tasks; see ActivationParser.Commands.cs);</item>
+/// <item>launch arguments only, never a protocol activation: <c>xrate://compact</c>, <c>xrate://quick</c>,
+/// <c>xrate://clipboard</c> (Jump List tasks; see ActivationParser.Commands.cs);</item>
 /// <item>notification arguments: <c>action=openPair</c>, <c>base</c>, <c>quote</c> (rate alert click).</item>
 /// </list>
 /// Tolerant: keys and values are case-insensitive, codes are normalized (upper case); anything unexpected
@@ -40,22 +40,30 @@ public static partial class ActivationParser
     /// <summary>Pair of <c>xrate://pair?base=EUR&amp;quote=USD</c>; <see cref="ActivationRequest.None"/> otherwise.</summary>
     public static ActivationRequest FromProtocol(Uri? uri)
     {
-        if (uri is null || !uri.IsAbsoluteUri) return ActivationRequest.None;
-        if (!string.Equals(uri.Scheme, Scheme, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
-
-        // "xrate://pair?…" puts the target in the host; "xrate:pair?…" in the path.
-        string target = !string.IsNullOrEmpty(uri.Host) ? uri.Host : uri.AbsolutePath.Trim('/');
-        if (string.Equals(target, AlertTarget, StringComparison.OrdinalIgnoreCase)) return FromAlertQuery(RawQueryOf(uri));
-        if (CommandOfTarget(target) is var command and not ActivationCommand.None) return CommandRequest(command);
+        if (ProtocolTargetOf(uri) is not { } target) return ActivationRequest.None;
+        if (string.Equals(target, AlertTarget, StringComparison.OrdinalIgnoreCase)) return FromAlertQuery(RawQueryOf(uri!));
+        // No command here (xrate://compact, quick, clipboard): any web page can launch a protocol URI, so commands
+        // come only from the launch arguments of a Jump List task (FromLaunchArguments).
         if (!string.Equals(target, PairTarget, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
 
         string? @base = null, quote = null;
-        foreach (var (key, value) in QueryOf(uri))
+        foreach (var (key, value) in QueryOf(uri!))
         {
             if (string.Equals(key, BaseKey, StringComparison.OrdinalIgnoreCase)) @base ??= value;
             else if (string.Equals(key, QuoteKey, StringComparison.OrdinalIgnoreCase)) quote ??= value;
         }
         return Create(@base, quote);
+    }
+
+    /// <summary>
+    /// Target of an xRate URI: "xrate://pair?…" puts it in the host, "xrate:pair?…" in the path. Null for a relative
+    /// URI or another scheme.
+    /// </summary>
+    private static string? ProtocolTargetOf(Uri? uri)
+    {
+        if (uri is null || !uri.IsAbsoluteUri) return null;
+        if (!string.Equals(uri.Scheme, Scheme, StringComparison.OrdinalIgnoreCase)) return null;
+        return !string.IsNullOrEmpty(uri.Host) ? uri.Host : uri.AbsolutePath.Trim('/');
     }
 
     /// <summary>Unescaped key / value pairs of the query string, in order; parts without a key are skipped.</summary>
