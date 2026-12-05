@@ -130,4 +130,5 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>无法保存手续费</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>请输入 {0}% 到 {1}% 之间的手续费</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>手续费不可用，请先打开 xRate。</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>缓存：{0} · 正在更新…</value></data>
 </root>

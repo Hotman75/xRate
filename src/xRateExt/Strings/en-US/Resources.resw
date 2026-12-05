@@ -135,4 +135,5 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>Couldn't save the fee</value><comment>Toast when the fee could not be saved</comment></data>
   <data name="FeeInvalid" xml:space="preserve"><value>Enter a fee between {0}% and {1}%</value><comment>Toast when the custom fee is out of range. {0} = lowest, {1} = highest, already formatted</comment></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Fees unavailable — open xRate first</value><comment>Toast when preferences.json cannot be edited. Keep "xRate"</comment></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>Cached {0} · updating…</value><comment>Tag of a result shown at once from rates older than 1 hour while they are refreshed. {0} = age, already formatted ("3 h ago", "on 27/11 at 14:05")</comment></data>
 </root>
