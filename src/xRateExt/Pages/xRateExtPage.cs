@@ -27,6 +27,7 @@ internal sealed partial class xRateExtPage : DynamicListPage
         this.Id = ExtensionIdentity.MainCommandId;
         this.Icon = IconHelpers.FromRelativePath("Assets\\icon.png");
         this.PlaceholderText = host.Texts.Placeholder;
+        this.ShowDetails = true; // Details pane of the conversion rows (rate, inverse, 7 / 30 days, amounts table)
 
         _controller = new Lazy<ConversionSearchController>(() => new ConversionSearchController(
             host,

@@ -1,4 +1,5 @@
 using xRate.Core.Currencies;
+using xRate.Presentation.Palette.Details;
 
 namespace xRate.Presentation.Palette;
 
@@ -67,7 +68,7 @@ public static class FavoritesRowComposer
         var rows = new List<PaletteRow> { SourceRow(view, context, catalog) };
 
         List<CurrencyCode> codes = Ordered(view, favorites);
-        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, valueRates, catalog, tagsOf));
+        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, valueRates, catalog, tagsOf, intent.Query?.AsOf));
 
         if (codes.Count == 0 && favorites.Available)
         {
@@ -121,7 +122,8 @@ public static class FavoritesRowComposer
 
     private static PaletteRow FavoriteRow(
         FavoritesView view, CurrencyCode code, PaletteFavoritesState favorites, PaletteContext context,
-        PaletteRateLookup rates, ICurrencyCatalog? catalog, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf)
+        PaletteRateLookup rates, ICurrencyCatalog? catalog, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf,
+        DateOnly? asOf)
     {
         IPaletteTexts texts = context.Texts;
         string? name = PaletteCurrencyNames.NameOf(code, catalog);
@@ -151,6 +153,10 @@ public static class FavoritesRowComposer
         PaletteActions.AddV1Menu(more, texts, withRefresh: true);
 
         IReadOnlyList<string> tags = rate is not null && tagsOf is not null ? tagsOf(view.Source, code) : [];
-        return new PaletteRow(PaletteRowKind.Favorite, title, subtitle, code, primary, more, tags);
+        // Details pane: the pair of the view at the shown rate (fee or custom rate included).
+        PaletteDetailsSeed? details = rate is { } shown && code != view.Source
+            ? new PaletteDetailsSeed(view.Source, code, view.Amount, shown, AsOf: asOf)
+            : null;
+        return new PaletteRow(PaletteRowKind.Favorite, title, subtitle, code, primary, more, PaletteTag.From(tags), Details: details);
     }
 }

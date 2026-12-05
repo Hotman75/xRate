@@ -9,18 +9,18 @@ namespace xRateExt.Search;
 /// Result of a convert intent over acquired rates, with the fee and custom rates of preferences.json applied
 /// and their tags ("incl. 2.5% fee", "custom rate", "rate of Mar 1, 2024"). Shared by the main page
 /// and the result shown outside the page, so that both compute the same amounts.
+/// Several targets give one row per target (<paramref name="TargetRows"/>), the other reading of an ambiguous number
+/// one more row (<see cref="PaletteResultComposer"/>).
 /// </summary>
-internal sealed record AdjustedResult(PaletteComputation Computation, IReadOnlyList<PaletteRow> Rows)
+internal sealed record AdjustedResult(PaletteComputation Computation, IReadOnlyList<PaletteRow> Rows, IReadOnlyList<PaletteRow> TargetRows)
 {
     /// <summary>Computes <paramref name="intent"/> over <paramref name="rates"/> adjusted by <paramref name="adjustment"/>.</summary>
+    /// <param name="withPairActions">History and Swap currencies on the rows of a single pair (main page).</param>
     public static AdjustedResult Compute(
-        PaletteIntent intent, PaletteContext context, PaletteRateSet rates, RateAdjustment adjustment, PaletteFavoritesState favorites)
+        PaletteIntent intent, PaletteContext context, PaletteRateSet rates, RateAdjustment adjustment, PaletteFavoritesState favorites,
+        bool withPairActions = false)
     {
-        // Dated set: custom rates ignored, only the dated market rate (with the fee) counts.
-        adjustment = adjustment.ForDate(rates.AsOf);
-        PaletteRateLookup lookup = PaletteAdjustments.Decorate(rates.Lookup, adjustment);
-        PaletteComputation computation = PaletteCalculator.Compute(intent, context, lookup);
-        IReadOnlyList<string> tags = PaletteAdjustments.Tags(rates, adjustment, context);
-        return new AdjustedResult(computation, ConversionRowComposer.Result(intent, computation, context, favorites, tags));
+        PaletteResult result = PaletteResultComposer.Compose(intent, context, rates, adjustment, favorites, withPairActions);
+        return new AdjustedResult(result.Computation, result.Rows, result.TargetRows);
     }
 }

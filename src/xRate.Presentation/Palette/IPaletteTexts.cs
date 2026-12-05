@@ -302,4 +302,75 @@ public interface IPaletteTexts
     /// <paramref name="age"/> already formatted ("3 h ago").
     /// </summary>
     string StaleRatesRefreshing(string age) => $"Cached {age} · updating…";
+
+    // ---------- Sections, examples, readings (wave 2) ----------
+
+    /// <summary>"Favorites": home section of the default pair rate.</summary>
+    string SectionFavorites => "Favorites";
+
+    /// <summary>"Examples": home section of the example queries.</summary>
+    string SectionExamples => "Examples";
+
+    /// <summary>"Tools": home section of the links to the other pages.</summary>
+    string SectionTools => "Tools";
+
+    /// <summary>"Conversions": section of the result rows.</summary>
+    string SectionConversions => "Conversions";
+
+    /// <summary>"Other reading": section of the result of the other reading of an ambiguous number.</summary>
+    string SectionOtherReading => "Other reading";
+
+    /// <summary>Subtitle of the example "250 eur to usd, gbp, jpy".</summary>
+    string ExampleSeveralTargets => "Convert to several currencies";
+
+    /// <summary>Subtitle of the example "100 usd + 50 eur in gbp".</summary>
+    string ExampleAddAmounts => "Add amounts in different currencies";
+
+    /// <summary>Subtitle of the example "100 usd to eur on 2024-03-01".</summary>
+    string ExamplePastDate => "Use the rate of a past date";
+
+    /// <summary>"Other reading: {0}": subtitle of the other reading; <paramref name="reading"/> is the amount read the other way ("1.234 EUR").</summary>
+    string OtherReading(string reading) => $"Other reading: {reading}";
+
+    /// <summary>"{0} → {1}": tag of a corrected currency word ("uds → USD").</summary>
+    string TagCorrection(string typed, string code) => $"{typed} → {code}";
+
+    /// <summary>"Rate": Details pane key.</summary>
+    string DetailsRate => "Rate";
+
+    /// <summary>"Inverse rate": Details pane key.</summary>
+    string DetailsInverse => "Inverse rate";
+
+    /// <summary>"Source": Details pane key (rates provider, or date of a dated rate).</summary>
+    string DetailsSource => "Source";
+
+    /// <summary>"Updated": Details pane key of the freshness ("Rates from 27/11 · 12 min ago").</summary>
+    string DetailsUpdated => "Updated";
+
+    /// <summary>"Out of date": warning tag of stale rates in the Details pane.</summary>
+    string DetailsOutOfDate => "Out of date";
+
+    /// <summary>"Last {0} days": Details pane key of the 7 and 30-day statistics.</summary>
+    string DetailsLastDays(int days) => $"Last {days} days";
+
+    /// <summary>"Low {0}": lowest rate of a window; <paramref name="rate"/> already formatted.</summary>
+    string DetailsLow(string rate) => $"Low {rate}";
+
+    /// <summary>"High {0}": highest rate of a window; <paramref name="rate"/> already formatted.</summary>
+    string DetailsHigh(string rate) => $"High {rate}";
+
+    /// <summary>"Amounts": title of the 1 / 10 / 100 / 1000 table of the Details pane.</summary>
+    string DetailsAmounts => "Amounts";
+
+    /// <summary>"Before fees": Details pane key of the amount at the market rate.</summary>
+    string DetailsBeforeFees => "Before fees";
+
+    /// <summary>"After fees": Details pane key of the amount with the fee.</summary>
+    string DetailsAfterFees => "After fees";
+
+    /// <summary>"{0} ({1}% fee)": amount after fees with the fee percentage, both already formatted.</summary>
+    string DetailsAfterFeesValue(string amount, string percent) => $"{amount} ({percent}% fee)";
+
+    /// <summary>"Conversion to target {0}": settings name of the extra root result of the 2nd / 3rd target.</summary>
+    string FallbackExtraTarget(int position) => $"Conversion to target {position}";
 }

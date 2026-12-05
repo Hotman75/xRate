@@ -91,7 +91,7 @@
   <data name="DidYouMean" xml:space="preserve"><value>Did you mean {0}?</value><comment>Subtitle of the error shown for an ambiguous currency word (e.g. "peso"). {0} = currency codes, already joined (e.g. MXN, ARS, CLP)</comment></data>
   <data name="CommandFailed" xml:space="preserve"><value>Something went wrong. Please try again.</value><comment>Toast when a palette command failed unexpectedly</comment></data>
   <!-- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees -->
-  <data name="TagWeekChange" xml:space="preserve"><value>{0}% 7d</value><comment>Tag of a favorite: change over 7 days. {0} = signed change, already formatted (e.g. +1.24)</comment></data>
+  <data name="TagWeekChange" xml:space="preserve"><value>{0}% 7d</value><comment>Tag of a favorite: change over 7 days. {0} = change already formatted, with its direction arrow (e.g. ▲ 1.24, ▼ 0.37) or signed (e.g. +1.24)</comment></data>
   <data name="ChangePercent" xml:space="preserve"><value>{0}%</value><comment>Tag of a history row: change over the range. {0} = signed change, already formatted</comment></data>
   <data name="History" xml:space="preserve"><value>History</value><comment>Action and page title: rate history of a pair</comment></data>
   <data name="RangeWeek" xml:space="preserve"><value>1 week</value><comment>History range</comment></data>
@@ -136,4 +136,28 @@
   <data name="FeeInvalid" xml:space="preserve"><value>Enter a fee between {0}% and {1}%</value><comment>Toast when the custom fee is out of range. {0} = lowest, {1} = highest, already formatted</comment></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Fees unavailable — open xRate first</value><comment>Toast when preferences.json cannot be edited. Keep "xRate"</comment></data>
   <data name="StaleRatesRefreshing" xml:space="preserve"><value>Cached {0} · updating…</value><comment>Tag of a result shown at once from rates older than 1 hour while they are refreshed. {0} = age, already formatted ("3 h ago", "on 27/11 at 14:05")</comment></data>
+  <!-- Wave 2: sections, examples, readings, Details pane, extra root results -->
+  <data name="SectionFavorites" xml:space="preserve"><value>Favorites</value><comment>Home section title: rate of the default pair</comment></data>
+  <data name="SectionExamples" xml:space="preserve"><value>Examples</value><comment>Home section title: example queries</comment></data>
+  <data name="SectionTools" xml:space="preserve"><value>Tools</value><comment>Home section title: links to the other pages</comment></data>
+  <data name="SectionConversions" xml:space="preserve"><value>Conversions</value><comment>Section title of the result rows</comment></data>
+  <data name="SectionOtherReading" xml:space="preserve"><value>Other reading</value><comment>Section title: result of the other reading of an ambiguous number (1,234 read as 1.234)</comment></data>
+  <data name="ExampleSeveralTargets" xml:space="preserve"><value>Convert to several currencies</value><comment>Subtitle of the example query "250 eur to usd, gbp, jpy"</comment></data>
+  <data name="ExampleAddAmounts" xml:space="preserve"><value>Add amounts in different currencies</value><comment>Subtitle of the example query "100 usd + 50 eur in gbp"</comment></data>
+  <data name="ExamplePastDate" xml:space="preserve"><value>Use the rate of a past date</value><comment>Subtitle of the example query "100 usd to eur on 2024-03-01"</comment></data>
+  <data name="OtherReading" xml:space="preserve"><value>Other reading: {0}</value><comment>Subtitle of the other reading of an ambiguous number. {0} = amount read the other way, with its code (e.g. 1.234 EUR)</comment></data>
+  <data name="TagCorrection" xml:space="preserve"><value>{0} → {1}</value><comment>Tag of a corrected currency word. {0} = word as typed, {1} = currency code it was read as (e.g. uds → USD)</comment></data>
+  <data name="DetailsRate" xml:space="preserve"><value>Rate</value><comment>Details pane key: conversion rate</comment></data>
+  <data name="DetailsInverse" xml:space="preserve"><value>Inverse rate</value><comment>Details pane key: rate of the reverse pair</comment></data>
+  <data name="DetailsSource" xml:space="preserve"><value>Source</value><comment>Details pane key: rates provider, or date of a dated rate</comment></data>
+  <data name="DetailsUpdated" xml:space="preserve"><value>Updated</value><comment>Details pane key: freshness of the rates (e.g. Rates from 27/11 · 12 min ago)</comment></data>
+  <data name="DetailsOutOfDate" xml:space="preserve"><value>Out of date</value><comment>Details pane warning tag: rates older than 1 hour</comment></data>
+  <data name="DetailsLastDays" xml:space="preserve"><value>Last {0} days</value><comment>Details pane key of the statistics of a window. {0} = number of days (7 or 30)</comment></data>
+  <data name="DetailsLow" xml:space="preserve"><value>Low {0}</value><comment>Details pane tag: lowest rate of the window. {0} = rate, already formatted</comment></data>
+  <data name="DetailsHigh" xml:space="preserve"><value>High {0}</value><comment>Details pane tag: highest rate of the window. {0} = rate, already formatted</comment></data>
+  <data name="DetailsAmounts" xml:space="preserve"><value>Amounts</value><comment>Details pane title of the 1 / 10 / 100 / 1000 conversion table</comment></data>
+  <data name="DetailsBeforeFees" xml:space="preserve"><value>Before fees</value><comment>Details pane key: amount at the market rate, without the fee</comment></data>
+  <data name="DetailsAfterFees" xml:space="preserve"><value>After fees</value><comment>Details pane key: amount with the fee</comment></data>
+  <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0} ({1}% fee)</value><comment>Details pane value of the amount after fees. {0} = amount with code, {1} = fee percentage, both already formatted</comment></data>
+  <data name="FallbackExtraTarget" xml:space="preserve"><value>Conversion to target {0}</value><comment>Name, in the Command Palette settings, of the extra root result of a query with several targets. {0} = position of the target (2 or 3)</comment></data>
 </root>

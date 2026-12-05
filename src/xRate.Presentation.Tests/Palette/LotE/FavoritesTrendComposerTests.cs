@@ -26,8 +26,16 @@ public class FavoritesTrendComposerTests
 
         PaletteRow usd = rows.Single(r => r.Kind == PaletteRowKind.Favorite && r.Icon == Usd);
         PaletteRow gbp = rows.Single(r => r.Kind == PaletteRowKind.Favorite && r.Icon == Gbp);
-        Assert.Equal("+1.24% 7d", usd.Tags[^1]);
+        Assert.Equal(new PaletteTag("▲ 1.24% 7d", PaletteTagTone.Up), usd.Tags[^1]);
         Assert.Empty(gbp.Tags);
+    }
+
+    [Fact]
+    public void WeekChangeTag_ArrowCarriesTheDirection_ToneRepeatsIt()
+    {
+        Assert.Equal(new PaletteTag("▼ 2.00% 7d", PaletteTagTone.Down), FavoritesTrendComposer.WeekChangeTag(Week(Eur, Usd, 1.0, 0.98), Context()));
+        Assert.Equal(new PaletteTag("0.00% 7d", PaletteTagTone.Neutral), FavoritesTrendComposer.WeekChangeTag(Week(Eur, Usd, 1.0, 1.0), Context()));
+        Assert.Null(FavoritesTrendComposer.WeekChangeTag(null, Context()));
     }
 
     [Fact]

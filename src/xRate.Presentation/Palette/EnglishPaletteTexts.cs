@@ -232,4 +232,50 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
     public string FeeUnavailable => "Fees unavailable — open xRate first";
 
     public string StaleRatesRefreshing(string age) => $"Cached {age} · updating…";
+
+    public string SectionFavorites => "Favorites";
+
+    public string SectionExamples => "Examples";
+
+    public string SectionTools => "Tools";
+
+    public string SectionConversions => "Conversions";
+
+    public string SectionOtherReading => "Other reading";
+
+    public string ExampleSeveralTargets => "Convert to several currencies";
+
+    public string ExampleAddAmounts => "Add amounts in different currencies";
+
+    public string ExamplePastDate => "Use the rate of a past date";
+
+    public string OtherReading(string reading) => $"Other reading: {reading}";
+
+    public string TagCorrection(string typed, string code) => $"{typed} → {code}";
+
+    public string DetailsRate => "Rate";
+
+    public string DetailsInverse => "Inverse rate";
+
+    public string DetailsSource => "Source";
+
+    public string DetailsUpdated => "Updated";
+
+    public string DetailsOutOfDate => "Out of date";
+
+    public string DetailsLastDays(int days) => $"Last {days} days";
+
+    public string DetailsLow(string rate) => $"Low {rate}";
+
+    public string DetailsHigh(string rate) => $"High {rate}";
+
+    public string DetailsAmounts => "Amounts";
+
+    public string DetailsBeforeFees => "Before fees";
+
+    public string DetailsAfterFees => "After fees";
+
+    public string DetailsAfterFeesValue(string amount, string percent) => $"{amount} ({percent}% fee)";
+
+    public string FallbackExtraTarget(int position) => $"Conversion to target {position}";
 }

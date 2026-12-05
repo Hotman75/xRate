@@ -92,6 +92,9 @@ internal sealed partial class ConversionSearchController : IDisposable
             PaletteSearchTicket ticket = _session.Begin(text);
             PaletteIntent intent = PaletteInterpreter.Interpret(text, context, _host.Today);
 
+            // xRate page: an amount without currency ("100") converts to the favorites (clipboard page: unchanged).
+            if (_emptyView is null) intent = PaletteAmountOnly.ToFavorites(intent, _host.ReadFavorites(), context);
+
             switch (intent.Kind)
             {
                 case PaletteIntentKind.Empty:
@@ -275,7 +278,12 @@ internal sealed partial class ConversionSearchController : IDisposable
         double? rate = cache?.Rates is { Length: > 0 } rates ? rates[0].Rate : null;
 
         // Links to the new pages after the v1 home rows (unchanged).
-        Publish(ticket.Generation, HomeLinksComposer.Apply(ConversionRowComposer.Home(context, rate), context), cache, null);
+        // Sections (Favorites, Examples, Tools) over the same rows.
+        Publish(
+            ticket.Generation,
+            HomeSectionsComposer.Apply(HomeLinksComposer.Apply(ConversionRowComposer.Home(context, rate), context), context),
+            cache,
+            null);
 
         if (allowFetch && (cache is null || cache.IsStale))
         {
@@ -330,9 +338,9 @@ internal sealed partial class ConversionSearchController : IDisposable
     {
         PaletteFavoritesState favorites = _host.ReadFavorites();
         // Fee and custom rates re-read on each result and redraw (preferences.json may have changed since the search).
-        AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites);
-        // History and Swap currencies on the result and rate rows of a single pair.
-        IReadOnlyList<PaletteRow> rows = PairResultActions.Apply(result.Rows, intent, result.Computation, context);
+        // History and Swap currencies on the result and rate rows of each single pair.
+        AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites, withPairActions: true);
+        IReadOnlyList<PaletteRow> rows = result.Rows;
         if (refreshPending) rows = StaleRatesMarker.Apply(rows, rates.Sync, DateTime.UtcNow, context);
         Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates, refreshPending));
     }

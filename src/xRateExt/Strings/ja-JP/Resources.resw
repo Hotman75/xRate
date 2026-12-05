@@ -131,4 +131,28 @@
   <data name="FeeInvalid" xml:space="preserve"><value>{0}%～{1}% の手数料を入力してください</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>手数料を利用できません。先に xRate を開いてください。</value></data>
   <data name="StaleRatesRefreshing" xml:space="preserve"><value>キャッシュ: {0} · 更新中…</value></data>
+  <!-- Wave 2: sections, examples, readings, Details pane, extra root results -->
+  <data name="SectionFavorites" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="SectionExamples" xml:space="preserve"><value>例</value></data>
+  <data name="SectionTools" xml:space="preserve"><value>ツール</value></data>
+  <data name="SectionConversions" xml:space="preserve"><value>換算結果</value></data>
+  <data name="SectionOtherReading" xml:space="preserve"><value>別の読み方</value></data>
+  <data name="ExampleSeveralTargets" xml:space="preserve"><value>複数の通貨に換算</value></data>
+  <data name="ExampleAddAmounts" xml:space="preserve"><value>異なる通貨の金額を合計</value></data>
+  <data name="ExamplePastDate" xml:space="preserve"><value>過去の日付のレートを使用</value></data>
+  <data name="OtherReading" xml:space="preserve"><value>別の読み方: {0}</value></data>
+  <data name="TagCorrection" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="DetailsRate" xml:space="preserve"><value>レート</value></data>
+  <data name="DetailsInverse" xml:space="preserve"><value>逆レート</value></data>
+  <data name="DetailsSource" xml:space="preserve"><value>ソース</value></data>
+  <data name="DetailsUpdated" xml:space="preserve"><value>更新</value></data>
+  <data name="DetailsOutOfDate" xml:space="preserve"><value>最新ではありません</value></data>
+  <data name="DetailsLastDays" xml:space="preserve"><value>過去 {0} 日間</value></data>
+  <data name="DetailsLow" xml:space="preserve"><value>安値 {0}</value></data>
+  <data name="DetailsHigh" xml:space="preserve"><value>高値 {0}</value></data>
+  <data name="DetailsAmounts" xml:space="preserve"><value>金額</value></data>
+  <data name="DetailsBeforeFees" xml:space="preserve"><value>手数料前</value></data>
+  <data name="DetailsAfterFees" xml:space="preserve"><value>手数料後</value></data>
+  <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0}（手数料 {1}%）</value></data>
+  <data name="FallbackExtraTarget" xml:space="preserve"><value>換算先通貨 {0}</value></data>
 </root>

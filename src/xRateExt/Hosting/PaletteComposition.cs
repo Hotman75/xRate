@@ -2,7 +2,9 @@ using System;
 using System.Threading;
 using Microsoft.CommandPalette.Extensions;
 using xRate.Core.Currencies;
+using xRate.Presentation.Palette.Details;
 using xRateExt.Commands;
+using xRateExt.DetailsPane;
 using xRateExt.Fallback;
 using xRateExt.Helpers;
 using xRateExt.Items;
@@ -22,6 +24,8 @@ internal sealed class PaletteComposition
     private readonly Lazy<FavoritesPage> _favorites;
     private readonly Lazy<xRateExtPage> _main;
     private readonly Lazy<ConversionFallbackItem> _fallback;
+    private readonly Lazy<ConversionFallbackItem> _secondTarget;
+    private readonly Lazy<ConversionFallbackItem> _thirdTarget;
     private readonly Lazy<RecentConversionsPage> _recentConversions;
     private readonly Lazy<AlertsPage> _alerts;
     private readonly Lazy<ClipboardPage> _clipboard;
@@ -35,6 +39,12 @@ internal sealed class PaletteComposition
         _favorites = new(() => new FavoritesPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _main = new(() => new xRateExtPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _fallback = new(() => new ConversionFallbackItem(Host), LazyThreadSafetyMode.ExecutionAndPublication);
+        _secondTarget = new(
+            () => new ConversionFallbackItem(Host, 1, ExtensionIdentity.FallbackSecondTargetCommandId),
+            LazyThreadSafetyMode.ExecutionAndPublication);
+        _thirdTarget = new(
+            () => new ConversionFallbackItem(Host, 2, ExtensionIdentity.FallbackThirdTargetCommandId),
+            LazyThreadSafetyMode.ExecutionAndPublication);
         _recentConversions = new(() => new RecentConversionsPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _alerts = new(() => new AlertsPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _clipboard = new(() => new ClipboardPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
@@ -57,6 +67,12 @@ internal sealed class PaletteComposition
 
     /// <summary>Conversion shown outside the page.</summary>
     public ConversionFallbackItem Fallback => _fallback.Value;
+
+    /// <summary>2nd target of a conversion shown outside the page ("100 usd to eur, gbp": GBP); hidden otherwise.</summary>
+    public ConversionFallbackItem FallbackSecondTarget => _secondTarget.Value;
+
+    /// <summary>3rd target of a conversion shown outside the page; hidden otherwise.</summary>
+    public ConversionFallbackItem FallbackThirdTarget => _thirdTarget.Value;
 
     /// <summary>"Recent conversions" page (conversions.json, read only).</summary>
     public RecentConversionsPage RecentConversions => _recentConversions.Value;
@@ -92,7 +108,13 @@ internal sealed class PaletteComposition
     /// </summary>
     public ListItemFactory CreateItemFactory(Action redraw, Action<string>? replaceQuery, Action? onRefreshSucceeded)
     {
-        var refresh = new RefreshRatesCommand(Host.Rates, redraw, Host.Texts, onRefreshSucceeded);
+        // Details pane of the conversion and favorite rows; its 30-day series are fetched again after a refresh.
+        var details = new PaletteDetailsProvider(Host, redraw, Heroes);
+        var refresh = new RefreshRatesCommand(Host.Rates, redraw, Host.Texts, () =>
+        {
+            details.Invalidate();
+            onRefreshSucceeded?.Invoke();
+        });
         var commands = new PaletteCommandFactory(
             Host.Texts,
             Host.SharedFavorites,
@@ -111,6 +133,12 @@ internal sealed class PaletteComposition
 
         // "Refresh rates" comes from the rows themselves (PaletteActionKind.RefreshRates, v1 menu order):
         // no extra refresh command appended by the item factory.
-        return new ListItemFactory(commands, Host.Texts.Sync, refreshCommand: null);
+        return new ListItemFactory(commands, Host.Texts.Sync, refreshCommand: null, details.Create);
     }
+
+    /// <summary>
+    /// Hero images of the Details pane (single seam). Null: the pane has no hero image; a renderer of the pair chart
+    /// plugs in here.
+    /// </summary>
+    public IPairHeroProvider? Heroes { get; init; }
 }

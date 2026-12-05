@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Core.Models;
 using xRate.Core.Text;
 using xRate.Presentation.Palette;
+using xRate.Presentation.Palette.Details;
 using xRateExt.Commands;
 using xRateExt.Helpers;
 
@@ -15,32 +17,43 @@ internal sealed class ListItemFactory
     private readonly PaletteCommandFactory _commands;
     private readonly ISyncTexts _syncTexts;
     private readonly ICommand? _refreshCommand;
+    private readonly Func<PaletteDetailsSeed, ConversionResult?, IDetails?>? _details;
 
     /// <param name="commands">Converts the row actions to commands.</param>
     /// <param name="syncTexts">Texts of the sync suffix and badges.</param>
     /// <param name="refreshCommand">"Refresh rates" command appended to the menu of the rate rows (null: none).</param>
-    public ListItemFactory(PaletteCommandFactory commands, ISyncTexts syncTexts, ICommand? refreshCommand = null)
+    /// <param name="details">Details pane of the rows carrying a <see cref="PaletteRow.Details"/> seed (null: no pane).</param>
+    public ListItemFactory(
+        PaletteCommandFactory commands, ISyncTexts syncTexts, ICommand? refreshCommand = null,
+        Func<PaletteDetailsSeed, ConversionResult?, IDetails?>? details = null)
     {
         _commands = commands;
         _syncTexts = syncTexts;
         _refreshCommand = refreshCommand;
+        _details = details;
     }
 
     /// <summary>
     /// Builds the item of <paramref name="row"/>. <paramref name="sync"/>: conversion whose sync state is shown
     /// (suffix of the subtitle, Offline / Update failed badges) when <see cref="PaletteRow.WithSyncInfo"/> is set.
+    /// A row with a Details pane keeps a light subtitle: its freshness moves to the pane, only the badges stay.
     /// </summary>
     public ListItem Create(PaletteRow row, ConversionResult? sync = null)
     {
         var (icon, title) = CurrencyIconProvider.Resolve(row.Icon?.Value, row.Title, GlyphFor(row));
 
+        IDetails? details = row.Details is { } seed && _details is not null ? _details(seed, sync) : null;
+
         string subtitle = row.Subtitle;
         var tags = new List<ITag>();
-        foreach (string tag in row.Tags) tags.Add(new Tag(tag));
+        foreach (PaletteTag tag in row.Tags) tags.Add(TagPalette.ToTag(tag));
 
         if (row.WithSyncInfo && sync is not null)
         {
-            subtitle = SyncInfoPresenter.AppendSuffix(subtitle, SyncInfoPresenter.BuildSuffix(sync, _syncTexts), _syncTexts.Separator);
+            if (details is null)
+            {
+                subtitle = SyncInfoPresenter.AppendSuffix(subtitle, SyncInfoPresenter.BuildSuffix(sync, _syncTexts), _syncTexts.Separator);
+            }
             tags.AddRange(SyncInfoPresenter.BuildTags(sync, _syncTexts));
         }
 
@@ -55,7 +68,7 @@ internal sealed class ListItemFactory
             more.Add(new CommandContextItem(_refreshCommand));
         }
 
-        return new ListItem(_commands.Create(row.Primary))
+        var item = new ListItem(_commands.Create(row.Primary))
         {
             Title = title,
             Subtitle = subtitle,
@@ -64,6 +77,8 @@ internal sealed class ListItemFactory
             Section = row.Section ?? string.Empty,
             MoreCommands = more.ToArray()
         };
+        if (details is not null) item.Details = details;
+        return item;
     }
 
     private static bool ShowsRefresh(PaletteRowKind kind) =>
@@ -77,26 +92,26 @@ internal sealed class ListItemFactory
     /// </summary>
     private static string GlyphFor(PaletteRow row) => row.Kind switch
     {
-        PaletteRowKind.Hint => "\uE8EF",
-        PaletteRowKind.Rate when row.Primary.Kind == PaletteActionKind.CopyText => "\uE825",
-        PaletteRowKind.Currency => "\uE825",
-        PaletteRowKind.Header => "\uE946",
-        PaletteRowKind.Error => "\uE783",
-        PaletteRowKind.History => "\uE9D2",
-        PaletteRowKind.Conversion => "\uE81C",
-        PaletteRowKind.Alert => "\uEA8F",
+        PaletteRowKind.Hint => "",
+        PaletteRowKind.Rate when row.Primary.Kind == PaletteActionKind.CopyText => "",
+        PaletteRowKind.Currency => "",
+        PaletteRowKind.Header => "",
+        PaletteRowKind.Error => "",
+        PaletteRowKind.History => "",
+        PaletteRowKind.Conversion => "",
+        PaletteRowKind.Alert => "",
         PaletteRowKind.Link => LinkGlyph(row.Primary.Kind),
-        _ => "\uE94E" // Info, pending, Rate without value, Result, Term, Source, Favorite
+        _ => "" // Info, pending, Rate without value, Result, Term, Source, Favorite
     };
 
     /// <summary>Glyph of a link row, by the page it opens.</summary>
     private static string LinkGlyph(PaletteActionKind kind) => kind switch
     {
-        PaletteActionKind.OpenClipboard => "\uE77F",
-        PaletteActionKind.OpenRecentConversions => "\uE81C",
-        PaletteActionKind.OpenAlerts => "\uEA8F",
-        PaletteActionKind.OpenFees => "\uE8C7",
-        PaletteActionKind.LaunchApp => "\uE710",
-        _ => "\uE94E",
+        PaletteActionKind.OpenClipboard => "",
+        PaletteActionKind.OpenRecentConversions => "",
+        PaletteActionKind.OpenAlerts => "",
+        PaletteActionKind.OpenFees => "",
+        PaletteActionKind.LaunchApp => "",
+        _ => "",
     };
 }

@@ -1,0 +1,139 @@
+using xRate.Core.Charting;
+using xRate.Core.Currencies;
+using xRate.Core.Helpers;
+using xRate.Presentation.Conversions;
+using xRate.Presentation.Formatting;
+using xRate.Presentation.Launch;
+
+namespace xRate.Presentation.Palette.Details;
+
+/// <summary>
+/// Details pane of a pair (result or favorite row), from memory only; pure, never throws for valid input:
+/// rate and inverse rate, source and freshness (warning tag when offline, failed or out of date), low / high / change
+/// over 7 and 30 days when the series is loaded, the 1 / 10 / 100 / 1000 table, Before / After fees when a fee
+/// applies, and the "Open in xRate" link (<c>xrate://pair?…</c>).
+/// </summary>
+public static class PaletteDetailsComposer
+{
+    /// <summary>Windows of the statistics, in days.</summary>
+    public static IReadOnlyList<int> WindowDays { get; } = [7, 30];
+
+    /// <summary>Amounts of the conversion table.</summary>
+    public static IReadOnlyList<double> TableAmounts { get; } = [1, 10, 100, 1000];
+
+    /// <summary>Details of <paramref name="seed"/> with what <paramref name="data"/> holds.</summary>
+    public static PaletteDetails Build(PaletteDetailsSeed seed, PaletteDetailsData data, PaletteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(seed);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(context);
+        IPaletteTexts texts = context.Texts;
+        var culture = context.Culture;
+        CurrencyCode from = seed.From, to = seed.To;
+        double converted = seed.Converted;
+
+        var entries = new List<PaletteDetailsEntry>(16)
+        {
+            PaletteDetailsEntry.Text(texts.DetailsRate, PaletteFormat.RateLine(from, seed.Rate, to, culture)),
+        };
+        string inverse = PaletteFormat.InverseRateLine(from, seed.Rate, to, culture);
+        if (inverse.Length > 0) entries.Add(PaletteDetailsEntry.Text(texts.DetailsInverse, inverse));
+
+        AddSource(entries, seed, data, context);
+        if (from != to) AddWindows(entries, seed, data, context);
+
+        entries.Add(PaletteDetailsEntry.Separator(texts.DetailsAmounts));
+        foreach (double amount in TableAmounts)
+        {
+            entries.Add(PaletteDetailsEntry.Text(
+                $"{RateFormatter.Format(amount, 0, culture)} {from.Value}", PaletteFormat.Money(amount * seed.Rate, to, culture)));
+        }
+
+        if (seed.FeePercent is { } fee && seed.MarketRate is { } market && double.IsFinite(market) && market > 0)
+        {
+            entries.Add(PaletteDetailsEntry.Separator());
+            entries.Add(PaletteDetailsEntry.Text(texts.DetailsBeforeFees, PaletteFormat.Money(seed.Amount * market, to, culture)));
+            entries.Add(PaletteDetailsEntry.Text(
+                texts.DetailsAfterFees,
+                texts.DetailsAfterFeesValue(PaletteFormat.Money(converted, to, culture), PaletteAdjustments.FormatPercent(fee, culture))));
+        }
+
+        PaletteDetailsLink? link = from != to
+            ? new PaletteDetailsLink(texts.OpenInXRate, ActivationParser.ToProtocolUri(new ActivationRequest(from.Value, to.Value)))
+            : null;
+
+        return new PaletteDetails(
+            PaletteFormat.Money(converted, to, culture),
+            PaletteFormat.Equation(seed.Amount, from, converted, to, culture),
+            entries,
+            link,
+            from,
+            to);
+    }
+
+    /// <summary>
+    /// Change tag of a window: "▲ 0.42%" (Up), "▼ 1.20%" (Down), "0.00%" (Neutral); the arrow carries the direction,
+    /// the color only repeats it.
+    /// </summary>
+    public static PaletteTag ChangeTag(Trend trend, PaletteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        string text = context.Texts.ChangePercent(PaletteChangeFormat.ArrowPercent(trend.ChangePercent, trend.Direction, context.Culture));
+        return new PaletteTag(text, ToneOf(trend.Direction));
+    }
+
+    /// <summary>Tone of a change direction: Up, Down, otherwise Neutral.</summary>
+    public static PaletteTagTone ToneOf(TrendDirection direction) => direction switch
+    {
+        TrendDirection.Up => PaletteTagTone.Up,
+        TrendDirection.Down => PaletteTagTone.Down,
+        _ => PaletteTagTone.Neutral,
+    };
+
+    /// <summary>Source line (provider, or the date of a dated rate) and freshness line with its warning tag.</summary>
+    private static void AddSource(List<PaletteDetailsEntry> entries, PaletteDetailsSeed seed, PaletteDetailsData data, PaletteContext context)
+    {
+        IPaletteTexts texts = context.Texts;
+        if (seed.AsOf is { } asOf)
+        {
+            entries.Add(PaletteDetailsEntry.Text(texts.DetailsSource, texts.TagRateOf(ConversionDateFormatter.LongDate(asOf, context.Culture))));
+            return;
+        }
+
+        if (data.Sync is not { } sync || seed.From == seed.To) return;
+        if (!string.IsNullOrWhiteSpace(sync.SourceName)) entries.Add(PaletteDetailsEntry.Text(texts.DetailsSource, sync.SourceName));
+
+        string freshness = PaletteFreshness.Describe(sync, data.NowUtc, data.Today, context.Culture, texts.Sync);
+        string? warning = PaletteFreshness.WarningOf(sync, data.NowUtc, texts.Sync, texts.DetailsOutOfDate);
+        if (warning is not null)
+        {
+            var tags = new List<PaletteTag>(2);
+            if (freshness.Length > 0) tags.Add(freshness);
+            tags.Add(new PaletteTag(warning, PaletteTagTone.Warning));
+            entries.Add(PaletteDetailsEntry.WithTags(texts.DetailsUpdated, tags));
+        }
+        else if (freshness.Length > 0)
+        {
+            entries.Add(PaletteDetailsEntry.Text(texts.DetailsUpdated, freshness));
+        }
+    }
+
+    /// <summary>"Last 7 days" / "Last 30 days": [Low] [High] [change], from a series of this pair only.</summary>
+    private static void AddWindows(List<PaletteDetailsEntry> entries, PaletteDetailsSeed seed, PaletteDetailsData data, PaletteContext context)
+    {
+        if (seed.AsOf is not null || data.Series is not { } series || series.Base != seed.From || series.Quote != seed.To) return;
+        IPaletteTexts texts = context.Texts;
+
+        foreach (int days in WindowDays)
+        {
+            if (RateWindowStatistics.Of(series.Points, days) is not { } stats) continue;
+            var tags = new List<PaletteTag>(3)
+            {
+                texts.DetailsLow(AmountFormatter.FormatRate(stats.Low, context.Culture)),
+                texts.DetailsHigh(AmountFormatter.FormatRate(stats.High, context.Culture)),
+            };
+            if (stats.Change is { } change) tags.Add(ChangeTag(change, context));
+            entries.Add(PaletteDetailsEntry.WithTags(texts.DetailsLastDays(days), tags));
+        }
+    }
+}

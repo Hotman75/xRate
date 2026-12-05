@@ -22,7 +22,7 @@ public class StaleRatesMarkerTests
     };
 
     private static PaletteRow Row(PaletteRowKind kind, bool withSync, params string[] tags) =>
-        new(kind, "100 USD", "subtitle", null, new PaletteAction(PaletteActionKind.CopyText, "Copy", "x"), [], tags, WithSyncInfo: withSync);
+        new(kind, "100 USD", "subtitle", null, new PaletteAction(PaletteActionKind.CopyText, "Copy", "x"), [], PaletteTag.From(tags), WithSyncInfo: withSync);
 
     private static readonly IReadOnlyList<PaletteRow> Rows =
     [
@@ -37,7 +37,8 @@ public class StaleRatesMarkerTests
         var marked = StaleRatesMarker.Apply(Rows, Result(Now.AddHours(-3)), Now, Context());
 
         Assert.Equal(["Fee 2%"], marked[0].Tags);
-        Assert.Equal(["Fee 2%", "Cached 3 h ago · updating…"], marked[1].Tags);
+        Assert.Equal(["Fee 2%", "Cached 3 h ago · updating…"], marked[1].Tags.Select(t => t.Text));
+        Assert.Equal(PaletteTagTone.Warning, marked[1].Tags[^1].Tone);
         Assert.Empty(marked[2].Tags);
         Assert.Equal(Rows[1] with { Tags = marked[1].Tags }, marked[1]);
     }

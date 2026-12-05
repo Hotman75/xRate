@@ -54,7 +54,7 @@ public static class RecentConversionsRowComposer
                 to,
                 PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(record.Result, context.Culture)),
                 more,
-                tags,
+                PaletteTag.From(tags),
                 Section: section));
         }
 

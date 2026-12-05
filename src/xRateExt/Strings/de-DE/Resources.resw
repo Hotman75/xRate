@@ -131,4 +131,28 @@
   <data name="FeeInvalid" xml:space="preserve"><value>Geben Sie eine Gebühr zwischen {0} % und {1} % ein</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Gebühren nicht verfügbar – öffnen Sie zuerst xRate</value></data>
   <data name="StaleRatesRefreshing" xml:space="preserve"><value>Zwischengespeichert {0} · wird aktualisiert…</value></data>
+  <!-- Wave 2: sections, examples, readings, Details pane, extra root results -->
+  <data name="SectionFavorites" xml:space="preserve"><value>Favoriten</value></data>
+  <data name="SectionExamples" xml:space="preserve"><value>Beispiele</value></data>
+  <data name="SectionTools" xml:space="preserve"><value>Werkzeuge</value></data>
+  <data name="SectionConversions" xml:space="preserve"><value>Umrechnungen</value></data>
+  <data name="SectionOtherReading" xml:space="preserve"><value>Andere Lesart</value></data>
+  <data name="ExampleSeveralTargets" xml:space="preserve"><value>In mehrere Währungen umrechnen</value></data>
+  <data name="ExampleAddAmounts" xml:space="preserve"><value>Beträge in verschiedenen Währungen addieren</value></data>
+  <data name="ExamplePastDate" xml:space="preserve"><value>Kurs eines vergangenen Datums verwenden</value></data>
+  <data name="OtherReading" xml:space="preserve"><value>Andere Lesart: {0}</value></data>
+  <data name="TagCorrection" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="DetailsRate" xml:space="preserve"><value>Kurs</value></data>
+  <data name="DetailsInverse" xml:space="preserve"><value>Umgekehrter Kurs</value></data>
+  <data name="DetailsSource" xml:space="preserve"><value>Quelle</value></data>
+  <data name="DetailsUpdated" xml:space="preserve"><value>Aktualisiert</value></data>
+  <data name="DetailsOutOfDate" xml:space="preserve"><value>Veraltet</value></data>
+  <data name="DetailsLastDays" xml:space="preserve"><value>Letzte {0} Tage</value></data>
+  <data name="DetailsLow" xml:space="preserve"><value>Tief {0}</value></data>
+  <data name="DetailsHigh" xml:space="preserve"><value>Hoch {0}</value></data>
+  <data name="DetailsAmounts" xml:space="preserve"><value>Beträge</value></data>
+  <data name="DetailsBeforeFees" xml:space="preserve"><value>Vor Gebühren</value></data>
+  <data name="DetailsAfterFees" xml:space="preserve"><value>Nach Gebühren</value></data>
+  <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0} ({1} % Gebühr)</value></data>
+  <data name="FallbackExtraTarget" xml:space="preserve"><value>Umrechnung in Zielwährung {0}</value></data>
 </root>

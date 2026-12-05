@@ -21,7 +21,7 @@ internal static partial class LocalizationWhitelist
     private static readonly Dictionary<string, HashSet<string>> IdenticalByLanguage = new(StringComparer.OrdinalIgnoreCase)
     {
         // "Max" / "Maximum" (range segment) are the same words in French and German; "3M" as "1M" in German.
-        ["fr-FR"] = new(StringComparer.Ordinal) { "Code", "Source", "Max", "Maximum" },
+        ["fr-FR"] = new(StringComparer.Ordinal) { "Code", "Source", "Max", "Maximum", "Conversions" },
         ["de-DE"] = new(StringComparer.Ordinal) { "Code", "Name · Symbol", "System", "Bank", "Offline", "1W", "1M", "3M", "Max", "Maximum" },
         ["pt-BR"] = new(StringComparer.Ordinal) { "Offline", "Backup" },
     };

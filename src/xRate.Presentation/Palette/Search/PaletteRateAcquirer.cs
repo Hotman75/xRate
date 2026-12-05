@@ -53,23 +53,31 @@ public sealed class PaletteRateAcquirer
         return intent.Kind == PaletteIntentKind.Convert ? intent.Query?.AsOf : null;
     }
 
-    /// <summary>Distinct pairs (term currency → target, defaults applied) of a convert intent, in term order.</summary>
+    /// <summary>
+    /// Distinct pairs (term currency → target, defaults applied) of a convert intent, in term order, for every target
+    /// ("100 usd to eur, gbp": USD → EUR then USD → GBP) and the other reading of an ambiguous number
+    /// (<see cref="PaletteReadings.All"/>).
+    /// </summary>
     public static IReadOnlyList<PaletteRatePair> PairsOf(PaletteIntent intent, PaletteContext context)
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(context);
-        if (intent.Kind != PaletteIntentKind.Convert || intent.Query is not { Terms.Count: > 0 } query) return [];
+        if (intent.Kind != PaletteIntentKind.Convert || intent.Query is not { Terms.Count: > 0 }) return [];
 
-        CurrencyCode target = PaletteDefaults.TargetOf(query, context);
-        if (target.IsEmpty) return [];
-
-        var pairs = new List<PaletteRatePair>(query.Terms.Count);
-        foreach (var term in query.Terms)
+        var pairs = new List<PaletteRatePair>();
+        foreach (PaletteIntent reading in PaletteReadings.All(intent))
         {
-            CurrencyCode source = PaletteDefaults.SourceOf(term, context);
-            if (source.IsEmpty) continue;
-            var pair = new PaletteRatePair(source, target);
-            if (!pairs.Contains(pair)) pairs.Add(pair);
+            if (reading.Query is not { Terms.Count: > 0 } query) continue;
+            CurrencyCode target = PaletteDefaults.TargetOf(query, context);
+            if (target.IsEmpty) continue;
+
+            foreach (var term in query.Terms)
+            {
+                CurrencyCode source = PaletteDefaults.SourceOf(term, context);
+                if (source.IsEmpty) continue;
+                var pair = new PaletteRatePair(source, target);
+                if (!pairs.Contains(pair)) pairs.Add(pair);
+            }
         }
         return pairs;
     }

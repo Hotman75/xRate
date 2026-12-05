@@ -40,6 +40,7 @@ internal sealed partial class FavoritesPage : DynamicListPage
         this.Id = ExtensionIdentity.FavoritesCommandId;
         this.Icon = new IconInfo("\uE734");
         this.PlaceholderText = host.Texts.FavoritesPlaceholder;
+        this.ShowDetails = true; // Details pane of the favorite rows
     }
 
     public override void UpdateSearchText(string oldSearch, string newSearch)

@@ -28,7 +28,7 @@ public static class StaleRatesMarker
         {
             if (!tagged && row.WithSyncInfo)
             {
-                result.Add(row with { Tags = [.. row.Tags, tag] });
+                result.Add(row with { Tags = [.. row.Tags, new PaletteTag(tag, PaletteTagTone.Warning)] });
                 tagged = true;
             }
             else

@@ -1,0 +1,66 @@
+namespace xRate.Presentation.Palette;
+
+/// <summary>
+/// Sections of the main page home view, applied after <see cref="HomeLinksComposer"/> (whose rows stay unchanged):
+/// "Enter Amount..." on top, the default pair rate under "Favorites", the example queries under "Examples"
+/// (Enter puts the query in the search box), then the Favorites link and the page links under "Tools". Pure.
+/// </summary>
+public static class HomeSectionsComposer
+{
+    /// <summary>Example queries (invariant syntax, read by <see cref="PaletteInterpreter"/> in any culture).</summary>
+    public static IReadOnlyList<string> ExampleQueries { get; } =
+    [
+        "250 eur to usd, gbp, jpy",
+        "100 usd + 50 eur in gbp",
+        "100 usd to eur on 2024-03-01",
+    ];
+
+    /// <summary><paramref name="home"/> with its sections and the example rows after the default pair rate.</summary>
+    public static IReadOnlyList<PaletteRow> Apply(IReadOnlyList<PaletteRow> home, PaletteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(home);
+        ArgumentNullException.ThrowIfNull(context);
+        IPaletteTexts texts = context.Texts;
+
+        var rows = new List<PaletteRow>(home.Count + ExampleQueries.Count);
+        bool examplesAdded = false;
+        foreach (PaletteRow row in home)
+        {
+            switch (row.Kind)
+            {
+                case PaletteRowKind.Rate:
+                    rows.Add(row with { Section = texts.SectionFavorites });
+                    AddExamples();
+                    break;
+                case PaletteRowKind.Hint:
+                    rows.Add(row);
+                    break;
+                default:
+                    if (!examplesAdded) AddExamples();
+                    rows.Add(row with { Section = texts.SectionTools });
+                    break;
+            }
+        }
+        if (!examplesAdded) AddExamples();
+        return rows;
+
+        void AddExamples()
+        {
+            if (examplesAdded) return;
+            examplesAdded = true;
+            string[] subtitles = [texts.ExampleSeveralTargets, texts.ExampleAddAmounts, texts.ExamplePastDate];
+            for (int i = 0; i < ExampleQueries.Count; i++) rows.Add(Example(ExampleQueries[i], subtitles[i], texts));
+        }
+    }
+
+    private static PaletteRow Example(string query, string subtitle, IPaletteTexts texts) =>
+        new(
+            PaletteRowKind.Hint,
+            query,
+            subtitle,
+            null,
+            new PaletteAction(PaletteActionKind.ReplaceQuery, query, query),
+            [],
+            [],
+            Section: texts.SectionExamples);
+}

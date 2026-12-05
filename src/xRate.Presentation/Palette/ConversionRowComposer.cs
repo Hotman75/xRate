@@ -1,6 +1,7 @@
 using xRate.Core.Currencies;
 using xRate.Core.Parsing;
 using xRate.Presentation.Conversions;
+using xRate.Presentation.Palette.Details;
 
 namespace xRate.Presentation.Palette;
 
@@ -31,7 +32,8 @@ public static class ConversionRowComposer
 
         if (defaultRate is { } rate && double.IsFinite(rate) && rate > 0)
         {
-            rows.Add(RateRow(from, rate, to, context));
+            // Details pane of the default pair (rate, freshness, statistics), built when shown.
+            rows.Add(RateRow(from, rate, to, context) with { Details = new PaletteDetailsSeed(from, to, 1, rate) });
         }
         else
         {
@@ -209,7 +211,7 @@ public static class ConversionRowComposer
             icon ?? code,
             PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.Culture)),
             more,
-            tags ?? [],
+            PaletteTag.From(tags ?? []),
             WithSyncInfo: withSyncInfo);
     }
 
@@ -233,7 +235,7 @@ public static class ConversionRowComposer
             NullIfEmpty(from),
             PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(rate, context.Culture)),
             more,
-            tags ?? [],
+            PaletteTag.From(tags ?? []),
             WithSyncInfo: from != to);
     }
 

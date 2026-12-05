@@ -27,6 +27,12 @@ internal static class ExtensionIdentity
     /// <summary>Id of the conversion shown outside the page (<c>FallbackCommandItem</c>).</summary>
     public const string FallbackCommandId = "com.hotman.xrate.fallback";
 
+    /// <summary>Id of the 2nd target of the conversion shown outside the page ("100 usd to eur, gbp").</summary>
+    public const string FallbackSecondTargetCommandId = "com.hotman.xrate.fallback.2";
+
+    /// <summary>Id of the 3rd target of the conversion shown outside the page.</summary>
+    public const string FallbackThirdTargetCommandId = "com.hotman.xrate.fallback.3";
+
     // Ids of the context commands, so test tools find them whatever the language.
 
     /// <summary>Id of the "Refresh rates" context command.</summary>

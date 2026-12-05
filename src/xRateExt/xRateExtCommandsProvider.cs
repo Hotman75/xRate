@@ -37,7 +37,8 @@ public partial class xRateExtCommandsProvider : CommandProvider
             }
         ];
 
-        _fallbacks = [composition.Fallback];
+        // The 2nd and 3rd targets of "100 usd to eur, gbp, jpy" get their own items (hidden when absent).
+        _fallbacks = [composition.Fallback, composition.FallbackSecondTarget, composition.FallbackThirdTarget];
     }
 
     public override ICommandItem[] TopLevelCommands() => _commands;
