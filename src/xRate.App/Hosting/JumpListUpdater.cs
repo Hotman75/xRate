@@ -10,8 +10,10 @@ namespace xRate.App.Hosting;
 
 /// <summary>
 /// Tasks of the taskbar Jump List (<see cref="JumpListEntries"/>), written at startup in the language of the launch.
-/// Idempotent: nothing is saved when the list already holds the same tasks (same arguments and labels, same order);
-/// otherwise only xRate's items are replaced (the system group is left as Windows set it). Never throws, never blocks
+/// Idempotent: tasks are compared by their arguments (<see cref="JumpListReconciler"/>); nothing is saved when the list is
+/// up to date. Otherwise the list is edited in place: labels follow the language, missing tasks are added, a task the user
+/// removed is never added back nor touched (it keeps its old label, hidden);
+/// only xRate's items are edited (the system group is left as Windows set it). Never throws, never blocks
 /// the caller; not called in demo (the demo must not change the user's Jump List).
 /// </summary>
 internal static class JumpListUpdater
@@ -41,10 +43,14 @@ internal static class JumpListUpdater
         {
             if (!JumpList.IsSupported()) return;
             var list = await JumpList.LoadCurrentAsync();
-            if (Matches(list.Items, entries)) return;
+            var items = new List<JumpListItem>(list.Items);
+            var changes = JumpListReconciler.Plan(items.ConvertAll(SnapshotOf), entries);
+            if (changes.IsEmpty) return;
 
-            list.Items.Clear();
-            foreach (var entry in entries)
+            // In place, so that a task the user removed stays in the list (and hidden): never Clear() and re-add.
+            foreach (var (index, label) in changes.Relabel) items[index].DisplayName = label;
+            foreach (int index in changes.Remove) list.Items.Remove(items[index]);
+            foreach (var entry in changes.Add)
             {
                 var item = JumpListItem.CreateWithArguments(entry.Arguments, entry.Label);
                 item.Logo = new Uri(LogoUri);
@@ -58,20 +64,9 @@ internal static class JumpListUpdater
         }
     }
 
-    /// <summary>
-    /// True when <paramref name="items"/> are exactly <paramref name="entries"/> (arguments and labels, in order). A task
-    /// the user removed stays in the list (<see cref="JumpListItem.RemovedByUser"/>) and still matches: it is never forced back.
-    /// </summary>
-    private static bool Matches(IList<JumpListItem> items, IReadOnlyList<JumpListEntry> entries)
-    {
-        if (items.Count != entries.Count) return false;
-        for (int i = 0; i < entries.Count; i++)
-        {
-            var item = items[i];
-            if (item.Kind != JumpListItemKind.Arguments
-                || !string.Equals(item.Arguments, entries[i].Arguments, StringComparison.Ordinal)
-                || !string.Equals(item.DisplayName, entries[i].Label, StringComparison.Ordinal)) return false;
-        }
-        return true;
-    }
+    /// <summary>What the reconciler compares: arguments (tasks only), label, removed by the user.</summary>
+    private static JumpListItemSnapshot SnapshotOf(JumpListItem item) => new(
+        item.Kind == JumpListItemKind.Arguments ? item.Arguments : null,
+        item.DisplayName ?? string.Empty,
+        item.RemovedByUser);
 }
