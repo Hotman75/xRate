@@ -9,3 +9,4 @@
 # Adding a certificate: run tools/release/New-ReleaseCertificate.ps1, which prints the thumbprint, add it below in its
 # own commit, and keep the previous thumbprints while their releases are still in use (renewal).
 # One thumbprint per line; blank lines and lines starting with '#' are ignored.
+F817E9CFED3EEAB35127D9A22DFF39D3AB035D9B
