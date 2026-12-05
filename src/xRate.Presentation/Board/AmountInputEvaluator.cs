@@ -40,7 +40,9 @@ internal static partial class AmountInputEvaluator
     /// a text without a clause is left unchanged); an invalid clause is a date error. The rest is read by
     /// <see cref="QueryParser"/>: if it adds at least two distinct currencies, it is a multi-currency query
     /// (the v1 reader strips letters and would read "100 usd + 50 gbp" as 150 USD). Otherwise the v1 reading
-    /// (<see cref="EvaluateSource(string, CultureInfo)"/>) applies as is: a v1 input behaves as before.
+    /// (<see cref="EvaluateSource(string, CultureInfo)"/>) applies: a v1 input behaves as before, except magnitudes and
+    /// a leading percentage ("2k eur", "15% of 200"), read by the parser (<see cref="QueryAmountReading"/>). Several
+    /// targets ("100 usd to eur, gbp", "15€$¥£") keep the first one.
     /// </summary>
     public static BoardInput EvaluateBoard(string text, CultureInfo culture, DateOnly today)
     {
@@ -56,7 +58,8 @@ internal static partial class AmountInputEvaluator
         {
             return new BoardInput(new SourceInput(null, BoardInputError.None, null), parsed, dated.AsOf, parsed.Target);
         }
-        var source = EvaluateSource(body, culture);
+        // Magnitudes and "15% of 200": only the parser reads their amount (QueryAmountReading).
+        var source = QueryAmountReading.Correct(parsed, EvaluateSource(body, culture));
         return new BoardInput(source, null, dated.AsOf, SimpleTarget(parsed, source));
     }
 
