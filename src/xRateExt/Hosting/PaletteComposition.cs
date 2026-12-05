@@ -120,13 +120,15 @@ internal sealed class PaletteComposition
     public ListItemFactory CreateItemFactory(Action redraw, Action<string>? replaceQuery, Action? onRefreshSucceeded)
     {
         // Details pane of the conversion and favorite rows; its 30-day series are fetched again after a refresh.
-        var details = new PaletteDetailsProvider(Host, redraw, Heroes);
+        // Its buttons come from the command factory of this page (assigned below), so that Swap reaches replaceQuery.
+        PaletteCommandFactory? commands = null;
+        var details = new PaletteDetailsProvider(Host, redraw, Heroes, action => commands!.Create(action));
         var refresh = new RefreshRatesCommand(Host.Rates, redraw, Host.Texts, () =>
         {
             details.Invalidate();
             onRefreshSucceeded?.Invoke();
         });
-        var commands = new PaletteCommandFactory(
+        commands = new PaletteCommandFactory(
             Host.Texts,
             Host.SharedFavorites,
             () => Favorites,
@@ -141,11 +143,14 @@ internal sealed class PaletteComposition
                 () => Clipboard,
                 () => Fees,
                 () => Main),
-            replaceQuery);
+            replaceQuery,
+            // "Undo" toast of Remove from favorites: checked from memory, placed from the file.
+            new FavoritesReader(Host.PeekFavorites, Host.ReadFavorites));
 
         // "Refresh rates" comes from the rows themselves (PaletteActionKind.RefreshRates, v1 menu order):
         // no extra refresh command appended by the item factory.
-        return new ListItemFactory(commands, Host.Texts.Sync, refreshCommand: null, details.Create);
+        return new ListItemFactory(
+            commands, Host.Texts.Sync, refreshCommand: null, (seed, sync, rowMenu) => details.Create(seed, sync, rowMenu));
     }
 
     /// <summary>

@@ -17,6 +17,7 @@ namespace xRateExt.Helpers;
 /// <remarks>
 /// A failed refresh (offline, HTTP error, exception) is reported by a toast; a failure of the redraw is
 /// caught (never an unobserved exception on the thread pool). Success stays silent (v1): the page shows the new rates.
+/// While it runs, the page shows the indeterminate "Refreshing rates…" status message (<see cref="RefreshStatus"/>).
 /// </remarks>
 internal sealed partial class RefreshRatesCommand : InvokableCommand
 {
@@ -24,6 +25,7 @@ internal sealed partial class RefreshRatesCommand : InvokableCommand
     private readonly Action _onRefreshed;
     private readonly Action? _onSucceeded;
     private readonly IPaletteTexts _texts;
+    private readonly RefreshStatus _status;
 
     /// <param name="texts">Texts of the failure toast; null: the extension resources.</param>
     /// <param name="onSucceeded">Runs after a successful refresh only, before the redraw (the page drops
@@ -34,6 +36,7 @@ internal sealed partial class RefreshRatesCommand : InvokableCommand
         _onRefreshed = onRefreshed;
         _onSucceeded = onSucceeded;
         _texts = texts ?? ResourcePaletteTexts.Instance;
+        _status = new RefreshStatus(_texts.RefreshingRates);
 
         this.Id = ExtensionIdentity.RefreshRatesCommandId;
         this.Name = Loc.Get("RefreshRates", "Refresh rates");
@@ -43,8 +46,24 @@ internal sealed partial class RefreshRatesCommand : InvokableCommand
     public override ICommandResult Invoke() =>
         SafeInvoke.RunInBackground(RefreshAsync, _texts, "Refresh rates");
 
-    /// <summary>Refresh, redraw, then the failure text (null on success).</summary>
+    /// <summary>
+    /// Refresh under the "Refreshing rates…" status message, redraw, then the failure text (null on success).
+    /// </summary>
     private async Task<string?> RefreshAsync()
+    {
+        _status.Begin();
+        try
+        {
+            return await RefreshAndRedrawAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            _status.End();
+        }
+    }
+
+    /// <summary>Refresh, redraw, then the failure text (null on success).</summary>
+    private async Task<string?> RefreshAndRedrawAsync()
     {
         bool ok;
         try

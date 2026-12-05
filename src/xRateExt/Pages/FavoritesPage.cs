@@ -139,11 +139,14 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 if (_factory is null || _rows is null) return null;
 
                 PaletteContext context = _host.CreateContext();
-                PaletteIntent intent = PaletteInterpreter.Interpret(_search, context, _host.Today);
+                string search = _search;
+                PaletteIntent intent = PaletteInterpreter.Interpret(search, context, _host.Today);
                 PaletteFavoritesState favorites = _host.ReadFavorites();
                 // Fee and custom rates of the app, as in the main page and the app itself.
                 // Past dates, 7-day tag, History and Move up / Move down.
                 IReadOnlyList<PaletteRow> rows = _rows.Build(intent, favorites, context, CachedRate);
+                // Search box suggestion: the last currency code of the query completed (favorites first).
+                rows = QueryCompletion.Apply(rows, search, favorites.Favorites, _host.Catalog.All);
                 var sync = PaletteCacheSync.From(_host.Rates);
 
                 var items = new IListItem[rows.Count];

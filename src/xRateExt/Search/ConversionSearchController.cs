@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CommandPalette.Extensions;
+using xRate.Core.Currencies;
 using xRate.Core.Models;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Markup;
@@ -361,6 +362,7 @@ internal sealed partial class ConversionSearchController : IDisposable
     /// <summary>Maps <paramref name="rows"/> to items and publishes them if <paramref name="generation"/> is current.</summary>
     private void Publish(int generation, IReadOnlyList<PaletteRow> rows, ConversionResult? sync, ShownConversion? shown)
     {
+        rows = WithSuggestions(rows);
         var items = new IListItem[rows.Count];
         for (int i = 0; i < rows.Count; i++) items[i] = _items.Create(rows[i], sync);
 
@@ -372,6 +374,33 @@ internal sealed partial class ConversionSearchController : IDisposable
         {
             // Raised outside the lock: the host may call GetItems back synchronously.
             _raiseItemsChanged(items.Length);
+        }
+    }
+
+    /// <summary>
+    /// Search box suggestions of the xRate page (<see cref="QueryCompletion"/>: example queries, last currency code
+    /// completed); the clipboard page keeps its rows as they are. A text that is no longer current is harmless: its
+    /// rows are not published (<see cref="PaletteSearchSession.TryPublish"/>).
+    /// </summary>
+    private IReadOnlyList<PaletteRow> WithSuggestions(IReadOnlyList<PaletteRow> rows)
+    {
+        if (_emptyView is not null) return rows;
+
+        try
+        {
+            string text = _session.CurrentText;
+            // Favorites and catalog are only read when there is a word to complete.
+            bool empty = string.IsNullOrWhiteSpace(text);
+            IReadOnlyList<CurrencyCode> favorites = empty ? [] : _host.ReadFavorites().Favorites;
+            IReadOnlyList<CurrencyInfo> catalog = empty ? [] : _host.Catalog.All;
+            return QueryCompletion.Apply(rows, text, favorites, catalog);
+        }
+#pragma warning disable CA1031 // Suggestions are optional: the rows are published without them.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Search suggestions failed: {ex.Message}");
+            return rows;
         }
     }
 }

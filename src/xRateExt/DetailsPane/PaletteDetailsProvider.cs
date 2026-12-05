@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.CommandPalette.Extensions;
 using xRate.Core.Models;
@@ -21,20 +22,39 @@ internal sealed class PaletteDetailsProvider
     private readonly PairSeriesCache _series;
     private readonly IPairHeroProvider _heroes;
     private readonly PairHeroCache? _ownHeroes;
+    private readonly Func<PaletteAction, ICommand>? _commands;
 
     /// <param name="host">Context, clock and history service.</param>
     /// <param name="redraw">Redraw of the page once a series is loaded.</param>
     /// <param name="heroes">Hero images of the pairs; null: the built-in chart renderer (<see cref="PairHeroCache"/>).</param>
     public PaletteDetailsProvider(PaletteHost host, Action redraw, IPairHeroProvider? heroes = null)
+        : this(host, redraw, heroes, commands: null)
+    {
+    }
+
+    /// <param name="host">Context, clock and history service.</param>
+    /// <param name="redraw">Redraw of the page once a series is loaded.</param>
+    /// <param name="heroes">Hero images of the pairs; null: the built-in chart renderer (<see cref="PairHeroCache"/>).</param>
+    /// <param name="commands">
+    /// Commands of the pane buttons (the factory of the page, so that "Swap currencies" replaces its query); null: no buttons.
+    /// </param>
+    public PaletteDetailsProvider(PaletteHost host, Action redraw, IPairHeroProvider? heroes, Func<PaletteAction, ICommand>? commands)
     {
         _host = host;
+        _commands = commands;
         _series = new PairSeriesCache(() => host.Services.History, redraw);
         _ownHeroes = heroes is null ? new PairHeroCache(_series.Peek, () => host.Today, redraw) : null;
         _heroes = heroes ?? _ownHeroes!;
     }
 
     /// <summary>Pane of <paramref name="seed"/>; null when it cannot be built.</summary>
-    public IDetails? Create(PaletteDetailsSeed seed, ConversionResult? sync)
+    public IDetails? Create(PaletteDetailsSeed seed, ConversionResult? sync) => Create(seed, sync, []);
+
+    /// <summary>
+    /// Pane of <paramref name="seed"/>, with the buttons taken from <paramref name="rowMenu"/> (History, Swap currencies,
+    /// Create alert when the row menu has them); null when it cannot be built.
+    /// </summary>
+    public IDetails? Create(PaletteDetailsSeed seed, ConversionResult? sync, IReadOnlyList<PaletteAction> rowMenu)
     {
         try
         {
@@ -43,8 +63,8 @@ internal sealed class PaletteDetailsProvider
             var data = new PaletteDetailsData(sync, series, DateTime.UtcNow, _host.Today);
             // Culture and texts only: no default pair needed, so no settings file is checked per row.
             var context = new PaletteContext(CultureInfo.CurrentCulture, default, default, _host.Texts);
-            PaletteDetails details = PaletteDetailsComposer.Build(seed, data, context);
-            return DetailsMapper.Map(details, _heroes);
+            PaletteDetails details = PaletteDetailsComposer.Build(seed, data, context, rowMenu ?? []);
+            return DetailsMapper.Map(details, _heroes, _commands);
         }
 #pragma warning disable CA1031 // The pane is optional: never let it break the list.
         catch (Exception ex)

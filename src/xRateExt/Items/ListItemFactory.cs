@@ -17,7 +17,7 @@ internal sealed class ListItemFactory
     private readonly PaletteCommandFactory _commands;
     private readonly ISyncTexts _syncTexts;
     private readonly ICommand? _refreshCommand;
-    private readonly Func<PaletteDetailsSeed, ConversionResult?, IDetails?>? _details;
+    private readonly Func<PaletteDetailsSeed, ConversionResult?, IReadOnlyList<PaletteAction>, IDetails?>? _details;
 
     /// <param name="commands">Converts the row actions to commands.</param>
     /// <param name="syncTexts">Texts of the sync suffix and badges.</param>
@@ -26,6 +26,20 @@ internal sealed class ListItemFactory
     public ListItemFactory(
         PaletteCommandFactory commands, ISyncTexts syncTexts, ICommand? refreshCommand = null,
         Func<PaletteDetailsSeed, ConversionResult?, IDetails?>? details = null)
+        : this(commands, syncTexts, refreshCommand, IgnoringMenu(details))
+    {
+    }
+
+    /// <param name="commands">Converts the row actions to commands.</param>
+    /// <param name="syncTexts">Texts of the sync suffix and badges.</param>
+    /// <param name="refreshCommand">"Refresh rates" command appended to the menu of the rate rows (null: none).</param>
+    /// <param name="details">
+    /// Details pane of the rows carrying a <see cref="PaletteRow.Details"/> seed, given the row menu (pane buttons);
+    /// null: no pane.
+    /// </param>
+    public ListItemFactory(
+        PaletteCommandFactory commands, ISyncTexts syncTexts, ICommand? refreshCommand,
+        Func<PaletteDetailsSeed, ConversionResult?, IReadOnlyList<PaletteAction>, IDetails?>? details)
     {
         _commands = commands;
         _syncTexts = syncTexts;
@@ -42,7 +56,7 @@ internal sealed class ListItemFactory
     {
         var (icon, title) = CurrencyIconProvider.Resolve(row.Icon?.Value, row.Title, GlyphFor(row));
 
-        IDetails? details = row.Details is { } seed && _details is not null ? _details(seed, sync) : null;
+        IDetails? details = row.Details is { } seed && _details is not null ? _details(seed, sync, row.More) : null;
 
         string subtitle = row.Subtitle;
         var tags = new List<ITag>();
@@ -60,7 +74,7 @@ internal sealed class ListItemFactory
         var more = new List<IContextItem>();
         foreach (var action in row.More)
         {
-            more.Add(new CommandContextItem(_commands.Create(action)));
+            more.Add(ContextItem(action));
         }
 
         if (_refreshCommand is not null && ShowsRefresh(row.Kind))
@@ -78,6 +92,20 @@ internal sealed class ListItemFactory
             MoreCommands = more.ToArray()
         };
         if (details is not null) item.Details = details;
+        if (!string.IsNullOrEmpty(row.TextToSuggest)) item.TextToSuggest = row.TextToSuggest;
+        return item;
+    }
+
+    /// <summary>Pane builder of the older signature: the row menu is not used (no pane buttons).</summary>
+    private static Func<PaletteDetailsSeed, ConversionResult?, IReadOnlyList<PaletteAction>, IDetails?>? IgnoringMenu(
+        Func<PaletteDetailsSeed, ConversionResult?, IDetails?>? details) =>
+        details is null ? null : (seed, sync, _) => details(seed, sync);
+
+    /// <summary>Menu entry of <paramref name="action"/>, with its shortcut and critical style when it has them.</summary>
+    private CommandContextItem ContextItem(PaletteAction action)
+    {
+        var item = new CommandContextItem(_commands.Create(action)) { IsCritical = action.IsCritical };
+        if (action.Shortcut is { } shortcut) item.RequestedShortcut = KeyChordMapper.Map(shortcut);
         return item;
     }
 

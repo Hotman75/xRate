@@ -278,10 +278,16 @@ internal sealed class PaletteHost
     /// creates the file with them). Demo: not editable (the composers then show "Open xRate to manage favorites").
     /// Never writes.
     /// </summary>
-    public PaletteFavoritesState ReadFavorites()
+    public PaletteFavoritesState ReadFavorites() => ToFavoritesState(Services.Preferences.ReadLatest());
+
+    /// <summary>
+    /// Same as <see cref="ReadFavorites"/> from the preferences in memory (<see cref="IPreferencesService.Current"/>, file
+    /// checked at most at its usual throttled interval): cheap enough for the COM thread (optimistic favorite removal).
+    /// </summary>
+    public PaletteFavoritesState PeekFavorites() => ToFavoritesState(Services.Preferences.Current);
+
+    private PaletteFavoritesState ToFavoritesState(AppPreferences preferences)
     {
-        var services = Services;
-        AppPreferences preferences = services.Preferences.ReadLatest();
         bool available = IsFavoritesEditable();
 
         var favorites = new List<CurrencyCode>(preferences.Favorites.Count);

@@ -19,6 +19,7 @@ internal sealed class PaletteCommandFactory
     private readonly Func<ICommand>? _refreshCommand;
     private readonly PaletteLinkedPages? _pages;
     private readonly Action<string>? _replaceQuery;
+    private readonly FavoritesReader? _favoritesReader;
 
     /// <param name="favoritesPage">Favorites page (OpenFavorites). Resolved on use, so the pages may build the factory.</param>
     /// <param name="catalogPage">Supported Currencies page (OpenCatalog).</param>
@@ -27,6 +28,7 @@ internal sealed class PaletteCommandFactory
     /// <param name="refreshCommand">"Refresh rates" command of the page (RefreshRates); null: the action is a no-op.</param>
     /// <param name="pages">Extra pages (history, recent conversions, alerts, clipboard, fees); null: those actions are no-ops.</param>
     /// <param name="replaceQuery">Replaces the search text of the page (ReplaceQuery); null: the action is a no-op.</param>
+    /// <param name="favoritesReader">Reads of the favorites for the "Undo" toast of RemoveFavorite; null: toast without button.</param>
     public PaletteCommandFactory(
         IPaletteTexts texts,
         ISharedFavoritesEditor favorites,
@@ -36,7 +38,8 @@ internal sealed class PaletteCommandFactory
         Action? onFavoritesEdited = null,
         Func<ICommand>? refreshCommand = null,
         PaletteLinkedPages? pages = null,
-        Action<string>? replaceQuery = null)
+        Action<string>? replaceQuery = null,
+        FavoritesReader? favoritesReader = null)
     {
         _texts = texts;
         _favorites = favorites;
@@ -47,6 +50,7 @@ internal sealed class PaletteCommandFactory
         _refreshCommand = refreshCommand;
         _pages = pages;
         _replaceQuery = replaceQuery;
+        _favoritesReader = favoritesReader;
     }
 
     public ICommand Create(PaletteAction action) => action.Kind switch
@@ -54,7 +58,7 @@ internal sealed class PaletteCommandFactory
         PaletteActionKind.CopyText => Copy(action.Name, action.Text, _texts),
         PaletteActionKind.OpenPair when action.Base is { } b && action.Quote is { } q => new OpenPairCommand(action.Name, b, q, _texts),
         PaletteActionKind.AddFavorite when action.Base is { } code => new AddFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
-        PaletteActionKind.RemoveFavorite when action.Base is { } code => new RemoveFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
+        PaletteActionKind.RemoveFavorite when action.Base is { } code => new RemoveFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited, _favoritesReader),
         PaletteActionKind.OpenFavorites => _favoritesPage(),
         PaletteActionKind.OpenCatalog => _catalogPage(),
         PaletteActionKind.OpenSettings => _settingsPage(),
