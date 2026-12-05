@@ -13,6 +13,7 @@ internal static class QueryLexer
     {
         detail = null;
         int i = 0;
+        int numberEnd = -1; // end of the last number, to flag a word glued to it ("100k")
         while (i < text.Length)
         {
             char c = text[i];
@@ -35,6 +36,7 @@ internal static class QueryLexer
                 int end = ExpressionTokenizer.ScanNumber(text, i, culture);
                 tokens.Add(QueryToken.Number(text[i..end]));
                 i = end;
+                numberEnd = end;
                 continue;
             }
 
@@ -69,7 +71,15 @@ internal static class QueryLexer
                     i = end + 1;
                     continue;
                 }
-                tokens.Add(QueryToken.Word(text[i..end]));
+                bool afterNumber = tokens.Count > 0 && tokens[^1].Kind == QueryTokenKind.Number;
+                // Abbreviated magnitudes keep their final dot ("5 Mio. EUR", "3 Mrd."), a decimal point excepted.
+                if (afterNumber && end < text.Length && text[end] == '.'
+                    && (end + 1 >= text.Length || !NumberCharacters.IsDigit(text[end + 1]))
+                    && MagnitudeSuffixes.AcceptsTrailingDot(text[i..end]))
+                {
+                    end++;
+                }
+                tokens.Add(QueryToken.Word(text[i..end]) with { Glued = afterNumber && i == numberEnd });
                 i = end;
                 continue;
             }

@@ -44,6 +44,20 @@ public sealed class NumberParser : INumberParser
         return true;
     }
 
+    /// <summary>
+    /// Second reading of an ambiguous number, whose single '.' or ',' may group thousands or mark decimals:
+    /// "1,234" is read 1234 by <see cref="TryParse(string, CultureInfo, out double)"/> in en-US, its alternative is
+    /// 1.234 (and the other way round in fr-FR). False when the number is not ambiguous or not a number.
+    /// </summary>
+    public static bool TryGetAlternativeValue(string? text, CultureInfo culture, out double alternative)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        alternative = 0;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        if (!NumberNormalizer.TryGetAlternative(text, culture, out string other)) return false;
+        return TryParse(other.AsSpan(), culture, out alternative);
+    }
+
     /// <summary>Same rules with an exact decimal result (used by the expression evaluator).</summary>
     internal static NumberParseOutcome TryParseDecimal(ReadOnlySpan<char> text, CultureInfo culture, out decimal value)
     {

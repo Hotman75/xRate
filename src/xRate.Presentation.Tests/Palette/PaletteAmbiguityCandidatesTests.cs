@@ -36,6 +36,20 @@ public class PaletteAmbiguityCandidatesTests
         });
     }
 
+    [Theory]
+    [InlineData("plata", "XAG")]
+    [InlineData("francos", "CHF, XOF, XAF, XPF")]
+    [InlineData("coronas", "SEK, NOK, DKK, CZK, ISK")]
+    [InlineData("coroa", "SEK, NOK, DKK, CZK, ISK")]
+    [InlineData("Kronen", "SEK, NOK, DKK, CZK, ISK")]
+    [InlineData("ペソ", "MXN, ARS, CLP, COP, PHP, UYU")]
+    [InlineData("フラン", "CHF, XOF, XAF, XPF")]
+    [InlineData("ディナール", "KWD, BHD, JOD, TND, DZD, RSD")]
+    [InlineData("比索", "MXN, ARS, CLP, COP, PHP, UYU")]
+    [InlineData("克朗", "SEK, NOK, DKK, CZK, ISK")]
+    public void For_AmbiguousWordInOtherLanguages(string word, string expected) =>
+        Assert.Equal(expected, PaletteAmbiguityCandidates.Join(PaletteAmbiguityCandidates.For(word)));
+
     [Fact]
     public void Interpret_Ambiguous_CarriesCandidates()
     {

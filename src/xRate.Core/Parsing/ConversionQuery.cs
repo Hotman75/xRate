@@ -9,7 +9,7 @@ namespace xRate.Core.Parsing;
 /// <param name="Terms">Terms in input order (at least one).</param>
 /// <param name="Target">Target currency ("in gbp", "to gbp"); null = not specified (use the default target).</param>
 /// <param name="Expression">Original text of the query.</param>
-public sealed record ConversionQuery(IReadOnlyList<ConversionTerm> Terms, CurrencyCode? Target, string Expression)
+public sealed partial record ConversionQuery(IReadOnlyList<ConversionTerm> Terms, CurrencyCode? Target, string Expression)
 {
     /// <summary>
     /// Date of the rates to use ("… on 2024-03-01"); null = current rates (no date clause, or today).
