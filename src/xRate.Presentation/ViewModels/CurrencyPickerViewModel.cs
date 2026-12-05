@@ -80,7 +80,10 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
         RefreshResults();
     }
 
-    /// <summary>Recomputes the results (after a catalog refresh, for example).</summary>
+    /// <summary>
+    /// Recomputes the results (after a catalog refresh, for example). The list is kept as is when the same currencies
+    /// come out in the same order: the view keeps its realized rows (instant reopening of the picker).
+    /// </summary>
     public void RefreshResults()
     {
         if (_suspendRefresh) return;
@@ -90,7 +93,17 @@ public sealed partial class CurrencyPickerViewModel : ObservableObject
             var excluded = _excluded;
             results = results.Where(c => !excluded.Contains(c.Code)).ToList();
         }
+        if (SameItems(results, Results)) return;
         Results = results;
+    }
+
+    /// <summary>Same instances in the same order (a refreshed catalog gives new instances: not the same).</summary>
+    private static bool SameItems(IReadOnlyList<CurrencyInfo> a, IReadOnlyList<CurrencyInfo>? b)
+    {
+        if (b is null || a.Count != b.Count) return false;
+        for (int i = 0; i < a.Count; i++)
+            if (!ReferenceEquals(a[i], b[i])) return false;
+        return true;
     }
 
     /// <summary>Changes the kind filter (null = all).</summary>

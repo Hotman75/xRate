@@ -12,10 +12,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
-    <!-- Vertical scrolling (the alerts section can exceed the Flyout height, 640 max) -->
+    <!-- Vertical scrolling: the host (MainView.SettingsFlyout.cs) caps the panel height to the room the window gives. -->
     <ScrollViewer
         x:Name="PanelScroller"
-        MaxHeight="640"
         HorizontalScrollBarVisibility="Disabled"
         HorizontalScrollMode="Disabled"
         IsTabStop="False"

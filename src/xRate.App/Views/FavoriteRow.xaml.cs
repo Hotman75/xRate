@@ -25,6 +25,9 @@ namespace xRate.App.Views;
 /// </summary>
 public sealed partial class FavoriteRow : UserControl
 {
+    // Gap between the baseline of the amount digits and the dotted edit underline.
+    private const double AffordanceBaselineGap = 2;
+
     private readonly FavoriteRowMenu _menu = new();
     private FavoriteRowViewModel? _viewModel;
     private FavoriteRowViewModel? _observed; // PropertyChanged followed while loaded (Loaded / Unloaded)
@@ -345,8 +348,17 @@ public sealed partial class FavoriteRow : UserControl
         e.Handled = true;
     }
 
-    private void OnAmountTextSizeChanged(object sender, SizeChangedEventArgs e) =>
+    /// <summary>
+    /// Dotted underline as wide as the amount and <see cref="AffordanceBaselineGap"/> under the baseline of its digits
+    /// (inside the text line box: nothing in the gap above the change).
+    /// </summary>
+    private void OnAmountTextSizeChanged(object sender, SizeChangedEventArgs e)
+    {
         EditAffordance.X2 = e.NewSize.Width;
+        double baseline = AmountText.BaselineOffset;
+        double bottom = baseline > 0 ? e.NewSize.Height - baseline - AffordanceBaselineGap - EditAffordance.StrokeThickness : 0;
+        EditAffordance.Margin = new Thickness(0, 0, 0, Math.Max(0, bottom));
+    }
 
     // ---------- Edit field ----------
 

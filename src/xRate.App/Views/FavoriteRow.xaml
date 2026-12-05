@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Favorite row, content of a ListViewItem (FavoriteRowItemStyle):
-    flag 32, code + 8 px Compare disc (active curve) + name, star + cross (temporary), sparkline (if ShowSparkline), copy button (hover or selection; room always reserved),
-    amount or edit field (RowAmountEdit), change ▲▼.
+    flag 32, code + 8 px Compare disc (active curve) + name, star + cross (temporary), sparkline (if ShowSparkline),
+    amount or edit field (RowAmountEdit), change ▲▼, copy button at the right edge (hover or selection; room always reserved).
     Edit affordance on the selected row: dotted underline, text cursor,
     "Click to edit amount  F2" tooltip.
     Bound to FavoriteRowViewModel by compiled x:Bind; gestures and focus in the code-behind.
@@ -72,8 +72,8 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="104" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <controls:RoundFlag
@@ -149,23 +149,7 @@
             Trend="{x:Bind ViewModel.Trend, Mode=OneWay}"
             Visibility="{x:Bind ViewModel.ShowSparkline, Mode=OneWay}" />
 
-        <Button
-            x:Name="CopyButton"
-            x:Uid="FavoriteRow_CopyButton"
-            Grid.Column="3"
-            Margin="-6,0,0,0"
-            VerticalAlignment="Center"
-            AutomationProperties.AccessibilityView="Raw"
-            AutomationProperties.Name="Copy amount"
-            Command="{x:Bind ViewModel.CopyAmountCommand, Mode=OneWay}"
-            Content="&#xE8C8;"
-            IsHitTestVisible="False"
-            IsTabStop="False"
-            Opacity="0"
-            Style="{StaticResource RowCopyButtonStyle}"
-            ToolTipService.ToolTip="Copy amount" />
-
-        <Grid Grid.Column="4" VerticalAlignment="Center">
+        <Grid Grid.Column="3" VerticalAlignment="Center">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -198,14 +182,21 @@
                         </StackPanel>
                     </ToolTip>
                 </ToolTipService.ToolTip>
+                <!--
+                    Right aligned, never stretched: its width is the amount's own width. The dotted underline takes that
+                    width (X2, code-behind) and sits 2 px under the baseline of the digits, so it underlines the amount
+                    only and never runs across the gap above the change (a stretched text used to feed the line's width
+                    back into itself, up to the whole 104 px column).
+                -->
                 <TextBlock
                     x:Name="AmountText"
+                    HorizontalAlignment="Right"
                     SizeChanged="OnAmountTextSizeChanged"
                     Style="{StaticResource RowValueTextStyle}"
                     Text="{x:Bind ViewModel.AmountText, Mode=OneWay}" />
                 <Line
                     x:Name="EditAffordance"
-                    Margin="0,0,0,-2"
+                    HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
                     AutomationProperties.AccessibilityView="Raw"
                     IsHitTestVisible="False"
@@ -269,5 +260,26 @@
                     Text="{x:Bind ViewModel.ChangeText, Mode=OneWay}" />
             </StackPanel>
         </Grid>
+
+        <!--
+            Copy button: last element of the row, against its right edge (6 px of the 12 px row padding taken back), after
+            the amount so it never reads as "copy the curve". Room always reserved (shown on hover or selection only):
+            nothing moves when it appears.
+        -->
+        <Button
+            x:Name="CopyButton"
+            x:Uid="FavoriteRow_CopyButton"
+            Grid.Column="4"
+            Margin="8,0,-6,0"
+            VerticalAlignment="Center"
+            AutomationProperties.AccessibilityView="Raw"
+            AutomationProperties.Name="Copy amount"
+            Command="{x:Bind ViewModel.CopyAmountCommand, Mode=OneWay}"
+            Content="&#xE8C8;"
+            IsHitTestVisible="False"
+            IsTabStop="False"
+            Opacity="0"
+            Style="{StaticResource RowCopyButtonStyle}"
+            ToolTipService.ToolTip="Copy amount" />
     </Grid>
 </UserControl>
