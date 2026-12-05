@@ -369,6 +369,7 @@
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Paramètres</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser (F5)</value></data>
+  <data name="SyncFooter_StatusRefreshHint.Text" xml:space="preserve"><value>Appuyez sur F5 pour actualiser les taux</value></data>
   <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>Devise source</value></data>
   <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Changer la devise source</value></data>
   <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>Changer</value></data>

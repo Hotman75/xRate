@@ -9,7 +9,7 @@ namespace xRateExt.Items;
 
 /// <summary>
 /// Maps a <see cref="PaletteDetails"/> to the Command Palette Details pane: text entries, tag entries, separators, the
-/// buttons (History, Swap currencies, Create alert) and the "Open in xRate" link. The hero image comes only from <see cref="IPairHeroProvider"/> (none by default).
+/// buttons (History, Swap currencies, Create alert) and the "Open in xRate" link. The hero chart comes only from <see cref="IPairHeroProvider"/> (none by default), as a full-width body image (<see cref="HeroMarkdown"/>).
 /// </summary>
 internal static class DetailsMapper
 {
@@ -46,19 +46,16 @@ internal static class DetailsMapper
             metadata.Add(new DetailsElement { Key = string.Empty, Data = new DetailsLink { Link = link.Uri, Text = link.Text } });
         }
 
-        var result = new Details
+        // Hero chart as a body image (HeroMarkdown): Details.HeroImage is drawn as a 64 px icon, too small for a chart.
+        string body = heroes?.TryGetHeroImage(details.From, details.To) is { Light.Length: > 0, Dark.Length: > 0 } hero
+            ? HeroMarkdown.Append(details.Body, hero, $"{details.From.Value} → {details.To.Value}")
+            : details.Body;
+        return new Details
         {
             Title = details.Title,
-            Body = details.Body,
+            Body = body,
             Metadata = metadata.ToArray(),
         };
-
-        // Light and dark variants: the palette picks the one of the current theme.
-        if (heroes?.TryGetHeroImage(details.From, details.To) is { Light.Length: > 0, Dark.Length: > 0 } hero)
-        {
-            result.HeroImage = new IconInfo(new IconData(hero.Light), new IconData(hero.Dark));
-        }
-        return result;
     }
 
     private static ITag[] TagsOf(IReadOnlyList<PaletteTag> tags)

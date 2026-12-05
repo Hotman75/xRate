@@ -48,6 +48,27 @@ public class PaletteDetailsComposerTests
         Assert.Contains("10 min", updated.Value, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Build_SourceAndFreshness_LastAfterAnUntitledSeparator()
+    {
+        PaletteDetails details = Build(Seed with { Rate = 1.078, MarketRate = 1.10, FeePercent = 2 }, Sync());
+        var keys = details.Entries.Select(e => e.Key).ToList();
+
+        int source = keys.IndexOf("Source");
+        Assert.Equal(["Source", "Updated"], keys[source..]);
+        Assert.True(source > keys.IndexOf("After fees"));
+        PaletteDetailsEntry separator = details.Entries[source - 1];
+        Assert.Equal((PaletteDetailsEntryKind.Separator, string.Empty), (separator.Kind, separator.Key));
+    }
+
+    [Fact]
+    public void Build_NoSync_NoTrailingSeparator()
+    {
+        PaletteDetails details = Build(Seed);
+
+        Assert.NotEqual(PaletteDetailsEntryKind.Separator, details.Entries[^1].Kind);
+    }
+
     [Theory]
     [InlineData(SyncStatus.Offline, 10, "Offline")]
     [InlineData(SyncStatus.Error, 10, "Update failed")]

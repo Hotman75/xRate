@@ -9,9 +9,9 @@ namespace xRate.Presentation.Palette.Details;
 
 /// <summary>
 /// Details pane of a pair (result or favorite row), from memory only; pure, never throws for valid input:
-/// rate and inverse rate, source and freshness (warning tag when offline, failed or out of date), low / high / change
-/// over 7 and 30 days when the series is loaded, the 1 / 10 / 100 / 1000 table, Before / After fees when a fee
-/// applies, and the "Open in xRate" link (<c>xrate://pair?…</c>).
+/// rate and inverse rate, low / high / change over 7 and 30 days when the series is loaded, the 1 / 10 / 100 / 1000
+/// table, Before / After fees when a fee applies, then source and freshness last (warning tag when offline, failed or
+/// out of date), and the "Open in xRate" link (<c>xrate://pair?…</c>).
 /// </summary>
 public static class PaletteDetailsComposer
 {
@@ -39,7 +39,6 @@ public static class PaletteDetailsComposer
         string inverse = PaletteFormat.InverseRateLine(from, seed.Rate, to, culture);
         if (inverse.Length > 0) entries.Add(PaletteDetailsEntry.Text(texts.DetailsInverse, inverse));
 
-        AddSource(entries, seed, data, context);
         if (from != to) AddWindows(entries, seed, data, context);
 
         entries.Add(PaletteDetailsEntry.Separator(texts.DetailsAmounts));
@@ -57,6 +56,11 @@ public static class PaletteDetailsComposer
                 texts.DetailsAfterFees,
                 texts.DetailsAfterFeesValue(PaletteFormat.Money(converted, to, culture), PaletteAdjustments.FormatPercent(fee, culture))));
         }
+
+        // Source and freshness last: the least important lines of the pane.
+        int beforeSource = entries.Count;
+        AddSource(entries, seed, data, context);
+        if (entries.Count > beforeSource) entries.Insert(beforeSource, PaletteDetailsEntry.Separator());
 
         PaletteDetailsLink? link = from != to
             ? new PaletteDetailsLink(texts.OpenInXRate, ActivationParser.ToProtocolUri(new ActivationRequest(from.Value, to.Value)))

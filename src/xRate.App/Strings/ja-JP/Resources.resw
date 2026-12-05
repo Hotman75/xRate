@@ -356,6 +356,7 @@
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>設定</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更新</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>更新 (F5)</value></data>
+  <data name="SyncFooter_StatusRefreshHint.Text" xml:space="preserve"><value>F5 キーでレートを更新</value></data>
   <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>変換元の通貨</value></data>
   <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>変換元の通貨を変更</value></data>
   <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>変更</value></data>

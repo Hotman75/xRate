@@ -51,7 +51,7 @@
                 ToolTipService.ToolTip="Compact mode">
                 <FontIcon
                     AutomationProperties.AccessibilityView="Raw"
-                    FontSize="10"
+                    FontSize="13"
                     Glyph="&#xE73F;" />
             </Button>
         </Grid>

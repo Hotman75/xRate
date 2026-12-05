@@ -369,6 +369,7 @@
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Settings</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Refresh (F5)</value></data>
+  <data name="SyncFooter_StatusRefreshHint.Text" xml:space="preserve"><value>Press F5 to refresh rates</value></data>
   <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>Source currency</value></data>
   <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Change source currency</value></data>
   <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>Change</value></data>

@@ -186,7 +186,7 @@
                     AutomationProperties.AutomationId="SwapButton"
                     AutomationProperties.Name="Swap currencies"
                     Command="{x:Bind ViewModel.SwapCommand, Mode=OneWay}"
-                    Style="{StaticResource AppSubtleIconButtonStyle}"
+                    Style="{StaticResource AppIconButtonStyle}"
                     ToolTipService.ToolTip="Swap currencies">
                     <FontIcon
                         AutomationProperties.AccessibilityView="Raw"

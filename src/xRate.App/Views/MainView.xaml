@@ -99,7 +99,8 @@
         </Flyout>
     </UserControl.Resources>
 
-    <Grid x:Name="RootGrid">
+    <!-- KeyboardAcceleratorPlacementMode Hidden: WinUI would otherwise show an "F5" tooltip over the whole view. -->
+    <Grid x:Name="RootGrid" KeyboardAcceleratorPlacementMode="Hidden">
         <!-- Refresh: F5 and Ctrl+R (Ctrl+C is handled by the favorites list, not here). -->
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="F5" Invoked="OnRefreshAcceleratorInvoked" />

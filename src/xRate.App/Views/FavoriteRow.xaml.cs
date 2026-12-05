@@ -297,6 +297,7 @@ public sealed partial class FavoriteRow : UserControl
             ? null
             : _texts.TrendChangeOver(_texts.ChangeAccessible(row.Trend, row.ChangeText), row.ChangePeriod);
         ToolTipService.SetToolTip(ChangeText, change);
+        ToolTipService.SetToolTip(SparklineControl, change);
         if (_container is null) return;
         AutomationProperties.SetAutomationId(_container, "FavoriteRow_" + code);
         string name = _texts.FavoriteRowAccessibleName(code, row.Currency.Name, row.AmountText, change);

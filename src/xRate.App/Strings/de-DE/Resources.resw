@@ -356,6 +356,7 @@
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Aktualisieren (F5)</value></data>
+  <data name="SyncFooter_StatusRefreshHint.Text" xml:space="preserve"><value>F5 drücken, um die Kurse zu aktualisieren</value></data>
   <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>Ausgangswährung</value></data>
   <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ausgangswährung ändern</value></data>
   <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>Ändern</value></data>

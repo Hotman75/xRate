@@ -100,14 +100,27 @@
                 AutomationProperties.Name="{x:Bind ViewModel.DisplayText, Mode=OneWay}"
                 Style="{StaticResource StatusTextStyle}"
                 Text="{x:Bind ViewModel.DisplayText, Mode=OneWay}"
-                TextTrimming="CharacterEllipsis"
-                ToolTipService.ToolTip="{x:Bind ViewModel.DisplayText, Mode=OneWay}" />
+                TextTrimming="CharacterEllipsis">
+                <!-- Full status, and the refresh shortcut: shown only here and on the Refresh button. -->
+                <ToolTipService.ToolTip>
+                    <ToolTip>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Bind ViewModel.DisplayText, Mode=OneWay}" TextWrapping="Wrap" />
+                            <TextBlock
+                                x:Uid="SyncFooter_StatusRefreshHint"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="Press F5 to refresh rates" />
+                        </StackPanel>
+                    </ToolTip>
+                </ToolTipService.ToolTip>
+            </TextBlock>
         </Grid>
 
         <Grid Grid.Column="2">
             <Button
                 x:Name="RefreshButton"
                 x:Uid="SyncFooter_RefreshButton"
+                AutomationProperties.AcceleratorKey="F5"
                 AutomationProperties.AutomationId="RefreshButton"
                 AutomationProperties.Name="Refresh"
                 Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}"
