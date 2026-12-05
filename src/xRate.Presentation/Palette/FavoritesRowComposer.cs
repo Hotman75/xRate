@@ -151,7 +151,8 @@ public static class FavoritesRowComposer
         }
 
         PaletteActions.AddIf(more, PaletteActions.OpenPair(texts, view.Source, code));
-        PaletteActions.AddIf(more, PaletteActions.ToggleFavorite(texts, code, favorites));
+        // No shortcut on Remove here: the next favorite takes the selection, a repeated shortcut would remove it too.
+        PaletteActions.AddIf(more, PaletteActions.ToggleFavorite(texts, code, favorites, removeShortcut: false));
         PaletteActions.AddV1Menu(more, texts, withRefresh: true);
 
         IReadOnlyList<string> tags = rate is not null && tagsOf is not null ? tagsOf(view.Source, code) : [];

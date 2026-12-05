@@ -40,7 +40,7 @@ internal sealed partial class RefreshRatesCommand : InvokableCommand
 
         this.Id = ExtensionIdentity.RefreshRatesCommandId;
         this.Name = Loc.Get("RefreshRates", "Refresh rates");
-        this.Icon = new IconInfo("");
+        this.Icon = new IconInfo("\uE72C");
     }
 
     public override ICommandResult Invoke() =>

@@ -28,7 +28,7 @@ internal sealed class PaletteCommandFactory
     /// <param name="refreshCommand">"Refresh rates" command of the page (RefreshRates); null: the action is a no-op.</param>
     /// <param name="pages">Extra pages (history, recent conversions, alerts, clipboard, fees); null: those actions are no-ops.</param>
     /// <param name="replaceQuery">Replaces the search text of the page (ReplaceQuery); null: the action is a no-op.</param>
-    /// <param name="favoritesReader">Reads of the favorites for the "Undo" toast of RemoveFavorite; null: toast without button.</param>
+    /// <param name="favoritesReader">Last loaded favorites (memory only) for the "Undo" toast of RemoveFavorite; null: toast without button.</param>
     public PaletteCommandFactory(
         IPaletteTexts texts,
         ISharedFavoritesEditor favorites,

@@ -109,6 +109,37 @@ internal sealed class SharedFavoritesEditor : ISharedFavoritesEditor
         }, ct);
     }
 
+    public Task<SharedFavoriteEditResult> RestoreAsync(string? code, IReadOnlyList<string> before, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        string? normalized = FavoritesManager.NormalizeCode(code);
+        if (normalized is null) return Task.FromResult(SharedFavoriteEditResult.InvalidCode);
+        string[] former = [.. before];
+
+        // One read → write cycle: the place is computed on the raw list just read, and nothing can run between the
+        // add and the move. SelectedFavorite / CompareSelection are deliberately not restored (see the interface).
+        return EditAsync(manager =>
+        {
+            if (IndexOf(manager.Favorites, normalized) >= 0) return SharedFavoriteEditResult.AlreadyPresent;
+
+            int target = FavoriteRestorePlacement.TargetIndex(former, normalized, manager.Favorites);
+            switch (manager.Add(normalized))
+            {
+                case AddFavoriteResult.Added:
+                    manager.Move(manager.Favorites.Count - 1, Math.Min(target, manager.Favorites.Count - 1));
+                    return SharedFavoriteEditResult.Added;
+                case AddFavoriteResult.AlreadyPresent:
+                    return SharedFavoriteEditResult.AlreadyPresent;
+                case AddFavoriteResult.IsSource:
+                    return SharedFavoriteEditResult.IsSource;
+                case AddFavoriteResult.LimitReached:
+                    return SharedFavoriteEditResult.LimitReached;
+                default:
+                    return SharedFavoriteEditResult.InvalidCode;
+            }
+        }, ct);
+    }
+
     public Task<SharedFavoriteEditResult> SetDefaultPairAsync(string? source, string? target, CancellationToken ct = default)
     {
         string? from = FavoritesManager.NormalizeCode(source);

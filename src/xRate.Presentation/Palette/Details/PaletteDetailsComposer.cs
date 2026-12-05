@@ -91,7 +91,7 @@ public static class PaletteDetailsComposer
     private static bool IsCreateAlert(PaletteAction action) =>
         action.Kind == PaletteActionKind.OpenLink
         && action.Text is { } link
-        && link.StartsWith($"xrate://{PaletteDeepLinks.AlertTarget}?",StringComparison.OrdinalIgnoreCase);
+        && link.StartsWith($"xrate://{PaletteDeepLinks.AlertTarget}?", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Change tag of a window: "▲ 0.42%" (Up), "▼ 1.20%" (Down), "0.00%" (Neutral); the arrow carries the direction,

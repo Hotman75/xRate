@@ -1,49 +1,53 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Core.Currencies;
 using xRate.Core.Settings;
 using xRate.Presentation.Palette;
-using xRate.Presentation.Palette.Favorites;
 
 namespace xRateExt.Commands;
 
 /// <summary>
-/// "Undo" button of the toast shown after removing a favorite: adds it back, then moves it to its former place
-/// (<see cref="FavoriteUndoPlanner"/>, from its neighbors before the removal), then the "Restored {0}" toast. Runs in
-/// the background (the COM thread never waits on preferences.json); a refused add is explained by its own toast.
+/// "Undo" button of the toast shown after removing a favorite. Waits for the removal it undoes (never runs before nor
+/// during it), then puts the favorite back at its former place in one atomic edit
+/// (<see cref="ISharedFavoritesEditor.RestoreAsync"/>, placement from its neighbors before the removal), then the
+/// "Restored {0}" toast. Runs in the background (the COM thread never waits on preferences.json); a refused restore is
+/// explained by its own toast. The chart selection and the Compare choice are not restored (see the editor).
 /// </summary>
 internal sealed partial class UndoRemoveFavoriteCommand : InvokableCommand
 {
     private readonly ISharedFavoritesEditor _editor;
     private readonly IPaletteTexts _texts;
     private readonly CurrencyCode _code;
-    private readonly IReadOnlyList<CurrencyCode> _before;
-    private readonly Func<IReadOnlyList<CurrencyCode>> _current;
+    private readonly string[] _before;
+    private readonly Task _removal;
     private readonly Action? _onEdited;
 
     /// <param name="code">Removed favorite.</param>
     /// <param name="before">Favorites before the removal (holding <paramref name="code"/>).</param>
-    /// <param name="current">Favorites now, read from the file (called in the background).</param>
+    /// <param name="removal">The removal being undone (awaited first; its failure is ignored here).</param>
     /// <param name="onEdited">Called after the attempt (to redraw the page), may be null.</param>
     public UndoRemoveFavoriteCommand(
         CurrencyCode code,
         IReadOnlyList<CurrencyCode> before,
-        Func<IReadOnlyList<CurrencyCode>> current,
+        Task removal,
         ISharedFavoritesEditor editor,
         IPaletteTexts texts,
         Action? onEdited = null)
     {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(removal);
         _editor = editor;
         _texts = texts;
         _code = code;
-        _before = before;
-        _current = current;
+        _before = [.. before.Select(c => c.Value)];
+        _removal = removal;
         _onEdited = onEdited;
         this.Name = texts.Undo;
-        this.Icon = new IconInfo("");
+        this.Icon = new IconInfo("\uE7A7");
     }
 
     public override ICommandResult Invoke() =>
@@ -53,25 +57,31 @@ internal sealed partial class UndoRemoveFavoriteCommand : InvokableCommand
     {
         try
         {
-            FavoriteUndoPlan plan = FavoriteUndoPlanner.Plan(_before, _code, _current());
-            if (!plan.Add) return _texts.FavoriteRestored(_code.Value); // already back (re-added meanwhile)
+            await WaitForRemovalAsync().ConfigureAwait(false);
 
-            SharedFavoriteEditResult added = await _editor.AddAsync(_code.Value).ConfigureAwait(false);
-            if (added is not (SharedFavoriteEditResult.Added or SharedFavoriteEditResult.AlreadyPresent))
-            {
-                return FavoriteEditToasts.Message(added, _code.Value, _texts);
-            }
-
-            // A failed move leaves it restored at the end: still restored.
-            if (added == SharedFavoriteEditResult.Added && plan.MoveOffset != 0)
-            {
-                await _editor.MoveAsync(_code.Value, plan.MoveOffset).ConfigureAwait(false);
-            }
-            return _texts.FavoriteRestored(_code.Value);
+            SharedFavoriteEditResult restored = await _editor.RestoreAsync(_code.Value, _before).ConfigureAwait(false);
+            return restored is SharedFavoriteEditResult.Added or SharedFavoriteEditResult.AlreadyPresent
+                ? _texts.FavoriteRestored(_code.Value)
+                : FavoriteEditToasts.Message(restored, _code.Value, _texts);
         }
         finally
         {
             Redraw();
+        }
+    }
+
+    /// <summary>Waits for the removal; its own failure is reported by the removal command, not here.</summary>
+    private async Task WaitForRemovalAsync()
+    {
+        try
+        {
+            await _removal.ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // The removal's failure is reported by its own toast; the restore still runs.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorite removal failed before its undo: {ex.Message}");
         }
     }
 

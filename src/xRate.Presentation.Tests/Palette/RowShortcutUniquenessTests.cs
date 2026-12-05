@@ -117,14 +117,15 @@ public class RowShortcutUniquenessTests
     }
 
     [Fact]
-    public void FavoriteRows_MoveShortcuts_AndCriticalRemove()
+    public void FavoriteRows_MoveShortcuts_AndCriticalRemoveWithoutShortcut()
     {
         PaletteRow middle = FavoritesPage(Favorites("USD", "GBP", "JPY")).Single(r => r.Kind == PaletteRowKind.Favorite && r.Icon == Gbp);
 
         Assert.Equal(PaletteShortcuts.MoveUp, Single(middle, "Move up").Shortcut);
         Assert.Equal(PaletteShortcuts.MoveDown, Single(middle, "Move down").Shortcut);
         PaletteAction remove = Single(middle, "Remove from favorites");
-        Assert.Equal(PaletteShortcuts.ToggleFavorite, remove.Shortcut);
+        // A repeated Ctrl+Shift+F would remove the next favorite, which takes the selection.
+        Assert.Null(remove.Shortcut);
         Assert.True(remove.IsCritical);
         Assert.DoesNotContain(middle.More, a => a.IsCritical && a.Kind != PaletteActionKind.RemoveFavorite);
     }
@@ -136,6 +137,15 @@ public class RowShortcutUniquenessTests
         PaletteAction add = Single(gbp, "Add to favorites");
         Assert.False(add.IsCritical);
         Assert.Equal(PaletteShortcuts.ToggleFavorite, add.Shortcut);
+    }
+
+    [Fact]
+    public void RemoveFromFavorites_KeepsItsShortcut_OutsideTheFavoritesPage()
+    {
+        PaletteRow gbp = Catalog(Favorites("USD", "GBP")).Single(r => r.Icon == Gbp);
+        PaletteAction remove = Single(gbp, "Remove from favorites");
+        Assert.True(remove.IsCritical);
+        Assert.Equal(PaletteShortcuts.ToggleFavorite, remove.Shortcut);
     }
 
     private static PaletteAction Single(PaletteRow row, string name) => Assert.Single(row.More, a => a.Name == name);

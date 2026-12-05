@@ -26,6 +26,18 @@ public interface ISharedFavoritesEditor
     Task<SharedFavoriteEditResult> MoveAsync(string? code, int offset, CancellationToken ct = default);
 
     /// <summary>
+    /// Undo of a removal: adds <paramref name="code"/> back at the place it had in <paramref name="before"/>
+    /// (<see cref="FavoriteRestorePlacement"/>, computed on the raw list of the file), in a single read → write cycle
+    /// under the edit locks, so that no other edit slips between the add and the move.
+    /// <see cref="SharedFavoriteEditResult.Added"/>, <see cref="SharedFavoriteEditResult.AlreadyPresent"/> (file untouched),
+    /// or the refusals of <see cref="AddAsync"/> (<see cref="SharedFavoriteEditResult.IsSource"/>,
+    /// <see cref="SharedFavoriteEditResult.LimitReached"/>, <see cref="SharedFavoriteEditResult.InvalidCode"/>).
+    /// <c>SelectedFavorite</c> and <c>CompareSelection</c> are not restored: the removal may have cleared them, and
+    /// putting them back could override a choice made meanwhile.
+    /// </summary>
+    Task<SharedFavoriteEditResult> RestoreAsync(string? code, IReadOnlyList<string> before, CancellationToken ct = default);
+
+    /// <summary>
     /// Makes <paramref name="source"/> → <paramref name="target"/> the default pair (the one the Command Palette extension
     /// resolves, <see cref="DefaultPairResolver"/>): <paramref name="source"/> becomes the source currency (rule of
     /// <see cref="FavoritesManager.SetSource"/>: a favorite equal to it is swapped with the old source), then

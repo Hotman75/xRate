@@ -38,7 +38,7 @@ internal sealed partial class RemoveFavoriteCommand : InvokableCommand
         _onEdited = onEdited;
         _favorites = favorites;
         this.Name = name;
-        this.Icon = new IconInfo("");
+        this.Icon = new IconInfo("\uE735");
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ internal sealed partial class RemoveFavoriteCommand : InvokableCommand
     {
         if (_favorites is null) return null;
 
-        PaletteFavoritesState state;
+        PaletteFavoritesState? state;
         try
         {
             state = _favorites.Peek();
@@ -71,18 +71,19 @@ internal sealed partial class RemoveFavoriteCommand : InvokableCommand
             return null;
         }
 
-        return OptimisticFavoriteRemoval.CanPredict(state, _code) ? [.. state.Favorites] : null;
+        return OptimisticFavoriteRemoval.CanPredict(state, _code) ? [.. state!.Favorites] : null;
     }
 
     private ICommandResult InvokeOptimistic(IReadOnlyList<CurrencyCode> before)
     {
-        FavoritesReader favorites = _favorites!;
-        var undo = new UndoRemoveFavoriteCommand(
-            _code, before, () => favorites.Latest().Favorites, _editor, _texts, _onEdited);
+        // The removal starts now; the Undo waits for it, so that it never runs before (or interleaved with) it.
+        string code = _code.Value;
+        Task<SharedFavoriteEditResult> removal = Task.Run(() => _editor.RemoveAsync(code));
+        var undo = new UndoRemoveFavoriteCommand(_code, before, removal, _editor, _texts, _onEdited);
 
         // The edit result only matters when it contradicts the toast already shown.
-        _ = SafeInvoke.RunInBackground(CorrectionAsync, _texts, "Remove favorite");
-        return FavoriteEditToasts.RemovedWithUndo(_code.Value, undo, _texts);
+        _ = SafeInvoke.RunInBackground(() => CorrectionAsync(removal), _texts, "Remove favorite");
+        return FavoriteEditToasts.RemovedWithUndo(code, undo, _texts);
     }
 
     private async Task<string?> EditAsync()
@@ -99,11 +100,11 @@ internal sealed partial class RemoveFavoriteCommand : InvokableCommand
     }
 
     /// <summary>Edit of the optimistic path: the real message when the outcome contradicts "Removed", null otherwise.</summary>
-    private async Task<string?> CorrectionAsync()
+    private async Task<string?> CorrectionAsync(Task<SharedFavoriteEditResult> removal)
     {
         try
         {
-            var outcome = await _editor.RemoveAsync(_code.Value).ConfigureAwait(false);
+            var outcome = await removal.ConfigureAwait(false);
             return OptimisticFavoriteRemoval.NeedsCorrection(outcome) ? FavoriteEditToasts.Message(outcome, _code.Value, _texts) : null;
         }
         finally

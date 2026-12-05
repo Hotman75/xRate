@@ -378,7 +378,7 @@ internal sealed partial class ConversionSearchController : IDisposable
     }
 
     /// <summary>
-    /// Search box suggestions of the xRate page (<see cref="QueryCompletion"/>: example queries, last currency code
+    /// Search box suggestions of the xRate page (<see cref="QueryCompletion"/>: last currency code
     /// completed); the clipboard page keeps its rows as they are. A text that is no longer current is harmless: its
     /// rows are not published (<see cref="PaletteSearchSession.TryPublish"/>).
     /// </summary>
@@ -389,9 +389,9 @@ internal sealed partial class ConversionSearchController : IDisposable
         try
         {
             string text = _session.CurrentText;
-            // Favorites and catalog are only read when there is a word to complete.
+            // Only when there is a word to complete; favorites from memory (already read by Search / ShowResult, no file check).
             bool empty = string.IsNullOrWhiteSpace(text);
-            IReadOnlyList<CurrencyCode> favorites = empty ? [] : _host.ReadFavorites().Favorites;
+            IReadOnlyList<CurrencyCode> favorites = empty ? [] : _host.PeekFavorites()?.Favorites ?? [];
             IReadOnlyList<CurrencyInfo> catalog = empty ? [] : _host.Catalog.All;
             return QueryCompletion.Apply(rows, text, favorites, catalog);
         }

@@ -1,11 +1,12 @@
 using xRate.Core.Currencies;
+using xRate.Core.Settings;
 
 namespace xRate.Presentation.Palette.Favorites;
 
 /// <summary>
-/// Plans the "Undo" of a removed favorite: add it back (appended by the editor), then move it to its former place.
-/// Pure, no I/O. The place is found from its neighbors in the list before the removal, so that a concurrent edit
-/// (another favorite added, removed or moved meanwhile) does not misplace it:
+/// Plans the "Undo" of a removed favorite: add it back (appended), then move it to its former place.
+/// Pure, no I/O. Placement rule shared with the atomic restore of the editor
+/// (<see cref="FavoriteRestorePlacement"/>, <see cref="ISharedFavoritesEditor.RestoreAsync"/>):
 /// <list type="number">
 /// <item>it was first: first again;</item>
 /// <item>otherwise right after the favorite that preceded it, when still there;</item>
@@ -26,38 +27,13 @@ public static class FavoriteUndoPlanner
     {
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(current);
-        if (code.IsEmpty || IndexOf(current, code) >= 0) return FavoriteUndoPlan.Nothing;
+        if (code.IsEmpty || current.Contains(code)) return FavoriteUndoPlan.Nothing;
 
         int end = current.Count; // index of the favorite once appended
-        int target = TargetIndex(before, code, current) ?? end;
+        int target = FavoriteRestorePlacement.TargetIndex(Values(before), code.Value, Values(current));
         target = Math.Clamp(target, 0, end);
         return new FavoriteUndoPlan(Add: true, MoveOffset: target - end, TargetIndex: target);
     }
 
-    /// <summary>Index the favorite should get back in <paramref name="current"/> plus itself; null = at the end.</summary>
-    private static int? TargetIndex(IReadOnlyList<CurrencyCode> before, CurrencyCode code, IReadOnlyList<CurrencyCode> current)
-    {
-        int former = IndexOf(before, code);
-        if (former < 0) return null;
-        if (former == 0) return 0;
-
-        int previous = IndexOf(current, before[former - 1]);
-        if (previous >= 0) return previous + 1;
-
-        if (former + 1 < before.Count)
-        {
-            int next = IndexOf(current, before[former + 1]);
-            if (next >= 0) return next;
-        }
-        return former;
-    }
-
-    private static int IndexOf(IReadOnlyList<CurrencyCode> list, CurrencyCode code)
-    {
-        for (int i = 0; i < list.Count; i++)
-        {
-            if (list[i] == code) return i;
-        }
-        return -1;
-    }
+    private static string[] Values(IReadOnlyList<CurrencyCode> codes) => [.. codes.Select(c => c.Value)];
 }

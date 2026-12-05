@@ -46,7 +46,10 @@ public class QueryCompletionTests
     [Fact]
     public void Suggest_FavoriteOutsideTheCatalog_StillCompleted()
     {
-        Assert.Equal("100 chf", QueryCompletion.Suggest("100 ch", [Chf], Catalog));
+        CurrencyCode xof = CurrencyCode.Parse("XOF");
+        Assert.Equal("100 xof", QueryCompletion.Suggest("100 xo", [xof], Catalog));
+        // "ch" also starts "chinese yuan" and "chilean peso": the favorite CHF is not proposed.
+        Assert.Null(QueryCompletion.Suggest("100 ch", [Chf], Catalog));
     }
 
     [Theory]
@@ -69,6 +72,37 @@ public class QueryCompletionTests
         Assert.Null(Suggest(query));
     }
 
+    /// <summary>Codes that start like a currency name, a month or a parser word.</summary>
+    private static readonly IReadOnlyList<CurrencyInfo> WideCatalog =
+    [
+        .. Catalog, Info(CurrencyCode.Parse("BAM")), Info(CurrencyCode.Parse("DOP")), Info(CurrencyCode.Parse("KRW")),
+        Info(CurrencyCode.Parse("MAD")), Info(CurrencyCode.Parse("NOK")), Info(CurrencyCode.Parse("PEN")),
+        Info(CurrencyCode.Parse("RUB")), Info(CurrencyCode.Parse("VES")), Info(CurrencyCode.Parse("YER")),
+    ];
+
+    [Theory]
+    [InlineData("100 eur to do")] // start of "dollar" (USD), not DOP
+    [InlineData("ye")] // "yen" (JPY) or "yesterday", not YER
+    [InlineData("kr")] // "krone" / "krona": ambiguous
+    [InlineData("ru")] // "rupee" (INR), not only RUB
+    [InlineData("pe")] // "peso": ambiguous
+    [InlineData("ba")] // "baht" (THB), not BAM
+    [InlineData("on 1 no")] // "nov": month of the date clause
+    [InlineData("ma")] // "mar", "may", "mai": months
+    [InlineData("100 eur ve")] // start of the connector "vers"
+    public void Suggest_StartOfANameMonthOrParserWord_NotCompleted(string query)
+    {
+        Assert.Null(QueryCompletion.Suggest(query, [], WideCatalog));
+    }
+
+    [Theory]
+    [InlineData("100 us", "100 usd")]
+    [InlineData("100 eur to gb", "100 eur to gbp")]
+    public void Suggest_WideCatalog_StillCompletesCodes(string query, string expected)
+    {
+        Assert.Equal(expected, QueryCompletion.Suggest(query, [], WideCatalog));
+    }
+
     [Fact]
     public void Suggest_CurrencyName_NotCompleted()
     {
@@ -77,7 +111,7 @@ public class QueryCompletionTests
     }
 
     [Fact]
-    public void Apply_ReplaceQueryRow_SuggestsItsQuery_OtherRowsTheCompletion()
+    public void Apply_ReplaceQueryRow_GetsNoSuggestion_OtherRowsTheCompletion()
     {
         var example = new PaletteRow(
             PaletteRowKind.Hint, "250 eur to usd", string.Empty, null,
@@ -86,7 +120,7 @@ public class QueryCompletionTests
 
         IReadOnlyList<PaletteRow> rows = QueryCompletion.Apply([example, info], "100 us", [], Catalog);
 
-        Assert.Equal("250 eur to usd", rows[0].TextToSuggest);
+        Assert.Null(rows[0].TextToSuggest);
         Assert.Equal("100 usd", rows[1].TextToSuggest);
     }
 
@@ -104,14 +138,13 @@ public class QueryCompletionTests
     }
 
     [Fact]
-    public void HomeExamples_SuggestTheirQuery()
+    public void HomeExamples_SuggestNothing()
     {
         PaletteContext context = Context();
         IReadOnlyList<PaletteRow> home = HomeSectionsComposer.Apply(ConversionRowComposer.Home(context, 1.0968), context);
 
         List<PaletteRow> examples = home.Where(r => r.Primary.Kind == PaletteActionKind.ReplaceQuery).ToList();
         Assert.Equal(3, examples.Count);
-        Assert.All(examples, r => Assert.Equal(r.Primary.Text, r.TextToSuggest));
-        Assert.All(home.Where(r => r.Primary.Kind != PaletteActionKind.ReplaceQuery), r => Assert.Null(r.TextToSuggest));
+        Assert.All(home, r => Assert.Null(r.TextToSuggest));
     }
 }

@@ -48,6 +48,9 @@ internal sealed class PaletteHost
 
     // FavoritesChanged: Preferences.Changed filtered to the fields the pages show.
     private readonly FavoritesChangeFilter _favoritesFilter = new();
+
+    // Last favorites state read (ReadFavorites, favorites change): PeekFavorites serves it without touching the file.
+    private volatile PaletteFavoritesState? _lastFavorites;
     private readonly object _favoritesLock = new();
     private EventHandler? _favoritesChanged;
     private bool _favoritesHooked;
@@ -278,13 +281,19 @@ internal sealed class PaletteHost
     /// creates the file with them). Demo: not editable (the composers then show "Open xRate to manage favorites").
     /// Never writes.
     /// </summary>
-    public PaletteFavoritesState ReadFavorites() => ToFavoritesState(Services.Preferences.ReadLatest());
+    public PaletteFavoritesState ReadFavorites()
+    {
+        PaletteFavoritesState state = ToFavoritesState(Services.Preferences.ReadLatest());
+        _lastFavorites = state;
+        return state;
+    }
 
     /// <summary>
-    /// Same as <see cref="ReadFavorites"/> from the preferences in memory (<see cref="IPreferencesService.Current"/>, file
-    /// checked at most at its usual throttled interval): cheap enough for the COM thread (optimistic favorite removal).
+    /// Last state returned by <see cref="ReadFavorites"/> (or seen by a favorites change), from memory only: no file
+    /// check, so no <see cref="IPreferencesService.Changed"/> raised on the calling thread (safe on the COM thread during
+    /// an Invoke: optimistic favorite removal, search suggestions). Null until the favorites were read once.
     /// </summary>
-    public PaletteFavoritesState PeekFavorites() => ToFavoritesState(Services.Preferences.Current);
+    public PaletteFavoritesState? PeekFavorites() => _lastFavorites;
 
     private PaletteFavoritesState ToFavoritesState(AppPreferences preferences)
     {
@@ -319,7 +328,9 @@ internal sealed class PaletteHost
         EventHandler? handlers;
         lock (_favoritesLock) handlers = _favoritesChanged;
         if (handlers is null) return;
-        if (_favoritesFilter.Update(Preferences.ReadLatest(), IsFavoritesEditable())) handlers(this, EventArgs.Empty);
+        AppPreferences latest = Preferences.ReadLatest();
+        _lastFavorites = ToFavoritesState(latest);
+        if (_favoritesFilter.Update(latest, IsFavoritesEditable())) handlers(this, EventArgs.Empty);
     }
 
     private static bool PreferencesFileExists()

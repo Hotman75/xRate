@@ -24,13 +24,20 @@ internal static class PaletteActions
     /// "Add to favorites" or "Remove from favorites" for <paramref name="code"/>; null when the favorites cannot be
     /// edited or <paramref name="code"/> is the favorites source.
     /// </summary>
-    public static PaletteAction? ToggleFavorite(IPaletteTexts texts, CurrencyCode code, PaletteFavoritesState favorites)
+    public static PaletteAction? ToggleFavorite(IPaletteTexts texts, CurrencyCode code, PaletteFavoritesState favorites) =>
+        ToggleFavorite(texts, code, favorites, removeShortcut: true);
+
+    /// <param name="removeShortcut">
+    /// False on the rows of the favorites page: there the removed row disappears and the selection moves to the next
+    /// favorite, so a repeated shortcut would remove the following favorites one after the other (Remove stays critical).
+    /// </param>
+    public static PaletteAction? ToggleFavorite(IPaletteTexts texts, CurrencyCode code, PaletteFavoritesState favorites, bool removeShortcut)
     {
         if (!favorites.Available || code.IsEmpty || code == favorites.Source) return null;
         return favorites.Favorites.Contains(code)
             ? new PaletteAction(PaletteActionKind.RemoveFavorite, texts.RemoveFromFavorites, Base: code)
             {
-                Shortcut = PaletteShortcuts.ToggleFavorite,
+                Shortcut = removeShortcut ? PaletteShortcuts.ToggleFavorite : null,
                 IsCritical = true,
             }
             : new PaletteAction(PaletteActionKind.AddFavorite, texts.AddToFavorites, Base: code) { Shortcut = PaletteShortcuts.ToggleFavorite };

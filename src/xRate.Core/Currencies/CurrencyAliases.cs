@@ -204,6 +204,32 @@ public static class CurrencyAliases
     public static bool TryCorrectTypo(string? word, out CurrencyCode code, out string suggestion) =>
         CurrencyTypoMatcher.TryCorrect(word, out code, out suggestion);
 
+    /// <summary>
+    /// True when <paramref name="word"/> starts a known currency name (any language) that does not lead to
+    /// <paramref name="code"/>, or starts an ambiguous name ("pe" → "peso", "kr" → "krone"): the word may be the start of
+    /// that name rather than of <paramref name="code"/> ("ye" → "yen", not YER). Names of a currency whose code also
+    /// starts with <paramref name="word"/> are ignored ("us" → "us dollar" or "usd coin": the word is the start of their
+    /// codes too, USD and USDC). Case- and accent-insensitive.
+    /// </summary>
+    public static bool StartsNameOfOtherCurrency(string? word, CurrencyCode code)
+    {
+        if (string.IsNullOrWhiteSpace(word)) return false;
+        string trimmed = word.Trim();
+        string prefix = NormalizeWord(trimmed);
+
+        foreach (var (key, target) in Names)
+        {
+            if (target == code || !key.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            if (target.Value.StartsWith(trimmed, StringComparison.OrdinalIgnoreCase)) continue;
+            return true;
+        }
+        foreach (string key in Ambiguous)
+        {
+            if (key.StartsWith(prefix, StringComparison.Ordinal)) return true;
+        }
+        return false;
+    }
+
     /// <summary>True for a connector written as a word ("to", "en", "nach", "para"…), case- and accent-insensitive.</summary>
     public static bool IsConnector(string? word) =>
         !string.IsNullOrWhiteSpace(word)

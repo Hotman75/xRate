@@ -1,29 +1,27 @@
 using xRate.Core.Currencies;
+using xRate.Core.Parsing;
 
 namespace xRate.Presentation.Palette.Search;
 
 /// <summary>
-/// Search box suggestion of the palette rows (<see cref="PaletteRow.TextToSuggest"/>). Pure, no I/O.
+/// Search box suggestion of the palette rows (<see cref="PaletteRow.TextToSuggest"/>): completion of a currency code
+/// only. Pure, no I/O.
 /// <list type="bullet">
-/// <item>A row whose primary action replaces the query (example rows) suggests that query.</item>
-/// <item>Otherwise the last word of the query, when it is made of letters only and is a strict prefix of a currency
-/// code, is completed with that code: favorites first (in their order), then the catalog ("100 us" → "100 usd").
+/// <item>The last word of the query, when it is made of letters only and is a strict prefix of a currency code, is
+/// completed with that code: favorites first (in their order), then the catalog ("100 us" → "100 usd").
 /// The typed text is kept as is; the added letters follow the case of the last typed letter ("100 US" → "100 USD").</item>
 /// <item>Nothing when the query ends with a space, the word is shorter than 2 letters, is already a code or a currency
-/// name, or is a connector ("to", "en", "au"…): those words are not the start of a currency.</item>
+/// name, starts a word of the parser (connector "to", "en", "vers"…, date word "on", "au", "as of", "yesterday", month
+/// name "mar", "nov"…, <see cref="QueryReservedWords"/>), or starts a currency name leading to another currency
+/// ("ye" → "yen", "do" → "dollar", "pe" → "peso", <see cref="CurrencyAliases.StartsNameOfOtherCurrency"/>).</item>
 /// </list>
-/// Codes only: currency names are never completed. Not used on the catalog page.
+/// Codes only: currency names are never completed. Rows whose primary action replaces the query (home examples) get
+/// no suggestion: Enter already puts their query in the search box. Not used on the catalog page.
 /// </summary>
 public static class QueryCompletion
 {
     /// <summary>Shortest word completed (a single letter is too vague, "100k" would read as "100kes").</summary>
     public const int MinWordLength = 2;
-
-    /// <summary>
-    /// Date clause connectors of the parser (<c>QueryDateParser</c>: "on", "at", "le", "au", "du", "as of"); "au"
-    /// would otherwise read as the start of AUD in "100 usd to eur au 01/03/2024".
-    /// </summary>
-    private static readonly string[] DateWords = ["on", "at", "le", "au", "du", "as", "of"];
 
     /// <summary>
     /// <paramref name="query"/> with its last word completed to a currency code, or null when there is nothing to
@@ -48,34 +46,35 @@ public static class QueryCompletion
 
         CurrencyCode? match = FirstStartingWith(word, favorites) ?? FirstStartingWith(word, catalog.Select(c => c.Code));
         if (match is not { } code) return null;
+        if (CurrencyAliases.StartsNameOfOtherCurrency(word, code)) return null;
 
         string rest = code.Value[length..];
         return query + (char.IsUpper(query[^1]) ? rest.ToUpperInvariant() : rest.ToLowerInvariant());
     }
 
     /// <summary>
-    /// <paramref name="rows"/> with their <see cref="PaletteRow.TextToSuggest"/> filled when not already set: the query of
-    /// a <see cref="PaletteActionKind.ReplaceQuery"/> primary action, otherwise <see cref="Suggest"/> (same text on
-    /// every row, computed once); rows left as is when there is nothing to suggest.
+    /// <paramref name="rows"/> with <see cref="Suggest"/> as their <see cref="PaletteRow.TextToSuggest"/> (same text on
+    /// every row, computed once). Rows left as is when there is nothing to suggest, when they already carry a suggestion,
+    /// or when their primary action replaces the query.
     /// </summary>
     public static IReadOnlyList<PaletteRow> Apply(
         IReadOnlyList<PaletteRow> rows, string? query, IReadOnlyList<CurrencyCode> favorites, IReadOnlyList<CurrencyInfo> catalog)
     {
         ArgumentNullException.ThrowIfNull(rows);
         string? suggestion = Suggest(query, favorites, catalog);
+        if (suggestion is null) return rows;
 
         var result = new List<PaletteRow>(rows.Count);
         foreach (PaletteRow row in rows)
         {
-            string? text = row.TextToSuggest
-                ?? (row.Primary is { Kind: PaletteActionKind.ReplaceQuery, Text: { Length: > 0 } replaced } ? replaced : suggestion);
-            result.Add(text is null || ReferenceEquals(text, row.TextToSuggest) ? row : row with { TextToSuggest = text });
+            bool keep = row.TextToSuggest is not null || row.Primary.Kind == PaletteActionKind.ReplaceQuery;
+            result.Add(keep ? row : row with { TextToSuggest = suggestion });
         }
         return result;
     }
 
     private static bool IsReserved(string word) =>
-        CurrencyAliases.IsConnector(word) || DateWords.Contains(word, StringComparer.OrdinalIgnoreCase);
+        CurrencyAliases.IsConnector(word) || QueryReservedWords.StartsReservedWord(word);
 
     /// <summary>The word already names a currency: a code of the lists, or a name ("yen").</summary>
     private static bool IsKnown(string word, IReadOnlyList<CurrencyCode> favorites, IReadOnlyList<CurrencyInfo> catalog)

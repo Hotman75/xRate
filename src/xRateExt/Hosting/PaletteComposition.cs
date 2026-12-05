@@ -145,7 +145,7 @@ internal sealed class PaletteComposition
                 () => Main),
             replaceQuery,
             // "Undo" toast of Remove from favorites: checked from memory, placed from the file.
-            new FavoritesReader(Host.PeekFavorites, Host.ReadFavorites));
+            new FavoritesReader(Host.PeekFavorites));
 
         // "Refresh rates" comes from the rows themselves (PaletteActionKind.RefreshRates, v1 menu order):
         // no extra refresh command appended by the item factory.
