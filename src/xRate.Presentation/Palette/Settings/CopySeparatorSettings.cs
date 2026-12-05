@@ -21,6 +21,15 @@ public static class CopySeparatorSettings
     }
 
     /// <summary>
+    /// Separator to write after a submission: <paramref name="submitted"/> when it differs from <paramref name="shown"/>
+    /// (value the card was built with, read from preferences.json); null when the field was absent or left unchanged, so
+    /// that saving the pair alone never writes preferences.json for nothing (demo, unreadable file, newer schema) nor
+    /// reports a separator failure.
+    /// </summary>
+    public static CopyDecimalSeparator? ToSave(CopyDecimalSeparator? submitted, CopyDecimalSeparator? shown) =>
+        submitted is { } value && value != shown ? value : null;
+
+    /// <summary>
     /// Toast after the whole form was saved: <paramref name="pairMessage"/> (toast of the default pair,
     /// <see cref="DefaultPairSaveRules.Message"/>) unless the separator could not be written
     /// (<paramref name="separator"/> Unavailable or Invalid): then "Couldn't save settings", except when the pair already

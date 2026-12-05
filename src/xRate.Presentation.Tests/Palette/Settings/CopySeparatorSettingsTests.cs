@@ -81,6 +81,40 @@ public class CopySeparatorSettingsTests
         Assert.Equal(Texts.SettingsSaveFailed, CopySeparatorSettings.Message("Settings saved", separator, Texts));
     }
 
+    [Theory]
+    [InlineData(CopyDecimalSeparator.Automatic, CopyDecimalSeparator.Automatic)]
+    [InlineData(CopyDecimalSeparator.Comma, CopyDecimalSeparator.Comma)]
+    public void ToSave_Unchanged_NothingToWrite(CopyDecimalSeparator submitted, CopyDecimalSeparator shown)
+    {
+        Assert.Null(CopySeparatorSettings.ToSave(submitted, shown));
+    }
+
+    [Fact]
+    public void ToSave_FieldAbsent_NothingToWrite()
+    {
+        Assert.Null(CopySeparatorSettings.ToSave(null, CopyDecimalSeparator.Comma));
+        Assert.Null(CopySeparatorSettings.ToSave(null, null));
+    }
+
+    [Theory]
+    [InlineData(CopyDecimalSeparator.Comma, CopyDecimalSeparator.Automatic)]
+    [InlineData(CopyDecimalSeparator.Automatic, CopyDecimalSeparator.Period)]
+    [InlineData(CopyDecimalSeparator.Period, null)]
+    public void ToSave_Changed_TheSubmittedValue(CopyDecimalSeparator submitted, CopyDecimalSeparator? shown)
+    {
+        Assert.Equal(submitted, CopySeparatorSettings.ToSave(submitted, shown));
+    }
+
+    [Fact]
+    public void UnchangedSeparator_PairSaved_NoSaveFailedToast()
+    {
+        // Demo or unreadable preferences.json: the separator write would fail, but it is not attempted when unchanged.
+        CopyDecimalSeparator? toSave = CopySeparatorSettings.ToSave(CopyDecimalSeparator.Automatic, CopyDecimalSeparator.Automatic);
+        SharedCopyFormatEditResult? result = toSave is null ? null : SharedCopyFormatEditResult.Unavailable;
+
+        Assert.Equal("Settings saved", CopySeparatorSettings.Message("Settings saved", result, Texts));
+    }
+
     [Fact]
     public void Message_SeparatorFailed_FavoritesFullKept()
     {
