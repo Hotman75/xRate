@@ -28,6 +28,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
     private readonly ICurrencyCatalog _catalog;
     private readonly CurrencyCode _prefilledSource;
     private readonly CurrencyCode[] _prefilledFavorites;
+    private readonly string[] _storedFavorites;
     private bool _disposed;
 
     /// <param name="preferences">Reads the initial choices.</param>
@@ -54,6 +55,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         Texts = texts;
 
         var p = preferences.Current;
+        _storedFavorites = [.. p.Favorites ?? []];
         Source = Resolve(p.SourceCurrency) ?? Resolve(board.State.Source.Value) ?? CreateUnknown(board.State.Source);
         Favorites = [];
         foreach (var code in p.Favorites ?? [])
@@ -178,26 +180,41 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         var favorites = Favorites.Select(f => f.Code.Value).ToList();
         bool stayInTray = StayInTray;
         bool choicesChanged = HasChangedChoices();
+        string[] storedFavorites = _storedFavorites;
 
         // The board does not reread the source from the preferences: we give it to the board (which also writes it).
-        SourceChange.Apply(_board, Source.Code);
+        // Only a source the user actually changed: a prefilled source left as is is never written back.
+        if (Source.Code != _prefilledSource) SourceChange.Apply(_board, Source.Code);
 
         await WriteAndFinishAsync(p =>
         {
-            // Unchanged choices: the stored source and favorites (possibly written by the extension) stay as they are.
+            // Unchanged choices: the stored source and favorites (possibly written by the extension) stay as they are,
+            // except a stored list that needed cleaning (duplicates, unknown codes, the source among the favorites),
+            // and only while nobody rewrote it since the dialog opened.
             if (choicesChanged)
             {
                 p.SourceCurrency = source;
-                p.Favorites = favorites;
-                if (p.SelectedFavorite is not { } selected || !favorites.Contains(selected, StringComparer.OrdinalIgnoreCase))
-                {
-                    p.SelectedFavorite = favorites.FirstOrDefault();
-                }
+                WriteFavorites(p, favorites);
+            }
+            else if (!favorites.SequenceEqual(storedFavorites, StringComparer.Ordinal)
+                && (p.Favorites ?? []).SequenceEqual(storedFavorites, StringComparer.Ordinal))
+            {
+                WriteFavorites(p, favorites);
             }
             p.StayInTray = stayInTray;
             p.Onboarding ??= new OnboardingState();
             p.Onboarding.Completed = true;
         });
+    }
+
+    /// <summary>Stores <paramref name="favorites"/>; the selected favorite stays when still present, else the first one.</summary>
+    private static void WriteFavorites(AppPreferences p, List<string> favorites)
+    {
+        p.Favorites = favorites;
+        if (p.SelectedFavorite is not { } selected || !favorites.Contains(selected, StringComparer.OrdinalIgnoreCase))
+        {
+            p.SelectedFavorite = favorites.FirstOrDefault();
+        }
     }
 
     /// <summary>"Skip": changes nothing other than Onboarding.Completed.</summary>
