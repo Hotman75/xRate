@@ -59,7 +59,8 @@ public static class QueryParser
         if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
 
         var tokens = new List<QueryToken>(lexed.Count);
-        status = QueryCurrencyResolver.Resolve(lexed, tokens, out detail);
+        var corrections = new List<QueryCorrection>();
+        status = QueryCurrencyResolver.Resolve(lexed, tokens, culture, corrections, out detail);
         if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
 
         status = SplitTarget(tokens, out List<QueryToken> body, out CurrencyCode? target, out detail);
@@ -82,7 +83,8 @@ public static class QueryParser
             terms.Add(term!);
         }
 
-        return new QueryParseResult(QueryParseStatus.Success, new ConversionQuery(terms, target, text) { AsOf = dated.AsOf });
+        var query = new ConversionQuery(terms, target, text) { AsOf = dated.AsOf, Corrections = corrections.Count > 0 ? corrections : Array.Empty<QueryCorrection>() };
+        return new QueryParseResult(QueryParseStatus.Success, QueryNumberAmbiguity.WithAlternative(query, dated.Text, culture, today));
     }
 
     private static DateOnly LocalToday() => DateOnly.FromDateTime(DateTime.Now);

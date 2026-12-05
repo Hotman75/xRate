@@ -37,6 +37,12 @@ internal readonly record struct QueryToken(QueryTokenKind Kind, string Text, cha
 
     public static QueryToken Connector(string text) => new(QueryTokenKind.Connector, text);
 
+    /// <summary>
+    /// True for a word typed right after a number, without space ("100k", "5mxn", "100万円"): lets
+    /// <see cref="QueryMagnitudeResolver"/> split a magnitude prefix from a currency.
+    /// </summary>
+    public bool Glued { get; init; }
+
     public bool IsAdditive => Kind == QueryTokenKind.Operator && Operator is '+' or '-';
 
     /// <summary>True when an additive operator after this token is binary (number, ')', '%' or currency).</summary>
