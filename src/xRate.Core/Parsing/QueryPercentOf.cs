@@ -1,0 +1,67 @@
+using System.Globalization;
+using xRate.Core.Helpers;
+
+namespace xRate.Core.Parsing;
+
+/// <summary>
+/// Leading percentage of the rest of the query: "15% of 200 eur in usd" = 30 eur in usd.
+/// </summary>
+/// <remarks>
+/// <para>Recognized only at the very start of the query: a typed number, '%', then "of" (en), "de" (fr, es, pt-BR)
+/// or "von" (de). The three tokens are removed before the words are resolved, and every term built from the rest
+/// is scaled by the percentage (distributive: "10% of 100 usd + 50 eur" = 10 usd + 5 eur).</para>
+/// <para>Increments and discounts ("49.99 usd +20%", "200 eur -15%") need nothing here: a lone "± N%" after an
+/// amount is glued to it by <see cref="QuerySegmenter"/> and resolved by <see cref="PercentResolver"/>.</para>
+/// </remarks>
+internal static class QueryPercentOf
+{
+    private static readonly HashSet<string> OfWords = new(StringComparer.OrdinalIgnoreCase) { "of", "de", "von" };
+
+    /// <summary>
+    /// Removes a leading "N% of" from <paramref name="lexed"/>; <paramref name="factor"/> is N / 100, or null when
+    /// the query does not start with it (tokens unchanged).
+    /// </summary>
+    public static QueryParseStatus TryExtract(List<QueryToken> lexed, CultureInfo culture, out double? factor, out string? detail)
+    {
+        factor = null;
+        detail = null;
+        if (lexed.Count < 3
+            || lexed[0].Kind != QueryTokenKind.Number
+            || lexed[1] is not { Kind: QueryTokenKind.Operator, Operator: '%' }
+            || lexed[2].Kind != QueryTokenKind.Word
+            || !OfWords.Contains(lexed[2].Text))
+        {
+            return QueryParseStatus.Success;
+        }
+
+        EvaluationResult percent = ExpressionEvaluator.Evaluate(lexed[0].Text, culture);
+        if (!percent.IsSuccess)
+        {
+            detail = lexed[0].Text;
+            return percent.Status == EvaluationStatus.NotFinite ? QueryParseStatus.NotFinite : QueryParseStatus.InvalidNumber;
+        }
+
+        if (lexed.Count == 3)
+        {
+            detail = lexed[2].Text;
+            return QueryParseStatus.SyntaxError; // "15% of": nothing to take the percentage of
+        }
+
+        factor = percent.Value / 100;
+        lexed.RemoveRange(0, 3);
+        return QueryParseStatus.Success;
+    }
+
+    /// <summary>Scales every term by <paramref name="factor"/>; fails when an amount leaves <see cref="AmountLimits"/>.</summary>
+    public static QueryParseStatus Apply(List<ConversionTerm> terms, double factor)
+    {
+        for (int k = 0; k < terms.Count; k++)
+        {
+            double amount = terms[k].Amount * factor;
+            if (!double.IsFinite(amount)) return QueryParseStatus.NotFinite;
+            if (!AmountLimits.IsWithinLimit(amount)) return QueryParseStatus.AmountTooLarge;
+            terms[k] = terms[k] with { Amount = amount };
+        }
+        return QueryParseStatus.Success;
+    }
+}
