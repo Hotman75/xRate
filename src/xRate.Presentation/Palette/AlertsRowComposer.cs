@@ -50,7 +50,7 @@ public static class AlertsRowComposer
 
         if (rows.Count == 0)
         {
-            rows.Add(new PaletteRow(PaletteRowKind.Info, texts.NoAlerts, string.Empty, null, PaletteActions.None, [], []));
+            rows.Add(PaletteEmptyStates.Alerts(texts));
         }
 
         rows.Add(new PaletteRow(

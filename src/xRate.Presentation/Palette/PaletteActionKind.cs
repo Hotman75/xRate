@@ -63,5 +63,8 @@ public enum PaletteActionKind
     /// Open the <c>xrate://</c> link <see cref="PaletteAction.Text"/> in the app (Store page when missing), e.g. "Create
     /// alert" (<see cref="PaletteDeepLinks.Alert"/>).
     /// </summary>
-    OpenLink
+    OpenLink,
+
+    /// <summary>Open the main "xRate" page (empty recent conversions: "Convert an amount").</summary>
+    OpenMain
 }

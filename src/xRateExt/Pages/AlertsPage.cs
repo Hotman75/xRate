@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 
@@ -29,6 +30,10 @@ internal sealed partial class AlertsPage : ListPage
         this.Name = host.Texts.RateAlerts;
         this.Title = host.Texts.RateAlerts;
         this.Icon = new IconInfo("\uEA8F");
+        this.AccentColor = BrandAccent.Color;
+        // Empty list or no search match: sentence, hint and "Create an alert in xRate".
+        this.EmptyContent = EmptyContentFactory.Create(
+            PaletteEmptyStates.Alerts(host.Texts), new LaunchAppCommand(host.Texts) { Name = host.Texts.CreateAlertInXRate });
     }
 
     public override IListItem[] GetItems()

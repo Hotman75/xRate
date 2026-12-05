@@ -42,7 +42,7 @@ public partial class xRateExtCommandsProvider : CommandProvider
             {
                 Title = composition.Host.Texts.FavoritesTopLevelTitle,
                 Subtitle = composition.Host.Texts.FavoritesCommandSubtitle,
-                Icon = icon
+                Icon = composition.Favorites.Icon // distinct icon per top-level command (star, as the page)
             },
             // Stable Id (ClipboardCommandId): the same command in the home links, the Dock and an Alt+number binding.
             _clipboardItem

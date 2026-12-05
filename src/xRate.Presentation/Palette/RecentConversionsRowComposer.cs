@@ -60,7 +60,7 @@ public static class RecentConversionsRowComposer
 
         if (rows.Count == 0)
         {
-            rows.Add(new PaletteRow(PaletteRowKind.Info, texts.NoConversionsYet, string.Empty, null, PaletteActions.None, [], []));
+            rows.Add(PaletteEmptyStates.Conversions(texts));
         }
         return rows;
     }

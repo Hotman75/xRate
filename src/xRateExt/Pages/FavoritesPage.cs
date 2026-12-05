@@ -7,6 +7,7 @@ using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Search;
 using xRateExt.Dock;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 using xRateExt.Pages.Favorites;
@@ -40,6 +41,9 @@ internal sealed partial class FavoritesPage : DynamicListPage
         this.Title = host.Texts.Favorites;
         this.Id = ExtensionIdentity.FavoritesCommandId;
         this.Icon = new IconInfo("\uE734");
+        this.AccentColor = BrandAccent.Color;
+        // Empty list or no search match: sentence, hint and "Supported Currencies".
+        this.EmptyContent = EmptyContentFactory.Create(PaletteEmptyStates.Favorites(host.Texts), composition.Catalog);
         this.PlaceholderText = host.Texts.FavoritesPlaceholder;
         this.ShowDetails = true; // Details pane of the favorite rows
     }

@@ -1,5 +1,6 @@
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Pages.Fees;
 
@@ -20,6 +21,7 @@ internal sealed partial class FeesPage : ContentPage
         this.Name = host.Texts.Fees;
         this.Title = host.Texts.Fees;
         this.Icon = new IconInfo("\uE8C7");
+        this.AccentColor = BrandAccent.Color;
     }
 
     public override IContent[] GetContent()

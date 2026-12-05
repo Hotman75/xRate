@@ -1,5 +1,6 @@
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Pages.Settings;
 
@@ -16,6 +17,7 @@ internal sealed partial class SettingsPage : ContentPage
         this.Id = ExtensionIdentity.SettingsCommandId;
         this.Name = host.Texts.Settings;
         this.Icon = new IconInfo("");
+        this.AccentColor = BrandAccent.Color;
     }
 
     public override IContent[] GetContent()

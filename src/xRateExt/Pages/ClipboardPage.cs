@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Search;
 
@@ -34,6 +35,7 @@ internal sealed partial class ClipboardPage : DynamicListPage
         this.Name = host.Texts.ConvertClipboard;
         this.Title = host.Texts.ConvertClipboard;
         this.Icon = new IconInfo("\uE77F");
+        this.AccentColor = BrandAccent.Color;
         this.PlaceholderText = host.Texts.Placeholder;
 
         _controller = new Lazy<ConversionSearchController>(() => new ConversionSearchController(

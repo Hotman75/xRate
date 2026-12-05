@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 
@@ -28,6 +29,9 @@ internal sealed partial class RecentConversionsPage : ListPage
         this.Name = host.Texts.RecentConversions;
         this.Title = host.Texts.RecentConversions;
         this.Icon = new IconInfo("\uE81C");
+        this.AccentColor = BrandAccent.Color;
+        // Empty list or no search match: sentence, hint and "Convert an amount" (main page).
+        this.EmptyContent = EmptyContentFactory.Create(PaletteEmptyStates.Conversions(host.Texts), composition.Main);
     }
 
     public override IListItem[] GetItems()

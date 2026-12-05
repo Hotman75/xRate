@@ -134,7 +134,8 @@ internal sealed class PaletteComposition
                 () => RecentConversions,
                 () => Alerts,
                 () => Clipboard,
-                () => Fees),
+                () => Fees,
+                () => Main),
             replaceQuery);
 
         // "Refresh rates" comes from the rows themselves (PaletteActionKind.RefreshRates, v1 menu order):

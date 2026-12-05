@@ -6,6 +6,7 @@ using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Core.Currencies;
 using xRate.Presentation.Palette;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 
@@ -40,6 +41,7 @@ internal sealed partial class ListCurrenciesPage : ListPage
         this.Id = ExtensionIdentity.CurrenciesCommandId;
         this.Name = host.Texts.SupportedCurrencies;
         this.Icon = new IconInfo("\uE825");
+        this.AccentColor = BrandAccent.Color;
         _filters = new CatalogFilters(host.Texts, Invalidate);
         this.Filters = _filters;
     }

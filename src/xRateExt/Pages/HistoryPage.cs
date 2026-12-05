@@ -9,6 +9,7 @@ using xRate.Core.Currencies;
 using xRate.Core.History;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.History;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 
@@ -44,6 +45,10 @@ internal sealed partial class HistoryPage : ListPage
         this.Name = host.Texts.History;
         this.Title = $"{host.Texts.History} · {@base.Value}/{quote.Value}";
         this.Icon = new IconInfo("\uE9D2");
+        this.AccentColor = BrandAccent.Color;
+        // No search match: sentence, hint and "Refresh rates" (rates service built on first Enter only).
+        this.EmptyContent = EmptyContentFactory.Create(
+            PaletteEmptyStates.History(host.Texts), () => new RefreshRatesCommand(host.Rates, Redraw, host.Texts), host.Texts);
     }
 
     public override IListItem[] GetItems()

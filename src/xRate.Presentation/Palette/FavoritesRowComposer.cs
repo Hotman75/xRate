@@ -74,8 +74,7 @@ public static class FavoritesRowComposer
 
         if (codes.Count == 0 && favorites.Available)
         {
-            rows.Add(new PaletteRow(
-                PaletteRowKind.Info, texts.FavoritesEmpty, string.Empty, null, PaletteActions.None, PaletteActions.V1Menu(texts, false), []));
+            rows.Add(PaletteEmptyStates.Favorites(texts));
         }
 
         if (!favorites.Available)

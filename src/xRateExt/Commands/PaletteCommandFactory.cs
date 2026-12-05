@@ -69,6 +69,7 @@ internal sealed class PaletteCommandFactory
         PaletteActionKind.OpenClipboard when _pages is not null => _pages.Clipboard(),
         PaletteActionKind.OpenFees when _pages is not null => _pages.Fees(),
         PaletteActionKind.OpenLink when action.Text is { } link => new OpenLinkCommand(action.Name, link, _texts),
+        PaletteActionKind.OpenMain when _pages?.Main is { } main => main(),
         _ => new NoOpCommand()
     };
 
