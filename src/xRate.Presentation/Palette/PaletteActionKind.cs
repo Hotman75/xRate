@@ -57,5 +57,11 @@ public enum PaletteActionKind
     OpenFees,
 
     /// <summary>Open the clipboard conversion page.</summary>
-    OpenClipboard
+    OpenClipboard,
+
+    /// <summary>
+    /// Open the <c>xrate://</c> link <see cref="PaletteAction.Text"/> in the app (Store page when missing), e.g. "Create
+    /// alert" (<see cref="PaletteDeepLinks.Alert"/>).
+    /// </summary>
+    OpenLink
 }

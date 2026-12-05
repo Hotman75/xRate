@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using xRate.Core.Rates.Adjustments;
+using xRate.Presentation.Conversions;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Search;
 
@@ -15,12 +17,16 @@ namespace xRateExt.Search;
 internal sealed record AdjustedResult(PaletteComputation Computation, IReadOnlyList<PaletteRow> Rows, IReadOnlyList<PaletteRow> TargetRows)
 {
     /// <summary>Computes <paramref name="intent"/> over <paramref name="rates"/> adjusted by <paramref name="adjustment"/>.</summary>
-    /// <param name="withPairActions">History and Swap currencies on the rows of a single pair (main page).</param>
+    /// <param name="withPairActions">History, Swap currencies and the copy variants on the rows of a single pair (main page).</param>
     public static AdjustedResult Compute(
         PaletteIntent intent, PaletteContext context, PaletteRateSet rates, RateAdjustment adjustment, PaletteFavoritesState favorites,
         bool withPairActions = false)
     {
-        PaletteResult result = PaletteResultComposer.Compose(intent, context, rates, adjustment, favorites, withPairActions);
+        // Main page: copy rate / sentence / receipt and Create alert on the rows of a single pair, dated with the current rates.
+        ReceiptRatesInfo? receipt = withPairActions
+            ? new ReceiptRatesInfo(rates.Sync?.RatesDate, rates.Sync?.SourceName, DateTimeOffset.Now)
+            : null;
+        PaletteResult result = PaletteResultComposer.Compose(intent, context, rates, adjustment, favorites, withPairActions, receipt);
         return new AdjustedResult(result.Computation, result.Rows, result.TargetRows);
     }
 }

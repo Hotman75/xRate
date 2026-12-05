@@ -155,4 +155,18 @@
   <data name="DetailsAfterFees" xml:space="preserve"><value>扣费后</value></data>
   <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0}（手续费 {1}%）</value></data>
   <data name="FallbackExtraTarget" xml:space="preserve"><value>换算到目标货币 {0}</value></data>
+  <data name="CopySentence" xml:space="preserve"><value>复制句子</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>复制换算凭证</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>创建警报</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>已复制到剪贴板</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>全部</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>可从货币列表或任一结果中添加货币</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>汇率越过阈值时收到通知</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>你在 xRate 和命令面板中的换算会显示在这里</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>换算金额</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>请检查网络连接，然后刷新汇率</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur 换成 usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur 换成 gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd 换成 eur on 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>汇率行情</value></data>
 </root>

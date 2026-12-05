@@ -155,4 +155,18 @@
   <data name="DetailsAfterFees" xml:space="preserve"><value>Nach Gebühren</value></data>
   <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0} ({1} % Gebühr)</value></data>
   <data name="FallbackExtraTarget" xml:space="preserve"><value>Umrechnung in Zielwährung {0}</value></data>
+  <data name="CopySentence" xml:space="preserve"><value>Satz kopieren</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Beleg kopieren</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>Kursalarm erstellen</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>In die Zwischenablage kopiert</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Alle</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>Fügen Sie Währungen aus dem Katalog oder aus einem Ergebnis hinzu</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>Lassen Sie sich benachrichtigen, wenn ein Kurs eine Schwelle überschreitet</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>Ihre Umrechnungen in xRate und in der Palette erscheinen hier</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>Betrag umrechnen</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>Prüfen Sie Ihre Verbindung und aktualisieren Sie dann die Kurse</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur nach usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur nach gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd nach eur on 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>Währungskurse</value></data>
 </root>

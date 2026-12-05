@@ -155,4 +155,18 @@
   <data name="DetailsAfterFees" xml:space="preserve"><value>手数料後</value></data>
   <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0}（手数料 {1}%）</value></data>
   <data name="FallbackExtraTarget" xml:space="preserve"><value>換算先通貨 {0}</value></data>
+  <data name="CopySentence" xml:space="preserve"><value>文をコピー</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>明細をコピー</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>アラートを作成</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>クリップボードにコピーしました</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>すべて</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>カタログや結果から通貨を追加できます</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>レートがしきい値を超えたときに通知を受け取れます</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>xRate とパレットでの換算がここに表示されます</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>金額を換算</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>接続を確認してから、レートを更新してください</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur → usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur → gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd → eur on 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>為替レート</value></data>
 </root>

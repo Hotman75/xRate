@@ -160,4 +160,18 @@
   <data name="DetailsAfterFees" xml:space="preserve"><value>After fees</value><comment>Details pane key: amount with the fee</comment></data>
   <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0} ({1}% fee)</value><comment>Details pane value of the amount after fees. {0} = amount with code, {1} = fee percentage, both already formatted</comment></data>
   <data name="FallbackExtraTarget" xml:space="preserve"><value>Conversion to target {0}</value><comment>Name, in the Command Palette settings, of the extra root result of a query with several targets. {0} = position of the target (2 or 3)</comment></data>
+  <data name="CopySentence" xml:space="preserve"><value>Copy sentence</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Copy receipt</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>Create alert</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>Copied to clipboard</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>Add currencies from the catalog or from any result</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>Get notified when a rate crosses a threshold</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>Your conversions in xRate and in the palette appear here</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>Convert an amount</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>Check your connection, then refresh the rates</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur to usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur in gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd to eur on 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>Currency ticker</value></data>
 </root>

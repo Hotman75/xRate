@@ -304,4 +304,32 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
     public string DetailsAfterFeesValue(string amount, string percent) => ResourceFormat.Get("DetailsAfterFeesValue", () => English.DetailsAfterFeesValue(amount, percent), amount, percent);
 
     public string FallbackExtraTarget(int position) => ResourceFormat.Get("FallbackExtraTarget", () => English.FallbackExtraTarget(position), position.ToString(System.Globalization.CultureInfo.CurrentCulture));
+
+    public string CopySentence => Loc.Get("CopySentence", English.CopySentence);
+
+    public string CopyReceipt => Loc.Get("CopyReceipt", English.CopyReceipt);
+
+    public string CreateAlert => Loc.Get("CreateAlert", English.CreateAlert);
+
+    public string CopiedToClipboard => Loc.Get("CopiedToClipboard", English.CopiedToClipboard);
+
+    public string FilterAll => Loc.Get("FilterAll", English.FilterAll);
+
+    public string FavoritesEmptyHint => Loc.Get("FavoritesEmptyHint", English.FavoritesEmptyHint);
+
+    public string AlertsEmptyHint => Loc.Get("AlertsEmptyHint", English.AlertsEmptyHint);
+
+    public string ConversionsEmptyHint => Loc.Get("ConversionsEmptyHint", English.ConversionsEmptyHint);
+
+    public string StartConverting => Loc.Get("StartConverting", English.StartConverting);
+
+    public string HistoryEmptyHint => Loc.Get("HistoryEmptyHint", English.HistoryEmptyHint);
+
+    public string ExampleQuerySeveralTargets => Loc.Get("ExampleQuerySeveralTargets", English.ExampleQuerySeveralTargets);
+
+    public string ExampleQueryAddAmounts => Loc.Get("ExampleQueryAddAmounts", English.ExampleQueryAddAmounts);
+
+    public string ExampleQueryPastDate => Loc.Get("ExampleQueryPastDate", English.ExampleQueryPastDate);
+
+    public string DockBandTitle => Loc.Get("DockBandTitle", English.DockBandTitle);
 }

@@ -7,7 +7,10 @@ namespace xRate.Presentation.Palette;
 /// </summary>
 public static class HomeSectionsComposer
 {
-    /// <summary>Example queries (invariant syntax, read by <see cref="PaletteInterpreter"/> in any culture).</summary>
+    /// <summary>
+    /// English example queries (invariant syntax, read by <see cref="PaletteInterpreter"/> in any culture). The home rows
+    /// show the queries of the language (<see cref="IPaletteTexts.ExampleQuerySeveralTargets"/>…), these by default.
+    /// </summary>
     public static IReadOnlyList<string> ExampleQueries { get; } =
     [
         "250 eur to usd, gbp, jpy",
@@ -49,9 +52,13 @@ public static class HomeSectionsComposer
             if (examplesAdded) return;
             examplesAdded = true;
             string[] subtitles = [texts.ExampleSeveralTargets, texts.ExampleAddAmounts, texts.ExamplePastDate];
-            for (int i = 0; i < ExampleQueries.Count; i++) rows.Add(Example(ExampleQueries[i], subtitles[i], texts));
+            string[] queries = [texts.ExampleQuerySeveralTargets, texts.ExampleQueryAddAmounts, texts.ExampleQueryPastDate];
+            for (int i = 0; i < queries.Length; i++) rows.Add(Example(Or(queries[i], ExampleQueries[i]), subtitles[i], texts));
         }
     }
+
+    /// <summary>Localized query, or the English one when the resource is empty.</summary>
+    private static string Or(string localized, string english) => string.IsNullOrWhiteSpace(localized) ? english : localized;
 
     private static PaletteRow Example(string query, string subtitle, IPaletteTexts texts) =>
         new(

@@ -373,4 +373,46 @@ public interface IPaletteTexts
 
     /// <summary>"Conversion to target {0}": settings name of the extra root result of the 2nd / 3rd target.</summary>
     string FallbackExtraTarget(int position) => $"Conversion to target {position}";
+
+    /// <summary>"Copy sentence": copies "100.00 EUR = 108.34 USD".</summary>
+    string CopySentence => "Copy sentence";
+
+    /// <summary>"Copy receipt": copies the dated receipt of a conversion.</summary>
+    string CopyReceipt => "Copy receipt";
+
+    /// <summary>"Create alert": opens the alert form of xRate on the pair of a result.</summary>
+    string CreateAlert => "Create alert";
+
+    /// <summary>"Copied to clipboard": toast after a copy.</summary>
+    string CopiedToClipboard => "Copied to clipboard";
+
+    /// <summary>"All": catalog filter showing every currency.</summary>
+    string FilterAll => "All";
+
+    /// <summary>Second line of the empty favorites page.</summary>
+    string FavoritesEmptyHint => "Add currencies from the catalog or from any result";
+
+    /// <summary>Second line of the empty alerts page.</summary>
+    string AlertsEmptyHint => "Get notified when a rate crosses a threshold";
+
+    /// <summary>Second line of the empty recent conversions page.</summary>
+    string ConversionsEmptyHint => "Your conversions in xRate and in the palette appear here";
+
+    /// <summary>"Convert an amount": action of the empty recent conversions page (opens the main page).</summary>
+    string StartConverting => "Convert an amount";
+
+    /// <summary>Second line of the history page when the history is unavailable.</summary>
+    string HistoryEmptyHint => "Check your connection, then refresh the rates";
+
+    /// <summary>Home example query of several targets, in the words of the language (read by the parser).</summary>
+    string ExampleQuerySeveralTargets => "250 eur to usd, gbp, jpy";
+
+    /// <summary>Home example query adding amounts in different currencies.</summary>
+    string ExampleQueryAddAmounts => "100 usd + 50 eur in gbp";
+
+    /// <summary>Home example query at the rate of a past date.</summary>
+    string ExampleQueryPastDate => "100 usd to eur on 2024-03-01";
+
+    /// <summary>"Currency ticker": title of the Dock band of the favorite pairs.</summary>
+    string DockBandTitle => "Currency ticker";
 }

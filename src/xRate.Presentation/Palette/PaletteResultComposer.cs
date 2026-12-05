@@ -27,7 +27,17 @@ public static class PaletteResultComposer
     /// <param name="withPairActions">Adds History and Swap currencies to the rows of a single pair (<see cref="PairResultActions"/>).</param>
     public static PaletteResult Compose(
         PaletteIntent intent, PaletteContext context, PaletteRateSet rates, RateAdjustment? adjustment, PaletteFavoritesState favorites,
-        bool withPairActions)
+        bool withPairActions) =>
+        Compose(intent, context, rates, adjustment, favorites, withPairActions, receipt: null);
+
+    /// <summary>
+    /// Same as <see cref="Compose(PaletteIntent, PaletteContext, PaletteRateSet, RateAdjustment?, PaletteFavoritesState, bool)"/>;
+    /// with <paramref name="withPairActions"/> and a <paramref name="receipt"/> info, the result rows of a single pair
+    /// also get Copy rate, Copy sentence, Copy receipt and Create alert (<see cref="ResultCopyVariants"/>).
+    /// </summary>
+    public static PaletteResult Compose(
+        PaletteIntent intent, PaletteContext context, PaletteRateSet rates, RateAdjustment? adjustment, PaletteFavoritesState favorites,
+        bool withPairActions, Conversions.ReceiptRatesInfo? receipt)
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(context);
@@ -36,7 +46,9 @@ public static class PaletteResultComposer
 
         // Dated set: custom rates ignored, only the dated market rate (with the fee) counts.
         adjustment = adjustment?.ForDate(rates.AsOf);
-        var scope = new Scope(context, rates, adjustment, PaletteAdjustments.Decorate(rates.Lookup, adjustment), favorites, withPairActions);
+        var scope = new Scope(
+            context, rates, adjustment, PaletteAdjustments.Decorate(rates.Lookup, adjustment), favorites, withPairActions,
+            withPairActions ? receipt : null);
 
         IReadOnlyList<PaletteIntent> targets = PaletteReadings.PerTarget(intent);
         (PaletteComputation computation, List<PaletteRow> rows, List<PaletteRow> targetRows) = targets.Count == 1
@@ -84,7 +96,7 @@ public static class PaletteResultComposer
         foreach (PaletteRow row in rows)
         {
             bool pairRow = row.Kind is PaletteRowKind.Result or PaletteRowKind.Rate;
-            result.Add(row with { Section = scope.Context.Texts.SectionConversions, Details = pairRow ? seed : row.Details });
+            result.Add(WithCopyVariants(row with { Section = scope.Context.Texts.SectionConversions, Details = pairRow ? seed : row.Details }, scope));
         }
         return (computation, result, result.Count > 0 ? [result[0]] : []);
     }
@@ -118,7 +130,7 @@ public static class PaletteResultComposer
             }
 
             // Sync badges once, on the first row of the list.
-            row = row with { Section = context.Texts.SectionConversions, WithSyncInfo = targetRows.Count == 0 };
+            row = WithCopyVariants(row with { Section = context.Texts.SectionConversions, WithSyncInfo = targetRows.Count == 0 }, scope);
             rows.Add(row);
             targetRows.Add(row);
         }
@@ -168,11 +180,16 @@ public static class PaletteResultComposer
         return new PaletteDetailsSeed(from, to, line.Amount, rate, market, fee, scope.Rates.AsOf);
     }
 
+    /// <summary><paramref name="row"/> with the copy variants of <see cref="ResultCopyVariants"/> when the scope has a receipt info.</summary>
+    private static PaletteRow WithCopyVariants(PaletteRow row, Scope scope) =>
+        scope.Receipt is { } info ? ResultCopyVariants.Apply(row, scope.Adjustment, info, scope.Context) : row;
+
     private sealed record Scope(
         PaletteContext Context,
         PaletteRateSet Rates,
         RateAdjustment? Adjustment,
         PaletteRateLookup Lookup,
         PaletteFavoritesState Favorites,
-        bool WithPairActions);
+        bool WithPairActions,
+        Conversions.ReceiptRatesInfo? Receipt);
 }

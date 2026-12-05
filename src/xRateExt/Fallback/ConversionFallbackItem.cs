@@ -169,7 +169,11 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 
         Subtitle = string.IsNullOrEmpty(subtitle) ? context.Texts.FallbackSubtitle : $"{subtitle}{separator}{context.Texts.FallbackSubtitle}";
         Icon = icon;
-        Command = new CopyTextCommand(copy) { Name = row.Primary.Name };
+        Command = new CopyTextCommand(copy)
+        {
+            Name = row.Primary.Name,
+            Result = CommandResult.ShowToast(new ToastArgs { Message = context.Texts.CopiedToClipboard, Result = CommandResult.Dismiss() }),
+        };
     }
 
     /// <summary>Dated rates of <paramref name="query"/> now in memory; shown if it is still the root search.</summary>

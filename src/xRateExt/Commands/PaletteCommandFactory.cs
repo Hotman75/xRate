@@ -51,7 +51,7 @@ internal sealed class PaletteCommandFactory
 
     public ICommand Create(PaletteAction action) => action.Kind switch
     {
-        PaletteActionKind.CopyText => new CopyTextCommand(action.Text ?? string.Empty) { Name = action.Name },
+        PaletteActionKind.CopyText => new CopyTextCommand(action.Text ?? string.Empty) { Name = action.Name, Result = CopiedToast() },
         PaletteActionKind.OpenPair when action.Base is { } b && action.Quote is { } q => new OpenPairCommand(action.Name, b, q, _texts),
         PaletteActionKind.AddFavorite when action.Base is { } code => new AddFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
         PaletteActionKind.RemoveFavorite when action.Base is { } code => new RemoveFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
@@ -68,6 +68,11 @@ internal sealed class PaletteCommandFactory
         PaletteActionKind.OpenAlerts when _pages is not null => _pages.Alerts(),
         PaletteActionKind.OpenClipboard when _pages is not null => _pages.Clipboard(),
         PaletteActionKind.OpenFees when _pages is not null => _pages.Fees(),
+        PaletteActionKind.OpenLink when action.Text is { } link => new OpenLinkCommand(action.Name, link, _texts),
         _ => new NoOpCommand()
     };
+
+    /// <summary>"Copied to clipboard" toast, then the palette is dismissed as before.</summary>
+    private CommandResult CopiedToast() =>
+        CommandResult.ShowToast(new ToastArgs { Message = _texts.CopiedToClipboard, Result = CommandResult.Dismiss() });
 }

@@ -155,4 +155,18 @@
   <data name="DetailsAfterFees" xml:space="preserve"><value>Depois das taxas</value></data>
   <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0} (taxa de {1}%)</value></data>
   <data name="FallbackExtraTarget" xml:space="preserve"><value>Conversão para a moeda de destino {0}</value></data>
+  <data name="CopySentence" xml:space="preserve"><value>Copiar frase</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Copiar recibo</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>Criar alerta</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>Copiado para a área de transferência</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Tudo</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>Adicione moedas pelo catálogo ou por qualquer resultado</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>Seja avisado quando uma taxa cruzar um limite</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>Suas conversões no xRate e na paleta aparecem aqui</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>Converter um valor</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>Verifique sua conexão e atualize as taxas</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur para usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur em gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd para eur on 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>Cotações</value></data>
 </root>

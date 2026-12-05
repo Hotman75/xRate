@@ -278,4 +278,32 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
     public string DetailsAfterFeesValue(string amount, string percent) => $"{amount} ({percent}% fee)";
 
     public string FallbackExtraTarget(int position) => $"Conversion to target {position}";
+
+    public string CopySentence => "Copy sentence";
+
+    public string CopyReceipt => "Copy receipt";
+
+    public string CreateAlert => "Create alert";
+
+    public string CopiedToClipboard => "Copied to clipboard";
+
+    public string FilterAll => "All";
+
+    public string FavoritesEmptyHint => "Add currencies from the catalog or from any result";
+
+    public string AlertsEmptyHint => "Get notified when a rate crosses a threshold";
+
+    public string ConversionsEmptyHint => "Your conversions in xRate and in the palette appear here";
+
+    public string StartConverting => "Convert an amount";
+
+    public string HistoryEmptyHint => "Check your connection, then refresh the rates";
+
+    public string ExampleQuerySeveralTargets => "250 eur to usd, gbp, jpy";
+
+    public string ExampleQueryAddAmounts => "100 usd + 50 eur in gbp";
+
+    public string ExampleQueryPastDate => "100 usd to eur on 2024-03-01";
+
+    public string DockBandTitle => "Currency ticker";
 }
