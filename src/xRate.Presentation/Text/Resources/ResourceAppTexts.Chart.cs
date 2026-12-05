@@ -38,6 +38,12 @@ public sealed partial class ResourceAppTexts
 
     public string ExportCsv => Text.Get(nameof(ExportCsv), _english.ExportCsv);
 
+    public string ChartWindowChange(string percent, int days) =>
+        Text.Format(nameof(ChartWindowChange), () => _english.ChartWindowChange(percent, days), percent, Number(days));
+
+    public string ChartWindowChangeAccessible(string change, int days) =>
+        Text.Format(nameof(ChartWindowChangeAccessible), () => _english.ChartWindowChangeAccessible(change, days), change, Number(days));
+
     public string Saved => Text.Get(nameof(Saved), _english.Saved);
 
     public string ChartResetZoom => Text.Get(nameof(ChartResetZoom), _english.ChartResetZoom);

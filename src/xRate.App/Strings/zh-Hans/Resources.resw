@@ -78,6 +78,8 @@
   <data name="ChartHigh" xml:space="preserve"><value>最高</value></data>
   <data name="ChartAverage" xml:space="preserve"><value>平均</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>导出 CSV</value></data>
+  <data name="ChartWindowChange" xml:space="preserve"><value>{0} {1}天</value></data>
+  <data name="ChartWindowChangeAccessible" xml:space="preserve"><value>过去 {1} 天{0}</value></data>
   <data name="Saved" xml:space="preserve"><value>已保存</value></data>
   <data name="ChartResetZoom" xml:space="preserve"><value>重置缩放</value></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>显示 {0} 至 {1}</value></data>

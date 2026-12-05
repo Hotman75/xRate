@@ -330,6 +330,10 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string ExportCsv => "Export CSV";
 
+    public string ChartWindowChange(string percent, int days) => $"{percent} {days}d";
+
+    public string ChartWindowChangeAccessible(string change, int days) => $"{change} over the last {days} days";
+
     public string Saved => "Saved";
 
     public string ChartResetZoom => "Reset zoom";

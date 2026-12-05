@@ -86,6 +86,8 @@
   <data name="ChartHigh" xml:space="preserve"><value>Máx</value><comment>Chart statistics, highest rate (followed by the rate)</comment></data>
   <data name="ChartAverage" xml:space="preserve"><value>Prom</value><comment>Chart statistics, average rate (short, followed by the rate)</comment></data>
   <data name="ExportCsv" xml:space="preserve"><value>Exportar CSV</value><comment>Chart menu; keep "CSV"</comment></data>
+  <data name="ChartWindowChange" xml:space="preserve"><value>{0} {1} d</value><comment>Compact change pill of the chart legend; {0} = percent without sign ("0.42 %"), {1} = number of days (7 or 30). Keep it very short.</comment></data>
+  <data name="ChartWindowChangeAccessible" xml:space="preserve"><value>{0} en los últimos {1} días</value><comment>Accessible name of a change pill; {0} = spoken change ("up 0.42 %"), {1} = number of days</comment></data>
   <data name="Saved" xml:space="preserve"><value>Guardado</value><comment>Toast after an export</comment></data>
   <data name="ChartResetZoom" xml:space="preserve"><value>Restablecer zoom</value><comment>Chart button that resets the zoom (tooltip and accessible name)</comment></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>Mostrando del {0} al {1}</value><comment>Announced after a zoom; {0} and {1} = formatted dates</comment></data>

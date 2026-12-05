@@ -2,7 +2,7 @@
 <!--
     Chart card: "EUR → USD" pair, 22 px rate, change pill,
     1W / 1M / 1Y / 5Y segments, collapse button, history chart (Controls/HistoryChart) with loading and empty state.
-    "Custom" segment + CustomRangeFlyout, Low / High / Avg legend, "Export CSV" button.
+    "Custom" segment + CustomRangeFlyout, Low / High / Avg legend with 7d / 30d change pills, "Export CSV" button.
     Four rows. Header (pair, rate, pill, Compare toggle, collapse); ranges row (RangeSelector
     + "Reset zoom" visible only when zoomed; hidden in header-only mode and when the card is collapsed); plot (HistoryChart
     or ComparisonChart in Compare mode); Low / High / Avg legend, or toggle chips (one per currency) in Compare mode.
@@ -287,6 +287,40 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <!--
+                    7d / 30d change pills (latest days of the pair, whatever the range), under the values;
+                    each pill is hidden while its change is unknown. The arrow is always shown (neutral ▶ when flat).
+                -->
+                <controls:WrapRowPanel
+                    x:Name="ChangeWindowsRow"
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="4"
+                    Margin="0,6,0,0"
+                    LineSpacing="4"
+                    Spacing="6"
+                    Visibility="{x:Bind local:ChartCard.VisibleIfAnyText(ViewModel.WeekChangeText, ViewModel.MonthChangeText), Mode=OneWay}">
+                    <controls:TrendPill
+                        x:Name="WeekChangePill"
+                        AlwaysShowArrow="True"
+                        AutomationProperties.AutomationId="ChartWeekChange"
+                        AutomationProperties.Name="{x:Bind ViewModel.WeekChangeAccessibleName, Mode=OneWay}"
+                        Direction="{x:Bind ViewModel.WeekChangeDirection, Mode=OneWay}"
+                        Text="{x:Bind ViewModel.WeekChangeText, Mode=OneWay}"
+                        Visibility="{x:Bind local:ChartCard.VisibleIfText(ViewModel.WeekChangeText), Mode=OneWay}" />
+                    <controls:TrendPill
+                        x:Name="MonthChangePill"
+                        AlwaysShowArrow="True"
+                        AutomationProperties.AutomationId="ChartMonthChange"
+                        AutomationProperties.Name="{x:Bind ViewModel.MonthChangeAccessibleName, Mode=OneWay}"
+                        Direction="{x:Bind ViewModel.MonthChangeDirection, Mode=OneWay}"
+                        Text="{x:Bind ViewModel.MonthChangeText, Mode=OneWay}"
+                        Visibility="{x:Bind local:ChartCard.VisibleIfText(ViewModel.MonthChangeText), Mode=OneWay}" />
+                </controls:WrapRowPanel>
                 <!--
                     Low / High on two lines (value, then full date below): a date is never split,
                     whatever the language and range. Each line is truncated by "…" at worst.

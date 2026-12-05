@@ -78,6 +78,8 @@
   <data name="ChartHigh" xml:space="preserve"><value>Máx</value></data>
   <data name="ChartAverage" xml:space="preserve"><value>Méd</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>Exportar CSV</value></data>
+  <data name="ChartWindowChange" xml:space="preserve"><value>{0} {1} d</value></data>
+  <data name="ChartWindowChangeAccessible" xml:space="preserve"><value>{0} nos últimos {1} dias</value></data>
   <data name="Saved" xml:space="preserve"><value>Salvo</value></data>
   <data name="ChartResetZoom" xml:space="preserve"><value>Redefinir zoom</value></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>Mostrando de {0} a {1}</value></data>

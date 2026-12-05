@@ -78,6 +78,8 @@
   <data name="ChartHigh" xml:space="preserve"><value>高値</value></data>
   <data name="ChartAverage" xml:space="preserve"><value>平均</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>CSV をエクスポート</value></data>
+  <data name="ChartWindowChange" xml:space="preserve"><value>{0} {1}日</value></data>
+  <data name="ChartWindowChangeAccessible" xml:space="preserve"><value>過去 {1} 日間で {0}</value></data>
   <data name="Saved" xml:space="preserve"><value>保存しました</value></data>
   <data name="ChartResetZoom" xml:space="preserve"><value>ズームをリセット</value></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>{0} から {1} を表示中</value></data>

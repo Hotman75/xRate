@@ -287,6 +287,10 @@ public sealed partial class ChartCard : UserControl
     internal static Visibility VisibleIfText(string? text) =>
         string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
+    /// <summary>Row of the 7d / 30d pills: shown when at least one pill has a text.</summary>
+    internal static Visibility VisibleIfAnyText(string? first, string? second) =>
+        string.IsNullOrEmpty(first) && string.IsNullOrEmpty(second) ? Visibility.Collapsed : Visibility.Visible;
+
     internal static bool? Checked(bool value) => value;
 
     /// <summary>"Hide chart" when expanded, "Show chart" when collapsed (toggle name and tooltip).</summary>

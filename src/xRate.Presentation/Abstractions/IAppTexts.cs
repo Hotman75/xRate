@@ -423,6 +423,12 @@ public interface IAppTexts
     /// <summary>"Export CSV" (chart menu).</summary>
     string ExportCsv { get; }
 
+    /// <summary>"0.42 % 7d" (compact change pill of the chart legend; percent without sign, the arrow carries it).</summary>
+    string ChartWindowChange(string percent, int days);
+
+    /// <summary>"{change} over the last {days} days" (accessible name of a change pill; change = <see cref="ChangeAccessible"/>).</summary>
+    string ChartWindowChangeAccessible(string change, int days);
+
     /// <summary>"Saved" (toast after an export).</summary>
     string Saved { get; }
 
