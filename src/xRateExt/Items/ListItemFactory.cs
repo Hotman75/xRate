@@ -92,26 +92,26 @@ internal sealed class ListItemFactory
     /// </summary>
     private static string GlyphFor(PaletteRow row) => row.Kind switch
     {
-        PaletteRowKind.Hint => "",
-        PaletteRowKind.Rate when row.Primary.Kind == PaletteActionKind.CopyText => "",
-        PaletteRowKind.Currency => "",
-        PaletteRowKind.Header => "",
-        PaletteRowKind.Error => "",
-        PaletteRowKind.History => "",
-        PaletteRowKind.Conversion => "",
-        PaletteRowKind.Alert => "",
+        PaletteRowKind.Hint => "\uE8EF",
+        PaletteRowKind.Rate when row.Primary.Kind == PaletteActionKind.CopyText => "\uE825",
+        PaletteRowKind.Currency => "\uE825",
+        PaletteRowKind.Header => "\uE946",
+        PaletteRowKind.Error => "\uE783",
+        PaletteRowKind.History => "\uE9D2",
+        PaletteRowKind.Conversion => "\uE81C",
+        PaletteRowKind.Alert => "\uEA8F",
         PaletteRowKind.Link => LinkGlyph(row.Primary.Kind),
-        _ => "" // Info, pending, Rate without value, Result, Term, Source, Favorite
+        _ => "\uE94E" // Info, pending, Rate without value, Result, Term, Source, Favorite
     };
 
     /// <summary>Glyph of a link row, by the page it opens.</summary>
     private static string LinkGlyph(PaletteActionKind kind) => kind switch
     {
-        PaletteActionKind.OpenClipboard => "",
-        PaletteActionKind.OpenRecentConversions => "",
-        PaletteActionKind.OpenAlerts => "",
-        PaletteActionKind.OpenFees => "",
-        PaletteActionKind.LaunchApp => "",
-        _ => "",
+        PaletteActionKind.OpenClipboard => "\uE77F",
+        PaletteActionKind.OpenRecentConversions => "\uE81C",
+        PaletteActionKind.OpenAlerts => "\uEA8F",
+        PaletteActionKind.OpenFees => "\uE8C7",
+        PaletteActionKind.LaunchApp => "\uE710",
+        _ => "\uE94E",
     };
 }

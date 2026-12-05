@@ -24,7 +24,7 @@ namespace xRateExt.Dock;
 /// </summary>
 internal sealed class FavoritesDockBand
 {
-    private const string FallbackGlyph = ""; // Calculator
+    private const string FallbackGlyph = "\uE8EF"; // Calculator
 
     private readonly PaletteHost _host;
     private readonly object _gate = new();
