@@ -16,6 +16,8 @@
   <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>Frais et taux personnalisés…</value></data>
   <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>Convertir à une date passée…</value></data>
   <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>Définir un taux personnalisé…</value></data>
+  <data name="FavoriteRowMenu_QuickTable.Text" xml:space="preserve"><value>Table rapide…</value><comment>Row menu: opens a 1 / 10 / 100 / 1000 conversion table of the pair</comment></data>
+  <data name="QuickTableName" xml:space="preserve"><value>Table rapide, {0} vers {1}</value><comment>Accessible name of the 1 / 10 / 100 / 1000 table; {0} and {1} = currency codes</comment></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Historique</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Historique</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Conserver l'historique des conversions</value></data>
@@ -91,6 +93,8 @@
   <data name="ChartHigh" xml:space="preserve"><value>Max</value><comment>Chart statistics, highest rate (followed by the rate)</comment></data>
   <data name="ChartAverage" xml:space="preserve"><value>Moy</value><comment>Chart statistics, average rate (short, followed by the rate)</comment></data>
   <data name="ExportCsv" xml:space="preserve"><value>Exporter en CSV</value><comment>Chart menu; keep "CSV"</comment></data>
+  <data name="ChartWindowChange" xml:space="preserve"><value>{0} {1} j</value><comment>Compact change pill of the chart legend; {0} = percent without sign ("0.42 %"), {1} = number of days (7 or 30). Keep it very short.</comment></data>
+  <data name="ChartWindowChangeAccessible" xml:space="preserve"><value>{0} sur les {1} derniers jours</value><comment>Accessible name of a change pill; {0} = spoken change ("up 0.42 %"), {1} = number of days</comment></data>
   <data name="Saved" xml:space="preserve"><value>Enregistré</value><comment>Toast after an export</comment></data>
   <data name="ChartResetZoom" xml:space="preserve"><value>Réinitialiser le zoom</value><comment>Chart button that resets the zoom (tooltip and accessible name)</comment></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>Affichage du {0} au {1}</value><comment>Announced after a zoom; {0} and {1} = formatted dates</comment></data>

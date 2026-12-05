@@ -34,6 +34,9 @@ public sealed partial class ResourceAppTexts
     public string FavoriteAdded(string code) =>
         Text.Format(nameof(FavoriteAdded), () => _english.FavoriteAdded(code), code);
 
+    public string QuickTableName(string fromCode, string toCode) =>
+        Text.Format(nameof(QuickTableName), () => _english.QuickTableName(fromCode, toCode), fromCode, toCode);
+
     public string FavoriteRowAccessibleName(string code, string name, string amount, string? change) =>
         string.IsNullOrEmpty(change)
             ? Text.Format("FavoriteRowAccessibleName_NoChange",

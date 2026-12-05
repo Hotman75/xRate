@@ -8,7 +8,8 @@ using xRate.Presentation.Launch;
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Pair requested by an activation of the GUI process: <c>xrate://pair?base=…&amp;quote=…</c> (protocol, widget) or
+/// Pair requested by an activation of the GUI process: <c>xrate://pair?base=…&amp;quote=…</c> (protocol, widget),
+/// <c>xrate://alert?from=…&amp;to=…&amp;rate=…</c> (alert editor) or
 /// a rate alert notification click (<see cref="ExtendedActivationKind.AppNotification"/>).
 /// Anything else (launch, <c>xrate://open</c>, unreadable data) gives <see cref="ActivationRequest.None"/>: main
 /// window only. Read on the thread that receives the activation, before going to the UI thread.

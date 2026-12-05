@@ -43,7 +43,12 @@ public sealed partial class FavoriteRowMenu : MenuFlyout
     }
 
     // IsTemporary may change while the menu is closed (promotion): the items are rearranged each time it opens.
-    private void OnOpening(object? sender, object e) => ApplyTemporaryLayout();
+    // The rate may also appear or vanish while it is closed: "Quick table…" is re-enabled accordingly.
+    private void OnOpening(object? sender, object e)
+    {
+        ApplyTemporaryLayout();
+        UpdateQuickTableItem();
+    }
 
     /// <summary>Temporary currency: "Add to favorites" shown; Move up / Move down and "Set custom rate…" hidden.</summary>
     private void ApplyTemporaryLayout()

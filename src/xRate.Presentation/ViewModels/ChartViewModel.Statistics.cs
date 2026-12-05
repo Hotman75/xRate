@@ -128,6 +128,7 @@ public sealed partial class ChartViewModel
         _statsCts = null;
         _fullSeries = null;
         _fullKey = null;
+        if (series is not null) StartChangeWindows(key);
 
         if (series is null || _rangeService is null)
         {
@@ -179,6 +180,7 @@ public sealed partial class ChartViewModel
         _fullSeries = null;
         _fullKey = null;
         SetStatistics(null);
+        ClearChangeWindows();
     }
 
     private void SetStatistics(SeriesStatistics? stats)
@@ -219,6 +221,7 @@ public sealed partial class ChartViewModel
         _statsCts?.Cancel();
         _statsCts?.Dispose();
         _statsCts = null;
+        CancelChangeWindows();
         _savedTimer?.Dispose();
         _savedTimer = null;
     }

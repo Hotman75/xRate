@@ -15,6 +15,8 @@
   <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>Gebühren und eigene Kurse…</value></data>
   <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>Zu einem früheren Datum umrechnen…</value></data>
   <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>Eigenen Kurs festlegen…</value></data>
+  <data name="FavoriteRowMenu_QuickTable.Text" xml:space="preserve"><value>Schnelltabelle…</value></data>
+  <data name="QuickTableName" xml:space="preserve"><value>Schnelltabelle, {0} in {1}</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Verlauf</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Verlauf</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>
@@ -78,6 +80,8 @@
   <data name="ChartHigh" xml:space="preserve"><value>Hoch</value></data>
   <data name="ChartAverage" xml:space="preserve"><value>Ø</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>CSV exportieren</value></data>
+  <data name="ChartWindowChange" xml:space="preserve"><value>{0} {1} T</value></data>
+  <data name="ChartWindowChangeAccessible" xml:space="preserve"><value>{0} in den letzten {1} Tagen</value></data>
   <data name="Saved" xml:space="preserve"><value>Gespeichert</value></data>
   <data name="ChartResetZoom" xml:space="preserve"><value>Zoom zurücksetzen</value></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>Anzeige: {0} bis {1}</value></data>

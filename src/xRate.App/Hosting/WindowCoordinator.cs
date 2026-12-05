@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 using xRate.App.Interop;
 using xRate.App.Services;
 using xRate.App.Views;
+using xRate.Core.Currencies;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Conversions;
@@ -236,6 +237,8 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// <c>xrate://pair</c>, widget or notification click: main window shown and activated, then the pair opened
     /// (<see cref="PairNavigator"/>: source = base, quote added when absent and selected). Favorites full: source only,
     /// with the limit announced. No pair: main window only.
+    /// <c>xrate://alert</c>: same, once both codes are found in the catalog (<see cref="AlertLinkNavigator"/>), then
+    /// the alert creation editor (threshold prefilled with <c>rate</c> when given).
     /// </summary>
     public void OpenPair(ActivationRequest request)
     {
@@ -247,8 +250,14 @@ public sealed partial class WindowCoordinator : IShellWindows
 
         try
         {
-            if (PairNavigator.Open(board, request) == PairNavigationResult.OpenedWithoutFavorite)
+            // xrate://alert: codes checked against the catalog, pair opened, then the alert editor.
+            var result = request.CreateAlert
+                ? AlertLinkNavigator.Open(board, _host.Core.Catalog, request)
+                : PairNavigator.Open(board, request);
+            if (result == PairNavigationResult.OpenedWithoutFavorite)
                 _host.Announcer.Announce(_host.Texts.FavoritesLimitReached(AppPreferences.MaxFavorites));
+            if (request.CreateAlert && result != PairNavigationResult.MainOnly)
+                _main?.Screen.OpenAlertEditor(CurrencyCode.Parse(request.Quote!), request.AlertRate);
         }
         catch (Exception ex)
         {

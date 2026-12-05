@@ -82,6 +82,9 @@ public interface IAppTexts
     /// <summary>"{code} added to favorites" (announced when a temporary currency becomes a favorite).</summary>
     string FavoriteAdded(string code);
 
+    /// <summary>"Quick table, {from} to {to}" (accessible name of the 1 / 10 / 100 / 1000 table of a favorite row).</summary>
+    string QuickTableName(string fromCode, string toCode);
+
     /// <summary>"from {code}" (source card, when its amount is driven by an edited row).</summary>
     string FromCode(string code);
 
@@ -422,6 +425,12 @@ public interface IAppTexts
 
     /// <summary>"Export CSV" (chart menu).</summary>
     string ExportCsv { get; }
+
+    /// <summary>"0.42 % 7d" (compact change pill of the chart legend; percent without sign, the arrow carries it).</summary>
+    string ChartWindowChange(string percent, int days);
+
+    /// <summary>"{change} over the last {days} days" (accessible name of a change pill; change = <see cref="ChangeAccessible"/>).</summary>
+    string ChartWindowChangeAccessible(string change, int days);
 
     /// <summary>"Saved" (toast after an export).</summary>
     string Saved { get; }

@@ -63,6 +63,8 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string FavoriteAdded(string code) => $"{code} added to favorites";
 
+    public string QuickTableName(string fromCode, string toCode) => $"Quick table, {fromCode} to {toCode}";
+
     public string FromCode(string code) => $"from {code}";
 
     public string FavoriteRowAccessibleName(string code, string name, string amount, string? change) =>
@@ -329,6 +331,10 @@ public sealed class EnglishAppTexts : IAppTexts
     public string ChartAverage => "Avg";
 
     public string ExportCsv => "Export CSV";
+
+    public string ChartWindowChange(string percent, int days) => $"{percent} {days}d";
+
+    public string ChartWindowChangeAccessible(string change, int days) => $"{change} over the last {days} days";
 
     public string Saved => "Saved";
 
