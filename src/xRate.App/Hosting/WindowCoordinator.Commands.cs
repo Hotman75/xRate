@@ -20,12 +20,20 @@ public sealed partial class WindowCoordinator
     /// Runs <paramref name="route"/> (<see cref="ActivationRoute.CompactWindow"/>, <see cref="ActivationRoute.QuickConvert"/>
     /// or <see cref="ActivationRoute.ConvertClipboard"/>; anything else is ignored). With
     /// <paramref name="afterMainLoaded"/> (cold start), waits for the main screen to be loaded so the start window does
-    /// not take the focus back from the popup; skipped while the welcome dialog is pending.
+    /// not take the focus back from the popup. Ignored while the welcome dialog is pending or open.
     /// </summary>
     public void RunCommand(ActivationRoute route, bool afterMainLoaded)
     {
         if (_exiting || _shell is null) return;
         if (route is not (ActivationRoute.CompactWindow or ActivationRoute.QuickConvert or ActivationRoute.ConvertClipboard)) return;
+
+        // The welcome dialog comes first (pending or open, cold start or task clicked while it is shown): the task is
+        // ignored, not replayed afterwards. A task clicked while xRate runs brings the main window (and the dialog) forward.
+        if (_welcomePending || _welcomeOpen)
+        {
+            if (!afterMainLoaded) _shell.ActivateMain();
+            return;
+        }
 
         if (!afterMainLoaded)
         {
@@ -33,8 +41,7 @@ public sealed partial class WindowCoordinator
             return;
         }
 
-        // The welcome dialog comes first on a first launch: the task is not replayed afterwards.
-        if (_welcomePending || _main is not { } main) return;
+        if (_main is not { } main) return;
 
         if (main.Screen.XamlRoot is not null)
         {
@@ -53,7 +60,8 @@ public sealed partial class WindowCoordinator
 
     private void RunCommandNow(ActivationRoute route)
     {
-        if (_exiting || _shell is null) return;
+        // Re-checked: a command deferred until the main screen loads may run once the welcome dialog is pending.
+        if (_exiting || _shell is null || _welcomePending || _welcomeOpen) return;
         try
         {
             switch (route)
