@@ -94,6 +94,25 @@ public sealed class PaletteRateAcquirer
         return new PaletteRateSet(pairs, results);
     }
 
+    /// <summary>
+    /// Current rates from the shared cache when every pair is there, stale or not (shown at once while a refresh
+    /// runs); null when a pair is missing, for a dated query or when there is no pair. No network.
+    /// </summary>
+    public PaletteRateSet? TryCached(PaletteIntent intent, PaletteContext context)
+    {
+        var pairs = PairsOf(intent, context);
+        if (pairs.Count == 0 || AsOfOf(intent) is not null) return null;
+
+        var results = new Dictionary<PaletteRatePair, ConversionResult>(pairs.Count);
+        foreach (var pair in pairs)
+        {
+            var cached = _rates.GetCachedConversion(pair.From.Value, pair.To.Value);
+            if (PaletteRateSet.RateOf(cached) is null) return null;
+            results[pair] = cached!;
+        }
+        return new PaletteRateSet(pairs, results);
+    }
+
     /// <summary>Rates from the shared cache only, stale or not (result outside the page); no network.</summary>
     public PaletteRateSet FromCache(PaletteIntent intent, PaletteContext context)
     {

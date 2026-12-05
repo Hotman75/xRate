@@ -130,4 +130,5 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>手数料を保存できませんでした</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>{0}%～{1}% の手数料を入力してください</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>手数料を利用できません。先に xRate を開いてください。</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>キャッシュ: {0} · 更新中…</value></data>
 </root>

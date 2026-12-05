@@ -135,4 +135,5 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer les frais</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>Saisissez des frais entre {0} % et {1} %</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Frais indisponibles — ouvrez d'abord xRate</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>En cache {0} · mise à jour…</value></data>
 </root>

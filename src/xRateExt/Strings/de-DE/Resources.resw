@@ -130,4 +130,5 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>Gebühr konnte nicht gespeichert werden</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>Geben Sie eine Gebühr zwischen {0} % und {1} % ein</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Gebühren nicht verfügbar – öffnen Sie zuerst xRate</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>Zwischengespeichert {0} · wird aktualisiert…</value></data>
 </root>

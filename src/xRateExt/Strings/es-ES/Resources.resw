@@ -135,4 +135,5 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>No se pudo guardar la comisión</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>Introduce una comisión entre {0} % y {1} %</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Comisiones no disponibles: abre primero xRate</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>En caché {0} · actualizando…</value></data>
 </root>

@@ -12,6 +12,8 @@ public enum SharedFeeEditResult
     /// <summary>Custom percentage not finite or outside [-25, 25], or unknown preset (file untouched).</summary>
     InvalidPercent,
 
-    /// <summary>preferences.json missing, unreadable, or written by a newer schema (&gt; 2): never created nor modified.</summary>
+    /// <summary>
+    /// preferences.json missing (and not creatable), unreadable, or written by a newer schema (&gt; 2): not modified.
+    /// </summary>
     Unavailable
 }

@@ -130,4 +130,5 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>Não foi possível salvar a tarifa</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>Insira uma tarifa entre {0}% e {1}%</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Tarifas indisponíveis — abra o xRate primeiro</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>Em cache {0} · atualizando…</value></data>
 </root>

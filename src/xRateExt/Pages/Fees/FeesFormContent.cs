@@ -13,7 +13,8 @@ namespace xRateExt.Pages.Fees;
 /// <summary>
 /// Fee form. Prefilled from preferences.json (<see cref="FeeChoices"/>), submission validated
 /// (<see cref="FeeSubmission"/>), saved by the targeted editor of the Fees node (<see cref="ISharedFeeEditor"/>: only
-/// that node is rewritten, unknown fields kept, the file is never created) in the background (the COM thread is never
+/// that node is rewritten, unknown fields kept; a missing file is created from the initial preferences) in the
+/// background (the COM thread is never
 /// blocked), then confirmed or reported by a toast (<see cref="StatusToast"/>); the form stays open.
 /// </summary>
 internal sealed partial class FeesFormContent : FormContent

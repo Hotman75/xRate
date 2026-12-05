@@ -255,4 +255,7 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
     public string FeeInvalid(string min, string max) => ResourceFormat.Get("FeeInvalid", () => English.FeeInvalid(min, max), min, max);
 
     public string FeeUnavailable => Loc.Get("FeeUnavailable", English.FeeUnavailable);
+
+    public string StaleRatesRefreshing(string age) =>
+        ResourceFormat.Get("StaleRatesRefreshing", () => English.StaleRatesRefreshing(age), age);
 }

@@ -230,4 +230,6 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
     public string FeeInvalid(string min, string max) => $"Enter a fee between {min}% and {max}%";
 
     public string FeeUnavailable => "Fees unavailable — open xRate first";
+
+    public string StaleRatesRefreshing(string age) => $"Cached {age} · updating…";
 }

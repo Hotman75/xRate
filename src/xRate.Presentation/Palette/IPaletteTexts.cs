@@ -296,4 +296,10 @@ public interface IPaletteTexts
 
     /// <summary>Toast when preferences.json cannot be edited (fee form).</summary>
     string FeeUnavailable => "Fees unavailable — open xRate first";
+
+    /// <summary>
+    /// "Cached {0} · updating…": tag of a result shown from a stale cache while it is refreshed;
+    /// <paramref name="age"/> already formatted ("3 h ago").
+    /// </summary>
+    string StaleRatesRefreshing(string age) => $"Cached {age} · updating…";
 }

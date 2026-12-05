@@ -12,8 +12,9 @@ using xRateExt.Items;
 namespace xRateExt.Search;
 
 /// <summary>
-/// Query pipeline of the main "xRate" page: interpretation (shared parser, v1 fallback), fresh cache shown at once,
-/// otherwise pending row, 400 ms debounce and rates acquisition, then result rows; home view with a silent refresh
+/// Query pipeline of the main "xRate" page: interpretation (shared parser, v1 fallback), fresh cache shown at once;
+/// a stale but complete cache is shown at once too, tagged with its age, while the rates are refreshed in the
+/// background; otherwise pending row, 400 ms debounce and rates acquisition, then result rows; home view with a silent refresh
 /// of the default pair; redraw on sync or favorites changes. Items are handed to the page through callbacks.
 /// </summary>
 /// <remarks>
@@ -112,10 +113,21 @@ internal sealed partial class ConversionSearchController : IDisposable
                 return;
             }
 
+            // Stale but complete cache: the result is shown at once with its age, then refreshed in the background
+            // (same debounce and acquisition as below; the fresh result replaces these rows).
+            PaletteRateSet? stale = _host.Acquirer.TryCached(intent, context);
+            if (stale is not null)
+            {
+                ShowResult(ticket.Generation, intent, context, stale, refreshPending: true);
+                _loading.SetFetching(true);
+                _ = Task.Run(() => FetchAsync(ticket, intent, context, stale));
+                return;
+            }
+
             // While fetching, progress is shown through the page's IsLoading indicator (v1).
             Publish(ticket.Generation, ConversionRowComposer.Pending(intent, context), null, null);
             _loading.SetFetching(true);
-            _ = Task.Run(() => FetchAsync(ticket, intent, context));
+            _ = Task.Run(() => FetchAsync(ticket, intent, context, shownFromCache: null));
         }
 #pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
         catch (Exception ex)
@@ -148,7 +160,8 @@ internal sealed partial class ConversionSearchController : IDisposable
             }
             else if (shown is not null && shown.Generation == ticket.Generation)
             {
-                ShowResult(ticket.Generation, shown.Intent, shown.Context, _host.Acquirer.RefreshFromCache(shown.Rates));
+                ShowResult(
+                    ticket.Generation, shown.Intent, shown.Context, _host.Acquirer.RefreshFromCache(shown.Rates), shown.RefreshPending);
             }
             // Otherwise: an error row (nothing to update) or a search still computing (it publishes its own items).
         }
@@ -213,7 +226,9 @@ internal sealed partial class ConversionSearchController : IDisposable
         Redraw();
     }
 
-    private async Task FetchAsync(PaletteSearchTicket ticket, PaletteIntent intent, PaletteContext context)
+    /// <param name="shownFromCache">Stale rates already shown (refresh in the background); null after a pending row.</param>
+    private async Task FetchAsync(
+        PaletteSearchTicket ticket, PaletteIntent intent, PaletteContext context, PaletteRateSet? shownFromCache)
     {
         try
         {
@@ -222,6 +237,7 @@ internal sealed partial class ConversionSearchController : IDisposable
             PaletteRateSet rates = await _host.Acquirer.AcquireAsync(intent, context, ticket.Token).ConfigureAwait(false);
             if (ticket.Token.IsCancellationRequested) return;
 
+            // Fresh rates, or the cache with its Offline / Update failed badge: the "updating…" tag goes away.
             ShowResult(ticket.Generation, intent, context, rates);
         }
         catch (OperationCanceledException)
@@ -232,6 +248,10 @@ internal sealed partial class ConversionSearchController : IDisposable
 #pragma warning restore CA1031
         {
             System.Diagnostics.Debug.WriteLine($"Conversion fetch failed: {ex.Message}");
+            if (shownFromCache is not null && !ticket.Token.IsCancellationRequested)
+            {
+                ShowCachedWithoutRefresh(ticket.Generation, intent, context, shownFromCache);
+            }
         }
         finally
         {
@@ -288,14 +308,33 @@ internal sealed partial class ConversionSearchController : IDisposable
         });
     }
 
-    private void ShowResult(int generation, PaletteIntent intent, PaletteContext context, PaletteRateSet rates)
+    /// <summary>Failed background refresh: the cached result stays, without the "updating…" tag. Never throws.</summary>
+    private void ShowCachedWithoutRefresh(int generation, PaletteIntent intent, PaletteContext context, PaletteRateSet shown)
+    {
+        try
+        {
+            ShowResult(generation, intent, context, _host.Acquirer.RefreshFromCache(shown));
+        }
+#pragma warning disable CA1031 // Background task: logged, never rethrown.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Cached result redraw failed: {ex.Message}");
+        }
+    }
+
+    /// <param name="refreshPending">
+    /// Shown from a stale cache while a background refresh runs: "Cached … · updating…" tag while the rates stay stale.
+    /// </param>
+    private void ShowResult(int generation, PaletteIntent intent, PaletteContext context, PaletteRateSet rates, bool refreshPending = false)
     {
         PaletteFavoritesState favorites = _host.ReadFavorites();
         // Fee and custom rates re-read on each result and redraw (preferences.json may have changed since the search).
         AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites);
         // History and Swap currencies on the result and rate rows of a single pair.
         IReadOnlyList<PaletteRow> rows = PairResultActions.Apply(result.Rows, intent, result.Computation, context);
-        Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates));
+        if (refreshPending) rows = StaleRatesMarker.Apply(rows, rates.Sync, DateTime.UtcNow, context);
+        Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates, refreshPending));
     }
 
     /// <summary>Maps <paramref name="rows"/> to items and publishes them if <paramref name="generation"/> is current.</summary>

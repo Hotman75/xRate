@@ -18,6 +18,8 @@ namespace xRateExt.Fallback;
 /// Fee and custom rates of preferences.json applied (named in the subtitle); a dated query is shown only
 /// when its dated rates are already in memory, never with today's rate. Those dated rates are fetched in the
 /// background once typing pauses (<see cref="FallbackDatedPrefetch"/>), then the item shows the conversion.
+/// An empty cache (just installed) triggers one silent background preload (<see cref="PaletteCacheWarmup"/>),
+/// after which the current query is shown; the keystrokes themselves stay cache only.
 /// </summary>
 internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 {
@@ -30,6 +32,7 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
     private FallbackDatedPrefetch? _prefetch; // created on the first dated query; guarded by _gate
     private string _query = string.Empty; // current root search; guarded by _gate
     private bool _prefetchScheduled; // set by TryShow; guarded by _gate
+    private PaletteCacheWarmup? _warmup; // created on the first conversion query (not in demo); guarded by _gate
 
     public ConversionFallbackItem(PaletteHost host)
         : base(new NoOpCommand(), host.Texts.FallbackSubtitle, ExtensionIdentity.FallbackCommandId)
@@ -77,6 +80,14 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         {
             _lastCacheCheck = now;
             _host.Rates.ReloadCacheIfFileChanged();
+
+            // Empty cache (just installed, never synced): one silent preload in the background, then OnCacheWarmed.
+            if (!_host.Services.IsDemo)
+            {
+                _warmup ??= new PaletteCacheWarmup(
+                    () => _host.Rates.LastSyncUtc is null, ct => _host.Rates.RefreshIfStaleAsync(ct), OnCacheWarmed);
+                _warmup.TryStart();
+            }
         }
 
         // Dated query: rates already in memory only (fetched by the page), never today's rate; otherwise hidden.
@@ -132,6 +143,25 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 #pragma warning restore CA1031
         {
             System.Diagnostics.Debug.WriteLine($"Fallback dated conversion failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>The empty cache was preloaded: the current root search is shown if it is a conversion.</summary>
+    private void OnCacheWarmed()
+    {
+        try
+        {
+            lock (_gate)
+            {
+                _lastCacheCheck = null; // re-read rates_all.json on this pass
+                if (!TryShow(_query)) Hide();
+            }
+        }
+#pragma warning disable CA1031 // Background callback.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Fallback conversion after warm-up failed: {ex.Message}");
         }
     }
 
