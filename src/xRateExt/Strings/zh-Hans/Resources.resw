@@ -180,4 +180,7 @@
   <data name="BankMarkupMarket" xml:space="preserve"><value>市场汇率 {0}</value></data>
   <data name="BankMarkupCost" xml:space="preserve"><value>损失 {0}</value></data>
   <data name="BankMarkupSaving" xml:space="preserve"><value>节省 {0}</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤消</value></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>已恢复 {0}</value></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>正在刷新汇率…</value></data>
 </root>

@@ -60,6 +60,7 @@ public static class HomeSectionsComposer
     /// <summary>Localized query, or the English one when the resource is empty.</summary>
     private static string Or(string localized, string english) => string.IsNullOrWhiteSpace(localized) ? english : localized;
 
+    /// <summary>Example row: Enter puts <paramref name="query"/> in the search box, which also suggests it while selected.</summary>
     private static PaletteRow Example(string query, string subtitle, IPaletteTexts texts) =>
         new(
             PaletteRowKind.Hint,
@@ -69,5 +70,8 @@ public static class HomeSectionsComposer
             new PaletteAction(PaletteActionKind.ReplaceQuery, query, query),
             [],
             [],
-            Section: texts.SectionExamples);
+            Section: texts.SectionExamples)
+        {
+            TextToSuggest = query,
+        };
 }

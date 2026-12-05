@@ -31,13 +31,19 @@ public static class ResultCopyVariants
         // display texts, kept in the display culture so that a forced comma is never mixed with a group separator.
         var extra = new List<PaletteAction>(4)
         {
-            PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(seed.Rate, context.CopyCulture)),
-            PaletteActions.Copy(texts.CopySentence, ConversionReceiptFormatter.EquationLine(receipt, context.Culture)),
+            PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(seed.Rate, context.CopyCulture)) with { Shortcut = PaletteShortcuts.CopyRate },
+            PaletteActions.Copy(texts.CopySentence, ConversionReceiptFormatter.EquationLine(receipt, context.Culture)) with
+            {
+                Shortcut = PaletteShortcuts.CopySentence,
+            },
             PaletteActions.Copy(texts.CopyReceipt, ConversionReceiptFormatter.Format(receipt, new PaletteReceiptTexts(texts), context.Culture)),
         };
         if (PaletteDeepLinks.Alert(seed.From, seed.To, seed.MarketRate ?? seed.Rate) is { } alert)
         {
-            extra.Add(new PaletteAction(PaletteActionKind.OpenLink, texts.CreateAlert, alert.OriginalString, seed.From, seed.To));
+            extra.Add(new PaletteAction(PaletteActionKind.OpenLink, texts.CreateAlert, alert.OriginalString, seed.From, seed.To)
+            {
+                Shortcut = PaletteShortcuts.CreateAlert,
+            });
         }
         return row with { More = [.. row.More, .. extra] };
     }

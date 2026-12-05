@@ -14,4 +14,12 @@ public sealed record PaletteDetails(
     IReadOnlyList<PaletteDetailsEntry> Entries,
     PaletteDetailsLink? Link,
     CurrencyCode From,
-    CurrencyCode To);
+    CurrencyCode To)
+{
+    /// <summary>
+    /// Buttons of the pane (History, Swap currencies, Create alert), taken from the menu of the row
+    /// (<see cref="PaletteDetailsComposer.Build(PaletteDetailsSeed, PaletteDetailsData, PaletteContext, IReadOnlyList{PaletteAction})"/>);
+    /// empty by default.
+    /// </summary>
+    public IReadOnlyList<PaletteAction> Actions { get; init; } = [];
+}

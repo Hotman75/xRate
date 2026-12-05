@@ -29,20 +29,25 @@ internal static class PaletteActions
         if (!favorites.Available || code.IsEmpty || code == favorites.Source) return null;
         return favorites.Favorites.Contains(code)
             ? new PaletteAction(PaletteActionKind.RemoveFavorite, texts.RemoveFromFavorites, Base: code)
-            : new PaletteAction(PaletteActionKind.AddFavorite, texts.AddToFavorites, Base: code);
+            {
+                Shortcut = PaletteShortcuts.ToggleFavorite,
+                IsCritical = true,
+            }
+            : new PaletteAction(PaletteActionKind.AddFavorite, texts.AddToFavorites, Base: code) { Shortcut = PaletteShortcuts.ToggleFavorite };
     }
 
     /// <summary>
     /// v1 menu, in this order: Supported Currencies, Settings, Desktop App, then Refresh rates on the rows that
     /// showed it in v1 (results, rates). Add it before the extra actions on the main page: the Command Palette
-    /// runs the first context command on Ctrl+Enter, which must stay "Supported Currencies" (v1).
+    /// runs the first context command on Ctrl+Enter, which must stay "Supported Currencies" (v1), without a shortcut of
+    /// its own. Desktop App and Refresh rates carry theirs (<see cref="PaletteShortcuts"/>).
     /// </summary>
     public static void AddV1Menu(List<PaletteAction> menu, IPaletteTexts texts, bool withRefresh)
     {
         menu.Add(new PaletteAction(PaletteActionKind.OpenCatalog, texts.SupportedCurrencies));
         menu.Add(new PaletteAction(PaletteActionKind.OpenSettings, texts.Settings));
-        menu.Add(LaunchApp(texts));
-        if (withRefresh) menu.Add(new PaletteAction(PaletteActionKind.RefreshRates, texts.RefreshRates));
+        menu.Add(LaunchApp(texts) with { Shortcut = PaletteShortcuts.DesktopApp });
+        if (withRefresh) menu.Add(new PaletteAction(PaletteActionKind.RefreshRates, texts.RefreshRates) { Shortcut = PaletteShortcuts.RefreshRates });
     }
 
     /// <summary>The v1 menu alone.</summary>

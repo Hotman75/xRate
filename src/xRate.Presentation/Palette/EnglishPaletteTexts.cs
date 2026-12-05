@@ -328,4 +328,10 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
     public string BankMarkupCost(string amount) => $"costs you {amount}";
 
     public string BankMarkupSaving(string amount) => $"saves you {amount}";
+
+    public string Undo => "Undo";
+
+    public string FavoriteRestored(string code) => $"Restored {code}";
+
+    public string RefreshingRates => "Refreshing rates…";
 }

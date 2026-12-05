@@ -180,4 +180,7 @@
   <data name="BankMarkupMarket" xml:space="preserve"><value>Marktkurs {0}</value></data>
   <data name="BankMarkupCost" xml:space="preserve"><value>kostet Sie {0}</value></data>
   <data name="BankMarkupSaving" xml:space="preserve"><value>spart Ihnen {0}</value></data>
+  <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>{0} wiederhergestellt</value></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>Kurse werden aktualisiert…</value></data>
 </root>

@@ -180,4 +180,7 @@
   <data name="BankMarkupMarket" xml:space="preserve"><value>市場レート {0}</value></data>
   <data name="BankMarkupCost" xml:space="preserve"><value>{0} の損</value></data>
   <data name="BankMarkupSaving" xml:space="preserve"><value>{0} の得</value></data>
+  <data name="Undo" xml:space="preserve"><value>元に戻す</value></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>{0} を元に戻しました</value></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>レートを更新中…</value></data>
 </root>

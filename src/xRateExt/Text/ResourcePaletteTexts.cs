@@ -360,4 +360,11 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
 
     public string BankMarkupSaving(string amount) =>
         ResourceFormat.Get("BankMarkupSaving", () => English.BankMarkupSaving(amount), amount);
+
+    public string Undo => Loc.Get("Undo", English.Undo);
+
+    public string FavoriteRestored(string code) =>
+        ResourceFormat.Get("FavoriteRestored", () => English.FavoriteRestored(code), code);
+
+    public string RefreshingRates => Loc.Get("RefreshingRates", English.RefreshingRates);
 }

@@ -185,4 +185,7 @@
   <data name="BankMarkupMarket" xml:space="preserve"><value>Mercado {0}</value></data>
   <data name="BankMarkupCost" xml:space="preserve"><value>te cuesta {0}</value></data>
   <data name="BankMarkupSaving" xml:space="preserve"><value>te ahorra {0}</value></data>
+  <data name="Undo" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>{0} restaurada</value></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>Actualizando tasas…</value></data>
 </root>

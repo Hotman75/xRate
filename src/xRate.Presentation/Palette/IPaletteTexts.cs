@@ -447,4 +447,15 @@ public interface IPaletteTexts
 
     /// <summary>"saves you {0}": subtitle part, {0} = amount gained in the paid currency ("0.40 EUR").</summary>
     string BankMarkupSaving(string amount) => $"saves you {amount}";
+
+    // ---------- Command Palette SDK (toast button, status message) ----------
+
+    /// <summary>"Undo": button of the toast shown after removing a favorite.</summary>
+    string Undo => "Undo";
+
+    /// <summary>"Restored {0}": toast after the removal of <paramref name="code"/> was undone.</summary>
+    string FavoriteRestored(string code) => $"Restored {code}";
+
+    /// <summary>"Refreshing rates…": status message while a manual "Refresh rates" runs.</summary>
+    string RefreshingRates => "Refreshing rates…";
 }

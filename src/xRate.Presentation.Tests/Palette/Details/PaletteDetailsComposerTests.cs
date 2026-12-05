@@ -128,4 +128,72 @@ public class PaletteDetailsComposerTests
         Assert.Null(details.Link);
         Assert.DoesNotContain(details.Entries, e => e.Key is "Source" or "Updated");
     }
+
+    // ---------- Pane buttons (History, Swap currencies, Create alert), from the row menu ----------
+
+    private static PaletteDetails BuildWithMenu(IReadOnlyList<PaletteAction> menu) =>
+        PaletteDetailsComposer.Build(Seed, new PaletteDetailsData(Sync(), null, NowUtc, Today), Context(), menu);
+
+    private static PaletteRow MainResultRow()
+    {
+        PaletteIntent intent = Interpret("100 eur to usd");
+        var receipt = new xRate.Presentation.Conversions.ReceiptRatesInfo(new DateOnly(2026, 12, 4), "Frankfurter", new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero));
+        return PaletteResultComposer.Compose(intent, Context(), Live(intent), null, Favorites("GBP"), withPairActions: true, receipt).Rows[0];
+    }
+
+    [Fact]
+    public void Build_WithoutMenu_NoActions()
+    {
+        Assert.Empty(Build(Seed, Sync()).Actions);
+    }
+
+    [Fact]
+    public void Build_MainResultMenu_HistorySwapCreateAlert_SameActionsAsTheMenu()
+    {
+        PaletteRow row = MainResultRow();
+
+        PaletteDetails details = BuildWithMenu(row.More);
+
+        Assert.Equal(["History", "Swap currencies", "Create alert"], Names(details.Actions));
+        Assert.All(details.Actions, a => Assert.Contains(row.More, m => ReferenceEquals(m, a)));
+        Assert.Equal("100 USD to EUR", details.Actions[1].Text);
+    }
+
+    [Fact]
+    public void Build_WithMenu_RestOfThePaneUnchanged()
+    {
+        PaletteDetails plain = Build(Seed, Sync());
+        PaletteDetails withMenu = BuildWithMenu(MainResultRow().More);
+
+        Assert.Equal(plain.Title, withMenu.Title);
+        Assert.Equal(plain.Body, withMenu.Body);
+        Assert.Equal(plain.Entries, withMenu.Entries);
+        Assert.Equal(plain.Link, withMenu.Link);
+    }
+
+    [Fact]
+    public void Build_FavoriteMenu_HistoryOnly()
+    {
+        PaletteContext context = Context();
+        PaletteFavoritesState favorites = Favorites("USD", "GBP");
+        IReadOnlyList<PaletteRow> rows = FavoritesRowActions.Apply(
+            FavoritesRowComposer.Build(PaletteInterpreter.Interpret("100", context, Today), favorites, context, Rates), favorites, context);
+        PaletteRow usd = rows.Single(r => r.Kind == PaletteRowKind.Favorite && r.Icon == Usd);
+
+        Assert.Equal(["History"], Names(BuildWithMenu(usd.More).Actions));
+    }
+
+    [Fact]
+    public void Build_MenuWithoutThoseActions_NoActions()
+    {
+        Assert.Empty(BuildWithMenu([PaletteActions.Copy("Copy with code", "110.00 USD"), new PaletteAction(PaletteActionKind.OpenLink, "Other", "xrate://pair?from=EUR&to=USD")]).Actions);
+    }
+
+    [Fact]
+    public void Build_ActionsInPaneOrder_WhateverTheMenuOrder()
+    {
+        IReadOnlyList<PaletteAction> menu = MainResultRow().More.Reverse().ToList();
+
+        Assert.Equal(["History", "Swap currencies", "Create alert"], Names(BuildWithMenu(menu).Actions));
+    }
 }

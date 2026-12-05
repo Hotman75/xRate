@@ -185,4 +185,7 @@
   <data name="BankMarkupMarket" xml:space="preserve"><value>Market {0}</value><comment>Market rate of the pair; {0} = rate ("1.0834")</comment></data>
   <data name="BankMarkupCost" xml:space="preserve"><value>costs you {0}</value><comment>What the bank markup cost; {0} = amount with currency code ("1.24 EUR")</comment></data>
   <data name="BankMarkupSaving" xml:space="preserve"><value>saves you {0}</value><comment>What a rate better than the market gained; {0} = amount with currency code ("0.40 EUR")</comment></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value><comment>Button of the toast shown after removing a favorite</comment></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>Restored {0}</value><comment>Toast after undoing the removal of a favorite; {0} = currency code</comment></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>Refreshing rates…</value><comment>Status message while a manual "Refresh rates" runs</comment></data>
 </root>

@@ -21,4 +21,11 @@ public sealed record PaletteRow(
     IReadOnlyList<PaletteTag> Tags,
     string? Section = null,
     bool WithSyncInfo = false,
-    PaletteDetailsSeed? Details = null);
+    PaletteDetailsSeed? Details = null)
+{
+    /// <summary>
+    /// Text the host suggests in the search box while the row is selected: the query of an example row, or the query
+    /// with its last currency word completed (<see cref="Search.QueryCompletion"/>); null = none.
+    /// </summary>
+    public string? TextToSuggest { get; init; }
+}

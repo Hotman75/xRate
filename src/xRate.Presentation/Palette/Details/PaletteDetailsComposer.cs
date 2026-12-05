@@ -72,6 +72,28 @@ public static class PaletteDetailsComposer
     }
 
     /// <summary>
+    /// Same as <see cref="Build(PaletteDetailsSeed, PaletteDetailsData, PaletteContext)"/>, with the pane buttons
+    /// (<see cref="PaletteDetails.Actions"/>) taken from <paramref name="rowMenu"/>, the menu of the row: History, Swap
+    /// currencies, Create alert, in this order, each only when the row menu has it (same conditions as the menu).
+    /// </summary>
+    public static PaletteDetails Build(PaletteDetailsSeed seed, PaletteDetailsData data, PaletteContext context, IReadOnlyList<PaletteAction> rowMenu)
+    {
+        ArgumentNullException.ThrowIfNull(rowMenu);
+        PaletteDetails details = Build(seed, data, context);
+        var actions = new List<PaletteAction>(3);
+        PaletteActions.AddIf(actions, rowMenu.FirstOrDefault(a => a.Kind == PaletteActionKind.OpenHistory));
+        PaletteActions.AddIf(actions, rowMenu.FirstOrDefault(a => a.Kind == PaletteActionKind.ReplaceQuery));
+        PaletteActions.AddIf(actions, rowMenu.FirstOrDefault(IsCreateAlert));
+        return actions.Count == 0 ? details : details with { Actions = actions };
+    }
+
+    /// <summary>"Create alert": an <c>xrate://alert</c> link (<see cref="PaletteDeepLinks.Alert"/>).</summary>
+    private static bool IsCreateAlert(PaletteAction action) =>
+        action.Kind == PaletteActionKind.OpenLink
+        && action.Text is { } link
+        && link.StartsWith($"xrate://{PaletteDeepLinks.AlertTarget}?",StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Change tag of a window: "▲ 0.42%" (Up), "▼ 1.20%" (Down), "0.00%" (Neutral); the arrow carries the direction,
     /// the color only repeats it.
     /// </summary>
