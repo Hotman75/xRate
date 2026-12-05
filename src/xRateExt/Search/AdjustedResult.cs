@@ -16,6 +16,9 @@ namespace xRateExt.Search;
 /// </summary>
 internal sealed record AdjustedResult(PaletteComputation Computation, IReadOnlyList<PaletteRow> Rows, IReadOnlyList<PaletteRow> TargetRows)
 {
+    /// <summary>Main row of each target by target index, null for a target that did not convert (<see cref="PaletteResult.TargetSlots"/>).</summary>
+    public IReadOnlyList<PaletteRow?> TargetSlots { get; init; } = [];
+
     /// <summary>Computes <paramref name="intent"/> over <paramref name="rates"/> adjusted by <paramref name="adjustment"/>.</summary>
     /// <param name="withPairActions">History, Swap currencies and the copy variants on the rows of a single pair (main page).</param>
     public static AdjustedResult Compute(
@@ -27,6 +30,6 @@ internal sealed record AdjustedResult(PaletteComputation Computation, IReadOnlyL
             ? new ReceiptRatesInfo(rates.Sync?.RatesDate, rates.Sync?.SourceName, DateTimeOffset.Now)
             : null;
         PaletteResult result = PaletteResultComposer.Compose(intent, context, rates, adjustment, favorites, withPairActions, receipt);
-        return new AdjustedResult(result.Computation, result.Rows, result.TargetRows);
+        return new AdjustedResult(result.Computation, result.Rows, result.TargetRows) { TargetSlots = result.TargetSlots };
     }
 }

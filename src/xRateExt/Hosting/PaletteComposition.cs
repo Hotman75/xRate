@@ -24,6 +24,7 @@ internal sealed class PaletteComposition
     private readonly Lazy<ListCurrenciesPage> _catalog;
     private readonly Lazy<FavoritesPage> _favorites;
     private readonly Lazy<xRateExtPage> _main;
+    private readonly Lazy<FallbackQuerySession> _fallbackSession;
     private readonly Lazy<ConversionFallbackItem> _fallback;
     private readonly Lazy<ConversionFallbackItem> _secondTarget;
     private readonly Lazy<ConversionFallbackItem> _thirdTarget;
@@ -40,12 +41,16 @@ internal sealed class PaletteComposition
         _catalog = new(() => new ListCurrenciesPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _favorites = new(() => new FavoritesPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _main = new(() => new xRateExtPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
-        _fallback = new(() => new ConversionFallbackItem(Host), LazyThreadSafetyMode.ExecutionAndPublication);
+        // One evaluation of the root search per keystroke, shared by the three fallback items.
+        _fallbackSession = new(() => new FallbackQuerySession(Host), LazyThreadSafetyMode.ExecutionAndPublication);
+        _fallback = new(
+            () => new ConversionFallbackItem(Host, _fallbackSession.Value, 0, ExtensionIdentity.FallbackCommandId),
+            LazyThreadSafetyMode.ExecutionAndPublication);
         _secondTarget = new(
-            () => new ConversionFallbackItem(Host, 1, ExtensionIdentity.FallbackSecondTargetCommandId),
+            () => new ConversionFallbackItem(Host, _fallbackSession.Value, 1, ExtensionIdentity.FallbackSecondTargetCommandId),
             LazyThreadSafetyMode.ExecutionAndPublication);
         _thirdTarget = new(
-            () => new ConversionFallbackItem(Host, 2, ExtensionIdentity.FallbackThirdTargetCommandId),
+            () => new ConversionFallbackItem(Host, _fallbackSession.Value, 2, ExtensionIdentity.FallbackThirdTargetCommandId),
             LazyThreadSafetyMode.ExecutionAndPublication);
         _recentConversions = new(() => new RecentConversionsPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _alerts = new(() => new AlertsPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);

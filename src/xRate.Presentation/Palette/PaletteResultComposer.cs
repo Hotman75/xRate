@@ -51,21 +51,26 @@ public static class PaletteResultComposer
             withPairActions ? receipt : null);
 
         IReadOnlyList<PaletteIntent> targets = PaletteReadings.PerTarget(intent);
-        (PaletteComputation computation, List<PaletteRow> rows, List<PaletteRow> targetRows) = targets.Count == 1
+        (PaletteComputation computation, List<PaletteRow> rows, List<PaletteRow?> slots) = targets.Count == 1
             ? Single(intent, scope)
             : Several(targets, scope);
 
-        if (computation.Status != QueryEvaluationStatus.Success) return new PaletteResult(computation, rows, targetRows);
+        if (computation.Status != QueryEvaluationStatus.Success) return Result(computation, rows, slots);
 
         if (intent.Query is { IsCorrected: true } query && rows.Count > 0)
         {
-            rows[0] = rows[0] with { Tags = [.. rows[0].Tags, .. CorrectionTags(query, context)] };
-            if (targetRows.Count > 0) targetRows[0] = rows[0];
+            PaletteRow first = rows[0];
+            rows[0] = first with { Tags = [.. first.Tags, .. CorrectionTags(query, context)] };
+            if (slots.Count > 0 && ReferenceEquals(slots[0], first)) slots[0] = rows[0];
         }
 
         if (PaletteReadings.Alternative(intent) is { } other && OtherReadingRow(other, scope) is { } otherRow) rows.Add(otherRow);
-        return new PaletteResult(computation, rows, targetRows);
+        return Result(computation, rows, slots);
     }
+
+    /// <summary>Result whose <see cref="PaletteResult.TargetRows"/> are the converted slots, in target order.</summary>
+    private static PaletteResult Result(PaletteComputation computation, List<PaletteRow> rows, List<PaletteRow?> slots) =>
+        new(computation, rows, [.. slots.OfType<PaletteRow>()]) { TargetSlots = slots };
 
     /// <summary>"uds → USD" warning tags of the corrected words, "Did you mean USD?" as tooltip.</summary>
     public static IReadOnlyList<PaletteTag> CorrectionTags(ConversionQuery query, PaletteContext context)
@@ -83,13 +88,13 @@ public static class PaletteResultComposer
     }
 
     /// <summary>One target: rows as before, plus the Details pair and the section.</summary>
-    private static (PaletteComputation, List<PaletteRow>, List<PaletteRow>) Single(PaletteIntent intent, Scope scope)
+    private static (PaletteComputation, List<PaletteRow>, List<PaletteRow?>) Single(PaletteIntent intent, Scope scope)
     {
         PaletteComputation computation = PaletteCalculator.Compute(intent, scope.Context, scope.Lookup);
         IReadOnlyList<string> tags = PaletteAdjustments.Tags(scope.Rates, scope.Adjustment, scope.Context);
         IReadOnlyList<PaletteRow> rows = ConversionRowComposer.Result(intent, computation, scope.Context, scope.Favorites, tags);
         if (scope.WithPairActions) rows = PairResultActions.Apply(rows, intent, computation, scope.Context);
-        if (computation.Status != QueryEvaluationStatus.Success) return (computation, [.. rows], []);
+        if (computation.Status != QueryEvaluationStatus.Success) return (computation, [.. rows], [null]);
 
         PaletteDetailsSeed? seed = SeedOf(computation, scope);
         var result = new List<PaletteRow>(rows.Count);
@@ -98,15 +103,16 @@ public static class PaletteResultComposer
             bool pairRow = row.Kind is PaletteRowKind.Result or PaletteRowKind.Rate;
             result.Add(WithCopyVariants(row with { Section = scope.Context.Texts.SectionConversions, Details = pairRow ? seed : row.Details }, scope));
         }
-        return (computation, result, result.Count > 0 ? [result[0]] : []);
+        return (computation, result, [result.Count > 0 ? result[0] : null]);
     }
 
     /// <summary>Several targets: one row per target ("270.85 USD" / "1 EUR = 1.0834 USD"); a failed target shows its error row.</summary>
-    private static (PaletteComputation, List<PaletteRow>, List<PaletteRow>) Several(IReadOnlyList<PaletteIntent> targets, Scope scope)
+    private static (PaletteComputation, List<PaletteRow>, List<PaletteRow?>) Several(IReadOnlyList<PaletteIntent> targets, Scope scope)
     {
         PaletteContext context = scope.Context;
         var rows = new List<PaletteRow>(targets.Count);
-        var targetRows = new List<PaletteRow>(targets.Count);
+        var slots = new List<PaletteRow?>(targets.Count);
+        bool converted = false;
         PaletteComputation? first = null;
 
         foreach (PaletteIntent target in targets)
@@ -119,6 +125,7 @@ public static class PaletteResultComposer
             if (computation.Status != QueryEvaluationStatus.Success)
             {
                 if (rows1.Count > 0) rows.Add(rows1[0]);
+                slots.Add(null);
                 continue;
             }
 
@@ -130,12 +137,13 @@ public static class PaletteResultComposer
             }
 
             // Sync badges once, on the first row of the list.
-            row = WithCopyVariants(row with { Section = context.Texts.SectionConversions, WithSyncInfo = targetRows.Count == 0 }, scope);
+            row = WithCopyVariants(row with { Section = context.Texts.SectionConversions, WithSyncInfo = !converted }, scope);
+            converted = true;
             rows.Add(row);
-            targetRows.Add(row);
+            slots.Add(row);
         }
 
-        return (first!, rows, targetRows);
+        return (first!, rows, slots);
     }
 
     /// <summary>Row of the other reading ("1.23 USD" / "Other reading: 1.234 EUR"); null when it does not convert.</summary>

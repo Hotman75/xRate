@@ -107,5 +107,45 @@ public class PaletteResultComposerTests
         Assert.NotEqual(QueryEvaluationStatus.Success, result.Computation.Status);
         Assert.All(result.Rows, r => Assert.Null(r.Details));
         Assert.Empty(result.TargetRows);
+        Assert.Equal([null], result.TargetSlots);
+    }
+
+    [Fact]
+    public void SeveralTargets_SlotsMatchTheTargets()
+    {
+        PaletteResult result = Compose("250 eur to usd, gbp, jpy");
+
+        Assert.Equal(result.TargetRows, result.TargetSlots);
+    }
+
+    [Fact]
+    public void SingleTarget_OneSlot_TheFirstRow()
+    {
+        PaletteResult result = Compose("100 uds to eur");
+
+        Assert.Same(result.Rows[0], Assert.Single(result.TargetSlots));
+    }
+
+    [Fact]
+    public void FirstTargetMissing_LaterTargetsKeepTheirSlot()
+    {
+        PaletteIntent intent = Interpret("250 eur to usd, gbp, jpy");
+        PaletteRateSet live = Live(intent);
+        var results = new Dictionary<PaletteRatePair, xRate.Core.Models.ConversionResult>();
+        foreach (PaletteRatePair pair in live.Pairs)
+        {
+            if (pair.To == Usd || !live.Results.TryGetValue(pair, out var known)) continue;
+            results[pair] = known;
+        }
+        var rates = new PaletteRateSet(live.Pairs, results);
+
+        PaletteResult result = PaletteResultComposer.Compose(intent, Context(), rates, null, NoFavorites, false);
+
+        Assert.NotEqual(QueryEvaluationStatus.Success, result.Computation.Status);
+        Assert.Equal(3, result.TargetSlots.Count);
+        Assert.Null(result.TargetSlots[0]);
+        Assert.Equal(Gbp, result.TargetSlots[1]!.Icon!.Value);
+        Assert.Equal(Jpy, result.TargetSlots[2]!.Icon!.Value);
+        Assert.All(result.TargetSlots.Skip(1), r => Assert.Equal(PaletteRowKind.Result, r!.Kind));
     }
 }
