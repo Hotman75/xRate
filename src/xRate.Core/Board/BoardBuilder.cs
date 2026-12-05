@@ -1,6 +1,7 @@
 using xRate.Core.Charting;
 using xRate.Core.Currencies;
 using xRate.Core.History;
+using xRate.Core.Settings;
 
 namespace xRate.Core.Board;
 
@@ -18,11 +19,12 @@ public static class BoardBuilder
     /// <param name="favorites">Favorite currencies, in display order.</param>
     /// <param name="rateOf">Rate (from, to): 1 from = rate × to; null when unknown. Not called when a favorite is the source (rate 1).</param>
     /// <param name="marketRateOf">Market rate before fees and custom rates (<see cref="FavoriteQuote.MarketRate"/>); null = same as <paramref name="rateOf"/>.</param>
-    /// <param name="sparklines">7-day series per quote code (uppercase), base = <paramref name="source"/>; series of another pair are ignored.</param>
+    /// <param name="sparklines">Series of <paramref name="trendPeriod"/> per quote code (uppercase), base = <paramref name="source"/>; series of another pair are ignored.</param>
     /// <param name="temporaryCount">
     /// Number of temporary currencies at the head of <paramref name="favorites"/>:
     /// their quotes get <see cref="FavoriteQuote.IsTemporary"/>. Clamped to [0, favorites.Count].
     /// </param>
+    /// <param name="trendPeriod">Period covered by <paramref name="sparklines"/> and the change percentage (1 week by default).</param>
     public static IReadOnlyList<FavoriteQuote> Build(
         CurrencyCode source,
         double? amount,
@@ -30,11 +32,13 @@ public static class BoardBuilder
         Func<string, string, double?> rateOf,
         IReadOnlyDictionary<string, RateSeries>? sparklines,
         Func<string, string, double?>? marketRateOf = null,
-        int temporaryCount = 0)
+        int temporaryCount = 0,
+        TrendPeriod trendPeriod = TrendPeriod.Week)
     {
         ArgumentNullException.ThrowIfNull(favorites);
         ArgumentNullException.ThrowIfNull(rateOf);
         int temporaries = Math.Clamp(temporaryCount, 0, favorites.Count);
+        var period = trendPeriod.OrDefault();
 
         double? validAmount = amount is { } a && double.IsFinite(a) ? a : null;
         var quotes = new FavoriteQuote[favorites.Count];
@@ -44,9 +48,14 @@ public static class BoardBuilder
             double? rate = RateOf(source, currency.Code, rateOf);
             double? converted = rate is { } r && validAmount is { } v ? v * r : null;
             var series = SparklineOf(source, currency.Code, sparklines);
-            double? change = series is null ? null : TrendCalculator.ComputeWeek(series.Points)?.ChangePercent;
+            double? change = series is null ? null : TrendCalculator.ComputeOver(series.Points, period)?.ChangePercent;
             double? market = marketRateOf is null ? rate : RateOf(source, currency.Code, marketRateOf);
-            quotes[i] = new FavoriteQuote(currency, converted, rate, change, series) { MarketRate = market, IsTemporary = i < temporaries };
+            quotes[i] = new FavoriteQuote(currency, converted, rate, change, series)
+            {
+                MarketRate = market,
+                IsTemporary = i < temporaries,
+                ChangePeriod = period,
+            };
         }
         return quotes;
     }
@@ -76,6 +85,7 @@ public static class BoardBuilder
     /// gives the new source amount and recalculates every row; the edited row shows exactly the typed amount
     /// (no rounding drift). Null when the source amount cannot be computed (see <see cref="SourceAmountFromRow"/>).
     /// <paramref name="temporaryCount"/>: temporary rows at the head of <paramref name="favorites"/> (see <see cref="Build"/>).
+    /// <paramref name="trendPeriod"/>: period of <paramref name="sparklines"/> (see <see cref="Build"/>).
     /// </summary>
     public static BoardRowEdit? ApplyRowEdit(
         CurrencyCode source,
@@ -85,12 +95,13 @@ public static class BoardBuilder
         Func<string, string, double?> rateOf,
         IReadOnlyDictionary<string, RateSeries>? sparklines,
         Func<string, string, double?>? marketRateOf = null,
-        int temporaryCount = 0)
+        int temporaryCount = 0,
+        TrendPeriod trendPeriod = TrendPeriod.Week)
     {
         ArgumentNullException.ThrowIfNull(favorites);
         if (SourceAmountFromRow(source, editedFavorite, rowAmount, rateOf) is not { } sourceAmount) return null;
 
-        var quotes = Build(source, sourceAmount, favorites, rateOf, sparklines, marketRateOf, temporaryCount);
+        var quotes = Build(source, sourceAmount, favorites, rateOf, sparklines, marketRateOf, temporaryCount, trendPeriod);
         var adjusted = new FavoriteQuote[quotes.Count];
         for (int i = 0; i < quotes.Count; i++)
         {

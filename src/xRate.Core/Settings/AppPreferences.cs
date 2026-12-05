@@ -30,6 +30,13 @@ public sealed class AppPreferences
 
     public bool ShowSparklines { get; set; } = true;
 
+    /// <summary>
+    /// Period of the favorites' sparkline and change percentage (1 week by default); an unknown name reads as
+    /// <see cref="TrendPeriod.Week"/>. App only: the Command Palette extension keeps one week.
+    /// </summary>
+    [JsonConverter(typeof(TrendPeriodJsonConverter))]
+    public TrendPeriod TrendPeriod { get; set; } = TrendPeriod.Week;
+
     public bool ShowHistoryChart { get; set; } = true;
 
     /// <summary>

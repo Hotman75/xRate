@@ -86,7 +86,7 @@ public sealed class FawazProvider : IDetailedRateProvider
                 return ProviderResult<RateSnapshot>.NoData;
 
             return ProviderResult<RateSnapshot>.Ok(new RateSnapshot(
-                @base, result.Rates, result.Date, _timeProvider.GetUtcNow().UtcDateTime, Name));
+                @base, result.Rates, RatesDateGuard.ClampToToday(result.Date, _timeProvider), _timeProvider.GetUtcNow().UtcDateTime, Name));
         }
 
         // 404 on both hosts (text/plain on jsDelivr, empty on pages.dev): unknown base, not an outage.

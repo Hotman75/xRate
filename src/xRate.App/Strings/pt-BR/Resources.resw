@@ -27,6 +27,12 @@
   <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>Automático (conforme o idioma)</value></data>
   <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>Ponto (1234.56)</value></data>
   <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>Vírgula (1234,56)</value></data>
+  <data name="SettingsPanel_TrendPeriodBox.Header" xml:space="preserve"><value>Período da tendência</value></data>
+  <data name="SettingsPanel_TrendPeriodBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Período da tendência</value></data>
+  <data name="SettingsPanel_TrendPeriodWeek.Content" xml:space="preserve"><value>1 semana</value></data>
+  <data name="SettingsPanel_TrendPeriodMonth.Content" xml:space="preserve"><value>1 mês</value></data>
+  <data name="SettingsPanel_TrendPeriodThreeMonths.Content" xml:space="preserve"><value>3 meses</value></data>
+  <data name="SettingsPanel_TrendPeriodYear.Content" xml:space="preserve"><value>1 ano</value></data>
   <data name="HistoryRate" xml:space="preserve"><value>taxa {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>Copiado</value></data>
   <data name="AmountIn" xml:space="preserve"><value>Valor em {0}</value></data>
@@ -57,6 +63,10 @@
   <data name="ChangeAccessible_Up" xml:space="preserve"><value>alta de {0}</value></data>
   <data name="ChangeAccessible_Down" xml:space="preserve"><value>queda de {0}</value></data>
   <data name="ChangeAccessible_Flat" xml:space="preserve"><value>sem variação</value></data>
+  <data name="TrendChangeOver_Week" xml:space="preserve"><value>{0} em 1 semana</value></data>
+  <data name="TrendChangeOver_Month" xml:space="preserve"><value>{0} em 1 mês</value></data>
+  <data name="TrendChangeOver_ThreeMonths" xml:space="preserve"><value>{0} em 3 meses</value></data>
+  <data name="TrendChangeOver_Year" xml:space="preserve"><value>{0} em 1 ano</value></data>
   <data name="CopyAmountIn" xml:space="preserve"><value>Copiar valor em {0}</value></data>
   <data name="MoveUp" xml:space="preserve"><value>Mover para cima</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Mover para baixo</value></data>

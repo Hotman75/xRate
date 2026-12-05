@@ -5,6 +5,7 @@ using xRate.Core.Board;
 using xRate.Core.Charting;
 using xRate.Core.Currencies;
 using xRate.Core.History;
+using xRate.Core.Settings;
 using xRate.Presentation.Formatting;
 
 namespace xRate.Presentation.ViewModels;
@@ -45,11 +46,15 @@ public sealed partial class FavoriteRowViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(BeginEditCommand))]
     public partial double? Rate { get; private set; }
 
-    /// <summary>7-day change in percent; null when unknown.</summary>
+    /// <summary>Change over <see cref="ChangePeriod"/> (7 days by default) in percent; null when unknown.</summary>
     [ObservableProperty]
     public partial double? ChangePercent { get; private set; }
 
-    /// <summary>7-day series; null when unavailable.</summary>
+    /// <summary>Period of <see cref="ChangePercent"/> and <see cref="Sparkline"/> (Settings, "Trend period").</summary>
+    [ObservableProperty]
+    public partial TrendPeriod ChangePeriod { get; private set; }
+
+    /// <summary>Series of <see cref="ChangePeriod"/> (7 days by default); null when unavailable.</summary>
     [ObservableProperty]
     public partial RateSeries? Sparkline { get; private set; }
 
@@ -173,6 +178,7 @@ public sealed partial class FavoriteRowViewModel : ObservableObject
         Amount = quote.Amount;
         Rate = quote.Rate;
         ChangePercent = quote.ChangePercent7d;
+        ChangePeriod = quote.ChangePeriod;
         Sparkline = quote.Sparkline;
         AmountText = AmountFormatter.Format(quote.Amount, culture);
         RateText = AmountFormatter.FormatRate(quote.Rate, culture);

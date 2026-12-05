@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Board;
 using xRate.Core.Charting;
 using xRate.Core.Currencies;
+using xRate.Core.Settings;
 using xRate.Presentation.Formatting;
 
 namespace xRate.Presentation.ViewModels;
@@ -60,18 +61,25 @@ public sealed partial class CompactRowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(AccessibleName))]
     public partial TrendDirection Trend { get; private set; }
 
+    /// <summary>Period of the change (Settings, "Trend period"; 7 days by default).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
+    public partial TrendPeriod ChangePeriod { get; private set; }
+
     /// <summary>True for the target currency (<see cref="Board.BoardTarget"/>: selected, otherwise the first): highlighted.</summary>
     [ObservableProperty]
     public partial bool IsTarget { get; internal set; }
 
-    /// <summary>Accessible name of the row: "83,50 GBP" (data), then the change ("down 0,2 %") when known.</summary>
+    /// <summary>Accessible name of the row: "83,50 GBP" (data), then the change ("down 0,2 % over 1 week") when known.</summary>
     public string AccessibleName
     {
         get
         {
             string code = Code.Value ?? string.Empty;
             string value = string.IsNullOrEmpty(AmountText) ? code : $"{AmountText} {code}";
-            return string.IsNullOrEmpty(ChangeText) ? value : $"{value}, {_owner.Texts.ChangeAccessible(Trend, ChangeText)}";
+            if (string.IsNullOrEmpty(ChangeText)) return value;
+            var texts = _owner.Texts;
+            return $"{value}, {texts.TrendChangeOver(texts.ChangeAccessible(Trend, ChangeText), ChangePeriod)}";
         }
     }
 
@@ -91,5 +99,6 @@ public sealed partial class CompactRowViewModel : ObservableObject
         RateText = AmountFormatter.FormatRate(quote.Rate, culture);
         ChangeText = ChangeFormatter.Format(quote.ChangePercent7d, culture);
         Trend = ChangeFormatter.DirectionOf(quote.ChangePercent7d);
+        ChangePeriod = quote.ChangePeriod;
     }
 }

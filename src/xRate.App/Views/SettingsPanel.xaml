@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Settings: Show sparklines, Show history chart, Theme, Accent. Bound to SettingsViewModel by compiled x:Bind.
+    Settings: Show sparklines, Trend period, Show history chart, Theme, Accent. Bound to SettingsViewModel by compiled x:Bind.
     Global shortcut (activation, HotkeyRecorder, Reset, status) and Keep xRate in the notification area.
     Rate alerts section (AlertsSection), scrolling panel.
     Convert clipboard shortcut, Keep conversion history, Fees, Backup.
@@ -31,6 +31,32 @@
             IsOn="{x:Bind ViewModel.ShowSparklines, Mode=TwoWay}"
             OffContent=""
             OnContent="" />
+        <!-- Period of the favorites' sparkline and change (static items, index bound: no .NET object handed to XAML) -->
+        <ComboBox
+            x:Name="TrendPeriodBox"
+            x:Uid="SettingsPanel_TrendPeriodBox"
+            MinWidth="200"
+            AutomationProperties.AutomationId="TrendPeriodBox"
+            AutomationProperties.Name="Trend period"
+            Header="Trend period"
+            SelectedIndex="{x:Bind ViewModel.TrendPeriodIndex, Mode=TwoWay}">
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodWeek"
+                AutomationProperties.AutomationId="TrendPeriodWeek"
+                Content="1 week" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodMonth"
+                AutomationProperties.AutomationId="TrendPeriodMonth"
+                Content="1 month" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodThreeMonths"
+                AutomationProperties.AutomationId="TrendPeriodThreeMonths"
+                Content="3 months" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodYear"
+                AutomationProperties.AutomationId="TrendPeriodYear"
+                Content="1 year" />
+        </ComboBox>
         <ToggleSwitch
             x:Name="ShowHistoryChartToggle"
             x:Uid="SettingsPanel_ShowHistoryChart"

@@ -22,8 +22,9 @@ namespace xRate.Presentation.Board;
 /// <item>Writes go through <see cref="PreferencesUpdater"/>; the pin is not persisted (LastAmountText = source text, without date clause).</item>
 /// </list>
 /// Commands are called on the UI thread; service events are brought back to it.
-/// Of the external preference changes, only those of the favorites are followed; those received during
-/// a controller write are applied at the end of it (the file may lag behind the display).
+/// Of the external preference changes, those of the favorites are followed (those received during a controller write
+/// are applied at the end of it: the file may lag behind the display), as well as fees, custom rates and the trend
+/// period (BoardController.Trend.cs).
 /// </summary>
 public sealed partial class BoardController : IBoardController, IDisposable
 {
@@ -56,6 +57,8 @@ public sealed partial class BoardController : IBoardController, IDisposable
     // Typed multi-currency query ("100 usd + 50 gbp"); its total is recomputed on every state.
     private ConversionQuery? _query;
     private IReadOnlyDictionary<string, RateSeries>? _sparklines;
+    // Period of the loaded _sparklines (their change percentage follows it until the next load).
+    private TrendPeriod _sparklinePeriod = TrendPeriod.Week;
     private int _sparklineVersion;
     private string _persistedAmountText;
     private BoardState _state;
@@ -126,6 +129,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         _selected = ResolveSelected(p.SelectedFavorite);
         _lastFavoriteSelected = _selected;
         _adjustment = RateAdjustmentFactory.FromPreferences(p);
+        _trendPeriod = p.TrendPeriod.OrDefault();
         _dated = new DatedRatesSession(historicalRates, RunOnUi, OnDatedRateLoaded, _lifetime.Token);
         // Never back in dated mode on relaunch (an old remembered text loses its clause).
         _sourceText = StripDateClause(p.LastAmountText ?? _options.DefaultAmountText);
@@ -303,7 +307,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         int temporaryCount = _temporaries.Count;
         if (_pin is { } pin)
         {
-            var edit = BoardBuilder.ApplyRowEdit(_source, pin.Code, pin.Amount, rows, rateOf, _sparklines, market, temporaryCount);
+            var edit = BoardBuilder.ApplyRowEdit(_source, pin.Code, pin.Amount, rows, rateOf, _sparklines, market, temporaryCount, _sparklinePeriod);
             if (edit is not null)
             {
                 _query = null;
@@ -328,7 +332,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         BoardQuerySummary? summary = null;
         if (_query is not null) summary = ComputeQueryTotal(market);
 
-        var quotes = BoardBuilder.Build(_source, _sourceAmount, rows, rateOf, _sparklines, market, temporaryCount);
+        var quotes = BoardBuilder.Build(_source, _sourceAmount, rows, rateOf, _sparklines, market, temporaryCount, _sparklinePeriod);
         return new BoardState(_source, _sourceText, _sourceAmount, AmountDriver.Source, quotes, _selected, _error, _errorKind)
         {
             Context = ComputeContext(),
@@ -654,14 +658,15 @@ public sealed partial class BoardController : IBoardController, IDisposable
         try
         {
             var request = await InvokeOnUiAsync(() => new SparklineRequest(
-                ++_sparklineVersion, _source, Rows().Select(f => f.Code).ToArray())).ConfigureAwait(false);
+                ++_sparklineVersion, _source, Rows().Select(f => f.Code).ToArray(), _trendPeriod)).ConfigureAwait(false);
             if (_disposed || request.Quotes.Length == 0) return;
 
-            var result = await _history.GetSparklinesAsync(request.Source, request.Quotes, ct).ConfigureAwait(false);
+            var result = await _history.GetSparklinesAsync(request.Source, request.Quotes, request.Period, ct).ConfigureAwait(false);
             await InvokeOnUiAsync(() =>
             {
                 if (_disposed || request.Version != _sparklineVersion) return false;
                 _sparklines = result;
+                _sparklinePeriod = request.Period;
                 return Publish();
             }).ConfigureAwait(false);
         }
@@ -686,6 +691,8 @@ public sealed partial class BoardController : IBoardController, IDisposable
     private void OnPreferencesChanged(object? sender, EventArgs e) => RunOnUi(() =>
     {
         if (_disposed) return;
+        // Trend period followed immediately (never written by the controller): the curves reload for it.
+        if (RefreshTrendPeriod()) StartSparklines();
         // Fees and custom rates followed immediately (the controller never writes them).
         bool adjusted = RefreshAdjustment();
         // One of our writes is pending or running: the file may lag behind the display
@@ -744,5 +751,5 @@ public sealed partial class BoardController : IBoardController, IDisposable
     /// <summary>Pinned row: code, exact amount and text typed.</summary>
     private sealed record PinnedRow(CurrencyCode Code, double Amount, string Text);
 
-    private sealed record SparklineRequest(int Version, CurrencyCode Source, CurrencyCode[] Quotes);
+    private sealed record SparklineRequest(int Version, CurrencyCode Source, CurrencyCode[] Quotes, TrendPeriod Period);
 }

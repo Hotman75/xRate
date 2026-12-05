@@ -60,6 +60,10 @@ public static class AppTextsExercise
         {
             Add($"{nameof(t.ChangeAccessible)}({direction})", t.ChangeAccessible(direction, "0.4 %"));
         }
+        foreach (var period in Enum.GetValues<TrendPeriod>())
+        {
+            Add($"{nameof(t.TrendChangeOver)}({period})", t.TrendChangeOver("up 0.4 %", period));
+        }
         Add(nameof(t.CopyAmountIn), t.CopyAmountIn("USD"));
         Add(nameof(t.MoveUp), t.MoveUp);
         Add(nameof(t.MoveDown), t.MoveDown);

@@ -27,6 +27,12 @@
   <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>自動 (言語に合わせる)</value></data>
   <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>ピリオド (1234.56)</value></data>
   <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>カンマ (1234,56)</value></data>
+  <data name="SettingsPanel_TrendPeriodBox.Header" xml:space="preserve"><value>トレンド期間</value></data>
+  <data name="SettingsPanel_TrendPeriodBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>トレンド期間</value></data>
+  <data name="SettingsPanel_TrendPeriodWeek.Content" xml:space="preserve"><value>1 週間</value></data>
+  <data name="SettingsPanel_TrendPeriodMonth.Content" xml:space="preserve"><value>1 か月</value></data>
+  <data name="SettingsPanel_TrendPeriodThreeMonths.Content" xml:space="preserve"><value>3 か月</value></data>
+  <data name="SettingsPanel_TrendPeriodYear.Content" xml:space="preserve"><value>1 年</value></data>
   <data name="HistoryRate" xml:space="preserve"><value>レート {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>コピーしました</value></data>
   <data name="AmountIn" xml:space="preserve"><value>{0} の金額</value></data>
@@ -57,6 +63,10 @@
   <data name="ChangeAccessible_Up" xml:space="preserve"><value>{0} 上昇</value></data>
   <data name="ChangeAccessible_Down" xml:space="preserve"><value>{0} 下落</value></data>
   <data name="ChangeAccessible_Flat" xml:space="preserve"><value>変動なし</value></data>
+  <data name="TrendChangeOver_Week" xml:space="preserve"><value>1 週間で {0}</value></data>
+  <data name="TrendChangeOver_Month" xml:space="preserve"><value>1 か月で {0}</value></data>
+  <data name="TrendChangeOver_ThreeMonths" xml:space="preserve"><value>3 か月で {0}</value></data>
+  <data name="TrendChangeOver_Year" xml:space="preserve"><value>1 年で {0}</value></data>
   <data name="CopyAmountIn" xml:space="preserve"><value>{0} の金額をコピー</value></data>
   <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
   <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>

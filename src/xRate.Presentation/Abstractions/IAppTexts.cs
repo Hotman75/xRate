@@ -94,6 +94,12 @@ public interface IAppTexts
     /// <summary>"up {percent}" / "down {percent}" / "unchanged" (spoken change; percent without sign, e.g. "0.4 %").</summary>
     string ChangeAccessible(TrendDirection direction, string percent);
 
+    /// <summary>
+    /// "{change} over 1 week" / "1 month" / "3 months" / "1 year" (tooltip and accessible name of a favorite's change;
+    /// change = <see cref="ChangeAccessible"/>, period = Settings "Trend period").
+    /// </summary>
+    string TrendChangeOver(string change, TrendPeriod period);
+
     /// <summary>"Copy amount in {code}" (accessible name of a row copy button).</summary>
     string CopyAmountIn(string code);
 

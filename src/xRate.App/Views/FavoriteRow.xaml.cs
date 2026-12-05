@@ -159,6 +159,7 @@ public sealed partial class FavoriteRow : UserControl
                 break;
             case nameof(FavoriteRowViewModel.AmountText):
             case nameof(FavoriteRowViewModel.ChangeText):
+            case nameof(FavoriteRowViewModel.ChangePeriod):
             case nameof(FavoriteRowViewModel.Currency):
                 UpdateAutomation();
                 break;
@@ -288,8 +289,12 @@ public sealed partial class FavoriteRow : UserControl
         AutomationProperties.SetAutomationId(CopyButton, "RowCopyButton_" + code);
         AutomationProperties.SetName(CopyButton, _texts.CopyAmountIn(code));
         UpdateTemporaryAutomation();
+        // Change with its period ("up 0.4 % over 1 month", Settings "Trend period"): accessible name and tooltip.
+        string? change = string.IsNullOrEmpty(row.ChangeText)
+            ? null
+            : _texts.TrendChangeOver(_texts.ChangeAccessible(row.Trend, row.ChangeText), row.ChangePeriod);
+        ToolTipService.SetToolTip(ChangeText, change);
         if (_container is null) return;
-        string? change = string.IsNullOrEmpty(row.ChangeText) ? null : _texts.ChangeAccessible(row.Trend, row.ChangeText);
         AutomationProperties.SetAutomationId(_container, "FavoriteRow_" + code);
         string name = _texts.FavoriteRowAccessibleName(code, row.Currency.Name, row.AmountText, change);
         AutomationProperties.SetName(_container, row.IsTemporary ? name + ", " + row.NotInFavoritesText : name);

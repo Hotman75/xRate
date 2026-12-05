@@ -28,6 +28,12 @@
   <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>Automatic (from language)</value></data>
   <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>Period (1234.56)</value></data>
   <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>Comma (1234,56)</value></data>
+  <data name="SettingsPanel_TrendPeriodBox.Header" xml:space="preserve"><value>Trend period</value><comment>Settings: period of the favorites' sparkline and change</comment></data>
+  <data name="SettingsPanel_TrendPeriodBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Trend period</value></data>
+  <data name="SettingsPanel_TrendPeriodWeek.Content" xml:space="preserve"><value>1 week</value></data>
+  <data name="SettingsPanel_TrendPeriodMonth.Content" xml:space="preserve"><value>1 month</value></data>
+  <data name="SettingsPanel_TrendPeriodThreeMonths.Content" xml:space="preserve"><value>3 months</value></data>
+  <data name="SettingsPanel_TrendPeriodYear.Content" xml:space="preserve"><value>1 year</value></data>
   <!-- Detail of a conversion history item ("rate 0.9241"); IAppTexts.HistoryRate, English in code until phase 8. -->
   <data name="HistoryRate" xml:space="preserve"><value>rate {0}</value></data>
   <!-- Phase 8 (T1): code keys read by xRate.Presentation.Text.Resources.ResourceAppTexts / ResourceSyncTexts.
@@ -69,6 +75,10 @@
   <data name="ChangeAccessible_Up" xml:space="preserve"><value>up {0}</value><comment>Spoken change; {0} = percent without sign ("0.4 %")</comment></data>
   <data name="ChangeAccessible_Down" xml:space="preserve"><value>down {0}</value><comment>Spoken change; {0} = percent without sign ("0.4 %")</comment></data>
   <data name="ChangeAccessible_Flat" xml:space="preserve"><value>unchanged</value><comment>Spoken change when flat</comment></data>
+  <data name="TrendChangeOver_Week" xml:space="preserve"><value>{0} over 1 week</value><comment>Accessible name and tooltip of a favorite's change; {0} = spoken change ("up 0.4 %")</comment></data>
+  <data name="TrendChangeOver_Month" xml:space="preserve"><value>{0} over 1 month</value><comment>Accessible name and tooltip of a favorite's change; {0} = spoken change ("up 0.4 %")</comment></data>
+  <data name="TrendChangeOver_ThreeMonths" xml:space="preserve"><value>{0} over 3 months</value><comment>Accessible name and tooltip of a favorite's change; {0} = spoken change ("up 0.4 %")</comment></data>
+  <data name="TrendChangeOver_Year" xml:space="preserve"><value>{0} over 1 year</value><comment>Accessible name and tooltip of a favorite's change; {0} = spoken change ("up 0.4 %")</comment></data>
   <data name="CopyAmountIn" xml:space="preserve"><value>Copy amount in {0}</value><comment>Accessible name of a row copy button; {0} = currency code</comment></data>
   <data name="MoveUp" xml:space="preserve"><value>Move up</value><comment>Row context menu</comment></data>
   <data name="MoveDown" xml:space="preserve"><value>Move down</value><comment>Row context menu</comment></data>

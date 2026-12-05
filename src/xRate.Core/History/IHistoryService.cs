@@ -1,4 +1,5 @@
 using xRate.Core.Currencies;
+using xRate.Core.Settings;
 
 namespace xRate.Core.History;
 
@@ -10,6 +11,18 @@ public interface IHistoryService
 
     /// <summary>7-day series per quote code (uppercase) for the sparklines; quotes without data are absent.</summary>
     Task<IReadOnlyDictionary<string, RateSeries>> GetSparklinesAsync(CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, CancellationToken ct);
+
+    /// <summary>
+    /// Sparkline series of <paramref name="period"/> per quote code (uppercase); quotes without data are absent.
+    /// One week: same as <see cref="GetSparklinesAsync(CurrencyCode, IReadOnlyCollection{CurrencyCode}, CancellationToken)"/>.
+    /// Longer periods: daily series of the matching <see cref="HistoryRange"/> (shared history cache), downsampled by
+    /// <see cref="HistoryService"/> for the mini curve. Default implementation: <see cref="GetSeriesManyAsync"/>.
+    /// </summary>
+    Task<IReadOnlyDictionary<string, RateSeries>> GetSparklinesAsync(
+        CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, TrendPeriod period, CancellationToken ct) =>
+        period.OrDefault() == TrendPeriod.Week
+            ? GetSparklinesAsync(@base, quotes, ct)
+            : GetSeriesManyAsync(@base, quotes, period.ToHistoryRange(), ct);
 
     /// <summary>
     /// Compare mode: series of several pairs on the same <paramref name="range"/>, per quote code (uppercase);

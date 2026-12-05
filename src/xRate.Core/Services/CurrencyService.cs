@@ -164,7 +164,7 @@ public class CurrencyService : IRatesService
         get
         {
             ReloadCacheIfFileChanged();
-            return _globalCache.RatesDate;
+            return RatesDateGuard.ClampToToday(_globalCache.RatesDate, _timeProvider);
         }
     }
 
@@ -478,7 +478,7 @@ public class CurrencyService : IRatesService
         {
             // Demo: frozen fetch time from the provider (reproducible "synced 2 min ago").
             LastUpdate = _isDemo ? NormalizeToUtc(snapshot.FetchedAtUtc) : UtcNow,
-            RatesDate = snapshot.RatesDate,
+            RatesDate = RatesDateGuard.ClampToToday(snapshot.RatesDate, _timeProvider),
             Source = SanitizeSource(snapshot.Source)
         };
         newCache.Rates["EUR"] = 1.0;
@@ -635,7 +635,7 @@ public class CurrencyService : IRatesService
                 OfflineDate = cache.LastUpdate.ToLocalTime(),
                 Source = RateSource.Cache,
                 SourceName = cache.Source ?? RateSourceNames.Frankfurter,
-                RatesDate = cache.RatesDate,
+                RatesDate = RatesDateGuard.ClampToToday(cache.RatesDate, _timeProvider),
                 FetchedAtUtc = ToNullableUtc(cache.LastUpdate),
                 Status = status
             };

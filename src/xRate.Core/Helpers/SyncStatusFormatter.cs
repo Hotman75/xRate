@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using xRate.Core.Rates;
 using xRate.Core.Text;
 
 namespace xRate.Core.Helpers;
@@ -51,12 +52,14 @@ public static class SyncStatusFormatter
 
     /// <summary>
     /// Rates publication date: day/month in the culture's order, with the year
-    /// only when it differs from the year of <paramref name="today"/>.
+    /// only when it differs from the year of <paramref name="today"/>. A date later than
+    /// <paramref name="today"/> (rate published in advance) is shown as today.
     /// </summary>
     public static string FormatRatesDate(DateOnly date, DateOnly today, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
 
+        date = RatesDateGuard.Clamp(date, today);
         string pattern = date.Year == today.Year
             ? DayMonthPattern(culture)
             : culture.DateTimeFormat.ShortDatePattern;

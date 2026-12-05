@@ -1,5 +1,6 @@
 using xRate.Core.Currencies;
 using xRate.Core.History;
+using xRate.Core.Settings;
 
 namespace xRate.Presentation.Tests.Fakes;
 
@@ -10,6 +11,27 @@ internal sealed class FakeHistoryService : IHistoryService
     public Dictionary<string, RateSeries> Sparklines { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public int SparklineRequests { get; private set; }
+
+    /// <summary>Curves of a trend period other than one week (falls back to <see cref="Sparklines"/> when absent).</summary>
+    public Dictionary<TrendPeriod, Dictionary<string, RateSeries>> PeriodSparklines { get; } = [];
+
+    /// <summary>Period of each curve request, in order.</summary>
+    public List<TrendPeriod> SparklinePeriods { get; } = [];
+
+    public Task<IReadOnlyDictionary<string, RateSeries>> GetSparklinesAsync(
+        CurrencyCode @base, IReadOnlyCollection<CurrencyCode> quotes, TrendPeriod period, CancellationToken ct)
+    {
+        SparklinePeriods.Add(period);
+        if (!PeriodSparklines.TryGetValue(period, out var source)) return GetSparklinesAsync(@base, quotes, ct);
+
+        SparklineRequests++;
+        var result = new Dictionary<string, RateSeries>(StringComparer.OrdinalIgnoreCase);
+        foreach (var quote in quotes)
+        {
+            if (source.TryGetValue(quote.Value, out var series)) result[quote.Value] = series;
+        }
+        return Task.FromResult<IReadOnlyDictionary<string, RateSeries>>(result);
+    }
 
     public Task<RateSeries?> GetSeriesAsync(CurrencyCode @base, CurrencyCode quote, HistoryRange range, CancellationToken ct) =>
         Task.FromResult<RateSeries?>(null);

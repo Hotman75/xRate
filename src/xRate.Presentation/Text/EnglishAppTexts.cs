@@ -77,6 +77,14 @@ public sealed class EnglishAppTexts : IAppTexts
         _ => "unchanged"
     };
 
+    public string TrendChangeOver(string change, TrendPeriod period) => period switch
+    {
+        TrendPeriod.Month => $"{change} over 1 month",
+        TrendPeriod.ThreeMonths => $"{change} over 3 months",
+        TrendPeriod.Year => $"{change} over 1 year",
+        _ => $"{change} over 1 week"
+    };
+
     public string CopyAmountIn(string code) => $"Copy amount in {code}";
 
     public string ClickToEditAmount => "Click to edit amount";

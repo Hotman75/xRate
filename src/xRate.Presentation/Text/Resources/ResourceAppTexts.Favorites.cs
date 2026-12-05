@@ -1,4 +1,5 @@
 using xRate.Core.Charting;
+using xRate.Core.Settings;
 
 namespace xRate.Presentation.Text.Resources;
 
@@ -53,6 +54,18 @@ public sealed partial class ResourceAppTexts
             _ => "ChangeAccessible_Flat",
         };
         return Text.Format(key, () => _english.ChangeAccessible(direction, percent), percent);
+    }
+
+    public string TrendChangeOver(string change, TrendPeriod period)
+    {
+        string key = period switch
+        {
+            TrendPeriod.Month => "TrendChangeOver_Month",
+            TrendPeriod.ThreeMonths => "TrendChangeOver_ThreeMonths",
+            TrendPeriod.Year => "TrendChangeOver_Year",
+            _ => "TrendChangeOver_Week",
+        };
+        return Text.Format(key, () => _english.TrendChangeOver(change, period), change);
     }
 
     public string CopyAmountIn(string code) => Text.Format(nameof(CopyAmountIn), () => _english.CopyAmountIn(code), code);
