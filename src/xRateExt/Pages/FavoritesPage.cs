@@ -50,10 +50,19 @@ internal sealed partial class FavoritesPage : DynamicListPage
 
     public override void UpdateSearchText(string oldSearch, string newSearch)
     {
-        _search = newSearch ?? string.Empty;
-        if (!EnsureStarted()) return;
-        Redraw();
-        RefreshIfStale();
+        try
+        {
+            _search = newSearch ?? string.Empty;
+            if (!EnsureStarted()) return;
+            Redraw();
+            RefreshIfStale();
+        }
+#pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorites search failed: {ex.Message}");
+        }
     }
 
     public override IListItem[] GetItems()
@@ -83,10 +92,12 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
                 _host.Rates.SyncStateChanged += OnExternalChange;
                 _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app
+
+                // First rows before the page counts as started: a concurrent GetItems never returns an empty list.
+                Rebuild();
                 Volatile.Write(ref _started, 1);
             }
 
-            Rebuild();
             RefreshIfStale();
             return true;
         }
@@ -104,9 +115,18 @@ internal sealed partial class FavoritesPage : DynamicListPage
     /// <summary>Recomputes the rows from the current query, favorites and cache, then notifies the host (events and commands only).</summary>
     private void Redraw()
     {
-        if (Rebuild() is not { } count) return;
-        RaiseItemsChanged(count);
-        UpdateLoading();
+        try
+        {
+            if (Rebuild() is not { } count) return;
+            RaiseItemsChanged(count);
+            UpdateLoading();
+        }
+#pragma warning disable CA1031 // Called from host calls, file watcher and sync events on any thread.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorites redraw notification failed: {ex.Message}");
+        }
     }
 
     /// <summary>Recomputes the rows from the current query, favorites and cache, without notifying; their count, null on failure.</summary>

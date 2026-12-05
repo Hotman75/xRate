@@ -1,5 +1,7 @@
+using System;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using xRate.Presentation.Palette;
 using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Pages.Settings;
@@ -10,10 +12,12 @@ namespace xRateExt.Pages;
 internal sealed partial class SettingsPage : ContentPage
 {
     private readonly SettingsFormContent _form;
+    private readonly IPaletteTexts _texts;
 
     public SettingsPage(PaletteHost host)
     {
         _form = new SettingsFormContent(host);
+        _texts = host.Texts;
         this.Id = ExtensionIdentity.SettingsCommandId;
         this.Name = host.Texts.Settings;
         this.Icon = new IconInfo("");
@@ -22,7 +26,16 @@ internal sealed partial class SettingsPage : ContentPage
 
     public override IContent[] GetContent()
     {
-        _form.Reload();
-        return [_form];
+        try
+        {
+            _form.Reload();
+            return [_form];
+        }
+#pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            return ContentPageFallback.Error(nameof(SettingsPage), ex, _texts);
+        }
     }
 }
