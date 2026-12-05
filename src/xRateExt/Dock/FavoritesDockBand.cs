@@ -25,7 +25,8 @@ namespace xRateExt.Dock;
 /// shared cache (re-read when the app or the page refreshed it), the day change from the recent series already in the
 /// local history cache (<see cref="IHistoryCacheReader"/>, read in the background once per day and favorites list, again
 /// after a successful refresh). Rebuilt when the cache or the favorites change; values are computed under the lock, the
-/// Toolkit objects are updated outside it. Never throws: a failure keeps the previous items.
+/// Toolkit objects are updated outside it. Never throws: a failure keeps the previous items. Right-click on a pair:
+/// "Copy rate" / "Copy sentence" (<see cref="DockCopyActions"/>, decimal separator of the copies); the face is unchanged.
 /// </summary>
 internal sealed class FavoritesDockBand
 {
@@ -58,7 +59,7 @@ internal sealed class FavoritesDockBand
             }
 
             Snapshot snapshot = ReadSnapshot();
-            IListItem[] items = snapshot.Favorites is { } favorites ? CreateItems(BandEntries(favorites, snapshot)) : [];
+            IListItem[] items = snapshot.Favorites is { } favorites ? CreateItems(BandEntries(favorites, snapshot), snapshot) : [];
             WrappedDockItem band;
             lock (_gate)
             {
@@ -81,7 +82,7 @@ internal sealed class FavoritesDockBand
 
         Snapshot snapshot = ReadSnapshot();
         var item = new CommandItem(PairCommand(from, to));
-        Fill(item, Entry(from, to, snapshot));
+        Fill(item, Entry(from, to, snapshot), snapshot);
         CommandItem result;
         lock (_gate)
         {
@@ -135,8 +136,8 @@ internal sealed class FavoritesDockBand
             {
                 if (seq < _appliedSeq) return;
                 _appliedSeq = seq;
-                if (band is not null && bandEntries is not null) band.Items = CreateItems(bandEntries);
-                foreach ((CommandItem item, DockTickerEntry entry) in pinned) Fill(item, entry);
+                if (band is not null && bandEntries is not null) band.Items = CreateItems(bandEntries, snapshot);
+                foreach ((CommandItem item, DockTickerEntry entry) in pinned) Fill(item, entry, snapshot);
             }
         }
 #pragma warning disable CA1031 // Background event: the previous items stay.
@@ -164,18 +165,22 @@ internal sealed class FavoritesDockBand
         }
 
         CultureInfo culture;
+        CultureInfo copyCulture;
         try
         {
-            culture = _host.CreateContext().Culture;
+            PaletteContext context = _host.CreateContext();
+            culture = context.Culture;
+            copyCulture = context.CopyCulture;
         }
 #pragma warning disable CA1031 // Windows culture then.
         catch (Exception)
 #pragma warning restore CA1031
         {
             culture = CultureInfo.CurrentCulture;
+            copyCulture = culture;
         }
 
-        return new Snapshot(favorites, culture, SeriesOf(favorites ?? NoFavorites));
+        return new Snapshot(favorites, culture, SeriesOf(favorites ?? NoFavorites)) { CopyCulture = copyCulture };
     }
 
     private IReadOnlyList<DockTickerEntry>? SafeBandEntries(PaletteFavoritesState favorites, Snapshot snapshot)
@@ -196,13 +201,13 @@ internal sealed class FavoritesDockBand
     private IReadOnlyList<DockTickerEntry> BandEntries(PaletteFavoritesState favorites, Snapshot snapshot) =>
         DockTicker.Entries(favorites, CachedRate, snapshot.Series, snapshot.Culture);
 
-    private IListItem[] CreateItems(IReadOnlyList<DockTickerEntry> entries)
+    private IListItem[] CreateItems(IReadOnlyList<DockTickerEntry> entries, Snapshot snapshot)
     {
         var items = new IListItem[entries.Count];
         for (int i = 0; i < entries.Count; i++)
         {
             var item = new ListItem(PairCommand(entries[i].From, entries[i].To));
-            Fill(item, entries[i]);
+            Fill(item, entries[i], snapshot);
             items[i] = item;
         }
         return items;
@@ -216,11 +221,25 @@ internal sealed class FavoritesDockBand
         return DockTicker.Entry(from, to, CachedRate(from.Value, to.Value), pairSeries, snapshot.Culture);
     }
 
-    private static void Fill(CommandItem item, DockTickerEntry entry)
+    private void Fill(CommandItem item, DockTickerEntry entry, Snapshot snapshot)
     {
         item.Title = entry.Title;
         item.Subtitle = entry.Value;
         item.Icon = CurrencyIconProvider.Resolve(entry.To.Value, entry.Title, FallbackGlyph).Icon;
+        item.MoreCommands = CopyMenu(entry, snapshot);
+    }
+
+    /// <summary>Right-click menu: "Copy rate" and "Copy sentence" (<see cref="DockCopyActions"/>), empty without a rate.</summary>
+    private IContextItem[] CopyMenu(DockTickerEntry entry, Snapshot snapshot)
+    {
+        IPaletteTexts texts = _host.Texts;
+        IReadOnlyList<PaletteAction> actions = DockCopyActions.For(entry, texts, snapshot.Culture, snapshot.CopyCulture);
+        var menu = new IContextItem[actions.Count];
+        for (int i = 0; i < actions.Count; i++)
+        {
+            menu[i] = new CommandContextItem(PaletteCommandFactory.Copy(actions[i].Name, actions[i].Text, texts));
+        }
+        return menu;
     }
 
     /// <summary>
@@ -295,5 +314,9 @@ internal sealed class FavoritesDockBand
     /// <param name="Favorites">Favorites state; null when it could not be read.</param>
     /// <param name="Culture">Culture of the numbers.</param>
     /// <param name="Series">Recent series per quote code, from the favorites source; null when not loaded.</param>
-    private sealed record Snapshot(PaletteFavoritesState? Favorites, CultureInfo Culture, IReadOnlyDictionary<string, RateSeries>? Series);
+    private sealed record Snapshot(PaletteFavoritesState? Favorites, CultureInfo Culture, IReadOnlyDictionary<string, RateSeries>? Series)
+    {
+        /// <summary>Culture of the copies of the right-click menu (decimal separator of the copies).</summary>
+        public required CultureInfo CopyCulture { get; init; }
+    }
 }

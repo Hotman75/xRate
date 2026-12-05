@@ -51,7 +51,7 @@ internal sealed class PaletteCommandFactory
 
     public ICommand Create(PaletteAction action) => action.Kind switch
     {
-        PaletteActionKind.CopyText => new CopyTextCommand(action.Text ?? string.Empty) { Name = action.Name, Result = CopiedToast() },
+        PaletteActionKind.CopyText => Copy(action.Name, action.Text, _texts),
         PaletteActionKind.OpenPair when action.Base is { } b && action.Quote is { } q => new OpenPairCommand(action.Name, b, q, _texts),
         PaletteActionKind.AddFavorite when action.Base is { } code => new AddFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
         PaletteActionKind.RemoveFavorite when action.Base is { } code => new RemoveFavoriteCommand(action.Name, code, _favorites, _texts, _onFavoritesEdited),
@@ -73,7 +73,14 @@ internal sealed class PaletteCommandFactory
         _ => new NoOpCommand()
     };
 
+    /// <summary>
+    /// Copy command of a <see cref="PaletteActionKind.CopyText"/> action: copies <paramref name="text"/> (empty when null),
+    /// then the "Copied to clipboard" toast. Shared by the pages and the Dock.
+    /// </summary>
+    public static CopyTextCommand Copy(string name, string? text, IPaletteTexts texts) =>
+        new(text ?? string.Empty) { Name = name, Result = CopiedToast(texts) };
+
     /// <summary>"Copied to clipboard" toast, then the palette is dismissed as before.</summary>
-    private CommandResult CopiedToast() =>
-        CommandResult.ShowToast(new ToastArgs { Message = _texts.CopiedToClipboard, Result = CommandResult.Dismiss() });
+    private static CommandResult CopiedToast(IPaletteTexts texts) =>
+        CommandResult.ShowToast(new ToastArgs { Message = texts.CopiedToClipboard, Result = CommandResult.Dismiss() });
 }

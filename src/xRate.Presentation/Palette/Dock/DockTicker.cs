@@ -7,7 +7,11 @@ using xRate.Presentation.Formatting;
 namespace xRate.Presentation.Palette.Dock;
 
 /// <summary>One pair of the Dock band: stable id, "EUR/USD", "1.0834 ▲0.42 %" and the direction of the day change.</summary>
-public sealed record DockTickerEntry(string Id, CurrencyCode From, CurrencyCode To, string Title, string Value, TrendDirection? Direction);
+public sealed record DockTickerEntry(string Id, CurrencyCode From, CurrencyCode To, string Title, string Value, TrendDirection? Direction)
+{
+    /// <summary>Unit rate shown in <see cref="Value"/> (copies of the right-click menu); null when unknown.</summary>
+    public double? Rate { get; init; }
+}
 
 /// <summary>
 /// Texts of the Dock band (PowerToys 0.97+): one entry per favorite pair (source of the favorites / favorite), unit rate
@@ -56,7 +60,10 @@ public static class DockTicker
     {
         Trend? change = DayChange(series);
         return new DockTickerEntry(
-            DockPairIds.Of(from, to), from, to, Title(from, to), Value(rate, change, culture), rate is null ? null : change?.Direction);
+            DockPairIds.Of(from, to), from, to, Title(from, to), Value(rate, change, culture), rate is null ? null : change?.Direction)
+        {
+            Rate = rate,
+        };
     }
 
     /// <summary>
