@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using xRate.Core.Parsing;
+using xRate.Core.Services;
 
 namespace xRate.Presentation.Palette;
 
@@ -58,9 +59,19 @@ public static partial class ClipboardQuery
     /// the line is not understood, that amount is used; otherwise the cleaned line (the page shows its error).
     /// Null like <see cref="Normalize"/>.
     /// </summary>
-    public static string? Resolve(string? clipboard, Func<string, ConversionQuery?> read)
+    public static string? Resolve(string? clipboard, Func<string, ConversionQuery?> read) =>
+        Resolve(clipboard, read, static _ => true);
+
+    /// <summary>
+    /// Same as <see cref="Resolve(string?, Func{string, ConversionQuery?})"/>; a single amount of the whole line that
+    /// differs from the amount found in it is only replaced when <paramref name="mayBeMisread"/> accepts the line: the
+    /// reading came from the lenient v1 parser, which strips letters ("Invoice 2026 49.99 EUR" → 202649.99). A reading
+    /// of the shared parser keeps its computation ("15% of 200 EUR", "100 EUR + 20%", "2 * 50 EUR").
+    /// </summary>
+    public static string? Resolve(string? clipboard, Func<string, ConversionQuery?> read, Func<string, bool> mayBeMisread)
     {
         ArgumentNullException.ThrowIfNull(read);
+        ArgumentNullException.ThrowIfNull(mayBeMisread);
         string? line = Normalize(clipboard);
         if (line is null) return null;
 
@@ -78,18 +89,23 @@ public static partial class ClipboardQuery
         if (whole is null) return money?.Text ?? line;
         if (money is not { } found) return line;
         // "100 usd to eur" keeps its target, "100 usd + 50 gbp" its terms: only a misread single amount is replaced.
-        bool misread = whole.Terms is [var term] && found.Query.Terms is [var amount] && term.Amount != amount.Amount;
+        bool misread = whole.Terms is [var term] && found.Query.Terms is [var amount] && term.Amount != amount.Amount
+            && mayBeMisread(line);
         return misread ? found.Text : line;
     }
 
     /// <summary>
-    /// <see cref="Resolve(string?, Func{string, ConversionQuery?})"/> with the shared parser: a candidate is understood
-    /// when <see cref="IsUnderstood"/> accepts its reading in <paramref name="context"/>.
+    /// <see cref="Resolve(string?, Func{string, ConversionQuery?}, Func{string, bool})"/> with the shared parser: a
+    /// candidate is understood when <see cref="IsUnderstood"/> accepts its reading in <paramref name="context"/>; only
+    /// a line read by the v1 fallback (<see cref="PaletteIntent.FromLegacyParser"/>) may be misread.
     /// </summary>
     public static string? Resolve(string? clipboard, PaletteContext context, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return Resolve(clipboard, q => PaletteInterpreter.Interpret(q, context, today) is var intent && IsUnderstood(intent) ? intent.Query : null);
+        return Resolve(
+            clipboard,
+            q => PaletteInterpreter.Interpret(q, context, today) is var intent && IsUnderstood(intent) ? intent.Query : null,
+            q => PaletteInterpreter.Interpret(q, context, today).FromLegacyParser);
     }
 
     /// <summary>
@@ -104,29 +120,53 @@ public static partial class ClipboardQuery
     }
 
     /// <summary>
-    /// Amounts with an adjacent currency marker (symbol or 3-letter word) found in <paramref name="line"/>, as queries,
-    /// in reading order; for each amount the code comes before the symbol ("$1,234.56 USD": "1,234.56 USD", then
-    /// "$1,234.56"). The caller keeps the first one the parser understands ("pay €5 now": "5 now" is not, "€5" is).
+    /// Amounts with an adjacent currency marker (symbol, 3-letter word, or known 4–5 letter code such as USDT) found in
+    /// <paramref name="line"/>, as queries, in reading order; for each amount the code comes before the symbol
+    /// ("$1,234.56 USD": "1,234.56 USD", then "$1,234.56"). The caller keeps the first one the parser understands
+    /// ("pay €5 now": "5 now" is not, "€5" is). A number is never glued to a preceding one across punctuation
+    /// ("Room 12, 49.99 EUR") or a space that is not a thousands group ("Invoice 2026 49.99 EUR"); a number grouped
+    /// by spaces ("Page 1 500 EUR") is followed by its shorter suffixes ("500 EUR"), tried when the long one fails.
     /// </summary>
     internal static IEnumerable<string> Candidates(string line)
     {
         foreach (Match match in MoneyPattern().Matches(line))
         {
-            string pre = match.Groups["pre"].Value;
-            string post = match.Groups["post"].Value;
+            string pre = Marker(match.Groups["pre"].Value);
+            string post = Marker(match.Groups["post"].Value);
             if (pre.Length == 0 && post.Length == 0) continue;
 
             string number = match.Groups["num"].Value.Trim();
-            string sign = match.Groups["sign"].Value.Length > 0 ? "-" : string.Empty;
-            // A code is more precise than a symbol: "$" may be any dollar.
-            if (IsWord(post)) yield return $"{sign}{number} {post}";
-            if (IsWord(pre)) yield return $"{sign}{number} {pre}";
-            if (pre.Length > 0 && !IsWord(pre)) yield return $"{sign}{pre}{number}";
-            if (post.Length > 0 && !IsWord(post)) yield return $"{sign}{number} {post}";
+            bool negative = match.Groups["sign"].Value.Length > 0 || match.Groups["sign2"].Value.Length > 0;
+            foreach (string candidate in Forms(negative ? "-" : string.Empty, pre, number, post)) yield return candidate;
+
+            // "Page 1 500 EUR": "1 500" may be one number (fr-FR) or a page number then 500; the shorter suffixes come
+            // after, so the long reading wins whenever the parser understands it. Only after a number without prefix.
+            if (pre.Length > 0 || negative) continue;
+            for (int space = number.IndexOf(' '); space >= 0; space = number.IndexOf(' ', space + 1))
+            {
+                foreach (string candidate in Forms(string.Empty, pre, number[(space + 1)..], post)) yield return candidate;
+            }
         }
     }
 
-    private static bool IsWord(string marker) => marker.Length == 3 && marker.All(char.IsAsciiLetter);
+    /// <summary>Queries of one amount: a code is more precise than a symbol ("$" may be any dollar).</summary>
+    private static IEnumerable<string> Forms(string sign, string pre, string number, string post)
+    {
+        if (IsWord(post)) yield return $"{sign}{number} {post}";
+        if (IsWord(pre)) yield return $"{sign}{number} {pre}";
+        if (pre.Length > 0 && !IsWord(pre)) yield return $"{sign}{pre}{number}";
+        if (post.Length > 0 && !IsWord(post)) yield return $"{sign}{number} {post}";
+    }
+
+    /// <summary>The marker, or empty for a 4–5 letter word that is not a known code ("Room", "Total").</summary>
+    private static string Marker(string marker) =>
+        marker.Length > 3 && marker.All(char.IsAsciiLetter) && !IsKnownCode(marker) ? string.Empty : marker;
+
+    /// <summary>Any 3-letter word (the parser decides), or a known 4–5 letter code ("USDT", "DOGE").</summary>
+    private static bool IsWord(string marker) =>
+        marker.Length >= 3 && marker.Length <= 5 && marker.All(char.IsAsciiLetter) && (marker.Length == 3 || IsKnownCode(marker));
+
+    private static bool IsKnownCode(string word) => CurrencyService.IsValidCurrencyCode(word.ToUpperInvariant());
 
     private static string Clean(string line)
     {
@@ -138,7 +178,8 @@ public static partial class ClipboardQuery
         }
 
         string text = SpacesPattern().Replace(builder.ToString(), " ").Trim();
-        text = CodeLabelPattern().Replace(text, "$1 ");
+        // "EUR: 12" keeps its code; "Tax: 50", "Net: 45" are labels, removed like any other.
+        text = CodeLabelPattern().Replace(text, m => IsKnownCode(m.Groups[1].Value) ? m.Groups[1].Value + " " : string.Empty);
         text = LabelPattern().Replace(text, string.Empty);
         text = text.TrimEnd('.', ',', ';', ':', '!', '?', '*').Trim();
         text = DollarPattern().Replace(text, m =>
@@ -153,14 +194,21 @@ public static partial class ClipboardQuery
     [GeneratedRegex(@"^(?![A-Za-z]{3}:)[^\d:]{2,40}:\s*(?=\S)")]
     private static partial Regex LabelPattern();
 
-    /// <summary>"EUR: 12": a leading code followed by a colon, kept as "EUR 12".</summary>
+    /// <summary>
+    /// "EUR: 12", "Tax: 50": three letters followed by a colon; kept as "EUR 12" when they are a known code, removed
+    /// otherwise.
+    /// </summary>
     [GeneratedRegex(@"^([A-Za-z]{3}):\s*(?=\S)")]
     private static partial Regex CodeLabelPattern();
 
     [GeneratedRegex(@"\b(?:US|CA|AU|NZ|HK|MX|NT|C|A|S|R)\$\s?", RegexOptions.IgnoreCase)]
     private static partial Regex DollarPattern();
 
-    /// <summary>Optional sign, optional marker, number (grouping kept for the parser), optional marker.</summary>
-    [GeneratedRegex(@"(?<sign>[-−])?(?<pre>\p{Sc}|\b[A-Za-z]{3}\b)?\s?(?<num>\d(?:[\d.,' ]*\d)?)\s?(?<post>\p{Sc}|\b[A-Za-z]{3}\b)?")]
+    /// <summary>
+    /// Optional sign, optional marker, optional sign ("EUR -50", "$-50"), number, optional marker. The number is either
+    /// grouped by thousands (groups of exactly 3 digits after a single space, '.', ',' or apostrophe, optional decimals)
+    /// or plain; it never starts or ends inside another number, so "2026 49.99" is two numbers.
+    /// </summary>
+    [GeneratedRegex(@"(?<sign>[-−])?(?<pre>\p{Sc}|\b[A-Za-z]{3,5}\b)?\s?(?<sign2>[-−])?(?<!\d)(?<!\d[.,'’])(?<num>\d{1,3}(?:[ .,'’]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?!\d)\s?(?<post>\p{Sc}|\b[A-Za-z]{3,5}\b)?")]
     private static partial Regex MoneyPattern();
 }
