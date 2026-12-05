@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using xRate.Core.Currencies;
 using xRate.Core.History;
@@ -12,18 +14,25 @@ namespace xRateExt.DetailsPane;
 /// Hero images of the Details pane (<see cref="IPairHeroProvider"/>): the 30-day chart of the pair rendered by
 /// <see cref="HeroImageStore"/> from the series already in memory (<see cref="PairSeriesCache"/>), or the static banner
 /// while there is none. Answers from memory at once; a missing or outdated hero (<see cref="PairHeroStamp"/>) is rendered
-/// in the background, then <c>rendered</c> runs so the page redraws. Each stamp is rendered once, even when it fails
-/// (no redraw loop). The previous image stays shown while a newer one renders. Bounded; thread-safe; never throws.
+/// in the background, then <c>rendered</c> runs so the page redraws. The previous image stays shown while a newer one
+/// renders. A remembered image whose file disappeared (pruned) is rendered again. A failed render is retried after
+/// <see cref="RetryDelay"/>, on a later request (no redraw loop: a failure never redraws). At most
+/// <see cref="MaxConcurrentRenders"/> renders run at once in the process (a list builds many rows); least recently used pairs are
+/// forgotten beyond <see cref="MaxPairs"/>. Thread-safe; never throws.
 /// </summary>
 internal sealed class PairHeroCache : IPairHeroProvider
 {
     private const int MaxPairs = 64;
+    private const int MaxConcurrentRenders = 2;
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(30);
 
     private readonly Func<CurrencyCode, CurrencyCode, RateSeries?> _seriesOf;
     private readonly Func<DateOnly> _today;
     private readonly Action _rendered;
     private readonly object _gate = new();
-    private readonly Dictionary<(CurrencyCode, CurrencyCode), Entry> _entries = [];
+    private readonly LruMap<(CurrencyCode, CurrencyCode), Entry> _entries = new(MaxPairs);
+    // Shared by every page of the process: one list or several, the renders stay bounded.
+    private static readonly SemaphoreSlim Renders = new(MaxConcurrentRenders, MaxConcurrentRenders);
 
     /// <param name="seriesOf">Series of a pair already in memory (never starts a fetch); null: none yet.</param>
     /// <param name="today">Local date, naming the banner file.</param>
@@ -46,14 +55,30 @@ internal sealed class PairHeroCache : IPairHeroProvider
             RateSeries? series = _seriesOf(source, target);
             if (series is not null && (series.Base != source || series.Quote != target)) series = null;
             string stamp = PairHeroStamp.Of(series);
+            var key = (source, target);
+
+            Entry? known;
+            lock (_gate) _entries.TryGetValue(key, out known);
+            // File check outside the lock: a pruned file is forgotten, then rendered again below.
+            PairHeroImage? gone = known?.Image is { } image && !FilesExist(image) ? image : null;
 
             lock (_gate)
             {
-                if (_entries.TryGetValue((source, target), out Entry? entry) && entry.Stamp == stamp) return entry.Image;
-                if (_entries.Count >= MaxPairs) _entries.Clear();
+                _entries.TryGetValue(key, out Entry? entry);
+                if (entry is not null && gone is not null && ReferenceEquals(entry.Image, gone))
+                {
+                    entry = entry with { Image = null, Done = false };
+                    _entries.Set(key, entry);
+                }
+
+                if (entry is not null && entry.Stamp == stamp)
+                {
+                    if (entry.Done || entry.Rendering || Environment.TickCount64 < entry.RetryAt) return entry.Image;
+                }
+
                 PairHeroImage? previous = entry?.Image;
-                _entries[(source, target)] = new Entry(stamp, previous);
-                _ = Task.Run(() => Render(source, target, stamp, series));
+                _entries.Set(key, new Entry(stamp, previous, Done: false, Rendering: true, RetryAt: 0));
+                _ = Task.Run(() => RenderAsync(source, target, stamp, series));
                 return previous;
             }
         }
@@ -72,11 +97,17 @@ internal sealed class PairHeroCache : IPairHeroProvider
         lock (_gate) _entries.Clear();
     }
 
-    private void Render(CurrencyCode source, CurrencyCode target, string stamp, RateSeries? series)
+    private async Task RenderAsync(CurrencyCode source, CurrencyCode target, string stamp, RateSeries? series)
     {
         PairHeroImage? image = null;
+        bool entered = false;
         try
         {
+            await Renders.WaitAsync().ConfigureAwait(false);
+            entered = true;
+            // Still wanted? The pair may have been evicted, invalidated or restamped while waiting.
+            if (!IsCurrent(source, target, stamp)) return;
+
             IReadOnlyList<RatePoint> points = series?.Points ?? [];
             if (HeroImageStore.Write(source.Value, target.Value, PairHeroStamp.DateOf(series, _today()), points) is { } paths)
             {
@@ -89,13 +120,22 @@ internal sealed class PairHeroCache : IPairHeroProvider
         {
             System.Diagnostics.Debug.WriteLine($"Hero render of {source}/{target} failed: {ex.Message}");
         }
+        finally
+        {
+            if (entered) Renders.Release();
+        }
 
         lock (_gate)
         {
             // A newer stamp started meanwhile, or the cache was cleared: drop this result.
-            if (!_entries.TryGetValue((source, target), out Entry? entry) || entry.Stamp != stamp) return;
-            if (image is null) return; // keep the previous image; this stamp is not tried again
-            _entries[(source, target)] = new Entry(stamp, image);
+            if (!_entries.TryPeek((source, target), out Entry? entry) || entry.Stamp != stamp || !entry.Rendering) return;
+            if (image is null)
+            {
+                // Keep the previous image; this stamp is tried again after RetryDelay, on a later request.
+                _entries.Set((source, target), entry with { Rendering = false, RetryAt = Environment.TickCount64 + (long)RetryDelay.TotalMilliseconds });
+                return;
+            }
+            _entries.Set((source, target), new Entry(stamp, image, Done: true, Rendering: false, RetryAt: 0));
         }
 
         try
@@ -110,5 +150,32 @@ internal sealed class PairHeroCache : IPairHeroProvider
         }
     }
 
-    private sealed record Entry(string Stamp, PairHeroImage? Image);
+    private bool IsCurrent(CurrencyCode source, CurrencyCode target, string stamp)
+    {
+        lock (_gate)
+        {
+            return _entries.TryPeek((source, target), out Entry? entry) && entry.Stamp == stamp && entry.Rendering;
+        }
+    }
+
+    private static bool FilesExist(PairHeroImage image)
+    {
+        try
+        {
+            return File.Exists(image.Light) && File.Exists(image.Dark);
+        }
+#pragma warning disable CA1031 // Unknown: keep the image.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return true;
+        }
+    }
+
+    /// <param name="Stamp">Stamp being shown or rendered.</param>
+    /// <param name="Image">Image to show: of <paramref name="Stamp"/> when <paramref name="Done"/>, otherwise the previous one.</param>
+    /// <param name="Done">The image of <paramref name="Stamp"/> is rendered.</param>
+    /// <param name="Rendering">A render of <paramref name="Stamp"/> is queued or running.</param>
+    /// <param name="RetryAt"><see cref="Environment.TickCount64"/> after which a failed render may run again.</param>
+    private sealed record Entry(string Stamp, PairHeroImage? Image, bool Done, bool Rendering, long RetryAt);
 }

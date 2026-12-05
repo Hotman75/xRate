@@ -19,8 +19,9 @@ namespace xRateExt.Items;
 /// <remarks>
 /// File name: <c>hero-EUR-USD-20261204-dark-1a2b3c4d.png</c> (pair, date of the last rate, theme, hash of the content).
 /// The content hash makes a new name whenever the series changes, so the palette's path-keyed icon cache never shows a
-/// stale image; an existing file with the same name is reused as is. Files older than <see cref="MaxAge"/> are pruned,
-/// and only the newest <see cref="MaxFiles"/> are kept (once per process, then every <see cref="PruneEvery"/> writes).
+/// stale image; an existing file with the same name is reused (its last write time refreshed, as a "last used" mark).
+/// Files not used for <see cref="MaxAge"/> are pruned, and only the <see cref="MaxFiles"/> most recently used are kept,
+/// the ones used within <see cref="RecentlyUsed"/> always (once per process, then every <see cref="PruneEvery"/> writes).
 /// </remarks>
 internal static class HeroImageStore
 {
@@ -29,6 +30,7 @@ internal static class HeroImageStore
     private const int MaxFiles = 120;
     private const int PruneEvery = 50;
     private static readonly TimeSpan MaxAge = TimeSpan.FromDays(3);
+    private static readonly TimeSpan RecentlyUsed = TimeSpan.FromHours(1);
 
     private static readonly Lazy<string?> Folder = new(ResolveFolder, LazyThreadSafetyMode.ExecutionAndPublication);
     private static int _writes;
@@ -63,12 +65,19 @@ internal static class HeroImageStore
         }
     }
 
-    /// <summary>Writes <paramref name="png"/> under its content-hashed name unless that file already exists; returns its path.</summary>
+    /// <summary>
+    /// Writes <paramref name="png"/> under its content-hashed name unless that file already exists (then only marked as
+    /// recently used, so <see cref="Prune"/> keeps it); returns its path.
+    /// </summary>
     private static string Store(string folder, string stem, string theme, byte[] png)
     {
         string hash = Convert.ToHexStringLower(SHA256.HashData(png).AsSpan(0, 4));
         string path = Path.Combine(folder, $"{stem}-{theme}-{hash}{FileExtension}");
-        if (File.Exists(path)) return path;
+        if (File.Exists(path))
+        {
+            Touch(path);
+            return path;
+        }
 
         // Write aside then move: the palette never reads a half-written file.
         string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -77,14 +86,56 @@ internal static class HeroImageStore
             File.WriteAllBytes(temp, png);
             File.Move(temp, path, overwrite: true);
         }
+        catch (IOException) when (File.Exists(path))
+        {
+            // The target is in use (read by the palette) or was written meanwhile by another render: same hashed name,
+            // so the same content. Keep it.
+            Touch(path);
+        }
+        catch (UnauthorizedAccessException) when (File.Exists(path))
+        {
+            Touch(path);
+        }
         finally
         {
-            if (File.Exists(temp)) File.Delete(temp);
+            DeleteQuietly(temp);
         }
         return path;
     }
 
-    /// <summary>Deletes stale heroes and leftovers; best effort, per file.</summary>
+    /// <summary>Marks <paramref name="path"/> as recently used (last write time = now); best effort.</summary>
+    private static void Touch(string path)
+    {
+        try
+        {
+            File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
+        }
+#pragma warning disable CA1031 // Best effort: at worst the file is pruned and rendered again.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            Debug.WriteLine($"HeroImageStore.Touch: {Path.GetFileName(path)}: {ex.Message}");
+        }
+    }
+
+    private static void DeleteQuietly(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+#pragma warning disable CA1031 // A leftover .tmp is removed by the next prune.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            Debug.WriteLine($"HeroImageStore: leftover {Path.GetFileName(path)}: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Deletes stale heroes and leftovers; best effort, per file. A hero used within <see cref="RecentlyUsed"/> is kept
+    /// even beyond <see cref="MaxFiles"/> (it may be on screen); only older ones count against the limit.
+    /// </summary>
     private static void Prune(string folder, string[] keep)
     {
         var now = DateTime.UtcNow;
@@ -97,9 +148,10 @@ internal static class HeroImageStore
         {
             var file = files[i];
             bool leftover = !file.Name.EndsWith(FileExtension, StringComparison.OrdinalIgnoreCase);
-            bool stale = now - file.LastWriteTimeUtc > MaxAge || i >= MaxFiles - keep.Length;
+            TimeSpan age = now - file.LastWriteTimeUtc;
+            bool stale = age > MaxAge || (i >= MaxFiles - keep.Length && age > RecentlyUsed);
             if (!leftover && !stale) continue;
-            if (leftover && now - file.LastWriteTimeUtc < TimeSpan.FromMinutes(5)) continue; // maybe being written
+            if (leftover && age < TimeSpan.FromMinutes(5)) continue; // maybe being written
             try
             {
                 file.Delete();

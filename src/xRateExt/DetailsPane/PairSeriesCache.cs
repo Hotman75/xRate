@@ -1,9 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using xRate.Core.Currencies;
 using xRate.Core.History;
+using xRate.Presentation.Palette.Details;
 
 namespace xRateExt.DetailsPane;
 
@@ -11,16 +11,22 @@ namespace xRateExt.DetailsPane;
 /// 30-day series of the pairs shown in the Details pane, kept in memory. <see cref="TryGet"/> answers from memory at once;
 /// an unknown pair starts one background fetch (<see cref="IHistoryService.GetSeriesAsync"/>, local history cache first),
 /// then <c>loaded</c> runs so the page redraws. A pair is fetched once: its result, even a failure, is remembered until
-/// <see cref="Invalidate"/>, so a redraw never starts it again (no loop when offline). Bounded; thread-safe; never throws.
+/// <see cref="Invalidate"/>, so a redraw never starts it again (no loop when offline). At most
+/// <see cref="MaxConcurrentLoads"/> fetches run at once in the process (a list asks for every row), the others wait their
+/// turn; least recently used pairs are forgotten beyond <see cref="MaxPairs"/>. Thread-safe; never throws.
 /// </summary>
 internal sealed class PairSeriesCache
 {
     private const int MaxPairs = 64;
+    private const int MaxConcurrentLoads = 2;
+
+    // Shared by every page of the process: one list or several, the history loads stay bounded.
+    private static readonly SemaphoreSlim Loads = new(MaxConcurrentLoads, MaxConcurrentLoads);
 
     private readonly Func<IHistoryService> _history;
     private readonly Action _loaded;
     private readonly object _gate = new();
-    private readonly Dictionary<(CurrencyCode, CurrencyCode), Entry> _entries = [];
+    private readonly LruMap<(CurrencyCode, CurrencyCode), Entry> _entries = new(MaxPairs);
     private int _generation;
 
     /// <param name="history">History service, resolved on the first fetch (Core services are lazy).</param>
@@ -40,8 +46,7 @@ internal sealed class PairSeriesCache
         lock (_gate)
         {
             if (_entries.TryGetValue((from, to), out Entry? entry)) return entry.Series;
-            if (_entries.Count >= MaxPairs) _entries.Clear();
-            _entries[(from, to)] = new Entry(null);
+            _entries.Set((from, to), new Entry(null));
             generation = _generation;
         }
 
@@ -54,7 +59,7 @@ internal sealed class PairSeriesCache
     {
         lock (_gate)
         {
-            return _entries.TryGetValue((from, to), out Entry? entry) ? entry.Series : null;
+            return _entries.TryPeek((from, to), out Entry? entry) ? entry.Series : null;
         }
     }
 
@@ -71,8 +76,13 @@ internal sealed class PairSeriesCache
     private async Task FetchAsync(CurrencyCode from, CurrencyCode to, int generation)
     {
         RateSeries? series = null;
+        bool entered = false;
         try
         {
+            await Loads.WaitAsync().ConfigureAwait(false);
+            entered = true;
+            // Still wanted? Evicted or invalidated while waiting: a later TryGet starts it again.
+            if (!IsPending(from, to, generation)) return;
             series = await _history().GetSeriesAsync(from, to, HistoryRange.Month, CancellationToken.None).ConfigureAwait(false);
         }
 #pragma warning disable CA1031 // Background fetch: a failure leaves the pane without the 7 / 30-day figures.
@@ -81,11 +91,16 @@ internal sealed class PairSeriesCache
         {
             System.Diagnostics.Debug.WriteLine($"Details series of {from}/{to} failed: {ex.Message}");
         }
+        finally
+        {
+            if (entered) Loads.Release();
+        }
 
         lock (_gate)
         {
-            if (generation != _generation) return;
-            _entries[(from, to)] = new Entry(series);
+            // Invalidated, or evicted meanwhile (not kept: a later TryGet fetches it again).
+            if (generation != _generation || !_entries.TryPeek((from, to), out _)) return;
+            _entries.Set((from, to), new Entry(series));
         }
 
         if (series is null) return;
@@ -98,6 +113,14 @@ internal sealed class PairSeriesCache
 #pragma warning restore CA1031
         {
             System.Diagnostics.Debug.WriteLine($"Details redraw failed: {ex.Message}");
+        }
+    }
+
+    private bool IsPending(CurrencyCode from, CurrencyCode to, int generation)
+    {
+        lock (_gate)
+        {
+            return generation == _generation && _entries.TryPeek((from, to), out Entry? entry) && entry.Series is null;
         }
     }
 
