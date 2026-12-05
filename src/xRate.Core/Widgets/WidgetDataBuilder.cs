@@ -112,16 +112,23 @@ public static class WidgetDataBuilder
         string sparkAlt = spark.Length == 0 ? string.Empty
             : inverted ? $"{code} {baseCode} 7 days" : $"{baseCode} {code} 7 days";
 
+        // "open" opens the pair as shown: favorite → source when the small card is inverted.
+        string openBase = inverted ? code : baseCode;
+        string openQuote = inverted ? baseCode : code;
         return new WidgetRowData(
             code,
             quote.Currency.Name,
-            baseCode + code,
+            openBase + openQuote,
             WidgetNumberFormatter.Value(value, culture),
             change,
             trend,
             changeText,
             color,
             spark,
-            sparkAlt);
+            sparkAlt)
+        {
+            OpenBase = openBase,
+            OpenQuote = openQuote,
+        };
     }
 }

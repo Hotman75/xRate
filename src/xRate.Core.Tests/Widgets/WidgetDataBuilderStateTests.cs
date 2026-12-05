@@ -18,6 +18,7 @@ public class WidgetDataBuilderStateTests
         var row = Assert.Single(data.Rows);
         Assert.Equal("USD", row.Code);
         Assert.Equal("EURUSD", row.Pair);
+        Assert.Equal(("EUR", "USD"), (row.OpenBase, row.OpenQuote));
         Assert.Equal("1 EUR → USD", data.PairLabel);
         Assert.True(data.CanSwap);
         Assert.True(data.HasNext);
@@ -36,8 +37,9 @@ public class WidgetDataBuilderStateTests
         var row = Assert.Single(inverted.Rows);
         Assert.Equal(expected.Rows[0].Value, row.Value);
         Assert.Equal("1 USD → EUR", inverted.PairLabel);
-        // The open action still opens source → favorite in the app.
-        Assert.Equal("EURUSD", row.Pair);
+        // The open action opens the pair as shown: favorite → source.
+        Assert.Equal("USDEUR", row.Pair);
+        Assert.Equal(("USD", "EUR"), (row.OpenBase, row.OpenQuote));
         Assert.Equal("pair=0;inverted=0", inverted.SwapState);
         Assert.Equal("USD EUR 7 days", row.SparkAlt);
     }

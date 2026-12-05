@@ -54,6 +54,17 @@ public class WidgetVerbsTests
             && data.GetProperty("pair").GetString() == "${pair}");
     }
 
+    [Fact]
+    public void SmallTemplate_RowOpenAction_SendsThePairAsShown()
+    {
+        // Inverted small card: the row opens favorite → source (OpenBase / OpenQuote), not the root source.
+        Assert.Contains(SelectActions(WidgetSize.Small), a =>
+            a.GetProperty("verb").GetString() == WidgetVerbs.Open
+            && a.TryGetProperty("data", out var data)
+            && data.GetProperty("base").GetString() == "${openBase}"
+            && data.GetProperty("quote").GetString() == "${openQuote}");
+    }
+
     [Theory]
     [InlineData(WidgetSize.Small)]
     [InlineData(WidgetSize.Medium)]

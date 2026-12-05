@@ -77,14 +77,25 @@ public sealed class WidgetUpdater : IWidgetRefresher, IDisposable
     /// (<see cref="WidgetViewState.Default"/> when none). Never throws.
     /// </summary>
     public Task UpdateAsync(string widgetId, WidgetSize size, bool refreshIfStale, CancellationToken ct) =>
-        UpdateCoreAsync(widgetId, size, state: null, refreshIfStale, ct);
+        UpdateCoreAsync(widgetId, size, stateOf: null, refreshIfStale, ct);
 
     /// <summary>
     /// Updates the widget <paramref name="widgetId"/> of <paramref name="size"/> in <paramref name="state"/> and
     /// stores that state in the host (<c>CustomState</c>, read back after a restart). Never throws.
     /// </summary>
     public Task UpdateAsync(string widgetId, WidgetSize size, WidgetViewState state, bool refreshIfStale, CancellationToken ct) =>
-        UpdateCoreAsync(widgetId, size, state, refreshIfStale, ct);
+        UpdateCoreAsync(widgetId, size, () => state, refreshIfStale, ct);
+
+    /// <summary>
+    /// Same as <see cref="UpdateAsync(string, WidgetSize, WidgetViewState, bool, CancellationToken)"/> with the state
+    /// read by <paramref name="latestState"/> once the update holds the gate: of several updates queued for one widget
+    /// (rapid "Next" taps), whichever runs last pushes the latest state, never an older one. Never throws.
+    /// </summary>
+    public Task UpdateAsync(string widgetId, WidgetSize size, Func<WidgetViewState> latestState, bool refreshIfStale, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(latestState);
+        return UpdateCoreAsync(widgetId, size, latestState, refreshIfStale, ct);
+    }
 
     /// <summary>State kept by the host for <paramref name="widgetId"/>; <see cref="WidgetViewState.Default"/> when none or unreadable.</summary>
     public static WidgetViewState ReadState(string widgetId)
@@ -132,12 +143,14 @@ public sealed class WidgetUpdater : IWidgetRefresher, IDisposable
     /// </summary>
     public void Dispose() => Volatile.Write(ref _disposed, true);
 
-    private async Task UpdateCoreAsync(string widgetId, WidgetSize size, WidgetViewState? state, bool refreshIfStale, CancellationToken ct)
+    /// <param name="stateOf">State to show and store, read under the gate; null: the one kept by the host.</param>
+    private async Task UpdateCoreAsync(string widgetId, WidgetSize size, Func<WidgetViewState>? stateOf, bool refreshIfStale, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(widgetId)) return;
         if (!await EnterAsync(ct).ConfigureAwait(false)) return;
         try
         {
+            WidgetViewState? state = stateOf?.Invoke();
             // Without an explicit state, the one kept by the host (read under the gate, after any pending write).
             var cardState = CardStateOf(size, state ?? ReadState(widgetId));
             string data = await _composer.ComposeJsonAsync(size, cardState, refreshIfStale, ct).ConfigureAwait(false);

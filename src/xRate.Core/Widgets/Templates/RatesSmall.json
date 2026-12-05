@@ -19,7 +19,7 @@
         {
           "type": "Container",
           "$data": "${rows[0]}",
-          "selectAction": { "type": "Action.Execute", "verb": "open", "data": { "pair": "${pair}", "base": "${$root.baseCode}", "quote": "${code}" } },
+          "selectAction": { "type": "Action.Execute", "verb": "open", "data": { "pair": "${pair}", "base": "${openBase}", "quote": "${openQuote}" } },
           "items": [
             {
               "type": "ColumnSet",
