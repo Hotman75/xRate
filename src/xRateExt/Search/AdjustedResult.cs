@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using xRate.Core.Rates.Adjustments;
 using xRate.Presentation.Conversions;
 using xRate.Presentation.Palette;
+using xRate.Presentation.Palette.Markup;
 using xRate.Presentation.Palette.Search;
 
 namespace xRateExt.Search;
@@ -31,5 +32,16 @@ internal sealed record AdjustedResult(PaletteComputation Computation, IReadOnlyL
             : null;
         PaletteResult result = PaletteResultComposer.Compose(intent, context, rates, adjustment, favorites, withPairActions, receipt);
         return new AdjustedResult(result.Computation, result.Rows, result.TargetRows) { TargetSlots = result.TargetSlots };
+    }
+
+    /// <summary>
+    /// Bank markup of <paramref name="intent"/> (<see cref="PaletteIntent.BankMarkup"/> set) over the plain market rate
+    /// of <paramref name="rates"/>: neither the fee nor a custom rate applies. One target only, so no extra target slot.
+    /// </summary>
+    public static AdjustedResult ComputeBankMarkup(PaletteIntent intent, PaletteContext context, PaletteRateSet rates)
+    {
+        PaletteComputation computation = PaletteCalculator.Compute(intent, context, rates.Lookup);
+        IReadOnlyList<PaletteRow> rows = BankMarkupRowComposer.Compose(intent, context, rates);
+        return new AdjustedResult(computation, rows, []);
     }
 }

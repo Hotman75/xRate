@@ -343,8 +343,8 @@ internal sealed partial class ConversionSearchController : IDisposable
         IReadOnlyList<PaletteRow> rows;
         if (intent.BankMarkup is not null)
         {
-            // Bank markup: plain market rate, no fee nor custom rate.
-            rows = BankMarkupRowComposer.Compose(intent, context, rates);
+            // Bank markup: plain market rate, no fee nor custom rate (same computation as the root fallback).
+            rows = AdjustedResult.ComputeBankMarkup(intent, context, rates).Rows;
         }
         else
         {

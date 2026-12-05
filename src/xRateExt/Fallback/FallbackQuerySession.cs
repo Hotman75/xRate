@@ -1,5 +1,6 @@
 using System;
 using xRate.Presentation.Palette;
+using xRate.Presentation.Palette.Markup;
 using xRate.Presentation.Palette.Search;
 using xRateExt.Hosting;
 using xRateExt.Search;
@@ -88,6 +89,8 @@ internal sealed class FallbackQuerySession
 
         PaletteContext context = _host.CreateContext();
         PaletteIntent intent = PaletteInterpreter.Interpret(query, context, _host.Today);
+        // "112 eur = 120 usd": bank markup, as on the xRate page (same reader, same row).
+        intent = BankMarkupReader.Apply(intent, query, context, _host.Today);
         if (intent.Kind != PaletteIntentKind.Convert || !PaletteInterpreter.HasExplicitCurrency(intent)) return null;
 
         // The app or the extension page may have refreshed rates_all.json since: re-read it (cache only, no network),
@@ -118,7 +121,9 @@ internal sealed class FallbackQuerySession
             return null;
         }
 
-        AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), NoFavorites);
+        AdjustedResult result = intent.BankMarkup is not null
+            ? AdjustedResult.ComputeBankMarkup(intent, context, rates)
+            : AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), NoFavorites);
         return new FallbackEvaluation(result, rates, context);
     }
 
