@@ -43,7 +43,7 @@ public static partial class ActivationParser
 
         // "xrate://pair?…" puts the target in the host; "xrate:pair?…" in the path.
         string target = !string.IsNullOrEmpty(uri.Host) ? uri.Host : uri.AbsolutePath.Trim('/');
-        if (string.Equals(target, AlertTarget, StringComparison.OrdinalIgnoreCase)) return FromAlertQuery(QueryOf(uri));
+        if (string.Equals(target, AlertTarget, StringComparison.OrdinalIgnoreCase)) return FromAlertQuery(RawQueryOf(uri));
         if (!string.Equals(target, PairTarget, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
 
         string? @base = null, quote = null;
@@ -56,14 +56,22 @@ public static partial class ActivationParser
     }
 
     /// <summary>Unescaped key / value pairs of the query string, in order; parts without a key are skipped.</summary>
-    private static IEnumerable<(string Key, string Value)> QueryOf(Uri uri)
+    private static IEnumerable<(string Key, string Value)> QueryOf(Uri uri) =>
+        RawQueryOf(uri).Select(entry => (entry.Key, entry.Value));
+
+    /// <summary>
+    /// Same as <see cref="QueryOf"/>, with the value as written in the link (<paramref name="uri"/> query, not
+    /// unescaped): lets a route reject what unescaping hides (a raw '+' read as a space).
+    /// </summary>
+    private static IEnumerable<(string Key, string Value, string RawValue)> RawQueryOf(Uri uri)
     {
         string query = uri.Query.TrimStart('?');
         foreach (var part in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             int equals = part.IndexOf('=');
             if (equals <= 0) continue;
-            yield return (Unescape(part[..equals]), Unescape(part[(equals + 1)..]));
+            string raw = part[(equals + 1)..];
+            yield return (Unescape(part[..equals]), Unescape(raw), raw);
         }
     }
 

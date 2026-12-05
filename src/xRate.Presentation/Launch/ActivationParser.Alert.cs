@@ -26,14 +26,18 @@ public static partial class ActivationParser
     public const string RateKey = "rate";
 
     /// <summary>Alert request of the query of <c>xrate://alert</c>; <see cref="ActivationRequest.None"/> when invalid.</summary>
-    private static ActivationRequest FromAlertQuery(IEnumerable<(string Key, string Value)> query)
+    private static ActivationRequest FromAlertQuery(IEnumerable<(string Key, string Value, string RawValue)> query)
     {
-        string? from = null, to = null, rateText = null;
-        foreach (var (key, value) in query)
+        string? from = null, to = null, rateText = null, rawRate = null;
+        foreach (var (key, value, raw) in query)
         {
             if (string.Equals(key, FromKey, StringComparison.OrdinalIgnoreCase)) from ??= value;
             else if (string.Equals(key, ToKey, StringComparison.OrdinalIgnoreCase)) to ??= value;
-            else if (string.Equals(key, RateKey, StringComparison.OrdinalIgnoreCase)) rateText ??= value;
+            else if (string.Equals(key, RateKey, StringComparison.OrdinalIgnoreCase) && rateText is null)
+            {
+                rateText = value;
+                rawRate = raw;
+            }
         }
 
         var pair = Create(from, to);
@@ -42,6 +46,8 @@ public static partial class ActivationParser
         double? rate = null;
         if (rateText is not null)
         {
+            // A raw '+' would be unescaped to a space and trimmed away ("rate=+1.08"): a sign, rejected like "%2B".
+            if (rawRate!.Contains('+', StringComparison.Ordinal)) return ActivationRequest.None;
             if (ParseRate(rateText) is not { } parsed) return ActivationRequest.None;
             rate = parsed;
         }
