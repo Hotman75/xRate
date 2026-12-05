@@ -10,10 +10,11 @@ public class WidgetVerbsTests
     {
         Assert.Equal("refresh", WidgetVerbs.Refresh);
         Assert.Equal("open", WidgetVerbs.Open);
+        Assert.Equal("swap", WidgetVerbs.Swap);
+        Assert.Equal("next", WidgetVerbs.Next);
     }
 
     [Theory]
-    [InlineData(WidgetSize.Small)]
     [InlineData(WidgetSize.Medium)]
     [InlineData(WidgetSize.Large)]
     public void Templates_UseOnlyKnownVerbs_AndBothOfThem(WidgetSize size)
@@ -21,6 +22,25 @@ public class WidgetVerbsTests
         var verbs = SelectActions(size).Select(a => a.GetProperty("verb").GetString()).ToHashSet();
 
         Assert.Equal(new HashSet<string?> { WidgetVerbs.Refresh, WidgetVerbs.Open }, verbs);
+    }
+
+    [Fact]
+    public void SmallTemplate_AlsoUsesSwapAndNext()
+    {
+        var verbs = SelectActions(WidgetSize.Small).Select(a => a.GetProperty("verb").GetString()).ToHashSet();
+
+        Assert.Equal(new HashSet<string?> { WidgetVerbs.Refresh, WidgetVerbs.Open, WidgetVerbs.Swap, WidgetVerbs.Next }, verbs);
+    }
+
+    [Theory]
+    [InlineData("swap", "${$root.swapState}")]
+    [InlineData("next", "${$root.nextState}")]
+    public void SmallTemplate_StateActions_SendTargetState(string verb, string expectedState)
+    {
+        Assert.Contains(SelectActions(WidgetSize.Small), a =>
+            a.GetProperty("verb").GetString() == verb
+            && a.TryGetProperty("data", out var data)
+            && data.GetProperty("state").GetString() == expectedState);
     }
 
     [Theory]

@@ -131,6 +131,31 @@ public sealed class ClipboardConversionControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task ConvertClipboard_NeverCopiesTheSelection_EvenWithUseSelection()
+    {
+        _ctx.Preferences.Current.ClipboardHotkey.UseSelection = true;
+        _reader.Text = "100";
+        _reader.Selection = "200";
+
+        ConversionOutcome? outcome = await _controller.ConvertClipboardAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, _reader.SelectionCopies);
+        Assert.Equal(100, outcome!.Amount);
+        Assert.Equal("100.00 USD = 92.00 EUR", Assert.Single(_notifier.Shown).Title);
+        Assert.Equal(ConversionOrigin.Clipboard, Assert.Single(_ctx.History.Items).Origin);
+    }
+
+    [Fact]
+    public async Task ConvertClipboard_NoAmount_NotifiesNothingToConvert()
+    {
+        _reader.Text = "hello";
+
+        await _controller.ConvertClipboardAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(EnglishAppTexts.Instance.NothingToConvert, Assert.Single(_notifier.Shown).Title);
+    }
+
+    [Fact]
     public async Task WithoutUseSelection_TheSelectionIsNotCopied()
     {
         _reader.Text = "1";

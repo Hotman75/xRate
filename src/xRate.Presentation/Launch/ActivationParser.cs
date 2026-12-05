@@ -7,6 +7,8 @@ namespace xRate.Presentation.Launch;
 /// <list type="bullet">
 /// <item>protocol: <c>xrate://pair?base=EUR&amp;quote=USD</c> (widget, links);</item>
 /// <item>protocol: <c>xrate://alert?from=EUR&amp;to=USD&amp;rate=1.08</c> (alert editor; see ActivationParser.Alert.cs);</item>
+/// <item>protocol or launch arguments: <c>xrate://compact</c>, <c>xrate://quick</c>, <c>xrate://clipboard</c> (Jump List
+/// tasks; see ActivationParser.Commands.cs);</item>
 /// <item>notification arguments: <c>action=openPair</c>, <c>base</c>, <c>quote</c> (rate alert click).</item>
 /// </list>
 /// Tolerant: keys and values are case-insensitive, codes are normalized (upper case); anything unexpected
@@ -44,6 +46,7 @@ public static partial class ActivationParser
         // "xrate://pair?…" puts the target in the host; "xrate:pair?…" in the path.
         string target = !string.IsNullOrEmpty(uri.Host) ? uri.Host : uri.AbsolutePath.Trim('/');
         if (string.Equals(target, AlertTarget, StringComparison.OrdinalIgnoreCase)) return FromAlertQuery(RawQueryOf(uri));
+        if (CommandOfTarget(target) is var command and not ActivationCommand.None) return CommandRequest(command);
         if (!string.Equals(target, PairTarget, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
 
         string? @base = null, quote = null;

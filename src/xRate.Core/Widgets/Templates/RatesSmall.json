@@ -21,7 +21,34 @@
           "$data": "${rows[0]}",
           "selectAction": { "type": "Action.Execute", "verb": "open", "data": { "pair": "${pair}", "base": "${$root.baseCode}", "quote": "${code}" } },
           "items": [
-            { "type": "TextBlock", "text": "${$root.baseLabel} → ${code}", "isSubtle": true },
+            {
+              "type": "ColumnSet",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "verticalContentAlignment": "Center",
+                  "items": [ { "type": "TextBlock", "text": "${$root.pairLabel}", "isSubtle": true } ]
+                },
+                {
+                  "type": "Column",
+                  "$when": "${$root.canSwap}",
+                  "width": "auto",
+                  "verticalContentAlignment": "Center",
+                  "selectAction": { "type": "Action.Execute", "verb": "swap", "tooltip": "${$root.swapText}", "data": { "state": "${$root.swapState}" } },
+                  "items": [ { "type": "TextBlock", "text": "⇄", "isSubtle": true } ]
+                },
+                {
+                  "type": "Column",
+                  "$when": "${$root.hasNext}",
+                  "width": "auto",
+                  "spacing": "Small",
+                  "verticalContentAlignment": "Center",
+                  "selectAction": { "type": "Action.Execute", "verb": "next", "tooltip": "${$root.nextText}", "data": { "state": "${$root.nextState}" } },
+                  "items": [ { "type": "TextBlock", "text": "›", "isSubtle": true } ]
+                }
+              ]
+            },
             { "type": "TextBlock", "text": "${value}", "weight": "Bolder", "size": "ExtraLarge", "spacing": "None" },
             { "type": "TextBlock", "$when": "${changeText != ''}", "text": "${changeText}", "color": "${color}", "size": "Small", "spacing": "None" },
             { "type": "Image", "$when": "${spark != ''}", "url": "${spark}", "width": "96px", "height": "36px", "altText": "${sparkAlt}", "spacing": "Small" }

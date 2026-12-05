@@ -259,4 +259,62 @@ public class WidgetCardComposerTests
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
             () => new Fixture().Create().ComposeJsonAsync((WidgetSize)42, false, Ct));
     }
+
+    // ---------- Per-widget state (Swap / Next of the small card) ----------
+
+    private static async Task<JsonElement> ComposeAsync(Fixture fixture, WidgetSize size, WidgetViewState state)
+    {
+        string json = await fixture.Create().ComposeJsonAsync(size, state, false, Ct);
+        using var doc = JsonDocument.Parse(json);
+        return doc.RootElement.Clone();
+    }
+
+    [Fact]
+    public async Task State_Default_SameCardAsWithoutState()
+    {
+        var fixture = new Fixture(favorites: 3);
+
+        string withoutState = await fixture.Create().ComposeJsonAsync(WidgetSize.Small, false, Ct);
+        string withDefault = await fixture.Create().ComposeJsonAsync(WidgetSize.Small, WidgetViewState.Default, false, Ct);
+
+        Assert.Equal(withoutState, withDefault);
+    }
+
+    [Theory]
+    [InlineData(1, "GBP", "pair=2;inverted=0")]
+    [InlineData(2, "JPY", "pair=0;inverted=0")]
+    [InlineData(4, "GBP", "pair=2;inverted=0")]   // wrapped: 4 % 3 = 1
+    public async Task State_Small_ShowsTheIndexedFavorite(int index, string code, string nextState)
+    {
+        var card = await ComposeAsync(new Fixture(favorites: 3), WidgetSize.Small, new WidgetViewState(index, false));
+
+        Assert.Equal([code], RowCodes(card));
+        Assert.True(card.GetProperty("hasNext").GetBoolean());
+        Assert.Equal(nextState, card.GetProperty("nextState").GetString());
+    }
+
+    [Fact]
+    public async Task State_Small_Inverted_OneOverRate()
+    {
+        var card = await ComposeAsync(new Fixture(favorites: 1), WidgetSize.Small, new WidgetViewState(0, true));
+
+        Assert.Equal((1 / 1.0969).ToString("0.####", CultureInfo.InvariantCulture),
+            card.GetProperty("rows")[0].GetProperty("value").GetString());
+        Assert.Equal("1 USD → EUR", card.GetProperty("pairLabel").GetString());
+        Assert.False(card.GetProperty("hasNext").GetBoolean());
+        Assert.True(card.GetProperty("canSwap").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(WidgetSize.Medium)]
+    [InlineData(WidgetSize.Large)]
+    public async Task State_MediumAndLarge_Ignored(WidgetSize size)
+    {
+        var fixture = new Fixture(favorites: 5);
+
+        string withoutState = await fixture.Create().ComposeJsonAsync(size, false, Ct);
+        string withState = await fixture.Create().ComposeJsonAsync(size, new WidgetViewState(3, true), false, Ct);
+
+        Assert.Equal(withoutState, withState);
+    }
 }

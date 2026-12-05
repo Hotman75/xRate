@@ -19,7 +19,9 @@ namespace xRate.App.Widgets;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item>No state per widget beyond its id and size (content comes from preferences.json and the shared cache).</item>
+/// <item>Content comes from preferences.json and the shared cache; per widget, only its id, size and the
+/// <see cref="WidgetViewState"/> of the small card (favorite and direction), kept by the host as <c>CustomState</c>.</item>
+/// <item><c>swap</c> / <c>next</c> (small card) → new state stored and the card pushed again.</item>
 /// <item>Updates: <see cref="CreateWidget"/>, <see cref="Activate"/> (refreshes the cache when stale), size change,
 /// and every <see cref="RefreshInterval"/> while at least one widget is active.</item>
 /// <item><c>refresh</c> → <see cref="IRatesService.ForceRefreshAsync"/> then all widgets; <c>open</c> →
@@ -119,8 +121,41 @@ public sealed partial class RateWidgetProvider : IWidgetProvider, IDisposable
                 var request = new ActivationRequest(action.Base, action.Quote);
                 RunInBackground(_ => _launcher.OpenAsync(request));
                 break;
+
+            case WidgetActionKind.Swap:
+            case WidgetActionKind.Next:
+                ChangeState(actionInvokedArgs, action);
+                break;
         }
     }
+
+    /// <summary>
+    /// "Swap" / "Next" of the small card: the state carried by the button (the card knows the favorites count), or
+    /// the action applied to the state kept by the host; stored with the new card (<c>CustomState</c>).
+    /// </summary>
+    private void ChangeState(WidgetActionInvokedArgs args, WidgetAction action)
+    {
+        var context = args.WidgetContext;
+        if (context is null || string.IsNullOrEmpty(context.Id)) return;
+
+        string id = context.Id;
+        var size = WidgetSizeMapper.ToCard(context.Size);
+        _widgets[id] = size;
+        string? customState = args.CustomState;
+        RunInBackground(ct =>
+        {
+            var target = action.TargetState ?? Apply(action.Kind, CurrentState(id, customState));
+            return _updater.UpdateAsync(id, size, target, refreshIfStale: false, ct);
+        });
+    }
+
+    /// <summary>State of the action's arguments, otherwise the one kept by the host.</summary>
+    private static WidgetViewState CurrentState(string widgetId, string? customState) =>
+        WidgetViewState.TryParse(customState, out var state) ? state : WidgetUpdater.ReadState(widgetId);
+
+    /// <summary>Swap: other direction; next: index + 1 (wrapped by the favorites count when the card is composed).</summary>
+    private static WidgetViewState Apply(WidgetActionKind kind, WidgetViewState state) =>
+        kind == WidgetActionKind.Swap ? state.Swapped() : state.Next(favoriteCount: 0);
 
     public void OnWidgetContextChanged(WidgetContextChangedArgs contextChangedArgs)
     {

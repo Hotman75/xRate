@@ -138,6 +138,11 @@
   <data name="WidgetEquals" xml:space="preserve"><value>equivale a</value><comment>Widget, after "1 EUR"</comment></data>
   <data name="WidgetEmpty" xml:space="preserve"><value>Agrega favoritos en xRate</value><comment>Widget without favorites</comment></data>
   <data name="WidgetRefresh" xml:space="preserve"><value>Actualizar</value><comment>Widget refresh button tooltip</comment></data>
+  <data name="WidgetSwap" xml:space="preserve"><value>Invertir</value><comment>Small widget button tooltip: shows the pair the other way (1 USD = x EUR instead of 1 EUR = x USD)</comment></data>
+  <data name="WidgetNext" xml:space="preserve"><value>Siguiente favorito</value><comment>Small widget button tooltip: shows the next favorite currency</comment></data>
+  <data name="JumpListCompactWindow" xml:space="preserve"><value>Ventana compacta</value><comment>Jump List task (right click on the taskbar icon): opens the compact window</comment></data>
+  <data name="JumpListQuickConvert" xml:space="preserve"><value>Conversión rápida</value><comment>Jump List task: opens the mini converter</comment></data>
+  <data name="JumpListConvertClipboard" xml:space="preserve"><value>Convertir el portapapeles</value><comment>Jump List task: converts the amount in the clipboard and shows the result in a notification</comment></data>
   <data name="QuickConvert" xml:space="preserve"><value>Conversión rápida</value><comment>Tray menu, opens the mini converter</comment></data>
   <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>Sin conexión · tasas del {0}</value><comment>Tray tooltip (127 characters max in total); {0} = date</comment></data>
   <data name="BackupHeader" xml:space="preserve"><value>Copia de seguridad</value><comment>Settings section</comment></data>

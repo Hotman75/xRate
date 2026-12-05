@@ -129,6 +129,11 @@
   <data name="WidgetEquals" xml:space="preserve"><value>等于</value></data>
   <data name="WidgetEmpty" xml:space="preserve"><value>在 xRate 中添加收藏</value></data>
   <data name="WidgetRefresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="WidgetSwap" xml:space="preserve"><value>交换</value></data>
+  <data name="WidgetNext" xml:space="preserve"><value>下一个收藏</value></data>
+  <data name="JumpListCompactWindow" xml:space="preserve"><value>紧凑窗口</value></data>
+  <data name="JumpListQuickConvert" xml:space="preserve"><value>快速转换</value></data>
+  <data name="JumpListConvertClipboard" xml:space="preserve"><value>转换剪贴板</value></data>
   <data name="QuickConvert" xml:space="preserve"><value>快速转换</value></data>
   <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>脱机 · {0} 的汇率</value></data>
   <data name="BackupHeader" xml:space="preserve"><value>备份</value></data>

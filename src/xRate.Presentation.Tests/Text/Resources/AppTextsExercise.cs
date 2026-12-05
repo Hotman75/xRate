@@ -124,6 +124,11 @@ public static class AppTextsExercise
         Add(nameof(t.WidgetEquals), t.WidgetEquals);
         Add(nameof(t.WidgetEmpty), t.WidgetEmpty);
         Add(nameof(t.WidgetRefresh), t.WidgetRefresh);
+        Add(nameof(t.WidgetSwap), t.WidgetSwap);
+        Add(nameof(t.WidgetNext), t.WidgetNext);
+        Add(nameof(t.JumpListCompactWindow), t.JumpListCompactWindow);
+        Add(nameof(t.JumpListQuickConvert), t.JumpListQuickConvert);
+        Add(nameof(t.JumpListConvertClipboard), t.JumpListConvertClipboard);
         Add(nameof(t.QuickConvert), t.QuickConvert);
         Add(nameof(t.TrayOfflineRatesFrom), t.TrayOfflineRatesFrom("Jan 4, 2026"));
         Add(nameof(t.BackupHeader), t.BackupHeader);

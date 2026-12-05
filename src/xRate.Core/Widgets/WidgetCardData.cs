@@ -23,4 +23,25 @@ public sealed record WidgetCardData(
 {
     /// <summary>Tooltip of the refresh button of the footer ("Refresh").</summary>
     public string RefreshText { get; init; } = "Refresh";
+
+    /// <summary>Pair line of the small card: "1 EUR → USD", or "1 USD → EUR" when inverted; empty without rows.</summary>
+    public string PairLabel { get; init; } = string.Empty;
+
+    /// <summary>True when the small card shows its "Swap" button (a favorite is shown).</summary>
+    public bool CanSwap { get; init; }
+
+    /// <summary>True when the small card shows its "Next" button (more than one favorite).</summary>
+    public bool HasNext { get; init; }
+
+    /// <summary>State sent by the "Swap" button (<see cref="WidgetViewState.ToText"/>).</summary>
+    public string SwapState { get; init; } = string.Empty;
+
+    /// <summary>State sent by the "Next" button (<see cref="WidgetViewState.ToText"/>).</summary>
+    public string NextState { get; init; } = string.Empty;
+
+    /// <summary>Tooltip of the "Swap" button ("Swap").</summary>
+    public string SwapText { get; init; } = "Swap";
+
+    /// <summary>Tooltip of the "Next" button ("Next favorite").</summary>
+    public string NextText { get; init; } = "Next favorite";
 }

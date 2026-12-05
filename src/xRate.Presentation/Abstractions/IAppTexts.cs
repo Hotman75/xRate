@@ -301,6 +301,23 @@ public interface IAppTexts
     /// <summary>"Refresh" (widget refresh button).</summary>
     string WidgetRefresh { get; }
 
+    /// <summary>"Swap" (tooltip of the small widget button that shows the pair the other way).</summary>
+    string WidgetSwap { get; }
+
+    /// <summary>"Next favorite" (tooltip of the small widget button that shows the next favorite).</summary>
+    string WidgetNext { get; }
+
+    // ---------- Jump List (right click on the taskbar icon) ----------
+
+    /// <summary>"Compact window" (Jump List task).</summary>
+    string JumpListCompactWindow { get; }
+
+    /// <summary>"Quick convert" (Jump List task).</summary>
+    string JumpListQuickConvert { get; }
+
+    /// <summary>"Convert clipboard" (Jump List task).</summary>
+    string JumpListConvertClipboard { get; }
+
     // ---------- Fees, dated rates, history, backup (dates and percents already formatted by the caller) ----------
 
     /// <summary>"Fees and custom rates…" (settings entry).</summary>

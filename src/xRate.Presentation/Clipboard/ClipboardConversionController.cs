@@ -74,13 +74,22 @@ public sealed class ClipboardConversionController
     /// Converts the clipboard text and notifies; null when a conversion was already running (press ignored).
     /// Never throws for a bad text, a missing rate or an unavailable clipboard.
     /// </summary>
-    public async Task<ConversionOutcome?> ConvertAsync(CancellationToken ct = default)
+    public Task<ConversionOutcome?> ConvertAsync(CancellationToken ct = default) => ConvertCoreAsync(allowSelection: true, ct);
+
+    /// <summary>
+    /// Same as <see cref="ConvertAsync"/>, reading the clipboard only: the selection is never copied, whatever
+    /// <see cref="ClipboardHotkeyPreferences.UseSelection"/> says (Jump List task "Convert clipboard": the selection
+    /// of the window under the Jump List is not what the user asked for).
+    /// </summary>
+    public Task<ConversionOutcome?> ConvertClipboardAsync(CancellationToken ct = default) => ConvertCoreAsync(allowSelection: false, ct);
+
+    private async Task<ConversionOutcome?> ConvertCoreAsync(bool allowSelection, CancellationToken ct)
     {
         if (Interlocked.Exchange(ref _busy, 1) == 1) return null;
         try
         {
             var options = _preferences.Current?.ClipboardHotkey ?? new ClipboardHotkeyPreferences();
-            if (options.UseSelection)
+            if (allowSelection && options.UseSelection)
             {
                 // Simulated Ctrl+C off the UI thread (waits for the clipboard sequence number).
                 await Task.Run(() => SafeCopySelection(), ct);

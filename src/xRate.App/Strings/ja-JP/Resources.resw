@@ -129,6 +129,11 @@
   <data name="WidgetEquals" xml:space="preserve"><value>は</value></data>
   <data name="WidgetEmpty" xml:space="preserve"><value>xRate でお気に入りを追加</value></data>
   <data name="WidgetRefresh" xml:space="preserve"><value>更新</value></data>
+  <data name="WidgetSwap" xml:space="preserve"><value>入れ替え</value></data>
+  <data name="WidgetNext" xml:space="preserve"><value>次のお気に入り</value></data>
+  <data name="JumpListCompactWindow" xml:space="preserve"><value>コンパクト ウィンドウ</value></data>
+  <data name="JumpListQuickConvert" xml:space="preserve"><value>クイック変換</value></data>
+  <data name="JumpListConvertClipboard" xml:space="preserve"><value>クリップボードを変換</value></data>
   <data name="QuickConvert" xml:space="preserve"><value>クイック変換</value></data>
   <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>オフライン · {0} 時点のレート</value></data>
   <data name="BackupHeader" xml:space="preserve"><value>バックアップ</value></data>

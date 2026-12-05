@@ -241,6 +241,16 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string WidgetRefresh => "Refresh";
 
+    public string WidgetSwap => "Swap";
+
+    public string WidgetNext => "Next favorite";
+
+    public string JumpListCompactWindow => "Compact window";
+
+    public string JumpListQuickConvert => "Quick convert";
+
+    public string JumpListConvertClipboard => "Convert clipboard";
+
     // ---------- Fees, dated rates, history, backup ----------
 
     public string FeesAndCustomRates => "Fees and custom rates…";

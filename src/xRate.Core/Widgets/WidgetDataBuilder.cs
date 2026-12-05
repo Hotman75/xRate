@@ -9,7 +9,8 @@ namespace xRate.Core.Widgets;
 /// <summary>
 /// Data of the Windows widget cards (Adaptive Card templates of <see cref="WidgetTemplates"/>):
 /// small = 1 pair, medium = 3 favorites, large = 5; footer "source · Rates from … · synced …";
-/// actions <see cref="WidgetVerbs.Refresh"/> and <see cref="WidgetVerbs.Open"/> are in the templates.
+/// actions <see cref="WidgetVerbs.Refresh"/> and <see cref="WidgetVerbs.Open"/> are in the templates, plus
+/// <see cref="WidgetVerbs.Swap"/> and <see cref="WidgetVerbs.Next"/> on the small card (state of <see cref="WidgetCardInput.State"/>).
 /// </summary>
 public static class WidgetDataBuilder
 {
@@ -55,14 +56,24 @@ public static class WidgetDataBuilder
         ArgumentNullException.ThrowIfNull(zone);
 
         string baseCode = input.Source.Value;
+        bool small = input.Size == WidgetSize.Small;
+        // Only the small card follows the per-widget state (one pair); medium and large stay source → favorites.
+        bool inverted = small && input.State.Inverted;
         var rows = new List<WidgetRowData>(MaxRows(input.Size));
         foreach (var quote in input.Quotes.Take(MaxRows(input.Size)))
-            rows.Add(Row(baseCode, quote, input, culture));
+            rows.Add(Row(baseCode, inverted ? WidgetQuoteInverter.Invert(quote) : quote, inverted, input, culture));
+
+        string amount = WidgetNumberFormatter.Amount(input.Amount, culture);
+        string baseLabel = $"{amount} {baseCode}";
+        int favoriteCount = Math.Max(input.FavoriteCount ?? input.Quotes.Count, rows.Count);
+        string pairLabel = rows.Count == 0
+            ? string.Empty
+            : inverted ? $"{amount} {rows[0].Code} → {baseCode}" : $"{baseLabel} → {rows[0].Code}";
 
         return new WidgetCardData(
             HostName(input.Size),
             baseCode,
-            $"{WidgetNumberFormatter.Amount(input.Amount, culture)} {baseCode}",
+            baseLabel,
             input.EqualsText,
             rows.Count > 0,
             input.EmptyText,
@@ -70,11 +81,18 @@ public static class WidgetDataBuilder
             WidgetFooter.Full(input, culture, texts, zone),
             WidgetFooter.Short(input, culture, texts, zone))
         {
-            RefreshText = input.RefreshText
+            RefreshText = input.RefreshText,
+            PairLabel = pairLabel,
+            CanSwap = small && rows.Count > 0,
+            HasNext = small && favoriteCount > 1,
+            SwapState = small ? input.State.Swapped().ToText() : string.Empty,
+            NextState = small ? input.State.Next(favoriteCount).ToText() : string.Empty,
+            SwapText = input.SwapText,
+            NextText = input.NextText,
         };
     }
 
-    private static WidgetRowData Row(string baseCode, FavoriteQuote quote, WidgetCardInput input, CultureInfo culture)
+    private static WidgetRowData Row(string baseCode, FavoriteQuote quote, bool inverted, WidgetCardInput input, CultureInfo culture)
     {
         string code = quote.Currency.Code.Value;
         double? value = quote.Rate is { } rate ? rate * input.Amount : null;
@@ -91,7 +109,8 @@ public static class WidgetDataBuilder
         }
 
         string spark = SparklineSvg.DataUriOf(quote.Sparkline, input.SparklineColor);
-        string sparkAlt = spark.Length == 0 ? string.Empty : $"{baseCode} {code} 7 days";
+        string sparkAlt = spark.Length == 0 ? string.Empty
+            : inverted ? $"{code} {baseCode} 7 days" : $"{baseCode} {code} 7 days";
 
         return new WidgetRowData(
             code,
