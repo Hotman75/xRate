@@ -31,6 +31,24 @@ public sealed record WidgetCardInput(
     /// <summary>Tooltip of the refresh button of the footer.</summary>
     public string RefreshText { get; init; } = "Refresh";
 
+    /// <summary>Tooltip of the "Swap" button of the small card.</summary>
+    public string SwapText { get; init; } = "Swap";
+
+    /// <summary>Tooltip of the "Next" button of the small card.</summary>
+    public string NextText { get; init; } = "Next favorite";
+
+    /// <summary>
+    /// State of the widget (<see cref="WidgetViewState"/>). Small card: <see cref="Quotes"/> holds the favorite
+    /// shown, already chosen by <see cref="WidgetViewState.PairIndex"/>, drawn the other way when
+    /// <see cref="WidgetViewState.Inverted"/>. Ignored by medium and large (always source → favorites).
+    /// </summary>
+    public WidgetViewState State { get; init; } = WidgetViewState.Default;
+
+    /// <summary>
+    /// Favorites the small card can cycle through ("Next" shown above 1); null = <see cref="Quotes"/> count.
+    /// </summary>
+    public int? FavoriteCount { get; init; }
+
     /// <summary>Stroke color of the sparklines (brand blue of the reference design by default).</summary>
     public string SparklineColor { get; init; } = SparklineSvg.BrandColor;
 }

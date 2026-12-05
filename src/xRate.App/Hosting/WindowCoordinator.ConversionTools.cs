@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using xRate.Presentation.Abstractions;
+using xRate.Presentation.Clipboard;
 using xRate.Presentation.Conversions;
 using xRate.Presentation.Quick;
 using xRate.Presentation.ViewModels;
@@ -15,6 +16,7 @@ namespace xRate.App.Hosting;
 public sealed partial class WindowCoordinator
 {
     private ConversionEngine? _engine;
+    private ClipboardConversionController? _clipboardConversion;
 
     /// <summary>
     /// Recorder of the stable conversions (board, clipboard, quick convert) and shared conversion engine; with the
@@ -33,12 +35,24 @@ public sealed partial class WindowCoordinator
             return;
         }
 
-        if (_native is null || _hotkeys is null) return;
+        if (_native is null) return;
         try
         {
-            var conversion = ConversionToolsFactory.CreateClipboardConversion(
+            // Also used by the Jump List task "Convert clipboard" (WindowCoordinator.Commands.cs).
+            _clipboardConversion = ConversionToolsFactory.CreateClipboardConversion(
                 _host, _native.ClipboardReader, _native.ConversionNotifier, _engine, _recorder);
-            _clipboardShortcut = ClipboardShortcutHost.Create(_host, _native, _hotkeys, conversion);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"WindowCoordinator: clipboard conversion unavailable: {ex.Message}");
+            _clipboardConversion = null;
+            return;
+        }
+
+        if (_hotkeys is null) return;
+        try
+        {
+            _clipboardShortcut = ClipboardShortcutHost.Create(_host, _native, _hotkeys, _clipboardConversion);
         }
         catch (Exception ex)
         {

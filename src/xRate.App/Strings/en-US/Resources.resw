@@ -133,6 +133,11 @@
   <data name="WidgetEquals" xml:space="preserve"><value>equals</value><comment>Widget, after "1 EUR"</comment></data>
   <data name="WidgetEmpty" xml:space="preserve"><value>Add favorites in xRate</value><comment>Widget without favorites</comment></data>
   <data name="WidgetRefresh" xml:space="preserve"><value>Refresh</value><comment>Widget refresh button tooltip</comment></data>
+  <data name="WidgetSwap" xml:space="preserve"><value>Swap</value><comment>Small widget button tooltip: shows the pair the other way (1 USD = x EUR instead of 1 EUR = x USD)</comment></data>
+  <data name="WidgetNext" xml:space="preserve"><value>Next favorite</value><comment>Small widget button tooltip: shows the next favorite currency</comment></data>
+  <data name="JumpListCompactWindow" xml:space="preserve"><value>Compact window</value><comment>Jump List task (right click on the taskbar icon): opens the compact window</comment></data>
+  <data name="JumpListQuickConvert" xml:space="preserve"><value>Quick convert</value><comment>Jump List task: opens the mini converter</comment></data>
+  <data name="JumpListConvertClipboard" xml:space="preserve"><value>Convert clipboard</value><comment>Jump List task: converts the amount in the clipboard and shows the result in a notification</comment></data>
   <data name="QuickConvert" xml:space="preserve"><value>Quick convert</value><comment>Tray menu, opens the mini converter</comment></data>
   <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>Offline · rates from {0}</value><comment>Tray tooltip (127 characters max in total); {0} = date</comment></data>
   <data name="BackupHeader" xml:space="preserve"><value>Backup</value><comment>Settings section</comment></data>

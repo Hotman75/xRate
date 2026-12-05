@@ -51,7 +51,10 @@ public static class AppTextsFactory
         return new AppTextSet(app, app.Sync, WidgetTexts.English);
     }
 
-    /// <summary>Widget card texts taken from the interface texts (<c>WidgetEquals</c>, <c>WidgetEmpty</c>, <c>WidgetRefresh</c>).</summary>
+    /// <summary>
+    /// Widget card texts taken from the interface texts (<c>WidgetEquals</c>, <c>WidgetEmpty</c>, <c>WidgetRefresh</c>,
+    /// <c>WidgetSwap</c>, <c>WidgetNext</c>).
+    /// </summary>
     public static WidgetTexts WidgetTextsOf(IAppTexts app, ISyncTexts sync)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -60,6 +63,8 @@ public static class AppTextsFactory
         return new WidgetTexts(app.WidgetEquals, app.WidgetEmpty, app.WidgetRefresh, sync)
         {
             CurrencyNamesLanguage = TextsLanguage.Of(app),
+            SwapText = app.WidgetSwap,
+            NextText = app.WidgetNext,
         };
     }
 }

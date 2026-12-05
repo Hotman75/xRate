@@ -64,4 +64,45 @@ public class WidgetActionParserTests
         Assert.Equal(new WidgetAction(WidgetActionKind.None, null, null),
             WidgetActionParser.Parse(verb, "{\"base\":\"EUR\",\"quote\":\"USD\"}", "EUR"));
     }
+
+    [Theory]
+    [InlineData("swap", WidgetActionKind.Swap)]
+    [InlineData(" Swap ", WidgetActionKind.Swap)]
+    [InlineData("next", WidgetActionKind.Next)]
+    [InlineData("NEXT", WidgetActionKind.Next)]
+    public void StateVerbs_ReadTargetState(string verb, WidgetActionKind kind)
+    {
+        var action = WidgetActionParser.Parse(verb, "{\"state\":\"pair=2;inverted=1\"}", "EUR");
+
+        Assert.Equal(kind, action.Kind);
+        Assert.Null(action.Base);
+        Assert.Null(action.Quote);
+        Assert.Equal(new WidgetViewState(2, true), action.TargetState);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("{}")]
+    [InlineData("not json")]
+    [InlineData("{\"state\":\"garbage\"}")]
+    [InlineData("{\"state\":5}")]
+    [InlineData("{\"base\":\"EUR\",\"quote\":\"USD\"}")]
+    public void StateVerbs_UnreadableState_KindWithoutTarget(string? data)
+    {
+        var swap = WidgetActionParser.Parse("swap", data, "EUR");
+        var next = WidgetActionParser.Parse("next", data, "EUR");
+
+        Assert.Equal(WidgetActionKind.Swap, swap.Kind);
+        Assert.Null(swap.TargetState);
+        Assert.Equal(WidgetActionKind.Next, next.Kind);
+        Assert.Null(next.TargetState);
+    }
+
+    [Fact]
+    public void OtherVerbs_NoTargetState()
+    {
+        Assert.Null(WidgetActionParser.Parse("refresh", "{\"state\":\"pair=1\"}", "EUR").TargetState);
+        Assert.Null(WidgetActionParser.Parse("open", "{\"base\":\"EUR\",\"state\":\"pair=1\"}", "EUR").TargetState);
+    }
 }

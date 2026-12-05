@@ -28,7 +28,7 @@ namespace xRate.App.Hosting;
 /// notification area icon (not in demo), X of the windows intercepted (hide), welcome dialog on the first display,
 /// rating prompt on activation, single exit <see cref="ExitAsync"/>. Preferences flushed on every hide.
 /// Rate alerts (<see cref="AppAlertServices"/>, <see cref="AlertsViewModel"/>) and <see cref="OpenPair"/>.
-/// Clipboard shortcut, "Quick convert" popup, conversion tools.
+/// Clipboard shortcut, "Quick convert" popup, conversion tools; Jump List tasks (<see cref="RunCommand"/>).
 /// UI thread only.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -101,7 +101,14 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// Started by "start with Windows" (<see cref="StartupWindowPolicy"/>): no window, icon only; main
     /// window shown anyway when the icon could not be added.
     /// </summary>
-    public void Start()
+    public void Start() => Start(ActivationCommand.None);
+
+    /// <summary>
+    /// Same as <see cref="Start()"/>; with <paramref name="startCommand"/> = <see cref="ActivationCommand.CompactWindow"/>
+    /// (Jump List task "Compact window" launching xRate; never in demo), the compact window is the start window, unless
+    /// the welcome dialog is pending (main window then, the welcome needs it).
+    /// </summary>
+    public void Start(ActivationCommand startCommand)
     {
         if (_main is not null) throw new InvalidOperationException("WindowCoordinator.Start must be called once.");
 
@@ -191,7 +198,9 @@ public sealed partial class WindowCoordinator : IShellWindows
         var startPrefs = _host.Core.Preferences.Current;
         bool startHidden = _native is not null && StartupWindowPolicy.ShouldStartHidden(
             _startedByStartupTask, startPrefs.StayInTray, startPrefs.Onboarding is { Completed: true }, _isDemo);
+        bool startCompact = !_isDemo && !_welcomePending && startCommand == ActivationCommand.CompactWindow;
         if (_isDemo && _launch.Screen == DemoScreen.Compact) _shell.ShowCompactMode();
+        else if (startCompact) _shell.ShowCompactMode();
         else if (!startHidden) _shell.ActivateMain();
 
         // 5b. Alert checks and background task sync, off the UI thread; alerts list loaded.

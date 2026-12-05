@@ -9,6 +9,8 @@ namespace xRate.Core.Widgets;
 /// <item><c>refresh</c> → <see cref="WidgetActionKind.Refresh"/> (data ignored).</item>
 /// <item><c>open</c> → <see cref="WidgetActionKind.Open"/>: base = <c>base</c> of the data, otherwise the
 /// current source; quote = <c>quote</c>, otherwise deduced from <c>pair</c> ("EURUSD"), otherwise none (card click).</item>
+/// <item><c>swap</c> / <c>next</c> → <see cref="WidgetActionKind.Swap"/> / <see cref="WidgetActionKind.Next"/>, with the
+/// target state of <c>state</c> (<see cref="WidgetViewState"/>) when readable, null otherwise.</item>
 /// <item>Unknown verb, unreadable data or invalid code → <see cref="WidgetActionKind.None"/>.</item>
 /// </list>
 /// </summary>
@@ -22,6 +24,10 @@ public static class WidgetActionParser
         string trimmed = verb?.Trim() ?? string.Empty;
         if (string.Equals(trimmed, WidgetVerbs.Refresh, StringComparison.OrdinalIgnoreCase))
             return new WidgetAction(WidgetActionKind.Refresh, null, null);
+        if (string.Equals(trimmed, WidgetVerbs.Swap, StringComparison.OrdinalIgnoreCase))
+            return StateAction(WidgetActionKind.Swap, dataJson);
+        if (string.Equals(trimmed, WidgetVerbs.Next, StringComparison.OrdinalIgnoreCase))
+            return StateAction(WidgetActionKind.Next, dataJson);
         if (!string.Equals(trimmed, WidgetVerbs.Open, StringComparison.OrdinalIgnoreCase))
             return default;
 
@@ -51,6 +57,17 @@ public static class WidgetActionParser
 
         if (quote is { } same && same == @base) quote = null;
         return new WidgetAction(WidgetActionKind.Open, @base.Value, quote?.Value);
+    }
+
+    /// <summary>
+    /// Swap / next: the kind always (the button was pressed), with the target state of the data when readable;
+    /// without it (missing, unreadable JSON or state) the provider applies the action to the stored state.
+    /// </summary>
+    private static WidgetAction StateAction(WidgetActionKind kind, string? dataJson)
+    {
+        WidgetViewState? target = TryReadData(dataJson, out var data)
+            && WidgetViewState.TryParse(data?.State, out var state) ? state : null;
+        return new WidgetAction(kind, null, null) { TargetState = target };
     }
 
     /// <summary>False for unreadable JSON; true with null data when there is none.</summary>

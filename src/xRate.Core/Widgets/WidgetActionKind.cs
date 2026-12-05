@@ -10,5 +10,11 @@ public enum WidgetActionKind
     Refresh,
 
     /// <summary>Click on the card or on a row: open xRate on a pair.</summary>
-    Open
+    Open,
+
+    /// <summary>"Swap" button of the small card: same favorite, other direction.</summary>
+    Swap,
+
+    /// <summary>"Next" button of the small card: next favorite.</summary>
+    Next
 }

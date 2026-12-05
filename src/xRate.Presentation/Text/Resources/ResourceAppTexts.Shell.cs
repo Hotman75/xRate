@@ -73,6 +73,16 @@ public sealed partial class ResourceAppTexts
 
     public string WidgetRefresh => Text.Get(nameof(WidgetRefresh), _english.WidgetRefresh);
 
+    public string WidgetSwap => Text.Get(nameof(WidgetSwap), _english.WidgetSwap);
+
+    public string WidgetNext => Text.Get(nameof(WidgetNext), _english.WidgetNext);
+
+    public string JumpListCompactWindow => Text.Get(nameof(JumpListCompactWindow), _english.JumpListCompactWindow);
+
+    public string JumpListQuickConvert => Text.Get(nameof(JumpListQuickConvert), _english.JumpListQuickConvert);
+
+    public string JumpListConvertClipboard => Text.Get(nameof(JumpListConvertClipboard), _english.JumpListConvertClipboard);
+
     public string QuickConvert => Text.Get(nameof(QuickConvert), _english.QuickConvert);
 
     public string TrayOfflineRatesFrom(string date) =>

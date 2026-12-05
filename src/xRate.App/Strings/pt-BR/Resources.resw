@@ -124,6 +124,11 @@
   <data name="WidgetEquals" xml:space="preserve"><value>equivale a</value></data>
   <data name="WidgetEmpty" xml:space="preserve"><value>Adicione favoritos no xRate</value></data>
   <data name="WidgetRefresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="WidgetSwap" xml:space="preserve"><value>Inverter</value></data>
+  <data name="WidgetNext" xml:space="preserve"><value>Próximo favorito</value></data>
+  <data name="JumpListCompactWindow" xml:space="preserve"><value>Janela compacta</value></data>
+  <data name="JumpListQuickConvert" xml:space="preserve"><value>Conversão rápida</value></data>
+  <data name="JumpListConvertClipboard" xml:space="preserve"><value>Converter a Área de Transferência</value></data>
   <data name="QuickConvert" xml:space="preserve"><value>Conversão rápida</value></data>
   <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>Offline · taxas de {0}</value></data>
   <data name="BackupHeader" xml:space="preserve"><value>Backup</value></data>

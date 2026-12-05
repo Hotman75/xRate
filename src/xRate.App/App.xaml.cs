@@ -91,9 +91,14 @@ public partial class App : Application
 
         // Launched by "start with Windows" → may start hidden in the notification area (StartupWindowPolicy).
         _windows = new WindowCoordinator(_host, _launch, StartupActivation.IsStartupTask(initialActivation));
-        _windows.Start();
+        // Jump List task "Compact window" launching xRate: compact start window (never in demo).
+        var initialRequest = ActivationReader.Read(initialActivation);
+        _windows.Start(ActivationRouter.StartCommandOf(initialRequest, _launch.Demo));
 
-        HandleActivation(ActivationReader.Read(initialActivation), isInitial: true);
+        HandleActivation(initialRequest, isInitial: true);
+
+        // Jump List tasks in the language of this launch (background, idempotent; never in demo).
+        if (!_launch.Demo) JumpListUpdater.UpdateInBackground(texts);
 
         // Second instance, xrate:// links and notification clicks redirected by Program: main window shown and
         // activated, then the requested pair opened (data read here, on the activation thread).
@@ -121,16 +126,27 @@ public partial class App : Application
     /// <summary>
     /// <c>xrate://pair?base=…&amp;quote=…</c> or notification click: main window + pair (PairNavigator);
     /// <c>xrate://open</c>, launch, second instance: main window only.
+    /// Jump List tasks (<c>xrate://compact|quick|clipboard</c>): compact window, "Quick convert" popup, clipboard
+    /// conversion; at launch, the popup and the conversion wait for the main screen to be loaded.
     /// </summary>
     private void HandleActivation(ActivationRequest request, bool isInitial)
     {
         if (_windows?.Shell is null) return;
 
-        // At launch, Start already showed the start window (main, or compact for the demo screen):
-        // nothing more unless a pair is requested (never a demo: LaunchOptionsParser ignores protocol arguments).
-        if (isInitial && !request.HasPair) return;
-
-        _windows.OpenPair(request);
+        // At launch, Start already showed the start window (main, or compact for the demo screen or the "Compact
+        // window" task): nothing more unless a pair or a command is requested (never in demo: LaunchOptionsParser
+        // ignores protocol arguments and ActivationRouter ignores commands).
+        switch (ActivationRouter.Route(request, isInitial, _launch.Demo))
+        {
+            case ActivationRoute.None:
+                return;
+            case ActivationRoute.OpenPair:
+                _windows.OpenPair(request);
+                return;
+            case var command:
+                _windows.RunCommand(command, afterMainLoaded: isInitial);
+                return;
+        }
     }
 
     /// <summary>

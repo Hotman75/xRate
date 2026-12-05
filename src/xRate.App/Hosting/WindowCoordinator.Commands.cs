@@ -1,0 +1,111 @@
+using System;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using xRate.App.Interop;
+using xRate.Presentation.Clipboard;
+using xRate.Presentation.Launch;
+
+namespace xRate.App.Hosting;
+
+/// <summary>
+/// Commands of the Jump List tasks (<see cref="ActivationRoute"/>): compact window, "Quick convert" popup anchored to the
+/// cursor, clipboard converted into a notification (clipboard only, never the selection). Each one falls back to the
+/// main window when its feature is unavailable (no native shell, popup not created). UI thread only.
+/// </summary>
+public sealed partial class WindowCoordinator
+{
+    /// <summary>
+    /// Runs <paramref name="route"/> (<see cref="ActivationRoute.CompactWindow"/>, <see cref="ActivationRoute.QuickConvert"/>
+    /// or <see cref="ActivationRoute.ConvertClipboard"/>; anything else is ignored). With
+    /// <paramref name="afterMainLoaded"/> (cold start), waits for the main screen to be loaded so the start window does
+    /// not take the focus back from the popup; skipped while the welcome dialog is pending.
+    /// </summary>
+    public void RunCommand(ActivationRoute route, bool afterMainLoaded)
+    {
+        if (_exiting || _shell is null) return;
+        if (route is not (ActivationRoute.CompactWindow or ActivationRoute.QuickConvert or ActivationRoute.ConvertClipboard)) return;
+
+        if (!afterMainLoaded)
+        {
+            RunCommandNow(route);
+            return;
+        }
+
+        // The welcome dialog comes first on a first launch: the task is not replayed afterwards.
+        if (_welcomePending || _main is not { } main) return;
+
+        if (main.Screen.XamlRoot is not null)
+        {
+            // Already loaded: after the pending layout and activation work.
+            main.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => RunCommandNow(route));
+            return;
+        }
+
+        void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            main.Screen.Loaded -= OnLoaded;
+            main.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => RunCommandNow(route));
+        }
+        main.Screen.Loaded += OnLoaded;
+    }
+
+    private void RunCommandNow(ActivationRoute route)
+    {
+        if (_exiting || _shell is null) return;
+        try
+        {
+            switch (route)
+            {
+                case ActivationRoute.CompactWindow:
+                    _shell.ShowCompactMode();
+                    break;
+                case ActivationRoute.QuickConvert:
+                    ShowQuickConvert();
+                    break;
+                case ActivationRoute.ConvertClipboard:
+                    ConvertClipboard();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"WindowCoordinator: command {route} failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>"Quick convert" popup at the cursor (the taskbar the user just clicked); main window when unavailable.</summary>
+    private void ShowQuickConvert()
+    {
+        if (_quickConvert is { } quick)
+        {
+            quick.Popup.Show(CursorPosition.AnchorOrWorkAreaCenter());
+            return;
+        }
+        _shell?.ActivateMain();
+    }
+
+    /// <summary>Clipboard text converted, result in a notification; main window when the conversion is unavailable.</summary>
+    private void ConvertClipboard()
+    {
+        if (_clipboardConversion is { } conversion)
+        {
+            _ = SafeConvertClipboardAsync(conversion);
+            return;
+        }
+        _shell?.ActivateMain();
+    }
+
+    private static async Task SafeConvertClipboardAsync(ClipboardConversionController conversion)
+    {
+        try
+        {
+            await conversion.ConvertClipboardAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"WindowCoordinator: clipboard conversion failed: {ex.GetType().Name}");
+        }
+    }
+}
