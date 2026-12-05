@@ -33,6 +33,7 @@ public sealed partial class FavoriteRowMenu : MenuFlyout
             CopyAmountItem.Command = value?.CopyAmountCommand;
             CopyAmountWithCodeItem.Command = value?.CopyAmountWithCodeCommand;
             CopyRateItem.Command = value?.CopyRateCommand;
+            CopyReceiptItem.Command = value?.CopyReceiptCommand;
             MoveUpItem.Command = value?.MoveUpCommand;
             MoveDownItem.Command = value?.MoveDownCommand;
             RemoveItem.Command = value?.RemoveCommand;

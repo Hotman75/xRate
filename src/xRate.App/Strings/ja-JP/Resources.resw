@@ -191,6 +191,7 @@
   <data name="HistoryHeader" xml:space="preserve"><value>履歴</value></data>
   <data name="NoConversionsYet" xml:space="preserve"><value>換算履歴はまだありません</value></data>
   <data name="CopyResult" xml:space="preserve"><value>結果をコピー</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>明細をコピー</value></data>
   <data name="ClearHistory" xml:space="preserve"><value>履歴を消去</value></data>
   <data name="KeepConversionHistory" xml:space="preserve"><value>換算履歴を保存する</value></data>
   <data name="SyncJustNow" xml:space="preserve"><value>たった今</value></data>
@@ -271,6 +272,8 @@
   <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>金額をコピー</value></data>
   <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>金額とコードをコピー</value></data>
   <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>レートをコピー</value></data>
+  <data name="FavoriteRowMenu_CopyReceipt.Text" xml:space="preserve"><value>明細をコピー</value></data>
+  <data name="SourceCard_AmountBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>例: 2k eur · 15% 200 · 100 usd → eur, gbp</value></data>
   <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>上へ移動</value></data>
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>下へ移動</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>アラートを作成…</value></data>

@@ -390,6 +390,9 @@ public interface IAppTexts
     /// <summary>"Copy result" (history item menu).</summary>
     string CopyResult { get; }
 
+    /// <summary>"Copy receipt" (history item menu): dated receipt of the conversion.</summary>
+    string CopyReceipt { get; }
+
     /// <summary>"Clear history".</summary>
     string ClearHistory { get; }
 

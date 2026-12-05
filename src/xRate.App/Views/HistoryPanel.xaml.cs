@@ -67,7 +67,7 @@ public sealed partial class HistoryPanel : UserControl
         menu.ShowAt(sender, options);
     }
 
-    /// <summary>"Copy result" and "Remove" for <paramref name="item"/>.</summary>
+    /// <summary>"Copy result", "Copy receipt" and "Remove" for <paramref name="item"/>.</summary>
     private MenuFlyout? BuildMenu(ConversionHistoryItemViewModel item)
     {
         if (_viewModel is not { } vm) return null;
@@ -76,6 +76,12 @@ public sealed partial class HistoryPanel : UserControl
             Text = vm.CopyResultText,
             Icon = new FontIcon { Glyph = "" },
             Command = vm.CopyResultCommand,
+            CommandParameter = item,
+        };
+        var receipt = new MenuFlyoutItem
+        {
+            Text = vm.CopyReceiptText,
+            Command = vm.CopyReceiptCommand,
             CommandParameter = item,
         };
         var remove = new MenuFlyoutItem
@@ -87,6 +93,7 @@ public sealed partial class HistoryPanel : UserControl
         };
         var menu = new MenuFlyout();
         menu.Items.Add(copy);
+        menu.Items.Add(receipt);
         menu.Items.Add(remove);
         return menu;
     }

@@ -33,6 +33,7 @@ public class CodeBehindXamlAssignmentsTests
     {
         // History context menu (built in code).
         [("src/xRate.App/Views/HistoryPanel.xaml.cs", "Command", "vm.CopyResultCommand")] = Cmd<ConversionHistoryViewModel>(nameof(ConversionHistoryViewModel.CopyResultCommand)),
+        [("src/xRate.App/Views/HistoryPanel.xaml.cs", "Command", "vm.CopyReceiptCommand")] = Cmd<ConversionHistoryViewModel>(nameof(ConversionHistoryViewModel.CopyReceiptCommand)),
         [("src/xRate.App/Views/HistoryPanel.xaml.cs", "Command", "vm.RemoveCommand")] = Cmd<ConversionHistoryViewModel>(nameof(ConversionHistoryViewModel.RemoveCommand)),
         [("src/xRate.App/Views/HistoryPanel.xaml.cs", "CommandParameter", "item")] = typeof(ConversionHistoryItemViewModel),
         // Menu of a favorite (follows container recycling).
@@ -40,6 +41,7 @@ public class CodeBehindXamlAssignmentsTests
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.CopyAmountCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.CopyAmountCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.CopyAmountWithCodeCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.CopyAmountWithCodeCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.CopyRateCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.CopyRateCommand)),
+        [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.CopyReceiptCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.CopyReceiptCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.MoveUpCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.MoveUpCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.MoveDownCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.MoveDownCommand)),
         [("src/xRate.App/Views/FavoriteRowMenu.xaml.cs", "Command", "value?.RemoveCommand")] = Cmd<FavoriteRowViewModel>(nameof(FavoriteRowViewModel.RemoveCommand)),

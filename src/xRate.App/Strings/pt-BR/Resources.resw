@@ -191,6 +191,7 @@
   <data name="HistoryHeader" xml:space="preserve"><value>Histórico</value></data>
   <data name="NoConversionsYet" xml:space="preserve"><value>Nenhuma conversão ainda</value></data>
   <data name="CopyResult" xml:space="preserve"><value>Copiar resultado</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Copiar recibo</value></data>
   <data name="ClearHistory" xml:space="preserve"><value>Limpar histórico</value></data>
   <data name="KeepConversionHistory" xml:space="preserve"><value>Manter histórico de conversões</value></data>
   <data name="SyncJustNow" xml:space="preserve"><value>agora mesmo</value></data>
@@ -271,6 +272,8 @@
   <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>Copiar valor</value></data>
   <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>Copiar valor e código</value></data>
   <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>Copiar taxa</value></data>
+  <data name="FavoriteRowMenu_CopyReceipt.Text" xml:space="preserve"><value>Copiar recibo</value></data>
+  <data name="SourceCard_AmountBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Exemplos: 2k eur · 15% de 200 · 100 usd para eur, gbp</value></data>
   <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>Mover para cima</value></data>
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>Mover para baixo</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>Criar alerta…</value></data>
