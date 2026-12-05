@@ -26,6 +26,38 @@ public sealed partial class ResourceAppTexts
 
     public string FeeHint => Text.Get(nameof(FeeHint), _english.FeeHint);
 
+    public string BankCheckHeader => Text.Get(nameof(BankCheckHeader), _english.BankCheckHeader);
+
+    public string BankCheckPaid => Text.Get(nameof(BankCheckPaid), _english.BankCheckPaid);
+
+    public string BankCheckReceived => Text.Get(nameof(BankCheckReceived), _english.BankCheckReceived);
+
+    public string BankCheckHint => Text.Get(nameof(BankCheckHint), _english.BankCheckHint);
+
+    public string BankCheckNoRate => Text.Get(nameof(BankCheckNoRate), _english.BankCheckNoRate);
+
+    public string BankCheckApply => Text.Get(nameof(BankCheckApply), _english.BankCheckApply);
+
+    public string BankCheckRate(string rate, string gap) =>
+        Text.Format(nameof(BankCheckRate), () => _english.BankCheckRate(rate, gap), rate, gap);
+
+    public string BankCheckBelowMarket(string percent) =>
+        Text.Format(nameof(BankCheckBelowMarket), () => _english.BankCheckBelowMarket(percent), percent);
+
+    public string BankCheckAboveMarket(string percent) =>
+        Text.Format(nameof(BankCheckAboveMarket), () => _english.BankCheckAboveMarket(percent), percent);
+
+    public string BankCheckAtMarket => Text.Get(nameof(BankCheckAtMarket), _english.BankCheckAtMarket);
+
+    public string BankCheckMarket(string rate) =>
+        Text.Format(nameof(BankCheckMarket), () => _english.BankCheckMarket(rate), rate);
+
+    public string BankCheckCost(string amount) =>
+        Text.Format(nameof(BankCheckCost), () => _english.BankCheckCost(amount), amount);
+
+    public string BankCheckSaving(string amount) =>
+        Text.Format(nameof(BankCheckSaving), () => _english.BankCheckSaving(amount), amount);
+
     public string FeePill(string percent) => Text.Format(nameof(FeePill), () => _english.FeePill(percent), percent);
 
     public string IncludingFee(string percent) =>

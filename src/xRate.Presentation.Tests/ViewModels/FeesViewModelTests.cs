@@ -120,4 +120,46 @@ public class FeesViewModelTests
         Assert.Equal(0, vm.FeePercent);
         Assert.Equal(FeePreset.None, vm.Preset);
     }
+
+    [Fact]
+    public void ApplyCustomPercent_SetsCustom_WrittenOnce()
+    {
+        using var vm = Create();
+
+        vm.ApplyCustomPercent(2.3);
+
+        Assert.Equal(2.3, vm.FeePercent);
+        Assert.Equal(FeePreset.Custom, vm.Preset);
+        Assert.Equal(1, _preferences.UpdateCount);
+        Assert.True(_preferences.Current.Fees.Enabled);
+        Assert.Equal(2.3, _preferences.Current.Fees.Percent);
+        Assert.Equal(FeePreset.Custom, _preferences.Current.Fees.Preset);
+    }
+
+    [Theory]
+    [InlineData(40, 25, FeePreset.Custom)]
+    [InlineData(0, 0, FeePreset.None)]
+    public void ApplyCustomPercent_ClampedOrOff(double percent, double expected, FeePreset preset)
+    {
+        using var vm = Create();
+
+        vm.ApplyCustomPercent(percent);
+
+        Assert.Equal(expected, vm.FeePercent);
+        Assert.Equal(preset, vm.Preset);
+    }
+
+    [Fact]
+    public void Dispose_DisposesTheBankCheck()
+    {
+        var board = new FakeBoardController(BoardStates.Default());
+        var vm = Create();
+        var check = new BankMarkupViewModel(board, (_, _) => null, vm.ApplyCustomPercent, EnglishAppTexts.Instance);
+        vm.BankCheck = check;
+
+        vm.Dispose();
+        board.Publish(BoardStates.Default() with { Quotes = [] });
+
+        Assert.Equal(4, check.Currencies.Count);
+    }
 }

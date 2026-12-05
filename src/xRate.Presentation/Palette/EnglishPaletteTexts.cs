@@ -306,4 +306,18 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
     public string ExampleQueryPastDate => "100 usd to eur on 2024-03-01";
 
     public string DockBandTitle => "Currency ticker";
+
+    public string BankMarkupTitle(string rate, string gap) => $"Bank rate {rate} · {gap}";
+
+    public string BankMarkupBelowMarket(string percent) => $"{percent}% below market";
+
+    public string BankMarkupAboveMarket(string percent) => $"{percent}% above market";
+
+    public string BankMarkupAtMarket => "same as market";
+
+    public string BankMarkupMarket(string rate) => $"Market {rate}";
+
+    public string BankMarkupCost(string amount) => $"costs you {amount}";
+
+    public string BankMarkupSaving(string amount) => $"saves you {amount}";
 }

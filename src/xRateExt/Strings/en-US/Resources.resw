@@ -174,4 +174,11 @@
   <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur in gbp</value></data>
   <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd to eur on 2024-03-01</value></data>
   <data name="DockBandTitle" xml:space="preserve"><value>Currency ticker</value></data>
+  <data name="BankMarkupTitle" xml:space="preserve"><value>Bank rate {0} · {1}</value><comment>Title of a "112 EUR = 120 USD" query (what the user paid = what they received); {0} = rate the bank applied ("1 EUR = 1.0714 USD"), {1} = gap with the market ("1.1% below market")</comment></data>
+  <data name="BankMarkupBelowMarket" xml:space="preserve"><value>{0}% below market</value><comment>Bank rate worse than the market rate; {0} = percent number without sign ("1.1"); put "%" and spaces as the language requires</comment></data>
+  <data name="BankMarkupAboveMarket" xml:space="preserve"><value>{0}% above market</value><comment>Bank rate better than the market rate; {0} = percent number without sign ("0.3"); put "%" and spaces as the language requires</comment></data>
+  <data name="BankMarkupAtMarket" xml:space="preserve"><value>same as market</value><comment>Bank rate equal to the market rate (to 0.1%)</comment></data>
+  <data name="BankMarkupMarket" xml:space="preserve"><value>Market {0}</value><comment>Market rate of the pair; {0} = rate ("1.0834")</comment></data>
+  <data name="BankMarkupCost" xml:space="preserve"><value>costs you {0}</value><comment>What the bank markup cost; {0} = amount with currency code ("1.24 EUR")</comment></data>
+  <data name="BankMarkupSaving" xml:space="preserve"><value>saves you {0}</value><comment>What a rate better than the market gained; {0} = amount with currency code ("0.40 EUR")</comment></data>
 </root>

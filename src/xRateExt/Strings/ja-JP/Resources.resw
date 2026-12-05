@@ -169,4 +169,11 @@
   <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur → gbp</value></data>
   <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd → eur on 2024-03-01</value></data>
   <data name="DockBandTitle" xml:space="preserve"><value>為替レート</value></data>
+  <data name="BankMarkupTitle" xml:space="preserve"><value>銀行レート {0} · {1}</value></data>
+  <data name="BankMarkupBelowMarket" xml:space="preserve"><value>市場より {0}% 不利</value></data>
+  <data name="BankMarkupAboveMarket" xml:space="preserve"><value>市場より {0}% 有利</value></data>
+  <data name="BankMarkupAtMarket" xml:space="preserve"><value>市場と同じ</value></data>
+  <data name="BankMarkupMarket" xml:space="preserve"><value>市場レート {0}</value></data>
+  <data name="BankMarkupCost" xml:space="preserve"><value>{0} の損</value></data>
+  <data name="BankMarkupSaving" xml:space="preserve"><value>{0} の得</value></data>
 </root>

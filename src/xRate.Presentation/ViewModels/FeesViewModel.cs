@@ -83,6 +83,26 @@ public sealed partial class FeesViewModel : ObservableObject, IDisposable
     /// <summary>Name of a preset in the list ("Visa", "None"...).</summary>
     public string PresetName(FeePreset preset) => _texts.FeePresetName(preset);
 
+    /// <summary>"Check your bank's fee" block shown under the fees (null: hidden). Disposed with this ViewModel.</summary>
+    [ObservableProperty]
+    public partial BankMarkupViewModel? BankCheck { get; set; }
+
+    /// <summary>
+    /// Sets a fee in percent as "Custom" ("Use as my fee" of the bank check): clamped to −25..+25, 0 turns the fee
+    /// off. Written once.
+    /// </summary>
+    public void ApplyCustomPercent(double percent)
+    {
+        double value = Normalize(percent);
+        FeePreset preset = value == 0 ? FeePreset.None : FeePreset.Custom;
+        Sync(() =>
+        {
+            FeePercent = value;
+            Preset = preset;
+        });
+        Write(value, preset);
+    }
+
     /// <summary>Last write started (tests).</summary>
     internal Task LastWrite { get; private set; } = Task.CompletedTask;
 
@@ -91,6 +111,7 @@ public sealed partial class FeesViewModel : ObservableObject, IDisposable
         if (_disposed) return;
         _disposed = true;
         _preferences.Changed -= OnPreferencesChanged;
+        BankCheck?.Dispose();
     }
 
     /// <summary>Removes the fee ("×" of the "Fee 2.5%" pill).</summary>

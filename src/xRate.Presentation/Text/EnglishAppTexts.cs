@@ -262,6 +262,32 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string FeeHint => "Typical values. Check your bank's terms.";
 
+    public string BankCheckHeader => "Check your bank's fee";
+
+    public string BankCheckPaid => "You paid";
+
+    public string BankCheckReceived => "You received";
+
+    public string BankCheckHint => "Enter what you paid and what you received to compare with the market rate.";
+
+    public string BankCheckNoRate => "No market rate for this pair yet.";
+
+    public string BankCheckApply => "Use as my fee";
+
+    public string BankCheckRate(string rate, string gap) => $"Bank rate {rate} · {gap}";
+
+    public string BankCheckBelowMarket(string percent) => $"{percent}% below market";
+
+    public string BankCheckAboveMarket(string percent) => $"{percent}% above market";
+
+    public string BankCheckAtMarket => "same as market";
+
+    public string BankCheckMarket(string rate) => $"Market {rate}";
+
+    public string BankCheckCost(string amount) => $"costs you {amount}";
+
+    public string BankCheckSaving(string amount) => $"saves you {amount}";
+
     public string FeePill(string percent) => $"Fee {percent}%";
 
     public string IncludingFee(string percent) => $"incl. {percent}% fee";
