@@ -30,7 +30,7 @@ internal sealed class PaletteHost
     private readonly Lazy<CoreServices> _services = new(
         // Never writes preferences.json.bak, which belongs to the app. Standalone (app not installed or never run): the
         // first favorites or fee edit creates the missing preferences.json from the app's initial preferences.
-        () => CoreServicesFactory.Create(new CoreServicesOptions { BackUpCorruptPreferences = false, CreatePreferencesOnFirstEdit = true }),
+        () => CoreServicesFactory.Create(CoreServicesOptions.CommandPaletteExtension),
         LazyThreadSafetyMode.ExecutionAndPublication);
 
     private readonly Lazy<PaletteRateAcquirer> _acquirer;

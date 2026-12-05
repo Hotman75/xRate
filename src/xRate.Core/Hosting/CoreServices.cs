@@ -153,4 +153,11 @@ public sealed class CoreServices
     /// demo <c>--samples</c>: the in-memory alerts of <see cref="Alerts"/>.
     /// </summary>
     public IAlertListReader AlertsReader { get; internal init; } = EmptyAlertListReader.Instance;
+
+    /// <summary>
+    /// True when the targeted favorites and fee editors create a missing preferences.json
+    /// (<see cref="CoreServicesOptions.CreatePreferencesOnFirstEdit"/> honored: the preferences service can provide
+    /// the initial preferences). Lets the tests detect a silent loss of the creation.
+    /// </summary>
+    internal bool CreatesPreferencesOnFirstEdit { get; init; }
 }

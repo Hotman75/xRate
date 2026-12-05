@@ -4,6 +4,18 @@ namespace xRate.Core.Hosting;
 public sealed record CoreServicesOptions
 {
     /// <summary>
+    /// Options of the Command Palette extension process: never writes the .bak files of the app
+    /// (<see cref="BackUpCorruptPreferences"/> false) and, standalone, creates a missing preferences.json on the first
+    /// favorites or fee edit (<see cref="CreatePreferencesOnFirstEdit"/> true). Shared here so that tests cover the
+    /// exact options of the extension.
+    /// </summary>
+    public static CoreServicesOptions CommandPaletteExtension { get; } = new()
+    {
+        BackUpCorruptPreferences = false,
+        CreatePreferencesOnFirstEdit = true,
+    };
+
+    /// <summary>
     /// Demo mode (reproducible Store screenshots): frozen rates and clock (<see cref="Rates.DemoRateProvider"/>),
     /// no network for rates, history or the catalog (frozen built-in list), the shared rates cache is never written.
     /// Preferences are seeded by <see cref="DemoPreferencesSeed"/> and kept in memory only; history and alerts go

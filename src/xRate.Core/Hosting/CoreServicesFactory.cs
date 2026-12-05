@@ -89,7 +89,9 @@ public static class CoreServicesFactory
         var widgetComposer = new WidgetCardComposer(preferences, rates, history, widgetCatalog, time, options.WidgetTexts);
 
         // 5. Targeted favorites edit of preferences.json (creates a missing file only with CreatePreferencesOnFirstEdit,
-        //    from the initial preferences served above). Demo: nothing is written.
+        //    from the initial preferences served above). Demo: nothing is written. The initial preferences come from
+        //    PreferencesService itself: a wrapped service would disable the creation, which
+        //    CoreServices.CreatesPreferencesOnFirstEdit exposes to the tests (CoreServicesFactoryExtensionOptionsTests).
         Func<AppPreferences>? initialPreferences = options.CreatePreferencesOnFirstEdit && preferences is PreferencesService seedSource
             ? seedSource.BuildInitialPreferences
             : null;
@@ -125,6 +127,7 @@ public static class CoreServicesFactory
             SharedFees = sharedFees,
             ConversionHistoryReader = conversionHistoryReader,
             AlertsReader = alertsReader,
+            CreatesPreferencesOnFirstEdit = !demo && initialPreferences is not null,
         };
     }
 
