@@ -246,7 +246,7 @@
   <data name="SyncUpdateFailed" xml:space="preserve"><value>Échec de la mise à jour</value><comment>Badge / tag</comment></data>
   <data name="SyncSeparator" xml:space="preserve"><value> · </value><comment>Leading and trailing spaces are significant</comment></data>
   <!-- Package manifest (Package.appxmanifest, ms-resource:). DisplayName of the package and of the app stays in clear (Store name). -->
-  <data name="Manifest_AppDescription" xml:space="preserve"><value>Convertisseur de devises rapide</value><comment>App description (VisualElements/Description, at most 2048 characters)</comment></data>
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>Convertisseur de devises</value><comment>App description (VisualElements/Description, at most 2048 characters)</comment></data>
   <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>Taux xRate</value><comment>Name of the widget in the Windows widget picker; "xRate" = brand, keep it</comment></data>
   <data name="Manifest_WidgetDescription" xml:space="preserve"><value>Vos taux de change favoris avec la tendance sur 7 jours</value><comment>Description of the widget in the Windows widget picker</comment></data>
   <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>Widget des taux xRate</value><comment>Alternative text of the widget screenshot in the widget picker</comment></data>

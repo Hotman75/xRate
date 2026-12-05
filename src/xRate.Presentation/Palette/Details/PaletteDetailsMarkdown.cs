@@ -4,7 +4,7 @@ namespace xRate.Presentation.Palette.Details;
 
 /// <summary>
 /// Markdown body of the Details pane, pure: the converted amount as a heading ("## 270.85 USD"), the "250.00 EUR
-/// converted to US dollar" line, the 7 / 30-day trend table (Low, High, Change) when known and the 1 / 10 / 100 / 1000
+/// converted to US dollar" line, the rate and inverse rate lines, the 7 / 30-day trend table (Low, High, Change) when known and the 1 / 10 / 100 / 1000
 /// amounts table, two amounts per row. Every dynamic text is escaped (<see cref="MarkdownText"/>). The hero chart is
 /// not part of it: the host prepends it (it is a file of the host).
 /// </summary>
@@ -22,6 +22,14 @@ public static class PaletteDetailsMarkdown
 
         if (details.Title.Length > 0) md.Append("## ").Append(MarkdownText.Escape(details.Title)).Append("\n\n");
         if (details.Subtitle.Length > 0) md.Append(MarkdownText.Escape(details.Subtitle)).Append("\n\n");
+
+        // Rate and inverse rate, one per line ("**Rate**  1 EUR = 1.0834 USD"), above the tables.
+        for (int i = 0; i < details.Rates.Count; i++)
+        {
+            PaletteDetailsEntry rate = details.Rates[i];
+            md.Append("**").Append(MarkdownText.Escape(rate.Key)).Append("**  ").Append(MarkdownText.Escape(rate.Value))
+              .Append(i < details.Rates.Count - 1 ? "  \n" : "\n\n");
+        }
 
         if (details.Trends.Count > 0)
         {

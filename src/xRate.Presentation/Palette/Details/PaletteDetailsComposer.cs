@@ -9,9 +9,9 @@ namespace xRate.Presentation.Palette.Details;
 
 /// <summary>
 /// Details pane of a pair (result or favorite row), from memory only; pure, never throws for valid input.
-/// Markdown body (<see cref="PaletteDetailsMarkdown"/>): converted amount, "converted to" line, low / high / change over
-/// 7 and 30 days when the series is loaded and the 1 / 10 / 100 / 1000 table; hero caption
-/// (<see cref="PairHeroCaptionComposer"/>). Metadata: rate and inverse rate, Before / After fees when a fee applies, then
+/// Markdown body (<see cref="PaletteDetailsMarkdown"/>): converted amount, "converted to" line, rate and inverse rate,
+/// low / high / change over 7 and 30 days when the series is loaded and the 1 / 10 / 100 / 1000 table; hero caption
+/// (<see cref="PairHeroCaptionComposer"/>). Metadata: Before / After fees when a fee applies, then
 /// source and freshness last (warning tag when offline, failed or out of date), and the "Open in xRate" link
 /// (<c>xrate://pair?…</c>).
 /// </summary>
@@ -34,16 +34,17 @@ public static class PaletteDetailsComposer
         CurrencyCode from = seed.From, to = seed.To;
         double converted = seed.Converted;
 
-        var entries = new List<PaletteDetailsEntry>(16)
+        // Rate and inverse rate: in the Markdown body, above the tables (not repeated in the metadata).
+        var rates = new List<PaletteDetailsEntry>(2)
         {
             PaletteDetailsEntry.Text(texts.DetailsRate, PaletteFormat.RateLine(from, seed.Rate, to, culture)),
         };
         string inverse = PaletteFormat.InverseRateLine(from, seed.Rate, to, culture);
-        if (inverse.Length > 0) entries.Add(PaletteDetailsEntry.Text(texts.DetailsInverse, inverse));
+        if (inverse.Length > 0) rates.Add(PaletteDetailsEntry.Text(texts.DetailsInverse, inverse));
 
+        var entries = new List<PaletteDetailsEntry>(16);
         if (seed.FeePercent is { } fee && seed.MarketRate is { } market && double.IsFinite(market) && market > 0)
         {
-            entries.Add(PaletteDetailsEntry.Separator());
             entries.Add(PaletteDetailsEntry.Text(texts.DetailsBeforeFees, PaletteFormat.Money(seed.Amount * market, to, culture)));
             entries.Add(PaletteDetailsEntry.Text(
                 texts.DetailsAfterFees,
@@ -53,7 +54,7 @@ public static class PaletteDetailsComposer
         // Source and freshness last: the least important lines of the pane.
         int beforeSource = entries.Count;
         AddSource(entries, seed, data, context);
-        if (entries.Count > beforeSource) entries.Insert(beforeSource, PaletteDetailsEntry.Separator());
+        if (entries.Count > beforeSource && beforeSource > 0) entries.Insert(beforeSource, PaletteDetailsEntry.Separator());
 
         PaletteDetailsLink? link = from != to
             ? new PaletteDetailsLink(texts.OpenInXRate, ActivationParser.ToProtocolUri(new ActivationRequest(from.Value, to.Value)))
@@ -75,6 +76,7 @@ public static class PaletteDetailsComposer
             to)
         {
             Subtitle = texts.DetailsConvertedTo(PaletteFormat.Money(seed.Amount, from, culture), currency),
+            Rates = rates,
             Trends = from != to ? TrendsOf(seed, data, context) : [],
             Amounts = amounts,
             Hero = PairHeroCaptionComposer.Compose(seed, data, context),

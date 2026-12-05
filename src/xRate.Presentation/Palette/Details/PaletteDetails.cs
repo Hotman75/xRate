@@ -27,6 +27,11 @@ public sealed record PaletteDetails(
     /// <summary>"250.00 EUR converted to US dollar": line under the converted amount; empty by default.</summary>
     public string Subtitle { get; init; } = string.Empty;
 
+    /// <summary>
+    /// Rate and inverse rate lines ("1 EUR = 1.0834 USD"), shown above the tables of the Markdown body; empty by default.
+    /// </summary>
+    public IReadOnlyList<PaletteDetailsEntry> Rates { get; init; } = [];
+
     /// <summary>Rows of the 7 / 30-day trend table (low, high, change), when the series of the pair is loaded; empty by default.</summary>
     public IReadOnlyList<PaletteDetailsTrend> Trends { get; init; } = [];
 

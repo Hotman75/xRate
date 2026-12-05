@@ -233,7 +233,7 @@
   <data name="SyncOffline" xml:space="preserve"><value>脱机</value></data>
   <data name="SyncUpdateFailed" xml:space="preserve"><value>更新失败</value></data>
   <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
-  <data name="Manifest_AppDescription" xml:space="preserve"><value>快速货币转换器</value></data>
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>货币转换器</value></data>
   <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>xRate 汇率</value></data>
   <data name="Manifest_WidgetDescription" xml:space="preserve"><value>你收藏的汇率，附带 7 天走势</value></data>
   <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>xRate 汇率小组件</value></data>

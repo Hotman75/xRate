@@ -197,4 +197,14 @@ public class ContentFitCalculatorTests
     {
         Assert.Throws<ArgumentNullException>(() => ContentFitCalculator.Compute(null!, Window, WorkArea, 1, 0, 0));
     }
+
+    [Theory]
+    [InlineData(450, 380, 380)] // short content (one currency): the minimum follows it, no empty space
+    [InlineData(450, 600, 450)] // taller content: the window minimum stays
+    [InlineData(450, 0, 450)]   // not fitted: the window minimum
+    [InlineData(-5, 300, 0)]
+    public void ContentMinimum_LowersToShortContent(int minimum, int fitted, int expected)
+    {
+        Assert.Equal(expected, ContentFitCalculator.ContentMinimum(minimum, fitted));
+    }
 }

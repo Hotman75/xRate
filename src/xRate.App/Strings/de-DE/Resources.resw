@@ -233,7 +233,7 @@
   <data name="SyncOffline" xml:space="preserve"><value>Offline</value></data>
   <data name="SyncUpdateFailed" xml:space="preserve"><value>Aktualisierung fehlgeschlagen</value></data>
   <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
-  <data name="Manifest_AppDescription" xml:space="preserve"><value>Schneller Währungsrechner</value></data>
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>Währungsrechner</value></data>
   <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>xRate-Kurse</value></data>
   <data name="Manifest_WidgetDescription" xml:space="preserve"><value>Ihre bevorzugten Wechselkurse mit 7-Tage-Trend</value></data>
   <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>xRate-Kurse-Widget</value></data>

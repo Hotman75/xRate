@@ -77,6 +77,18 @@ public static class ContentFitCalculator
     public static bool IsSignificantChange(ScreenRect current, ScreenRect target) =>
         Math.Abs(current.Height - target.Height) > Tolerance || Math.Abs(current.Y - target.Y) > Tolerance;
 
+    /// <summary>
+    /// Minimum outer height of a window fitted to <paramref name="fittedHeight"/> (physical pixels): the window minimum,
+    /// lowered to the fitted height when the content is shorter (one currency, chart collapsed: no empty space under the
+    /// list, and manual resizing still stops where the content would no longer fit). Not fitted (0 or less): the window
+    /// minimum.
+    /// </summary>
+    public static int ContentMinimum(int minimumHeight, int fittedHeight)
+    {
+        minimumHeight = Math.Max(0, minimumHeight);
+        return fittedHeight > 0 ? Math.Min(minimumHeight, fittedHeight) : minimumHeight;
+    }
+
     /// <summary>Expanded chart at <paramref name="chartHeight"/>; never under the client height that keeps it expanded.</summary>
     private static double Expanded(double baseHeight, double chartHeight, ContentFitInput content) =>
         Math.Max(baseHeight + Positive(chartHeight), Positive(content.ExpandedMinimumClientHeight));

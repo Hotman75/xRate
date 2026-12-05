@@ -233,7 +233,7 @@
   <data name="SyncOffline" xml:space="preserve"><value>オフライン</value></data>
   <data name="SyncUpdateFailed" xml:space="preserve"><value>更新に失敗しました</value></data>
   <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
-  <data name="Manifest_AppDescription" xml:space="preserve"><value>クイック通貨コンバーター</value></data>
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>通貨コンバーター</value></data>
   <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>xRate レート</value></data>
   <data name="Manifest_WidgetDescription" xml:space="preserve"><value>お気に入りの為替レートと 7 日間の推移を表示します</value></data>
   <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>xRate レート ウィジェット</value></data>

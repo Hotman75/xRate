@@ -30,8 +30,8 @@ public class PaletteDetailsComposerTests
 
         Assert.Equal("110.00 USD", details.Title);
         Assert.Contains("100", details.Body, StringComparison.Ordinal);
-        Assert.Equal("1 EUR = 1.1000 USD", Entry(details, "Rate").Value);
-        Assert.StartsWith("1 USD = ", Entry(details, "Inverse rate").Value, StringComparison.Ordinal);
+        Assert.Equal("1 EUR = 1.1000 USD", details.Rates.Single(e => e.Key == "Rate").Value);
+        Assert.StartsWith("1 USD = ", details.Rates.Single(e => e.Key == "Inverse rate").Value, StringComparison.Ordinal);
         Assert.Equal("Open in xRate", details.Link!.Text);
         Assert.Equal("xrate", details.Link.Uri.Scheme);
         Assert.Contains("base=EUR", details.Link.Uri.ToString(), StringComparison.Ordinal);
@@ -66,7 +66,7 @@ public class PaletteDetailsComposerTests
     {
         PaletteDetails details = Build(Seed);
 
-        Assert.NotEqual(PaletteDetailsEntryKind.Separator, details.Entries[^1].Kind);
+        Assert.DoesNotContain(details.Entries, e => e.Kind == PaletteDetailsEntryKind.Separator);
     }
 
     [Theory]
@@ -110,12 +110,12 @@ public class PaletteDetailsComposerTests
     }
 
     [Fact]
-    public void Build_Metadata_RateInverseFeesThenSourceAndUpdatedLast()
+    public void Build_Metadata_FeesThenSourceAndUpdatedLast()
     {
         PaletteDetails details = Build(Seed with { MarketRate = 1.12, FeePercent = 2 }, Sync(), Series(1.00, 1.05, 1.10));
 
         Assert.Equal(
-            ["Rate", "Inverse rate", "", "Before fees", "After fees", "", "Source", "Updated"],
+            ["Before fees", "After fees", "", "Source", "Updated"],
             details.Entries.Select(e => e.Key));
     }
 
@@ -133,7 +133,9 @@ public class PaletteDetailsComposerTests
         PaletteDetails details = Build(Seed, Sync(), Series(1.00, 1.05, 1.10));
 
         Assert.Equal(PaletteDetailsMarkdown.Render(details, Context().Texts), details.Markdown);
-        Assert.StartsWith("## 110.00 USD\n\n100.00 EUR converted to US Dollar\n\n|  | Low | High | Change |", details.Markdown, StringComparison.Ordinal);
+        Assert.StartsWith("## 110.00 USD\n\n100.00 EUR converted to US Dollar\n\n**Rate**  1 EUR = 1.1000 USD  \n**Inverse rate**  1 USD = ", details.Markdown, StringComparison.Ordinal);
+        Assert.Contains(" EUR\n\n|  | Low | High | Change |", details.Markdown, StringComparison.Ordinal);
+        Assert.DoesNotContain(details.Entries, e => e.Key is "Rate" or "Inverse rate");
         Assert.Contains("| EUR | USD | EUR | USD |", details.Markdown, StringComparison.Ordinal);
     }
 

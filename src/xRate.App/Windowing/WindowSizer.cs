@@ -48,6 +48,12 @@ public sealed class WindowSizer : IDisposable
     /// <summary>Default and minimum sizes (logical pixels).</summary>
     public WindowSizeSpec Spec { get; }
 
+    /// <summary>
+    /// Minimum height (logical pixels) set by the content fit when the content is shorter than
+    /// <see cref="WindowSizeSpec.MinHeight"/> (<see cref="ContentFitCalculator.ContentMinimum"/>); null: the spec minimum.
+    /// </summary>
+    public double? ContentMinimumHeight { get; set; }
+
     /// <summary>Current scale factor of the window (DPI / 96).</summary>
     public double Scale
     {
@@ -105,7 +111,10 @@ public sealed class WindowSizer : IDisposable
     {
         if (msg == WM_GETMINMAXINFO && lParam != IntPtr.Zero)
         {
-            var (minWidth, minHeight) = PlacementCalculator.MinimumSize(Scale, Spec);
+            double scale = Scale;
+            var (minWidth, minHeight) = PlacementCalculator.MinimumSize(scale, Spec);
+            if (ContentMinimumHeight is { } content)
+                minHeight = ContentFitCalculator.ContentMinimum(minHeight, (int)Math.Ceiling(content * scale - 0.001));
             var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
             mmi.ptMinTrackSize.x = minWidth;
             mmi.ptMinTrackSize.y = minHeight;
