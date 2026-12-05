@@ -15,6 +15,8 @@
   <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>Tarifas e taxas personalizadas…</value></data>
   <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>Converter em uma data passada…</value></data>
   <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>Definir taxa personalizada…</value></data>
+  <data name="FavoriteRowMenu_QuickTable.Text" xml:space="preserve"><value>Tabela rápida…</value></data>
+  <data name="QuickTableName" xml:space="preserve"><value>Tabela rápida, de {0} para {1}</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Histórico</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Histórico</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Manter histórico de conversões</value></data>

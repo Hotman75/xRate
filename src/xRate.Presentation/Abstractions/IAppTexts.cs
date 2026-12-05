@@ -82,6 +82,9 @@ public interface IAppTexts
     /// <summary>"{code} added to favorites" (announced when a temporary currency becomes a favorite).</summary>
     string FavoriteAdded(string code);
 
+    /// <summary>"Quick table, {from} to {to}" (accessible name of the 1 / 10 / 100 / 1000 table of a favorite row).</summary>
+    string QuickTableName(string fromCode, string toCode);
+
     /// <summary>"from {code}" (source card, when its amount is driven by an edited row).</summary>
     string FromCode(string code);
 

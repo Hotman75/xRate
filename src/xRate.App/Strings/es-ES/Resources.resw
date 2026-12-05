@@ -16,6 +16,8 @@
   <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>Comisiones y tipos personalizados…</value></data>
   <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>Convertir en una fecha pasada…</value></data>
   <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>Establecer tipo personalizado…</value></data>
+  <data name="FavoriteRowMenu_QuickTable.Text" xml:space="preserve"><value>Tabla rápida…</value><comment>Row menu: opens a 1 / 10 / 100 / 1000 conversion table of the pair</comment></data>
+  <data name="QuickTableName" xml:space="preserve"><value>Tabla rápida, de {0} a {1}</value><comment>Accessible name of the 1 / 10 / 100 / 1000 table; {0} and {1} = currency codes</comment></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Historial</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Historial</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Conservar el historial de conversiones</value></data>

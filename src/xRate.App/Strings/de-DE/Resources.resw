@@ -15,6 +15,8 @@
   <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>Gebühren und eigene Kurse…</value></data>
   <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>Zu einem früheren Datum umrechnen…</value></data>
   <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>Eigenen Kurs festlegen…</value></data>
+  <data name="FavoriteRowMenu_QuickTable.Text" xml:space="preserve"><value>Schnelltabelle…</value></data>
+  <data name="QuickTableName" xml:space="preserve"><value>Schnelltabelle, {0} in {1}</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Verlauf</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Verlauf</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>

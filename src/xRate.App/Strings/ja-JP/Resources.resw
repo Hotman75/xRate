@@ -15,6 +15,8 @@
   <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>手数料とカスタム レート…</value></data>
   <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>過去の日付で換算…</value></data>
   <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>カスタム レートを設定…</value></data>
+  <data name="FavoriteRowMenu_QuickTable.Text" xml:space="preserve"><value>早見表…</value></data>
+  <data name="QuickTableName" xml:space="preserve"><value>早見表、{0} から {1}</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>履歴</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>履歴</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>換算履歴を保存する</value></data>
