@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.IO;
 using xRate.Core.Currencies;
 using xRate.Core.Helpers;
@@ -20,8 +19,6 @@ public static class FlagAssetResolver
     private static readonly ConcurrentDictionary<string, FlagAsset> s_cache = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly ConcurrentDictionary<string, byte> s_failedSvg = new(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly Lazy<Dictionary<string, CurrencyKind>> s_kinds = new(BuildKinds);
 
     private static readonly FlagAsset s_empty = new(FlagAssetKind.Token, null, FlagTokenKind.Neutral, string.Empty);
 
@@ -60,40 +57,10 @@ public static class FlagAssetResolver
         return CreateToken(code);
     }
 
-    private static FlagAsset CreateToken(string code)
-    {
-        FlagTokenKind kind = code switch
-        {
-            "XAU" => FlagTokenKind.Gold,
-            "XAG" => FlagTokenKind.Silver,
-            "XPT" => FlagTokenKind.Platinum,
-            "XPD" => FlagTokenKind.Palladium,
-            "BTC" => FlagTokenKind.Bitcoin,
-            "ETH" => FlagTokenKind.Ether,
-            _ => s_kinds.Value.TryGetValue(code, out var k) && k == CurrencyKind.Crypto ? FlagTokenKind.Crypto : FlagTokenKind.Neutral,
-        };
-        string label = code switch
-        {
-            "XAU" => "Au",
-            "XAG" => "Ag",
-            "XPT" => "Pt",
-            "XPD" => "Pd",
-            "BTC" => "₿",
-            "ETH" => "Ξ",
-            "USDT" => "₮",
-            _ => code.Length > 3 ? code[..3] : code,
-        };
-        return new FlagAsset(FlagAssetKind.Token, null, kind, label);
-    }
+    // Kind and label from the shared table (the extension icons are rendered from it too).
+    private static FlagAsset CreateToken(string code) =>
+        new(FlagAssetKind.Token, null, FlagTokenKindMap.FromShared(FlagTokenTable.GetKind(code)), FlagTokenTable.GetLabel(code));
 
     private static bool AssetExists(string relativePath) =>
         File.Exists(Path.Combine(AppContext.BaseDirectory, FlagsFolder + relativePath));
-
-    private static Dictionary<string, CurrencyKind> BuildKinds()
-    {
-        var kinds = new Dictionary<string, CurrencyKind>(StringComparer.OrdinalIgnoreCase);
-        foreach (var item in CurrencyMapper.SupportedCurrencies)
-            kinds[item.IsoCode] = item.Kind;
-        return kinds;
-    }
 }

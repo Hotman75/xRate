@@ -6,6 +6,8 @@ xRate includes third-party material listed below, distributed under their own li
 
 - Project: https://github.com/lipis/flag-icons (npm package `flag-icons`, version 7.6.0)
 - Files: `src/xRate.App/Assets/Flags/svg/*.svg` (1x1 flags, subset matching the currency flag table, unmodified)
+- Derived files: `src/xRateExt/Assets/Round/*.png` (the same 1x1 flags rasterized at 128 px, clipped to a disc with a thin
+  ring, by `tools/assets/Render-ExtIcons.ps1`)
 - License: MIT
 
 ```

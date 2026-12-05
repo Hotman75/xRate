@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using xRate.App.Flags;
+using xRate.Core.Currencies;
 
 namespace xRate.App.Controls;
 
@@ -161,12 +162,7 @@ public sealed partial class RoundFlag : Grid
         _fill.Fill = FlagTokenPalette.CreateFill(asset.TokenKind);
         _label.Text = asset.TokenLabel;
         _label.Foreground = new SolidColorBrush(FlagTokenPalette.LabelColor(asset.TokenKind));
-        _label.FontSize = Math.Max(1, diameter * asset.TokenLabel.Length switch
-        {
-            <= 1 => 0.5,
-            2 => 0.4,
-            _ => 0.3,
-        });
+        _label.FontSize = Math.Max(1, diameter * FlagTokenTable.LabelScale(asset.TokenLabel.Length));
         _label.Visibility = asset.TokenLabel.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 }

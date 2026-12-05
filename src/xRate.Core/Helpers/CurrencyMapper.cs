@@ -229,6 +229,16 @@ public static class CurrencyMapper
     public static string? GetFlagCode(string? code) => CurrencyFlagTable.Get(code);
 
     /// <summary>
+    /// Every currency code that has a country flag (see <see cref="GetFlagCode"/>), sorted, including codes outside
+    /// <see cref="SupportedCurrencies"/> (KPW, XCG...). With <see cref="SupportedCurrencies"/>, the set of codes that
+    /// get an icon (flag or token).
+    /// </summary>
+    public static IReadOnlyList<string> FlaggedCodes => _flaggedCodes.Value;
+
+    private static readonly Lazy<IReadOnlyList<string>> _flaggedCodes = new(() =>
+        CurrencyFlagTable.Codes.Order(StringComparer.Ordinal).ToArray());
+
+    /// <summary>
     /// Turns a user input into a currency code: known symbol ("€" → "EUR"), known code of 3 to 5
     /// letters kept whole ("usdt" → "USDT"), longest known code at the start of the input
     /// ("EURO" → "EUR", "USDT - Tether" → "USDT"), otherwise the first 3 characters in uppercase.
