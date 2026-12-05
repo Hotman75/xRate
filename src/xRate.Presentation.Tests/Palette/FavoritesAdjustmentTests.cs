@@ -135,6 +135,37 @@ public class FavoritesAdjustmentTests
         Assert.Equal("Past dates aren't supported here", row.Title);
     }
 
+    [Fact]
+    public void Fee_DetailsSeedCarriesMarketRateAndFee()
+    {
+        PaletteRow row = Row(Favorites("100", Fee), Usd);
+
+        Assert.NotNull(row.Details);
+        Assert.Equal(2.5, row.Details.FeePercent);
+        Assert.Equal(PaletteCalculator.RateOf(Eur, Usd, Rates), row.Details.MarketRate);
+        Assert.Equal(row.Details.MarketRate!.Value * 0.975, row.Details.Rate, 10);
+    }
+
+    [Fact]
+    public void CustomRate_DetailsSeedHasNoFee()
+    {
+        PaletteRow row = Row(Favorites("100 usd to eur", Custom), Eur);
+
+        Assert.NotNull(row.Details);
+        Assert.Null(row.Details.FeePercent);
+        Assert.Null(row.Details.MarketRate);
+        Assert.Equal(0.9, row.Details.Rate, 10);
+    }
+
+    [Fact]
+    public void NoAdjustment_DetailsSeedHasNoFee()
+    {
+        PaletteRow row = Row(Favorites("100", null), Usd);
+
+        Assert.NotNull(row.Details);
+        Assert.Null(row.Details.FeePercent);
+    }
+
     private static CurrencyCode SourceOf(string favoritesQuery) =>
         favoritesQuery.EndsWith("gbp", StringComparison.Ordinal) ? Gbp : Eur;
 

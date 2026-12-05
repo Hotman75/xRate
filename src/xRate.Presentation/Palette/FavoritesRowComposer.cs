@@ -31,11 +31,13 @@ public static class FavoritesRowComposer
     /// query in the source); <paramref name="valueRates"/>: rates of the favorite rows (fee and custom rates applied by
     /// <see cref="FavoritesAdjustment"/>); <paramref name="tagsOf"/>: tags of a favorite row (source, favorite), or null.
     /// <paramref name="acceptDated"/>: the lookups hold the rates of the date of the query, which is then shown
-    /// instead of refused.
+    /// instead of refused. <paramref name="feeOf"/>: fee percent applied to a favorite pair (source, favorite), null
+    /// when none; the Details pane then shows the amounts before and after fees.
     /// </summary>
     internal static IReadOnlyList<PaletteRow> Build(
         PaletteIntent intent, PaletteFavoritesState favorites, PaletteContext context, PaletteRateLookup rates, ICurrencyCatalog? catalog,
-        PaletteRateLookup valueRates, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf, bool acceptDated = false)
+        PaletteRateLookup valueRates, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf, bool acceptDated = false,
+        Func<CurrencyCode, CurrencyCode, double?>? feeOf = null)
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(favorites);
@@ -68,7 +70,7 @@ public static class FavoritesRowComposer
         var rows = new List<PaletteRow> { SourceRow(view, context, catalog) };
 
         List<CurrencyCode> codes = Ordered(view, favorites);
-        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, valueRates, catalog, tagsOf, intent.Query?.AsOf));
+        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, valueRates, rates, catalog, tagsOf, feeOf, intent.Query?.AsOf));
 
         if (codes.Count == 0 && favorites.Available)
         {
@@ -122,7 +124,8 @@ public static class FavoritesRowComposer
 
     private static PaletteRow FavoriteRow(
         FavoritesView view, CurrencyCode code, PaletteFavoritesState favorites, PaletteContext context,
-        PaletteRateLookup rates, ICurrencyCatalog? catalog, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf,
+        PaletteRateLookup rates, PaletteRateLookup marketRates, ICurrencyCatalog? catalog,
+        Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf, Func<CurrencyCode, CurrencyCode, double?>? feeOf,
         DateOnly? asOf)
     {
         IPaletteTexts texts = context.Texts;
@@ -153,10 +156,15 @@ public static class FavoritesRowComposer
         PaletteActions.AddV1Menu(more, texts, withRefresh: true);
 
         IReadOnlyList<string> tags = rate is not null && tagsOf is not null ? tagsOf(view.Source, code) : [];
-        // Details pane: the pair of the view at the shown rate (fee or custom rate included).
-        PaletteDetailsSeed? details = rate is { } shown && code != view.Source
-            ? new PaletteDetailsSeed(view.Source, code, view.Amount, shown, AsOf: asOf)
-            : null;
+        // Details pane: the pair of the view at the shown rate (fee or custom rate included); with a fee, the market rate
+        // too, so the pane shows the amounts before and after fees as for the main page result.
+        PaletteDetailsSeed? details = null;
+        if (rate is { } shown && code != view.Source)
+        {
+            double? fee = feeOf?.Invoke(view.Source, code);
+            double? market = fee is not null ? PaletteCalculator.RateOf(view.Source, code, marketRates) : null;
+            details = new PaletteDetailsSeed(view.Source, code, view.Amount, shown, market, market is null ? null : fee, asOf);
+        }
         return new PaletteRow(PaletteRowKind.Favorite, title, subtitle, code, primary, more, PaletteTag.From(tags), Details: details);
     }
 }
