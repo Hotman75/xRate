@@ -4,11 +4,11 @@ using xRate.Core.Helpers;
 namespace xRate.Core.Parsing;
 
 /// <summary>
-/// Leading percentage of the rest of the query: "15% of 200 eur in usd" = 30 eur in usd.
+/// Leading percentage of the rest of the query: "15% of 200 eur in usd" (or "15% 200 eur in usd") = 30 eur in usd.
 /// </summary>
 /// <remarks>
 /// <para>Recognized only at the very start of the query: a typed number, '%', then "of" (en), "de" (fr, es, pt-BR)
-/// or "von" (de). The three tokens are removed before the words are resolved, and every term built from the rest
+/// or "von" (de), or directly the next number ("15% 200 eur", "15%200eur"). These tokens are removed before the words are resolved, and every term built from the rest
 /// is scaled by the percentage (distributive: "10% of 100 usd + 50 eur" = 10 usd + 5 eur).</para>
 /// <para>Increments and discounts ("49.99 usd +20%", "200 eur -15%") need nothing here: a lone "± N%" after an
 /// amount is glued to it by <see cref="QuerySegmenter"/> and resolved by <see cref="PercentResolver"/>.</para>
@@ -27,12 +27,16 @@ internal static class QueryPercentOf
         detail = null;
         if (lexed.Count < 3
             || lexed[0].Kind != QueryTokenKind.Number
-            || lexed[1] is not { Kind: QueryTokenKind.Operator, Operator: '%' }
-            || lexed[2].Kind != QueryTokenKind.Word
-            || !OfWords.Contains(lexed[2].Text))
+            || lexed[1] is not { Kind: QueryTokenKind.Operator, Operator: '%' })
         {
             return QueryParseStatus.Success;
         }
+
+        // "15% of 200 eur" removes three tokens; "15% 200 eur" and "15%200eur" (a number right after) only two.
+        int removed;
+        if (lexed[2].Kind == QueryTokenKind.Word && OfWords.Contains(lexed[2].Text)) removed = 3;
+        else if (lexed[2].Kind == QueryTokenKind.Number) removed = 2;
+        else return QueryParseStatus.Success;
 
         EvaluationResult percent = ExpressionEvaluator.Evaluate(lexed[0].Text, culture);
         if (!percent.IsSuccess)
@@ -41,14 +45,14 @@ internal static class QueryPercentOf
             return percent.Status == EvaluationStatus.NotFinite ? QueryParseStatus.NotFinite : QueryParseStatus.InvalidNumber;
         }
 
-        if (lexed.Count == 3)
+        if (lexed.Count == removed)
         {
             detail = lexed[2].Text;
             return QueryParseStatus.SyntaxError; // "15% of": nothing to take the percentage of
         }
 
         factor = percent.Value / 100;
-        lexed.RemoveRange(0, 3);
+        lexed.RemoveRange(0, removed);
         return QueryParseStatus.Success;
     }
 

@@ -41,6 +41,10 @@ public class QueryParserPercentTests
     [InlineData("50% of btc", 0.5, "BTC", null)]
     [InlineData("10% of 200 eur + 10%", 22, "EUR", null)]
     [InlineData("15% of 200 eur usd", 30, "EUR", "USD")]   // implicit target
+    [InlineData("15%200eur", 30, "EUR", null)]             // without "of" nor spaces
+    [InlineData("15% 200 eur", 30, "EUR", null)]
+    [InlineData("15 % 200 eur to usd", 30, "EUR", "USD")]
+    [InlineData("15%200€$", 30, "EUR", "USD")]
     public void PercentOf_ScalesTheQuery(string text, double amount, string currency, string? target)
     {
         ConversionQuery query = ParseOk(text);

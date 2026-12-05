@@ -118,12 +118,56 @@ public class QueryParserTargetListTests
     }
 
     [Fact]
-    public void ImplicitTarget_StillSingle()
+    public void ImplicitTarget_Single()
     {
-        Assert.Equal(QueryParseStatus.SyntaxError, QueryParser.Parse("100 usd eur gbp", EnUs).Status);
-
         ConversionQuery query = ParseOk("100 usd eur");
         Assert.Equal("EUR", query.Target?.Value);
         Assert.Empty(query.ExtraTargets);
+    }
+
+    [Theory]
+    [InlineData("15€$¥£", 15, "EUR")]
+    [InlineData("15 € $ ¥ £", 15, "EUR")]
+    [InlineData("€15 $¥£", 15, "EUR")]
+    [InlineData("15eur usd jpy gbp", 15, "EUR")]
+    [InlineData("15 euros dollars yens livres", 15, "EUR")]
+    [InlineData("eur 15 usd jpy gbp", 15, "EUR")]
+    public void ImplicitTargets_WithoutConnectorNorSeparator(string text, double amount, string source)
+    {
+        ConversionQuery query = ParseOk(text);
+
+        ConversionTerm term = Assert.Single(query.Terms);
+        Assert.Equal(amount, term.Amount, precision: 10);
+        Assert.Equal(source, term.Currency?.Value);
+        Assert.Equal(["USD", "JPY", "GBP"], Codes(query.Targets));
+    }
+
+    [Fact]
+    public void ImplicitTargets_WithoutAmount_MeanOne()
+    {
+        ConversionQuery query = ParseOk("btc usd eur");
+
+        Assert.Equal(1, Assert.Single(query.Terms).Amount, precision: 10);
+        Assert.Equal("BTC", query.Terms[0].Currency?.Value);
+        Assert.Equal(["USD", "EUR"], Codes(query.Targets));
+    }
+
+    [Fact]
+    public void ImplicitTargets_AfterSeveralTerms()
+    {
+        ConversionQuery query = ParseOk("100 usd + 50 eur gbp jpy");
+
+        Assert.Equal(2, query.Terms.Count);
+        Assert.Equal("EUR", query.Terms[1].Currency?.Value);
+        Assert.Equal(["GBP", "JPY"], Codes(query.Targets));
+    }
+
+    [Fact]
+    public void ImplicitTargets_MoreThanMax_IsSyntaxError()
+    {
+        QueryParseResult result = QueryParser.Parse("1 usd eur gbp jpy chf cad aud", EnUs);
+
+        Assert.Equal(QueryParseStatus.SyntaxError, result.Status);
+        Assert.Equal("aud", result.Detail);
     }
 }

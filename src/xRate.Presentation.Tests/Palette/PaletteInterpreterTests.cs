@@ -91,7 +91,6 @@ public class PaletteInterpreterTests
     }
 
     [Theory]
-    [InlineData("100 usd eur gbp", "100|USD|EUR")]
     [InlineData("usd eur 100", "100|USD|EUR")]
     [InlineData("100 usd to", "100|USD|USD")]
     public void Interpret_MalformedForNewParser_RescuedByV1(string query, string expected)
@@ -103,6 +102,7 @@ public class PaletteInterpreterTests
 
     [Theory]
     [InlineData("100 usd eur")]
+    [InlineData("100 usd eur gbp")] // several implicit targets (v1 read only the first one)
     [InlineData("100")]
     [InlineData("50 € en yens")]
     public void Interpret_UnderstoodByNewParser_NotFromLegacy(string query) =>

@@ -22,7 +22,6 @@ public class QueryParserErrorTests
     [InlineData("10/0 eur", QueryParseStatus.DivisionByZero)]
     [InlineData("100 usd + 5/0 eur in gbp", QueryParseStatus.DivisionByZero)]
     [InlineData("100 usd to", QueryParseStatus.MissingTarget)]
-    [InlineData("100 usd eur gbp", QueryParseStatus.SyntaxError)]
     [InlineData("100 usd to eur 5", QueryParseStatus.SyntaxError)]   // several targets are allowed ("to eur gbp"), not a number
     [InlineData("100 usd to eur to gbp", QueryParseStatus.SyntaxError)]
     [InlineData("100 usd to 5", QueryParseStatus.SyntaxError)]
