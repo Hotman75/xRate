@@ -28,6 +28,7 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 {
     private readonly FallbackQuerySession _session;
     private readonly int _slot; // 0: first target (v1 item); 1, 2: extra targets
+    private readonly string _id; // stable id, carried by every command of the item (pinning, history of the host)
     private readonly object _gate = new(); // taken before the session's lock, never after
     private string _query = string.Empty; // current root search; guarded by _gate
 
@@ -50,12 +51,13 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
     /// hidden when its target does not convert, whatever the other targets do.
     /// </summary>
     public ConversionFallbackItem(PaletteHost host, FallbackQuerySession session, int slot, string id)
-        : base(new NoOpCommand(), slot == 0 ? host.Texts.FallbackSubtitle : host.Texts.FallbackExtraTarget(slot + 1), id)
+        : base(new NoOpCommand { Id = id }, slot == 0 ? host.Texts.FallbackSubtitle : host.Texts.FallbackExtraTarget(slot + 1), id)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(slot);
         ArgumentNullException.ThrowIfNull(session);
         _session = session;
         _slot = slot;
+        _id = id;
         Title = string.Empty;
         Subtitle = string.Empty;
         Icon = IconHelpers.FromRelativePath("Assets\\icon.png");
@@ -128,8 +130,10 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 
         Subtitle = string.IsNullOrEmpty(subtitle) ? context.Texts.FallbackSubtitle : $"{subtitle}{separator}{context.Texts.FallbackSubtitle}";
         Icon = icon;
+        // Same stable id as the item: the host keys pinning and its recent commands on Command.Id.
         Command = new CopyTextCommand(copy)
         {
+            Id = _id,
             Name = row.Primary.Name,
             Result = CommandResult.ShowToast(new ToastArgs { Message = context.Texts.CopiedToClipboard, Result = CommandResult.Dismiss() }),
         };
@@ -177,6 +181,6 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         if (Title.Length == 0) return;
         Title = string.Empty;
         Subtitle = string.Empty;
-        Command = new NoOpCommand();
+        Command = new NoOpCommand { Id = _id };
     }
 }

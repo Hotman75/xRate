@@ -24,7 +24,10 @@ internal static class ExtensionIdentity
     /// <summary>Id of the "xRate favorites" top-level command.</summary>
     public const string FavoritesCommandId = "com.hotman.xrate.favorites";
 
-    /// <summary>Id of the conversion shown outside the page (<c>FallbackCommandItem</c>).</summary>
+    /// <summary>
+    /// Id of the conversion shown outside the page (<c>FallbackCommandItem</c>). Carried by the item and by each command
+    /// it swaps in (copy, hidden), like the 2nd and 3rd target ids.
+    /// </summary>
     public const string FallbackCommandId = "com.hotman.xrate.fallback";
 
     /// <summary>Id of the 2nd target of the conversion shown outside the page ("100 usd to eur, gbp").</summary>
@@ -49,7 +52,10 @@ internal static class ExtensionIdentity
 
     // Pages opened from the home links and the row menus.
 
-    /// <summary>Id of the "History" page of a pair (one page per pair, same Id).</summary>
+    /// <summary>
+    /// Prefix of the ids of the "History" pages: one page per pair, id <c>{HistoryCommandId}.{base}.{quote}</c>
+    /// ("com.hotman.xrate.history.EUR.USD", <c>HistoryPage</c>), so each pair is pinned and ranked on its own.
+    /// </summary>
     public const string HistoryCommandId = "com.hotman.xrate.history";
 
     /// <summary>Id of the "Recent conversions" page.</summary>
