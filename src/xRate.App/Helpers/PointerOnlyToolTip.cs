@@ -24,7 +24,6 @@ internal static class PointerOnlyToolTip
         owner.PointerEntered += (_, _) => pointerOver = true;
         owner.PointerExited += (_, _) => pointerOver = false;
         owner.PointerCanceled += (_, _) => pointerOver = false;
-        owner.PointerCaptureLost += (_, _) => pointerOver = false;
         tip.Opened += (_, _) =>
         {
             if (!pointerOver) tip.IsOpen = false;

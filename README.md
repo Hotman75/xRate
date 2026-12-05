@@ -80,7 +80,7 @@ Daily exchange rates come from the [Frankfurter API](https://frankfurter.dev/) (
    winget install 9NM38WVXBCRQ -s msstore
    ```
 2. **Command Palette extension**: requires [Microsoft PowerToys](https://learn.microsoft.com/windows/powertoys/install) (Command Palette).  
-   [**xRate for Command Palette**](https://apps.microsoft.com/detail/9pfkdjxlfwsh), or:
+   [**xRate: Currency Converter for Command Palette**](https://apps.microsoft.com/detail/9pfkdjxlfwsh), or:
    ```powershell
    winget install 9PFKDJXLFWSH -s msstore
    ```

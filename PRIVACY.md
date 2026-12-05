@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Applies to **xRate: Currency Converter** and **xRate for Command Palette**, published on the Microsoft Store by Othman AMOR.
+Applies to **xRate: Currency Converter** and **xRate: Currency Converter for Command Palette**, published on the Microsoft Store by Othman AMOR.
 
 Last updated: December 2, 2026.
 

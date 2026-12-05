@@ -27,7 +27,7 @@ internal static class StoreProducts
     public static string ReservedName(this StoreProduct product) => product switch
     {
         StoreProduct.App => "xRate: Currency Converter",
-        StoreProduct.Ext => "xRate for Command Palette",
+        StoreProduct.Ext => "xRate: Currency Converter for Command Palette",
         _ => throw new ArgumentOutOfRangeException(nameof(product)),
     };
 }

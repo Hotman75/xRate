@@ -3,7 +3,7 @@
 
 # Friendly base names of the GitHub release assets (the identity names are opaque Store identifiers).
 $script:XRateReleaseAssetNames = @{ App = 'xRate'; Ext = 'xRate-CommandPaletteExtension' }
-$script:XRateReleaseTitles = @{ App = 'xRate'; Ext = 'xRate for Command Palette' }
+$script:XRateReleaseTitles = @{ App = 'xRate'; Ext = 'xRate: Currency Converter for Command Palette' }
 
 function Get-ProductInfo {
     param([Parameter(Mandatory)][ValidateSet('App', 'Ext')][string]$Project)

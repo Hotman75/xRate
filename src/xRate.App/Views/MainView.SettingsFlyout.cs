@@ -30,6 +30,11 @@ public sealed partial class MainView
         {
             host.HoldMinimumClientHeight(minimum);
             _settingsHoldsHeight = true;
+            // The layout still has the old size: size the panel from the target height (Settings button in the
+            // footer, at the bottom), then again from the real position after the next layout pass.
+            double target = MainLayout.SettingsPanelMaxHeight(minimum - FooterRow.ActualHeight);
+            if (target > 0) SettingsPanelView.MaxHeight = target;
+            DispatcherQueue.TryEnqueue(UpdateSettingsPanelHeight);
         }
 
         if (!ReferenceEquals(_settingsRoot, root))
