@@ -45,6 +45,13 @@ public class QueryParserPercentTests
     [InlineData("15% 200 eur", 30, "EUR", null)]
     [InlineData("15 % 200 eur to usd", 30, "EUR", "USD")]
     [InlineData("15%200€$", 30, "EUR", "USD")]
+    [InlineData("15% $200", 30, "USD", null)]              // prefix symbol then number
+    [InlineData("15% €200", 30, "EUR", null)]
+    [InlineData("15% € 200 to usd", 30, "EUR", "USD")]
+    [InlineData("15% USD 200", 30, "USD", null)]           // prefix code then number
+    [InlineData("15% usd 200 in eur", 30, "USD", "EUR")]
+    [InlineData("15% (100+50) eur", 22.5, "EUR", null)]    // opening parenthesis
+    [InlineData("10% (50 + 50) usd to eur", 10, "USD", "EUR")]
     public void PercentOf_ScalesTheQuery(string text, double amount, string currency, string? target)
     {
         ConversionQuery query = ParseOk(text);
@@ -102,6 +109,7 @@ public class QueryParserPercentTests
     [InlineData("15% of to eur", QueryParseStatus.SyntaxError)]
     [InlineData("200000% of 1000000000 usd", QueryParseStatus.AmountTooLarge)]
     [InlineData("200 eur of 15%", QueryParseStatus.UnknownCurrency)]   // "of" only after a leading percentage
+    [InlineData("15% usd", QueryParseStatus.Success)]                  // a currency without a number: not "N% of"
     public void PercentOf_Errors(string text, QueryParseStatus expected)
     {
         Assert.Equal(expected, QueryParser.Parse(text, EnUs).Status);
