@@ -4,8 +4,9 @@
 .DESCRIPTION
   Put this script, the .msixbundle and xRate-signing.cer in the same folder, then run:
       powershell -ExecutionPolicy Bypass -File .\Install-xRate.ps1
-  1. Checks that the bundle is signed by the certificate in xRate-signing.cer, and that this certificate carries the
-     xRate publisher.
+  1. Checks that xRate-signing.cer is one of the xRate release certificates pinned in this script (thumbprints copied
+     from tools/release/release-cert-thumbprints.txt when the release is built), that it carries the xRate publisher,
+     and that the bundle is signed by it.
   2. Imports the certificate into LocalMachine\TrustedPeople if it is not there yet (one administrator prompt; only
      this step runs elevated). The certificate is self-signed: Windows refuses the package (error 0x800B0109) until it
      is trusted.
@@ -16,13 +17,17 @@
   Path of the .msixbundle. Default: the only xRate*.msixbundle next to this script.
 .PARAMETER Cer
   Path of the certificate. Default: xRate-signing.cer next to this script.
+.NOTES
+  Check the downloaded files first: SHA256SUMS of the release, or gh attestation verify <file> --repo Hotman75/xRate.
+  The copy of this script in the repository pins no certificate and refuses to run: use the one attached to a release.
 #>
 [CmdletBinding()]
 param(
     [string]$Bundle,
     [string]$Cer,
-    # Internal: elevated pass that only imports the certificate.
-    [switch]$ImportCertificateOnly
+    # Internal: elevated pass that only imports the certificate whose thumbprint is -Thumbprint.
+    [switch]$ImportCertificateOnly,
+    [string]$Thumbprint
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
@@ -35,6 +40,11 @@ if ($PSVersionTable.PSEdition -ne 'Core') {
 
 # Publisher of the xRate packages (Identity Publisher of the manifests, same as the Microsoft Store).
 $ExpectedPublisher = 'CN=CA938298-1CC2-4C29-B546-D8367F20D6A1'
+# Trust anchor: thumbprints of the xRate release certificates. Filled by Build-GitHubRelease.ps1 from
+# tools/release/release-cert-thumbprints.txt (the marker line below is replaced); empty in the repository copy.
+$TrustedThumbprints = @(
+    # <release-cert-thumbprints>
+)
 $here = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 
 function Write-Step([string]$Text) { Write-Host "==> $Text" -ForegroundColor Cyan }
@@ -60,9 +70,20 @@ if ($certificate.HasPrivateKey) { Stop-WithError "$Cer contains a private key: t
 if ($certificate.Subject -cne $ExpectedPublisher) {
     Stop-WithError "Unexpected certificate subject '$($certificate.Subject)' (expected $ExpectedPublisher). Download the files again from the xRate releases page."
 }
+if (@($TrustedThumbprints).Count -eq 0) {
+    Stop-WithError 'This copy of Install-xRate.ps1 pins no xRate certificate: download the Install-xRate.ps1 attached to an xRate release.'
+}
+if (@($TrustedThumbprints) -notcontains $certificate.Thumbprint) {
+    Stop-WithError "$Cer is not an xRate release certificate (thumbprint $($certificate.Thumbprint)). Download the files again from the xRate releases page."
+}
 
-# Elevated pass: import the certificate, nothing else.
+# Elevated pass: import the certificate, nothing else; refused if the file changed since the first pass.
 if ($ImportCertificateOnly) {
+    if (-not $Thumbprint -or $certificate.Thumbprint -ne $Thumbprint.ToUpperInvariant()) {
+        Write-Host "ERROR: $Cer changed since the signature check (thumbprint $($certificate.Thumbprint), expected $Thumbprint): nothing imported." -ForegroundColor Red
+        Start-Sleep -Seconds 5
+        exit 1
+    }
     try {
         $store = New-Object System.Security.Cryptography.X509Certificates.X509Store('TrustedPeople', 'LocalMachine')
         $store.Open('ReadWrite')
@@ -108,7 +129,7 @@ if (Test-TrustedPeople $certificate.Thumbprint) {
         try { $store.Add($certificate) } finally { $store.Close() }
     } else {
         $hostExe = (Get-Process -Id $PID).Path
-        $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-ImportCertificateOnly', '-Cer', "`"$Cer`"")
+        $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-ImportCertificateOnly', '-Cer', "`"$Cer`"", '-Thumbprint', $certificate.Thumbprint)
         try {
             $proc = Start-Process -FilePath $hostExe -ArgumentList $argList -Verb RunAs -Wait -PassThru
         } catch {

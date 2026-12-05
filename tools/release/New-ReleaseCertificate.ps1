@@ -8,7 +8,9 @@
     <OutDir>\xRate-signing.pfx  (private key, protected by the password you type)
     <OutDir>\xRate-signing.cer  (public certificate, for reference; the release workflow exports its own copy)
   The certificate is then removed from Cert:\CurrentUser\My (unless -KeepInStore): the key only lives in the PFX.
-  Finally prints how to store the PFX (base64) and its password as secrets of the GitHub environment "release".
+  Finally prints how to pin the thumbprint in tools/release/release-cert-thumbprints.txt (trust anchor checked by
+  Build-GitHubRelease.ps1 and copied into the released Install-xRate.ps1) and how to store the PFX (base64) and its
+  password as secrets of the GitHub environment "release".
   Never commit the PFX; delete the local copy once it is stored in the secrets and in a password manager.
 .EXAMPLE
   pwsh tools/release/New-ReleaseCertificate.ps1 -OutDir D:\keys\xRate
@@ -70,8 +72,14 @@ Next steps (from the repository root, with the GitHub CLI logged in as the repos
 3. Store its password as the environment secret XRATE_SIGNING_PFX_PASSWORD (gh prompts for the value):
      gh secret set XRATE_SIGNING_PFX_PASSWORD --env release
 
-4. Keep the PFX and its password in a password manager, then delete $pfxPath from this disk.
+4. Pin the certificate: add its thumbprint on its own line to tools/release/release-cert-thumbprints.txt and commit it
+   (reviewed change). Build-GitHubRelease.ps1 refuses to sign with an unlisted certificate, and the Install-xRate.ps1
+   of each release only trusts the listed thumbprints:
+     $($cert.Thumbprint)
+
+5. Keep the PFX and its password in a password manager, then delete $pfxPath from this disk.
 
 The certificate expires on $($cert.NotAfter.ToString('yyyy-MM-dd')); signatures stay valid after that thanks to the
-timestamp, but new releases need a new certificate (run this script again and replace both secrets).
+timestamp, but new releases need a new certificate (run this script again, replace both secrets and add the new
+thumbprint to release-cert-thumbprints.txt, keeping the previous one while its releases are in use).
 "@
