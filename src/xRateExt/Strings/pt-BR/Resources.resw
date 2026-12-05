@@ -173,4 +173,11 @@
   <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur em gbp</value></data>
   <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd para eur on 2024-03-01</value></data>
   <data name="DockBandTitle" xml:space="preserve"><value>Cotações</value></data>
+  <data name="BankMarkupTitle" xml:space="preserve"><value>Taxa do banco {0} · {1}</value></data>
+  <data name="BankMarkupBelowMarket" xml:space="preserve"><value>{0}% abaixo do mercado</value></data>
+  <data name="BankMarkupAboveMarket" xml:space="preserve"><value>{0}% acima do mercado</value></data>
+  <data name="BankMarkupAtMarket" xml:space="preserve"><value>igual ao mercado</value></data>
+  <data name="BankMarkupMarket" xml:space="preserve"><value>Mercado {0}</value></data>
+  <data name="BankMarkupCost" xml:space="preserve"><value>custa {0} para você</value></data>
+  <data name="BankMarkupSaving" xml:space="preserve"><value>economiza {0} para você</value></data>
 </root>

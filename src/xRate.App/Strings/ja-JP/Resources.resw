@@ -355,4 +355,17 @@
   <data name="WelcomeView_FavoritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入り</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>お気に入りを削除</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>削除</value></data>
+  <data name="BankCheckHeader" xml:space="preserve"><value>銀行の手数料を確認</value></data>
+  <data name="BankCheckPaid" xml:space="preserve"><value>支払額</value></data>
+  <data name="BankCheckReceived" xml:space="preserve"><value>受取額</value></data>
+  <data name="BankCheckHint" xml:space="preserve"><value>支払額と受取額を入力すると、市場レートと比較できます。</value></data>
+  <data name="BankCheckNoRate" xml:space="preserve"><value>このペアの市場レートはまだありません。</value></data>
+  <data name="BankCheckApply" xml:space="preserve"><value>手数料として使用</value></data>
+  <data name="BankCheckRate" xml:space="preserve"><value>銀行レート {0} · {1}</value></data>
+  <data name="BankCheckBelowMarket" xml:space="preserve"><value>市場より {0}% 不利</value></data>
+  <data name="BankCheckAboveMarket" xml:space="preserve"><value>市場より {0}% 有利</value></data>
+  <data name="BankCheckAtMarket" xml:space="preserve"><value>市場と同じ</value></data>
+  <data name="BankCheckMarket" xml:space="preserve"><value>市場レート {0}</value></data>
+  <data name="BankCheckCost" xml:space="preserve"><value>{0} の損</value></data>
+  <data name="BankCheckSaving" xml:space="preserve"><value>{0} の得</value></data>
 </root>

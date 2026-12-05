@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.CommandPalette.Extensions;
 using xRate.Core.Models;
 using xRate.Presentation.Palette;
+using xRate.Presentation.Palette.Markup;
 using xRate.Presentation.Palette.Search;
 using xRateExt.Hosting;
 using xRateExt.Items;
@@ -94,6 +95,9 @@ internal sealed partial class ConversionSearchController : IDisposable
 
             // xRate page: an amount without currency ("100") converts to the favorites (clipboard page: unchanged).
             if (_emptyView is null) intent = PaletteAmountOnly.ToFavorites(intent, _host.ReadFavorites(), context);
+
+            // "112 eur = 120 usd" (paid = received): markup of the bank against the market rate.
+            intent = BankMarkupReader.Apply(intent, text, context, _host.Today);
 
             switch (intent.Kind)
             {
@@ -336,11 +340,20 @@ internal sealed partial class ConversionSearchController : IDisposable
     /// </param>
     private void ShowResult(int generation, PaletteIntent intent, PaletteContext context, PaletteRateSet rates, bool refreshPending = false)
     {
-        PaletteFavoritesState favorites = _host.ReadFavorites();
-        // Fee and custom rates re-read on each result and redraw (preferences.json may have changed since the search).
-        // History and Swap currencies on the result and rate rows of each single pair.
-        AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites, withPairActions: true);
-        IReadOnlyList<PaletteRow> rows = result.Rows;
+        IReadOnlyList<PaletteRow> rows;
+        if (intent.BankMarkup is not null)
+        {
+            // Bank markup: plain market rate, no fee nor custom rate.
+            rows = BankMarkupRowComposer.Compose(intent, context, rates);
+        }
+        else
+        {
+            PaletteFavoritesState favorites = _host.ReadFavorites();
+            // Fee and custom rates re-read on each result and redraw (preferences.json may have changed since the search).
+            // History and Swap currencies on the result and rate rows of each single pair.
+            AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites, withPairActions: true);
+            rows = result.Rows;
+        }
         if (refreshPending) rows = StaleRatesMarker.Apply(rows, rates.Sync, DateTime.UtcNow, context);
         Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates, refreshPending));
     }

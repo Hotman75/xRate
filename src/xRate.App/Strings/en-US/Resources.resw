@@ -368,4 +368,17 @@
   <data name="WelcomeView_FavoritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favorites</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remove favorite</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Remove</value></data>
+  <data name="BankCheckHeader" xml:space="preserve"><value>Check your bank's fee</value><comment>Heading of the bank markup check under the fees: compare what the user really paid and received with the market rate</comment></data>
+  <data name="BankCheckPaid" xml:space="preserve"><value>You paid</value><comment>Bank check: label of the amount and currency paid</comment></data>
+  <data name="BankCheckReceived" xml:space="preserve"><value>You received</value><comment>Bank check: label of the amount and currency received</comment></data>
+  <data name="BankCheckHint" xml:space="preserve"><value>Enter what you paid and what you received to compare with the market rate.</value><comment>Bank check: hint before both amounts are entered</comment></data>
+  <data name="BankCheckNoRate" xml:space="preserve"><value>No market rate for this pair yet.</value><comment>Bank check: the market rate of the pair is not available</comment></data>
+  <data name="BankCheckApply" xml:space="preserve"><value>Use as my fee</value><comment>Bank check button: sets the markup found as the custom fee</comment></data>
+  <data name="BankCheckRate" xml:space="preserve"><value>Bank rate {0} · {1}</value><comment>Bank check result; {0} = rate the bank applied ("1 EUR = 1.0714 USD"), {1} = gap with the market ("1.1% below market")</comment></data>
+  <data name="BankCheckBelowMarket" xml:space="preserve"><value>{0}% below market</value><comment>Bank rate worse than the market rate; {0} = percent number without sign ("1.1"); put "%" and spaces as the language requires</comment></data>
+  <data name="BankCheckAboveMarket" xml:space="preserve"><value>{0}% above market</value><comment>Bank rate better than the market rate; {0} = percent number without sign ("0.3"); put "%" and spaces as the language requires</comment></data>
+  <data name="BankCheckAtMarket" xml:space="preserve"><value>same as market</value><comment>Bank rate equal to the market rate (to 0.1%)</comment></data>
+  <data name="BankCheckMarket" xml:space="preserve"><value>Market {0}</value><comment>Market rate of the pair; {0} = rate ("1.0834")</comment></data>
+  <data name="BankCheckCost" xml:space="preserve"><value>costs you {0}</value><comment>What the bank markup cost; {0} = amount with currency code ("1.24 EUR")</comment></data>
+  <data name="BankCheckSaving" xml:space="preserve"><value>saves you {0}</value><comment>What a rate better than the market gained; {0} = amount with currency code ("0.40 EUR")</comment></data>
 </root>

@@ -183,6 +183,19 @@ public static class AppTextsExercise
             Add($"{nameof(t.FeePresetName)}({preset})", t.FeePresetName(preset));
         }
         Add(nameof(t.FeeHint), t.FeeHint);
+        Add(nameof(t.BankCheckHeader), t.BankCheckHeader);
+        Add(nameof(t.BankCheckPaid), t.BankCheckPaid);
+        Add(nameof(t.BankCheckReceived), t.BankCheckReceived);
+        Add(nameof(t.BankCheckHint), t.BankCheckHint);
+        Add(nameof(t.BankCheckNoRate), t.BankCheckNoRate);
+        Add(nameof(t.BankCheckApply), t.BankCheckApply);
+        Add(nameof(t.BankCheckRate), t.BankCheckRate("1 EUR = 1.0714 USD", "1.1% below market"));
+        Add(nameof(t.BankCheckBelowMarket), t.BankCheckBelowMarket("1.1"));
+        Add(nameof(t.BankCheckAboveMarket), t.BankCheckAboveMarket("0.3"));
+        Add(nameof(t.BankCheckAtMarket), t.BankCheckAtMarket);
+        Add(nameof(t.BankCheckMarket), t.BankCheckMarket("1.0834"));
+        Add(nameof(t.BankCheckCost), t.BankCheckCost("1.24 EUR"));
+        Add(nameof(t.BankCheckSaving), t.BankCheckSaving("0.40 EUR"));
         Add(nameof(t.FeePill), t.FeePill("2.5"));
         Add(nameof(t.IncludingFee), t.IncludingFee("2.5"));
         Add(nameof(t.SetCustomRate), t.SetCustomRate);

@@ -173,4 +173,11 @@
   <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur 换成 gbp</value></data>
   <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd 换成 eur on 2024-03-01</value></data>
   <data name="DockBandTitle" xml:space="preserve"><value>汇率行情</value></data>
+  <data name="BankMarkupTitle" xml:space="preserve"><value>银行汇率 {0} · {1}</value></data>
+  <data name="BankMarkupBelowMarket" xml:space="preserve"><value>比市场低 {0}%</value></data>
+  <data name="BankMarkupAboveMarket" xml:space="preserve"><value>比市场高 {0}%</value></data>
+  <data name="BankMarkupAtMarket" xml:space="preserve"><value>与市场持平</value></data>
+  <data name="BankMarkupMarket" xml:space="preserve"><value>市场汇率 {0}</value></data>
+  <data name="BankMarkupCost" xml:space="preserve"><value>损失 {0}</value></data>
+  <data name="BankMarkupSaving" xml:space="preserve"><value>节省 {0}</value></data>
 </root>

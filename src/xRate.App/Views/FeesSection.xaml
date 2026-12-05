@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     "Fees": header, "Fee" NumberBox in % (−25..+25), preset list (None, Visa,
-    Mastercard, Bank, Custom) and hint text. Used in the settings and in the editor of the "Fee 2.5%" pill.
+    Mastercard, Bank, Custom), hint text and "Check your bank's fee" block (BankMarkupViewModel).
+    Used in the settings and in the editor of the "Fee 2.5%" pill.
     Bound to FeesViewModel by compiled x:Bind; the preset list is filled by code (no reflection).
 -->
 <UserControl
     x:Class="xRate.App.Views.FeesSection"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
     <StackPanel
         x:Name="SectionRoot"
@@ -69,5 +71,105 @@
             Style="{StaticResource StatusTextStyle}"
             Text="{x:Bind ViewModel.HintText, Mode=OneWay}"
             TextWrapping="Wrap" />
+
+        <!-- "Check your bank's fee": what was really paid and received, compared live with the market rate. -->
+        <StackPanel
+            x:Name="BankCheckPanel"
+            Margin="0,8,0,0"
+            AutomationProperties.AutomationId="BankCheck"
+            Spacing="8"
+            Visibility="{x:Bind local:FeesSection.VisibleIf(ViewModel.BankCheck), Mode=OneWay, FallbackValue=Collapsed}">
+            <TextBlock
+                x:Name="BankCheckHeaderLabel"
+                AutomationProperties.AutomationId="BankCheckHeader"
+                AutomationProperties.HeadingLevel="Level3"
+                Style="{StaticResource ActionTextStyle}"
+                Text="{x:Bind ViewModel.BankCheck.HeaderText, Mode=OneWay}" />
+
+            <StackPanel Spacing="4">
+                <TextBlock
+                    x:Name="BankPaidLabel"
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{x:Bind ViewModel.BankCheck.PaidLabelText, Mode=OneWay}" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="96" />
+                    </Grid.ColumnDefinitions>
+                    <NumberBox
+                        x:Name="BankPaidBox"
+                        Grid.Column="0"
+                        AutomationProperties.AutomationId="BankCheckPaidAmount"
+                        AutomationProperties.Name="{x:Bind ViewModel.BankCheck.PaidLabelText, Mode=OneWay}"
+                        SpinButtonPlacementMode="Hidden"
+                        ValidationMode="InvalidInputOverwritten"
+                        Value="{x:Bind ViewModel.BankCheck.PaidAmount, Mode=TwoWay}" />
+                    <ComboBox
+                        x:Name="BankPaidCurrencyBox"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.AutomationId="BankCheckPaidCurrency"
+                        AutomationProperties.Name="{x:Bind ViewModel.BankCheck.PaidLabelText, Mode=OneWay}"
+                        SelectionChanged="OnBankCurrencySelectionChanged" />
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock
+                    x:Name="BankReceivedLabel"
+                    Style="{StaticResource StatusTextStyle}"
+                    Text="{x:Bind ViewModel.BankCheck.ReceivedLabelText, Mode=OneWay}" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="96" />
+                    </Grid.ColumnDefinitions>
+                    <NumberBox
+                        x:Name="BankReceivedBox"
+                        Grid.Column="0"
+                        AutomationProperties.AutomationId="BankCheckReceivedAmount"
+                        AutomationProperties.Name="{x:Bind ViewModel.BankCheck.ReceivedLabelText, Mode=OneWay}"
+                        SpinButtonPlacementMode="Hidden"
+                        ValidationMode="InvalidInputOverwritten"
+                        Value="{x:Bind ViewModel.BankCheck.ReceivedAmount, Mode=TwoWay}" />
+                    <ComboBox
+                        x:Name="BankReceivedCurrencyBox"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.AutomationId="BankCheckReceivedCurrency"
+                        AutomationProperties.Name="{x:Bind ViewModel.BankCheck.ReceivedLabelText, Mode=OneWay}"
+                        SelectionChanged="OnBankCurrencySelectionChanged" />
+                </Grid>
+            </StackPanel>
+
+            <TextBlock
+                x:Name="BankResultLabel"
+                AutomationProperties.AutomationId="BankCheckResult"
+                AutomationProperties.LiveSetting="Polite"
+                Text="{x:Bind ViewModel.BankCheck.ResultText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind local:FeesSection.VisibleIfText(ViewModel.BankCheck.ResultText), Mode=OneWay, FallbackValue=Collapsed}" />
+            <TextBlock
+                x:Name="BankDetailLabel"
+                AutomationProperties.AutomationId="BankCheckDetail"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.BankCheck.DetailText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind local:FeesSection.VisibleIfText(ViewModel.BankCheck.DetailText), Mode=OneWay, FallbackValue=Collapsed}" />
+            <TextBlock
+                x:Name="BankStatusLabel"
+                AutomationProperties.AutomationId="BankCheckStatus"
+                AutomationProperties.LiveSetting="Polite"
+                Style="{StaticResource StatusTextStyle}"
+                Text="{x:Bind ViewModel.BankCheck.StatusText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind local:FeesSection.VisibleIfText(ViewModel.BankCheck.StatusText), Mode=OneWay, FallbackValue=Collapsed}" />
+
+            <Button
+                x:Name="BankApplyButton"
+                AutomationProperties.AutomationId="BankCheckApply"
+                Command="{x:Bind ViewModel.BankCheck.ApplyCommand, Mode=OneWay}"
+                Content="{x:Bind ViewModel.BankCheck.ApplyText, Mode=OneWay}" />
+        </StackPanel>
     </StackPanel>
 </UserControl>

@@ -424,4 +424,27 @@ public interface IPaletteTexts
 
     /// <summary>"Currency ticker": title of the Dock band of the favorite pairs.</summary>
     string DockBandTitle => "Currency ticker";
+
+    // ---------- Bank markup ("112 eur = 120 usd"): rate applied by the bank against the market rate ----------
+
+    /// <summary>"Bank rate {0} · {1}": title; {0} = "1 EUR = 1.0714 USD", {1} = gap ("1.1% below market").</summary>
+    string BankMarkupTitle(string rate, string gap) => $"Bank rate {rate} · {gap}";
+
+    /// <summary>"{0}% below market": the bank rate is worse than the market rate by {0} percent.</summary>
+    string BankMarkupBelowMarket(string percent) => $"{percent}% below market";
+
+    /// <summary>"{0}% above market": the bank rate is better than the market rate by {0} percent.</summary>
+    string BankMarkupAboveMarket(string percent) => $"{percent}% above market";
+
+    /// <summary>"same as market": the bank rate matches the market rate (to 0.1%).</summary>
+    string BankMarkupAtMarket => "same as market";
+
+    /// <summary>"Market {0}": subtitle part, {0} = market rate ("1.0834").</summary>
+    string BankMarkupMarket(string rate) => $"Market {rate}";
+
+    /// <summary>"costs you {0}": subtitle part, {0} = amount lost in the paid currency ("1.24 EUR").</summary>
+    string BankMarkupCost(string amount) => $"costs you {amount}";
+
+    /// <summary>"saves you {0}": subtitle part, {0} = amount gained in the paid currency ("0.40 EUR").</summary>
+    string BankMarkupSaving(string amount) => $"saves you {amount}";
 }

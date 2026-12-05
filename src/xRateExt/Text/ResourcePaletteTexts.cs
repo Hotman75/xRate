@@ -340,4 +340,24 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
     public string ExampleQueryPastDate => Loc.Get("ExampleQueryPastDate", English.ExampleQueryPastDate);
 
     public string DockBandTitle => Loc.Get("DockBandTitle", English.DockBandTitle);
+
+    public string BankMarkupTitle(string rate, string gap) =>
+        ResourceFormat.Get("BankMarkupTitle", () => English.BankMarkupTitle(rate, gap), rate, gap);
+
+    public string BankMarkupBelowMarket(string percent) =>
+        ResourceFormat.Get("BankMarkupBelowMarket", () => English.BankMarkupBelowMarket(percent), percent);
+
+    public string BankMarkupAboveMarket(string percent) =>
+        ResourceFormat.Get("BankMarkupAboveMarket", () => English.BankMarkupAboveMarket(percent), percent);
+
+    public string BankMarkupAtMarket => Loc.Get("BankMarkupAtMarket", English.BankMarkupAtMarket);
+
+    public string BankMarkupMarket(string rate) =>
+        ResourceFormat.Get("BankMarkupMarket", () => English.BankMarkupMarket(rate), rate);
+
+    public string BankMarkupCost(string amount) =>
+        ResourceFormat.Get("BankMarkupCost", () => English.BankMarkupCost(amount), amount);
+
+    public string BankMarkupSaving(string amount) =>
+        ResourceFormat.Get("BankMarkupSaving", () => English.BankMarkupSaving(amount), amount);
 }

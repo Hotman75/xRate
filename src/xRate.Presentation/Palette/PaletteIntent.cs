@@ -21,4 +21,11 @@ public sealed record PaletteIntent(
     /// shown as "Did you mean ...?"; empty otherwise.
     /// </summary>
     public IReadOnlyList<CurrencyCode> Candidates { get; init; } = [];
+
+    /// <summary>
+    /// Bank markup query ("112 eur = 120 usd", <see cref="Markup.BankMarkupReader.Apply"/>): the intent is then the
+    /// conversion of the paid amount, used to acquire the market rate, and the result shows the markup
+    /// (<see cref="Markup.BankMarkupRowComposer"/>). Null for every other query.
+    /// </summary>
+    public Markup.BankMarkupQuery? BankMarkup { get; init; }
 }

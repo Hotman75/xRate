@@ -338,6 +338,45 @@ public interface IAppTexts
     /// <summary>"Typical values. Check your bank's terms." (hint under the presets).</summary>
     string FeeHint { get; }
 
+    /// <summary>"Check your bank's fee" (heading of the bank markup check, fees section).</summary>
+    string BankCheckHeader { get; }
+
+    /// <summary>"You paid" (bank check: amount and currency paid).</summary>
+    string BankCheckPaid { get; }
+
+    /// <summary>"You received" (bank check: amount and currency received).</summary>
+    string BankCheckReceived { get; }
+
+    /// <summary>Hint of the bank check before both amounts are entered.</summary>
+    string BankCheckHint { get; }
+
+    /// <summary>"No market rate for this pair yet." (bank check without a cached rate).</summary>
+    string BankCheckNoRate { get; }
+
+    /// <summary>"Use as my fee" (bank check: applies the markup as a custom fee).</summary>
+    string BankCheckApply { get; }
+
+    /// <summary>"Bank rate {0} · {1}"; {0} = "1 EUR = 1.0714 USD", {1} = gap ("1.1% below market").</summary>
+    string BankCheckRate(string rate, string gap);
+
+    /// <summary>"{0}% below market" ({0} = percent number without sign).</summary>
+    string BankCheckBelowMarket(string percent);
+
+    /// <summary>"{0}% above market" ({0} = percent number without sign).</summary>
+    string BankCheckAboveMarket(string percent);
+
+    /// <summary>"same as market" (markup under 0.05%).</summary>
+    string BankCheckAtMarket { get; }
+
+    /// <summary>"Market {0}" ({0} = market rate, "1.0834").</summary>
+    string BankCheckMarket(string rate);
+
+    /// <summary>"costs you {0}" ({0} = amount in the paid currency, "1.24 EUR").</summary>
+    string BankCheckCost(string amount);
+
+    /// <summary>"saves you {0}" ({0} = amount in the paid currency, "0.40 EUR").</summary>
+    string BankCheckSaving(string amount);
+
     /// <summary>"Fee {0}%" (rate context bar pill).</summary>
     string FeePill(string percent);
 

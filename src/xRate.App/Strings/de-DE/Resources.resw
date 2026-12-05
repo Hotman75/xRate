@@ -355,4 +355,17 @@
   <data name="WelcomeView_FavoritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favoriten</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favorit entfernen</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="BankCheckHeader" xml:space="preserve"><value>Bankgebühr prüfen</value></data>
+  <data name="BankCheckPaid" xml:space="preserve"><value>Bezahlt</value></data>
+  <data name="BankCheckReceived" xml:space="preserve"><value>Erhalten</value></data>
+  <data name="BankCheckHint" xml:space="preserve"><value>Geben Sie ein, was Sie bezahlt und erhalten haben, um es mit dem Marktkurs zu vergleichen.</value></data>
+  <data name="BankCheckNoRate" xml:space="preserve"><value>Noch kein Marktkurs für dieses Paar.</value></data>
+  <data name="BankCheckApply" xml:space="preserve"><value>Als meine Gebühr verwenden</value></data>
+  <data name="BankCheckRate" xml:space="preserve"><value>Bankkurs {0} · {1}</value></data>
+  <data name="BankCheckBelowMarket" xml:space="preserve"><value>{0}&#160;% unter Marktkurs</value></data>
+  <data name="BankCheckAboveMarket" xml:space="preserve"><value>{0}&#160;% über Marktkurs</value></data>
+  <data name="BankCheckAtMarket" xml:space="preserve"><value>wie Marktkurs</value></data>
+  <data name="BankCheckMarket" xml:space="preserve"><value>Marktkurs {0}</value></data>
+  <data name="BankCheckCost" xml:space="preserve"><value>kostet Sie {0}</value></data>
+  <data name="BankCheckSaving" xml:space="preserve"><value>spart Ihnen {0}</value></data>
 </root>
