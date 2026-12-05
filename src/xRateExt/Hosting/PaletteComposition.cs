@@ -137,8 +137,8 @@ internal sealed class PaletteComposition
     }
 
     /// <summary>
-    /// Hero images of the Details pane (single seam). Null: the pane has no hero image; a renderer of the pair chart
-    /// plugs in here.
+    /// Hero images of the Details pane (single seam). Null: the built-in renderer of the 30-day chart (banner while
+    /// the series is not loaded), one per item factory (<see cref="PairHeroCache"/>).
     /// </summary>
     public IPairHeroProvider? Heroes { get; init; }
 }

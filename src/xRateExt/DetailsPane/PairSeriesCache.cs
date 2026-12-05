@@ -49,6 +49,15 @@ internal sealed class PairSeriesCache
         return null;
     }
 
+    /// <summary>Series of <paramref name="from"/> → <paramref name="to"/> when already loaded; never starts a fetch.</summary>
+    public RateSeries? Peek(CurrencyCode from, CurrencyCode to)
+    {
+        lock (_gate)
+        {
+            return _entries.TryGetValue((from, to), out Entry? entry) ? entry.Series : null;
+        }
+    }
+
     /// <summary>Forgets every series (after a successful "Refresh rates"): they are fetched again when next shown.</summary>
     public void Invalidate()
     {

@@ -38,7 +38,11 @@ internal static class DetailsMapper
             Metadata = metadata.ToArray(),
         };
 
-        if (heroes?.TryGetHero(details.From, details.To) is { Length: > 0 } hero) result.HeroImage = new IconInfo(hero);
+        // Light and dark variants: the palette picks the one of the current theme.
+        if (heroes?.TryGetHeroImage(details.From, details.To) is { Light.Length: > 0, Dark.Length: > 0 } hero)
+        {
+            result.HeroImage = new IconInfo(new IconData(hero.Light), new IconData(hero.Dark));
+        }
         return result;
     }
 

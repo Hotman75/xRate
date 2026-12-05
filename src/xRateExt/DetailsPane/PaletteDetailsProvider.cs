@@ -12,22 +12,25 @@ namespace xRateExt.DetailsPane;
 /// <summary>
 /// Details pane of the conversion and favorite rows: <see cref="PaletteDetailsComposer"/> over the sync state and the
 /// in-memory 30-day series (<see cref="PairSeriesCache"/>, fetched in the background then redrawn). Never blocks, never
-/// throws: a failure gives no pane. The hero image stays empty unless an <see cref="IPairHeroProvider"/> is given.
+/// throws: a failure gives no pane. Hero image: the given <see cref="IPairHeroProvider"/>, otherwise the 30-day chart
+/// (or the banner while there is no series) rendered by <see cref="PairHeroCache"/> from the series in memory.
 /// </summary>
 internal sealed class PaletteDetailsProvider
 {
     private readonly PaletteHost _host;
     private readonly PairSeriesCache _series;
-    private readonly IPairHeroProvider? _heroes;
+    private readonly IPairHeroProvider _heroes;
+    private readonly PairHeroCache? _ownHeroes;
 
     /// <param name="host">Context, clock and history service.</param>
     /// <param name="redraw">Redraw of the page once a series is loaded.</param>
-    /// <param name="heroes">Hero images of the pairs; null: none.</param>
+    /// <param name="heroes">Hero images of the pairs; null: the built-in chart renderer (<see cref="PairHeroCache"/>).</param>
     public PaletteDetailsProvider(PaletteHost host, Action redraw, IPairHeroProvider? heroes = null)
     {
         _host = host;
-        _heroes = heroes;
         _series = new PairSeriesCache(() => host.Services.History, redraw);
+        _ownHeroes = heroes is null ? new PairHeroCache(_series.Peek, () => host.Today, redraw) : null;
+        _heroes = heroes ?? _ownHeroes!;
     }
 
     /// <summary>Pane of <paramref name="seed"/>; null when it cannot be built.</summary>
@@ -53,5 +56,9 @@ internal sealed class PaletteDetailsProvider
     }
 
     /// <summary>Forgets the series (after a successful "Refresh rates").</summary>
-    public void Invalidate() => _series.Invalidate();
+    public void Invalidate()
+    {
+        _series.Invalidate();
+        _ownHeroes?.Invalidate();
+    }
 }

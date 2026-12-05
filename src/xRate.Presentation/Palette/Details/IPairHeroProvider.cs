@@ -10,4 +10,11 @@ public interface IPairHeroProvider
 {
     /// <summary>Path or URI of the hero image of <paramref name="source"/> → <paramref name="target"/>; null when none is ready.</summary>
     string? TryGetHero(CurrencyCode source, CurrencyCode target);
+
+    /// <summary>
+    /// Light and dark variants of the hero of <paramref name="source"/> → <paramref name="target"/>; null when none is
+    /// ready. Default: the single image of <see cref="TryGetHero"/> for both themes.
+    /// </summary>
+    PairHeroImage? TryGetHeroImage(CurrencyCode source, CurrencyCode target) =>
+        TryGetHero(source, target) is { Length: > 0 } path ? new PairHeroImage(path, path) : null;
 }
