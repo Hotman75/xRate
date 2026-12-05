@@ -12,4 +12,13 @@ public sealed record ActivationRequest(string? Base, string? Quote)
 
     /// <summary>True when <see cref="Base"/> and <see cref="Quote"/> are both valid currency codes.</summary>
     public bool HasPair => CurrencyCode.TryParse(Base, out _) && CurrencyCode.TryParse(Quote, out _);
+
+    /// <summary>
+    /// <c>xrate://alert?from=…&amp;to=…</c>: once the pair is shown, the alert creation editor opens for it
+    /// (<see cref="AlertLinkNavigator"/>). False for every other activation.
+    /// </summary>
+    public bool CreateAlert { get; init; }
+
+    /// <summary>Threshold to prefill in the alert editor (<c>rate=1.08</c>); null to start from the current rate.</summary>
+    public double? AlertRate { get; init; }
 }
