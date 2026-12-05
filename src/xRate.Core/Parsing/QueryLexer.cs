@@ -84,6 +84,15 @@ internal static class QueryLexer
                 continue;
             }
 
+            // List separator, checked by QueryTargetList (valid only between targets: "to eur, gbp").
+            // A ',' followed by a digit was read above as part of a number ("1,5" in a comma-decimal culture).
+            if (QueryTargetList.IsListSeparator(c))
+            {
+                tokens.Add(QueryToken.Separator(c.ToString()));
+                i++;
+                continue;
+            }
+
             detail = c.ToString();
             return QueryParseStatus.SyntaxError;
         }
