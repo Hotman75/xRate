@@ -144,6 +144,56 @@ public sealed class SparklineRasterTests
         Assert.Equal(255, raster.GetPixel(20, 0).A);
     }
 
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(10, 0)]
+    [InlineData(-4, 10)]
+    [InlineData(10, -4)]
+    [InlineData(double.NaN, 10)]
+    public void RoundedRect_EmptySize_DrawsNothingWithoutThrowing(double width, double height)
+    {
+        var raster = new SparklineRaster(10, 10);
+
+        raster.FillRoundedRect(2, 2, width, height, 3, Red);
+        raster.FillRoundedRect(2, 2, width, height, 3, LinearGradient.Vertical(0, 10, Red, Blue));
+        raster.StrokeRoundedRect(2, 2, width, height, 3, 1, Red);
+
+        Assert.All(raster.ToRgba(), b => Assert.Equal(0, b));
+    }
+
+    [Fact]
+    public void RoundedRectClip_EmptySize_ClipsEverythingOut()
+    {
+        var raster = new SparklineRaster(10, 10);
+        raster.SetClipRoundedRect(0, 0, -1, 10, 3);
+
+        raster.FillRoundedRect(0, 0, 10, 10, 0, Red);
+
+        Assert.All(raster.ToRgba(), b => Assert.Equal(0, b));
+    }
+
+    [Fact]
+    public void RoundedRectDistance_NegativeSize_DoesNotThrow() =>
+        Assert.True(double.IsFinite(SparklineRaster.RoundedRectDistance(1, 1, 0, 0, -2, -2, 5)));
+
+    [Fact]
+    public void FillPolygon_PartlyOutsideTheCanvas_StaysInside_AndLeavesNoResidue()
+    {
+        var raster = new SparklineRaster(20, 10);
+
+        raster.FillPolygon([new ChartPoint(-30, 0), new ChartPoint(5, 0), new ChartPoint(5, 10), new ChartPoint(-30, 10)], Red);
+        raster.FillPolygon([new ChartPoint(15, 0), new ChartPoint(60, 0), new ChartPoint(60, 10), new ChartPoint(15, 10)], Blue);
+        raster.FillRoundedRect(0, 0, 20, 10, 0, Red.WithOpacity(0));
+
+        Assert.Equal(Red, raster.GetPixel(0, 5));
+        Assert.Equal(Blue, raster.GetPixel(19, 5));
+        Assert.Equal(0, raster.GetPixel(10, 5).A);
+    }
+
+    [Fact]
+    public void HugeCanvas_OverflowsInsteadOfWrapping() =>
+        Assert.Throws<OverflowException>(() => new SparklineRaster(int.MaxValue, 2));
+
     [Fact]
     public void StrokeRoundedRect_StaysInside()
     {

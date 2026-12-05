@@ -28,8 +28,8 @@ public sealed class SparklineRaster
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         Width = width;
         Height = height;
-        _pixels = new float[width * height * 4];
-        _coverage = new float[width * height];
+        _pixels = new float[checked(width * height * 4)];
+        _coverage = new float[checked(width * height)];
     }
 
     /// <summary>Width in pixels.</summary>
@@ -51,10 +51,18 @@ public sealed class SparklineRaster
         }
     }
 
-    /// <summary>Restricts the next drawing calls to the given rounded rectangle (anti-aliased edge).</summary>
+    /// <summary>
+    /// Restricts the next drawing calls to the given rounded rectangle (anti-aliased edge); an empty rectangle
+    /// (width or height not positive) clips everything out.
+    /// </summary>
     public void SetClipRoundedRect(double x, double y, double width, double height, double radius)
     {
         var clip = new float[Width * Height];
+        if (!IsDrawable(width, height))
+        {
+            _clip = clip;
+            return;
+        }
         for (int py = 0; py < Height; py++)
             for (int px = 0; px < Width; px++)
                 clip[py * Width + px] = Coverage(RoundedRectDistance(px + 0.5, py + 0.5, x, y, width, height, radius));
@@ -75,7 +83,7 @@ public sealed class SparklineRaster
     /// <summary>Strokes the inside of a rounded rectangle's outline (the stroke never spills outside the rectangle).</summary>
     public void StrokeRoundedRect(double x, double y, double width, double height, double radius, double thickness, RgbaColor color)
     {
-        if (!(thickness > 0)) return;
+        if (!(thickness > 0) || !IsDrawable(width, height)) return;
         var box = Bounds.Of(x, y, x + width, y + height, Width, Height);
         for (int py = box.Y0; py < box.Y1; py++)
             for (int px = box.X0; px < box.X1; px++)
@@ -128,7 +136,7 @@ public sealed class SparklineRaster
     /// <summary>The image as straight-alpha RGBA8, row-major, top-down (input of <see cref="PngEncoder.Encode"/>).</summary>
     public byte[] ToRgba()
     {
-        var bytes = new byte[Width * Height * 4];
+        var bytes = new byte[checked(Width * Height * 4)];
         for (int i = 0; i < _pixels.Length; i += 4)
         {
             var c = Premultiplied.ToStraight(_pixels[i], _pixels[i + 1], _pixels[i + 2], _pixels[i + 3]);
@@ -145,6 +153,7 @@ public sealed class SparklineRaster
 
     private void FillRoundedRect(double x, double y, double width, double height, double radius, Paint paint)
     {
+        if (!IsDrawable(width, height)) return;
         var box = Bounds.Of(x, y, x + width, y + height, Width, Height);
         for (int py = box.Y0; py < box.Y1; py++)
             for (int px = box.X0; px < box.X1; px++)
@@ -217,18 +226,21 @@ public sealed class SparklineRaster
                     int before = winding;
                     winding += c.Direction;
                     if (before == 0 && winding != 0) start = c.X;
-                    else if (before != 0 && winding == 0) AddSpan(py, start, c.X, weight);
+                    else if (before != 0 && winding == 0) AddSpan(box, py, start, c.X, weight);
                 }
             }
         }
         Composite(box, paint);
     }
 
-    /// <summary>Adds the exact horizontal coverage of [<paramref name="x0"/>, <paramref name="x1"/>) on row <paramref name="py"/>.</summary>
-    private void AddSpan(int py, double x0, double x1, float weight)
+    /// <summary>
+    /// Adds the exact horizontal coverage of [<paramref name="x0"/>, <paramref name="x1"/>) on row <paramref name="py"/>,
+    /// clamped to <paramref name="box"/>: <see cref="Composite"/> only clears the mask inside it.
+    /// </summary>
+    private void AddSpan(Bounds box, int py, double x0, double x1, float weight)
     {
-        x0 = Math.Max(0, x0);
-        x1 = Math.Min(Width, x1);
+        x0 = Math.Max(box.X0, x0);
+        x1 = Math.Min(box.X1, x1);
         if (!(x1 > x0)) return;
         int i0 = (int)x0, i1 = (int)x1, row = py * Width;
         if (i0 == i1)
@@ -238,8 +250,12 @@ public sealed class SparklineRaster
         }
         _coverage[row + i0] += (float)(i0 + 1 - x0) * weight;
         for (int i = i0 + 1; i < i1; i++) _coverage[row + i] += weight;
-        if (i1 < Width) _coverage[row + i1] += (float)(x1 - i1) * weight;
+        if (i1 < box.X1) _coverage[row + i1] += (float)(x1 - i1) * weight;
     }
+
+    /// <summary>True for a rectangle with a positive finite width and height (anything else draws nothing).</summary>
+    private static bool IsDrawable(double width, double height) =>
+        width > 0 && height > 0 && double.IsFinite(width) && double.IsFinite(height);
 
     /// <summary>Composites <paramref name="paint"/> through the coverage mask inside <paramref name="box"/>, then clears the mask.</summary>
     private void Composite(Bounds box, Paint paint)
@@ -273,7 +289,8 @@ public sealed class SparklineRaster
     internal static double RoundedRectDistance(double px, double py, double x, double y, double width, double height, double radius)
     {
         double hw = width / 2, hh = height / 2;
-        double r = Math.Clamp(radius, 0, Math.Min(hw, hh));
+        // Max(0, …): an empty rectangle must not make Math.Clamp throw (min > max).
+        double r = Math.Clamp(radius, 0, Math.Max(0, Math.Min(hw, hh)));
         double qx = Math.Abs(px - (x + hw)) - (hw - r);
         double qy = Math.Abs(py - (y + hh)) - (hh - r);
         double ox = Math.Max(qx, 0), oy = Math.Max(qy, 0);
