@@ -12,7 +12,10 @@ namespace xRate.Core.Parsing;
 /// <para>The amount is rewritten as an expression with ASCII digits, readable in every culture, and kept in
 /// parentheses so that it binds to its own number only: "2^3k" = 2^(3*1000).</para>
 /// <list type="bullet">
-/// <item>Magnitude after a number, glued or separated: "5k", "1.5 m", "2 lakh" → <c>( 5 * 1000 )</c>.</item>
+/// <item>Magnitude after a number, glued or separated: "5k", "1.5 m usd", "2 lakh" → <c>( 5 * 1000 )</c>.
+/// A single letter k, m, b or t separated from its number is only a magnitude when the query names a currency
+/// elsewhere ("100 m usd", "$5 m"): "100 m" or "5 b" alone are most often the start of a code being typed
+/// ("100 mxn", "5 bgn"), and stay unknown words. Glued ("100k") they always are.</item>
 /// <item>Glued magnitude prefix followed by a currency, longest prefix first: "10kusd", "100万円", "1bnok"
 /// ("bn" + "ok" fails, then "b" + "nok") → <c>( 10 * 1000 ) USD</c>. A whole word that is a currency always wins
 /// before (handled by the caller): "100kr" = 100 SEK, "5mxn" = 5 MXN.</item>
@@ -43,11 +46,29 @@ internal static class QueryMagnitudeResolver
 
         if (MagnitudeSuffixes.TryGetExponent(word.Text, culture, out int exponent))
         {
+            if (!word.Glued && MagnitudeSuffixes.IsSingleLetter(word.Text) && !HasExplicitCurrency(tokens, index, resolved)) return false;
             Scale(resolved, '*', exponent);
             return true;
         }
 
         return word.Glued && TrySplitPrefix(word.Text, culture, resolved);
+    }
+
+    /// <summary>
+    /// True when the query names a currency other than the word at <paramref name="index"/>: already resolved before
+    /// it, or a symbol, code, name or sub-unit after it.
+    /// </summary>
+    private static bool HasExplicitCurrency(List<QueryToken> tokens, int index, List<QueryToken> resolved)
+    {
+        foreach (QueryToken token in resolved)
+        {
+            if (token.Kind == QueryTokenKind.Currency) return true;
+        }
+        for (int k = index + 1; k < tokens.Count; k++)
+        {
+            if (QueryCurrencyResolver.StartsCurrencyAt(tokens, k)) return true;
+        }
+        return false;
     }
 
     /// <summary>"10kusd" → magnitude "k" + currency "usd", longest magnitude first.</summary>

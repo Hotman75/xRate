@@ -86,6 +86,28 @@ internal static class QueryCurrencyResolver
         return CurrencyAliases.TryGetCode(word, out code) || CurrencyAliases.TryGetSymbol(word, out code);
     }
 
+    /// <summary>
+    /// True when a currency starts at <paramref name="index"/> of the lexed tokens, without resolving anything: a
+    /// symbol already lexed as a currency, or a word that is a code, name, letter symbol, sub-unit ("sats"), glued
+    /// pair of codes or the first word of a multi-word name. Typos do not count.
+    /// </summary>
+    public static bool StartsCurrencyAt(List<QueryToken> tokens, int index)
+    {
+        QueryToken token = tokens[index];
+        if (token.Kind == QueryTokenKind.Currency) return true;
+        if (token.Kind != QueryTokenKind.Word) return false;
+
+        string word = token.Text;
+        if (TryResolveCurrency(word, out _) || SubunitAliases.TryGet(word, out _, out _)) return true;
+        if (word.Length == 2 * CurrencyCode.MinLength
+            && CurrencyService.IsValidCurrencyCode(word[..3])
+            && CurrencyService.IsValidCurrencyCode(word[3..]))
+        {
+            return true;
+        }
+        return TryResolveMultiWord(tokens, index, new List<QueryToken>()) > 0;
+    }
+
     /// <summary>Fallbacks for an unknown word: magnitude or sub-unit, then typo correction.</summary>
     private static QueryParseStatus ResolveUnknown(
         List<QueryToken> tokens, int index, CultureInfo culture, List<QueryToken> resolved, List<QueryCorrection>? corrections)

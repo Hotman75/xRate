@@ -91,6 +91,42 @@ public class QueryMagnitudeTests
     }
 
     [Theory]
+    [InlineData("en-US", "100 m usd", 100_000_000, "USD")]
+    [InlineData("en-US", "100 M usd", 100_000_000, "USD")]
+    [InlineData("en-US", "$5 m", 5_000_000, "USD")]
+    [InlineData("en-US", "5 m $", 5_000_000, "USD")]
+    [InlineData("en-US", "5 b to eur", 5_000_000_000, null)]       // currency named in the target
+    [InlineData("en-US", "100 k sats to usd", 0.001, "BTC")]       // sub-unit counts as a currency
+    [InlineData("en-US", "1 t usd", 1_000_000_000_000, "USD")]
+    [InlineData("en-US", "100k", 100_000, null)]                   // glued: always a magnitude
+    [InlineData("en-US", "5m", 5_000_000, null)]
+    [InlineData("en-US", "2 million", 2_000_000, null)]            // whole words are not concerned
+    public void SeparatedSingleLetter_WithACurrencyOrGlued_IsAMagnitude(string culture, string text, double expected, string? currency)
+    {
+        Assert.True(QueryParser.TryParse(text, C(culture), out var query));
+
+        ConversionTerm term = Assert.Single(query.Terms);
+        Assert.Equal(expected, term.Amount, precision: 6);
+        Assert.Equal(currency, term.Currency?.Value);
+    }
+
+    [Theory]
+    [InlineData("en-US", "100 m")]     // typing "100 mxn"
+    [InlineData("en-US", "100 M")]
+    [InlineData("en-US", "5 b")]       // typing "5 bgn"
+    [InlineData("en-US", "5 k")]
+    [InlineData("en-US", "2 t")]       // typing "2 try"
+    [InlineData("en-US", "1.5 m")]
+    [InlineData("en-US", "100 m + 5")]
+    public void SeparatedSingleLetter_WithoutCurrency_IsNotAMagnitude(string culture, string text)
+    {
+        QueryParseResult result = QueryParser.Parse(text, C(culture));
+
+        Assert.Equal(QueryParseStatus.UnknownCurrency, result.Status);
+        Assert.Equal(text.Split(' ')[1], result.Detail);
+    }
+
+    [Theory]
     [InlineData("en-US", "k usd to eur")]       // no amount before the suffix
     [InlineData("en-US", "100 usd k")]          // suffix not after a number
     [InlineData("en-US", "100 xyz to eur")]     // unknown word stays unknown

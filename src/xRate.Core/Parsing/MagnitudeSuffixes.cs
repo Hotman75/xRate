@@ -11,8 +11,9 @@ namespace xRate.Core.Parsing;
 /// <para>Decisions on ambiguous words (documented, tested):</para>
 /// <list type="bullet">
 /// <item>"m" / "M" is a million (not the Roman thousand of some financial reports), "b" a billion (10^9),
-/// "t" a trillion (10^12). The single letters are accepted glued ("5m") or separated ("5 m"): no currency code,
-/// name, symbol or connector is a single Latin letter among k, m, b, t.</item>
+/// "t" a trillion (10^12). The single letters are accepted glued ("5m") or separated ("5 m usd"): no currency code,
+/// name, symbol or connector is a single Latin letter among k, m, b, t. Separated, they also require a currency
+/// named elsewhere in the query (<see cref="QueryMagnitudeResolver"/>): "100 m" alone is the start of "100 mxn".</item>
 /// <item>"billion" and "trillion" follow the culture: short scale (10^9, 10^12) by default, long scale
 /// (10^12, 10^18) in the cultures that use it (fr, de, es, it, nl, pt-PT…). Unambiguous forms do not depend on the
 /// culture: "milliard", "Milliarde", "millardo", "bilhão" (10^9), "billón", "Billionen", "trilhão", "bilião" (10^12).</item>
@@ -103,6 +104,10 @@ internal static class MagnitudeSuffixes
         };
         return exponent > 0;
     }
+
+    /// <summary>True for the single-letter abbreviations k, m, b, t (any case).</summary>
+    public static bool IsSingleLetter(string? word) =>
+        word is { Length: 1 } && "kmbtKMBT".Contains(word[0], StringComparison.Ordinal);
 
     /// <summary>True for an abbreviation that may end with a dot ("Mio", "Mrd", "Tsd").</summary>
     public static bool AcceptsTrailingDot(string word) =>
