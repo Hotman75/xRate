@@ -78,6 +78,8 @@ public sealed partial class CurrencyPickerView : UserControl
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         SyncFilterButtons();
+        // Unchanged results keep their rows (and their scroll offset) between two openings: back to the top.
+        if (CurrencyPickerResults.Items.Count > 0) CurrencyPickerResults.ScrollIntoView(CurrencyPickerResults.Items[0]);
         // Layout of a flyout content is not ready yet at Loaded: focus on the next dispatcher turn.
         DispatcherQueue.TryEnqueue(() => FocusSearch());
     }
