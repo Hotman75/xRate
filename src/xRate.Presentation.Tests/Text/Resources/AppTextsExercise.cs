@@ -200,6 +200,7 @@ public static class AppTextsExercise
         Add(nameof(t.HistoryHeader), t.HistoryHeader);
         Add(nameof(t.NoConversionsYet), t.NoConversionsYet);
         Add(nameof(t.CopyResult), t.CopyResult);
+        Add(nameof(t.CopyReceipt), t.CopyReceipt);
         Add(nameof(t.ClearHistory), t.ClearHistory);
         Add(nameof(t.KeepConversionHistory), t.KeepConversionHistory);
 

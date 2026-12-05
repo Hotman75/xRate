@@ -191,6 +191,7 @@
   <data name="HistoryHeader" xml:space="preserve"><value>Verlauf</value></data>
   <data name="NoConversionsYet" xml:space="preserve"><value>Noch keine Umrechnungen</value></data>
   <data name="CopyResult" xml:space="preserve"><value>Ergebnis kopieren</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Beleg kopieren</value></data>
   <data name="ClearHistory" xml:space="preserve"><value>Verlauf löschen</value></data>
   <data name="KeepConversionHistory" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>
   <data name="SyncJustNow" xml:space="preserve"><value>gerade eben</value></data>
@@ -271,6 +272,8 @@
   <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>Betrag kopieren</value></data>
   <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>Betrag und Code kopieren</value></data>
   <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>Kurs kopieren</value></data>
+  <data name="FavoriteRowMenu_CopyReceipt.Text" xml:space="preserve"><value>Beleg kopieren</value></data>
+  <data name="SourceCard_AmountBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Beispiele: 2k eur · 15% von 200 · 100 usd nach eur, gbp</value></data>
   <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>Nach oben</value></data>
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>Nach unten</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>Kursalarm erstellen…</value></data>

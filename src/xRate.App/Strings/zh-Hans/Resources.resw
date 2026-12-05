@@ -191,6 +191,7 @@
   <data name="HistoryHeader" xml:space="preserve"><value>历史记录</value></data>
   <data name="NoConversionsYet" xml:space="preserve"><value>还没有换算记录</value></data>
   <data name="CopyResult" xml:space="preserve"><value>复制结果</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>复制换算凭证</value></data>
   <data name="ClearHistory" xml:space="preserve"><value>清除历史记录</value></data>
   <data name="KeepConversionHistory" xml:space="preserve"><value>保留换算历史记录</value></data>
   <data name="SyncJustNow" xml:space="preserve"><value>刚刚</value></data>
@@ -271,6 +272,8 @@
   <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>复制金额</value></data>
   <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>复制金额和代码</value></data>
   <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>复制汇率</value></data>
+  <data name="FavoriteRowMenu_CopyReceipt.Text" xml:space="preserve"><value>复制换算凭证</value></data>
+  <data name="SourceCard_AmountBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>示例：2k eur · 15% 200 · 100 usd → eur, gbp</value></data>
   <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>上移</value></data>
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>下移</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>创建警报…</value></data>

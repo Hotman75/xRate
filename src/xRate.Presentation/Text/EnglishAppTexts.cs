@@ -308,6 +308,8 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string CopyResult => "Copy result";
 
+    public string CopyReceipt => "Copy receipt";
+
     public string ClearHistory => "Clear history";
 
     public string KeepConversionHistory => "Keep conversion history";

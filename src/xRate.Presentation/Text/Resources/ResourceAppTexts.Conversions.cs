@@ -75,6 +75,8 @@ public sealed partial class ResourceAppTexts
 
     public string CopyResult => Text.Get(nameof(CopyResult), _english.CopyResult);
 
+    public string CopyReceipt => Text.Get(nameof(CopyReceipt), _english.CopyReceipt);
+
     public string ClearHistory => Text.Get(nameof(ClearHistory), _english.ClearHistory);
 
     public string KeepConversionHistory => Text.Get(nameof(KeepConversionHistory), _english.KeepConversionHistory);

@@ -202,6 +202,7 @@
   <data name="HistoryHeader" xml:space="preserve"><value>Historial</value><comment>Conversion history panel header</comment></data>
   <data name="NoConversionsYet" xml:space="preserve"><value>Aún no hay conversiones</value><comment>Empty history</comment></data>
   <data name="CopyResult" xml:space="preserve"><value>Copiar resultado</value><comment>History item menu</comment></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Copiar recibo</value></data>
   <data name="ClearHistory" xml:space="preserve"><value>Borrar historial</value><comment>History menu</comment></data>
   <data name="KeepConversionHistory" xml:space="preserve"><value>Conservar el historial de conversiones</value><comment>Settings switch</comment></data>
   <!-- Sync row (ISyncTexts): same keys and values as the extension resw -->
@@ -284,6 +285,8 @@
   <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>Copiar importe</value></data>
   <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>Copiar importe y código</value></data>
   <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>Copiar tasa</value></data>
+  <data name="FavoriteRowMenu_CopyReceipt.Text" xml:space="preserve"><value>Copiar recibo</value></data>
+  <data name="SourceCard_AmountBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Ejemplos: 2k eur · 15% de 200 · 100 usd a eur, gbp</value></data>
   <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>Subir</value></data>
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>Bajar</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>Crear alerta…</value></data>

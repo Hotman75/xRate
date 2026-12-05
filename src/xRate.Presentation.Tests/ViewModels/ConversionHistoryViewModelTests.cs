@@ -128,6 +128,22 @@ public sealed class ConversionHistoryViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task CopyReceipt_CopiesTheDatedReceipt()
+    {
+        await _history.AddAsync(Record(fee: 2.5), TestContext.Current.CancellationToken);
+        using var vm = Create();
+
+        Assert.Equal("Copy receipt", vm.CopyReceiptText);
+        vm.CopyReceiptCommand.Execute(vm.Items[0]);
+
+        string[] lines = Assert.IsType<string>(_clipboard.LastText).Split(Environment.NewLine);
+        Assert.StartsWith(Presentation.Conversions.ConversionDateFormatter.LongDate(DateOnly.FromDateTime(At.UtcDateTime), EnUs), lines[0]);
+        Assert.Equal("100.00 USD = 92.41 EUR", lines[1]);
+        Assert.Equal("1 USD = 0.9241 EUR · incl. 2.5% fee", lines[2]);
+        Assert.True(_copy.IsVisible);
+    }
+
+    [Fact]
     public async Task RemoveAndClear_WriteTheHistory()
     {
         await _history.AddAsync(Record(100));

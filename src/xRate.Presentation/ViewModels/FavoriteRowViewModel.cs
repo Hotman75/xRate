@@ -143,6 +143,10 @@ public sealed partial class FavoriteRowViewModel : ObservableObject
     [RelayCommand]
     private void CopyRate() => _owner.Copy(this, CopyKind.Rate);
 
+    /// <summary>Copies a dated receipt of the conversion (amounts, rate, fee, rates date and source).</summary>
+    [RelayCommand]
+    private void CopyReceipt() => _owner.CopyReceipt(this);
+
     /// <summary>Removes the currency from the favorites (menu, Delete); closes a temporary currency.</summary>
     [RelayCommand]
     private void Remove() => _owner.Remove(this);
