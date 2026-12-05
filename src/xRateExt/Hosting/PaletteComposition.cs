@@ -4,6 +4,7 @@ using Microsoft.CommandPalette.Extensions;
 using xRate.Core.Currencies;
 using xRate.Presentation.Palette.Details;
 using xRateExt.Commands;
+using xRateExt.Dock;
 using xRateExt.DetailsPane;
 using xRateExt.Fallback;
 using xRateExt.Helpers;
@@ -30,6 +31,7 @@ internal sealed class PaletteComposition
     private readonly Lazy<AlertsPage> _alerts;
     private readonly Lazy<ClipboardPage> _clipboard;
     private readonly Lazy<FeesPage> _fees;
+    private readonly Lazy<FavoritesDockBand> _dock;
 
     public PaletteComposition()
     {
@@ -49,6 +51,7 @@ internal sealed class PaletteComposition
         _alerts = new(() => new AlertsPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _clipboard = new(() => new ClipboardPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _fees = new(() => new FeesPage(Host), LazyThreadSafetyMode.ExecutionAndPublication);
+        _dock = new(() => new FavoritesDockBand(Host), LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     public PaletteHost Host { get; }
@@ -85,6 +88,9 @@ internal sealed class PaletteComposition
 
     /// <summary>"Fees" form (Fees node of preferences.json).</summary>
     public FeesPage Fees => _fees.Value;
+
+    /// <summary>Dock band of the favorites and pinned pairs (PowerToys 0.97+).</summary>
+    public FavoritesDockBand Dock => _dock.Value;
 
     /// <summary>History page of a pair (one per opening, loaded on first display).</summary>
     public HistoryPage CreateHistory(CurrencyCode @base, CurrencyCode quote) => new(Host, this, @base, quote);

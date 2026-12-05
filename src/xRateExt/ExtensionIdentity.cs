@@ -63,4 +63,9 @@ internal static class ExtensionIdentity
 
     /// <summary>Id of the "Fees" page.</summary>
     public const string FeesCommandId = "com.hotman.xrate.fees";
+
+    // Dock (PowerToys 0.97+). Pinned pairs use DockPairIds ("com.hotman.xrate.pair.EUR-USD").
+
+    /// <summary>Id of the favorites ticker band of the Dock.</summary>
+    public const string DockBandId = "com.hotman.xrate.dock";
 }

@@ -6,6 +6,7 @@ using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Search;
+using xRateExt.Dock;
 using xRateExt.Hosting;
 using xRateExt.Items;
 using xRateExt.Pages.Favorites;
@@ -122,7 +123,8 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 var sync = PaletteCacheSync.From(_host.Rates);
 
                 var items = new IListItem[rows.Count];
-                for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i], sync);
+                // Favorite rows carry the stable id of their pair: they can be pinned to the Dock.
+                for (int i = 0; i < rows.Count; i++) items[i] = DockPinning.Apply(_factory.Create(rows[i], sync), rows[i]);
                 _items = items;
                 return items.Length;
             }
