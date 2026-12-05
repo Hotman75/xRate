@@ -73,6 +73,10 @@ public class ExtensionIconAssetsTests
     }
 
     [Fact]
+    public void RectangularFlags_AreNoLongerShipped() =>
+        Assert.False(Directory.Exists(Path.Combine(RepoPaths.ExtProject, "Assets", "Flags")), "the extension uses the round flags only");
+
+    [Fact]
     public void ExtensionProject_PackagesTheAssetSubfolders() =>
         Assert.Contains("Include=\"Assets\\**\\*.png\"", File.ReadAllText(RepoPaths.ExtCsproj), StringComparison.Ordinal);
 

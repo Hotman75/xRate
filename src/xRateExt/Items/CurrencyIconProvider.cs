@@ -11,26 +11,24 @@ namespace xRateExt.Items;
 /// <summary>
 /// Icon of a currency row, in order: the round flag (Assets\Round\{flag}.png) or the round token of metals and cryptos
 /// (Assets\Tokens\{code}.png) when the file is shipped (rendered by tools/assets/Render-ExtIcons.ps1, same look as the
-/// app); otherwise the former fallback: the emoji of metals and cryptos, the rectangular PNG flag, then the given glyph.
+/// app); otherwise the emoji of metals and cryptos, then the given glyph. The rectangular PNG flags are no longer shipped:
+/// every catalog code has a round icon (ExtensionIconAssetsTests), other codes keep the glyph.
 /// One icon per row: the title is never prefixed (the v1 page put the emoji in the title beside a glyph).
 /// </summary>
 /// <remarks>
-/// One dictionary per process (code → emoji or flag path), one cache of round icons and one listing per asset folder,
-/// built on first use, instead of a linear search and a <see cref="File.Exists(string)"/> per row. Codes outside the v1
-/// list (KPW, XCG…) take their flag from <see cref="CurrencyMapper.GetFlagCode"/> when it is shipped; units without a flag
-/// nor a token (XDR, CMD) keep the glyph.
+/// One dictionary per process (code → emoji), one cache of round icons and one listing per asset folder, built on first
+/// use, instead of a linear search and a <see cref="File.Exists(string)"/> per row. Codes outside the v1 list (KPW,
+/// XCG…) take their round flag from <see cref="CurrencyMapper.GetFlagCode"/> when it is shipped; units without a flag nor
+/// a token (XDR, CMD) keep the glyph.
 /// </remarks>
 internal static class CurrencyIconProvider
 {
-    private const string FlagsFolder = "Assets\\Flags";
     private const string RoundFolder = "Assets\\Round";
     private const string TokensFolder = "Assets\\Tokens";
 
-    private static readonly Lazy<HashSet<string>> Shipped = new(() => ListFiles(FlagsFolder), LazyThreadSafetyMode.ExecutionAndPublication);
     private static readonly Lazy<HashSet<string>> ShippedRound = new(() => ListFiles(RoundFolder), LazyThreadSafetyMode.ExecutionAndPublication);
     private static readonly Lazy<HashSet<string>> ShippedTokens = new(() => ListFiles(TokensFolder), LazyThreadSafetyMode.ExecutionAndPublication);
-    private static readonly Lazy<Dictionary<string, Entry>> Entries = new(BuildEntries, LazyThreadSafetyMode.ExecutionAndPublication);
-    private static readonly ConcurrentDictionary<string, Entry> Others = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Lazy<Dictionary<string, string>> Emojis = new(BuildEmojis, LazyThreadSafetyMode.ExecutionAndPublication);
     private static readonly ConcurrentDictionary<string, RoundEntry> Rounds = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Icon and title (unchanged) of a row for the currency <paramref name="iso"/> (may be empty).</summary>
@@ -38,15 +36,12 @@ internal static class CurrencyIconProvider
     {
         if (string.IsNullOrEmpty(iso)) return (new IconInfo(fallbackGlyph), title);
 
-        // Round flag or token first: the rectangular flags and the emoji are only a fallback when the file is missing.
+        // Round flag or token first: the emoji is only a fallback when the file is missing.
         if (Rounds.GetOrAdd(iso, RoundEntryOf).RelativePath is { } round) return (IconHelpers.FromRelativePath(round), title);
-
-        if (!Entries.Value.TryGetValue(iso, out Entry entry)) entry = Others.GetOrAdd(iso, OtherEntry);
 
         // Metals and cryptos: their emoji is the icon when no token is shipped; the title stays the plain text, so a row
         // never shows a glyph and an emoji side by side.
-        if (entry.Emoji is { } emoji) return (new IconInfo(emoji), title);
-        if (entry.FlagRelativePath is { } path) return (IconHelpers.FromRelativePath(path), title);
+        if (Emojis.Value.TryGetValue(iso, out string? emoji)) return (new IconInfo(emoji), title);
         return (new IconInfo(fallbackGlyph), title);
     }
 
@@ -63,35 +58,15 @@ internal static class CurrencyIconProvider
         return new RoundEntry(ShippedTokens.Value.Contains(tokenFile) ? $"{TokensFolder}\\{tokenFile}" : null);
     }
 
-    /// <summary>Entry of each v1 currency: its emoji, or the relative path of its flag when the file is shipped.</summary>
-    private static Dictionary<string, Entry> BuildEntries()
+    /// <summary>Emoji of each v1 metal and crypto (first match wins, as the former linear search).</summary>
+    private static Dictionary<string, string> BuildEmojis()
     {
-        HashSet<string> shipped = Shipped.Value;
-        var entries = new Dictionary<string, Entry>(CurrencyMapper.SupportedCurrencies.Count, StringComparer.OrdinalIgnoreCase);
-
+        var emojis = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (CurrencyItem item in CurrencyMapper.SupportedCurrencies)
         {
-            if (entries.ContainsKey(item.IsoCode)) continue; // first match wins, as the former linear search
-
-            if (item.IsEmoji)
-            {
-                entries[item.IsoCode] = new Entry(item.Emoji, null);
-                continue;
-            }
-
-            string fileName = item.FlagPath[(item.FlagPath.LastIndexOf('/') + 1)..];
-            entries[item.IsoCode] = new Entry(null, shipped.Contains(fileName) ? $"{FlagsFolder}\\{fileName}" : null);
+            if (item.IsEmoji && item.Emoji is { } emoji) emojis.TryAdd(item.IsoCode, emoji);
         }
-        return entries;
-    }
-
-    /// <summary>Entry of a code outside the v1 list: its flag (<see cref="CurrencyMapper.GetFlagCode"/>) when shipped.</summary>
-    private static Entry OtherEntry(string iso)
-    {
-        string? flag = CurrencyMapper.GetFlagCode(iso);
-        if (flag is null) return default;
-        string fileName = $"{flag}.png";
-        return new Entry(null, Shipped.Value.Contains(fileName) ? $"{FlagsFolder}\\{fileName}" : null);
+        return emojis;
     }
 
     /// <summary>File names shipped in an asset folder (one listing); empty when the folder is missing or unreadable.</summary>
@@ -115,9 +90,6 @@ internal static class CurrencyIconProvider
         }
         return names;
     }
-
-    /// <summary>Emoji (metals, cryptos) or flag path of a currency; both null: the glyph.</summary>
-    private readonly record struct Entry(string? Emoji, string? FlagRelativePath);
 
     /// <summary>Relative path of the round flag or token of a currency; null when neither is shipped.</summary>
     private readonly record struct RoundEntry(string? RelativePath);
