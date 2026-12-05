@@ -88,6 +88,22 @@ Daily exchange rates come from the [Frankfurter API](https://frankfurter.dev/) (
 
 Requires Windows 10 (version 2004) or Windows 11, x64 or ARM64. The widget requires Windows 11.
 
+### Install from GitHub Releases
+
+For PCs without the Microsoft Store. Each product has its own releases: tags `app-vX.Y.Z` (desktop app) and `ext-vX.Y.Z` (Command Palette extension), on the [Releases page](https://github.com/Hotman75/xRate/releases).
+
+1. From the release, download into the same folder: the `.msixbundle`, `xRate-signing.cer` and `Install-xRate.ps1`. Optionally, check them against `SHA256SUMS`, or check their provenance with `gh attestation verify <file> --repo Hotman75/xRate`.
+2. In that folder, run:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\Install-xRate.ps1
+   ```
+   The script checks the signature, adds the xRate certificate to the trusted people of the PC (`LocalMachine\TrustedPeople`, one administrator prompt), then installs the package for your account.
+
+The packages are signed with a self-signed certificate: without step 2, Windows refuses them (error `0x800B0109`).
+
+> [!WARNING]
+> The GitHub package has the same identity as the Microsoft Store version: it **replaces** the Store version (same data and settings) instead of installing next to it. It does not update itself; the Store takes over again as soon as it ships a higher version.
+
 ## 🛠 Build from source
 
 Requirements: .NET 10 SDK and the Windows 11 SDK (10.0.26100). Stack: WinUI 3 / Windows App SDK 2.0.1.
