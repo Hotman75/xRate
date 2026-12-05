@@ -9,7 +9,7 @@ public class StoreListingParserTests
         "# xRate\r\n" +
         "\r\n" +
         "## Title\r\n" +
-        "xRate: Currency Converter\r\n" +
+        "xRate - Quick Currency Converter\r\n" +
         "\r\n" +
         "## Short description\r\n" +
         "A fast currency converter for Windows.\r\n" +
@@ -48,7 +48,7 @@ public class StoreListingParserTests
     {
         var listing = StoreListingParser.Parse(Sample);
 
-        Assert.Equal("xRate: Currency Converter", listing.Section("Title")!.Text);
+        Assert.Equal("xRate - Quick Currency Converter", listing.Section("Title")!.Text);
         Assert.Equal("First paragraph.\n\nSecond paragraph with - a dash inside.\n### Not a section", listing.Section("Description")!.Text);
         Assert.Empty(listing.Section("Description")!.Items);
         Assert.DoesNotContain('\r', listing.Section("Description")!.Text);

@@ -2,7 +2,8 @@ namespace xRate.Presentation.Palette;
 
 /// <summary>
 /// Sections of the main page home view, applied after <see cref="HomeLinksComposer"/> (whose rows stay unchanged):
-/// "Enter Amount..." on top, the default pair rate under "Favorites", the example queries under "Examples"
+/// "Enter Amount..." on top, the favorite pair rows (or the default pair rate, <see cref="HomeFavoritesComposer"/>)
+/// under "Favorites", the example queries under "Examples"
 /// (Enter puts the query in the search box), then the Favorites link and the page links under "Tools". Pure.
 /// </summary>
 public static class HomeSectionsComposer
@@ -32,8 +33,8 @@ public static class HomeSectionsComposer
             switch (row.Kind)
             {
                 case PaletteRowKind.Rate:
+                    // Every favorite pair row (or the default pair rate); the examples follow the last one.
                     rows.Add(row with { Section = texts.SectionFavorites });
-                    AddExamples();
                     break;
                 case PaletteRowKind.Hint:
                     rows.Add(row);

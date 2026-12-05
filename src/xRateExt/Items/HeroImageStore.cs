@@ -9,6 +9,7 @@ using System.Threading;
 using Windows.Storage;
 using xRate.Core.History;
 using xRate.Presentation.Imaging;
+using xRate.Presentation.Imaging.Text;
 
 namespace xRateExt.Items;
 
@@ -40,7 +41,17 @@ internal static class HeroImageStore
     /// <paramref name="series"/> (empty: static banner). <paramref name="date"/>: date of the last rate (file naming only).
     /// </summary>
     /// <returns>The two paths, or null on any failure.</returns>
-    public static HeroImagePaths? Write(string baseCode, string quoteCode, DateOnly date, IReadOnlyList<RatePoint> series)
+    public static HeroImagePaths? Write(string baseCode, string quoteCode, DateOnly date, IReadOnlyList<RatePoint> series) =>
+        Write(baseCode, quoteCode, date, series, caption: null, text: null);
+
+    /// <summary>
+    /// Same as <see cref="Write(string, string, DateOnly, IReadOnlyList{RatePoint})"/>, with <paramref name="caption"/>
+    /// drawn above the chart by <paramref name="text"/> (<see cref="PairHeroRenderer.Render(IReadOnlyList{RatePoint}, HeroTheme, HeroCaption?, ITextRasterizer?, int, int)"/>);
+    /// null caption or rasterizer: the chart without text. The text is part of the pixels, so of the content hash.
+    /// </summary>
+    /// <returns>The two paths, or null on any failure.</returns>
+    public static HeroImagePaths? Write(
+        string baseCode, string quoteCode, DateOnly date, IReadOnlyList<RatePoint> series, HeroCaption? caption, ITextRasterizer? text)
     {
         try
         {
@@ -49,8 +60,8 @@ internal static class HeroImageStore
 
             string stem = string.Create(CultureInfo.InvariantCulture,
                 $"{FilePrefix}{Sanitize(baseCode)}-{Sanitize(quoteCode)}-{date:yyyyMMdd}");
-            string light = Store(folder, stem, "light", PairHeroRenderer.Render(series, HeroTheme.Light));
-            string dark = Store(folder, stem, "dark", PairHeroRenderer.Render(series, HeroTheme.Dark));
+            string light = Store(folder, stem, "light", Render(series, HeroTheme.Light, caption, text));
+            string dark = Store(folder, stem, "dark", Render(series, HeroTheme.Dark, caption, text));
 
             int writes = Interlocked.Increment(ref _writes);
             if (writes == 1 || writes % PruneEvery == 0) Prune(folder, keep: [light, dark]);
@@ -64,6 +75,12 @@ internal static class HeroImageStore
             return null;
         }
     }
+
+    /// <summary>PNG of one theme: captioned when both a caption and a rasterizer are given, the plain hero otherwise.</summary>
+    private static byte[] Render(IReadOnlyList<RatePoint> series, HeroTheme theme, HeroCaption? caption, ITextRasterizer? text) =>
+        caption is not null && text is not null
+            ? PairHeroRenderer.Render(series, theme, caption, text)
+            : PairHeroRenderer.Render(series, theme);
 
     /// <summary>
     /// Writes <paramref name="png"/> under its content-hashed name unless that file already exists (then only marked as

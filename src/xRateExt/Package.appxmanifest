@@ -16,7 +16,7 @@
 	<mp:PhoneIdentity PhoneProductId="277a8c52-34b3-4323-bb7e-6dcacf6d0863" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
 	<Properties>
-		<DisplayName>xRate: Currency Converter for Command Palette</DisplayName>
+		<DisplayName>xRate - Command Palette Extension</DisplayName>
 		<PublisherDisplayName>Othman AMOR</PublisherDisplayName>
 		<Logo>Assets\StoreLogo.png</Logo>
 	</Properties>
@@ -34,7 +34,7 @@
 		  Executable="xRateExt.exe"
 		  EntryPoint="$targetentrypoint$">
 			<uap:VisualElements
-			  DisplayName="xRate: Currency Converter for Command Palette"
+			  DisplayName="xRate - Command Palette Extension"
 			  Description="ms-resource:Manifest_ExtDescription"
 			  BackgroundColor="transparent"
 			  Square150x150Logo="Assets\Square150x150Logo.png"

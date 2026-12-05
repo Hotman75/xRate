@@ -458,4 +458,47 @@ public interface IPaletteTexts
 
     /// <summary>"Refreshing rates…": status message while a manual "Refresh rates" runs.</summary>
     string RefreshingRates => "Refreshing rates…";
+
+    // ---------- Home favorites and tools (list redesign) ----------
+
+    /// <summary>"{0} to {1}": subtitle of a home favorite pair ("Euro to US dollar"); names or codes of the currencies.</summary>
+    string PairNames(string source, string target) => $"{source} to {target}";
+
+    /// <summary>"Copy raw rate": copies the unformatted rate of a result ("1.0834").</summary>
+    string CopyRawRate => "Copy raw rate";
+
+    /// <summary>Subtitle of the home "Favorites" link.</summary>
+    string ToolFavoritesSubtitle => "Choose and reorder your currencies";
+
+    /// <summary>Subtitle of the home "Convert clipboard" link.</summary>
+    string ToolClipboardSubtitle => "Convert the amount you copied";
+
+    /// <summary>Subtitle of the home "Recent conversions" link.</summary>
+    string ToolRecentConversionsSubtitle => "Your last conversions";
+
+    /// <summary>Subtitle of the home "Rate alerts" link.</summary>
+    string ToolRateAlertsSubtitle => "Get notified when a rate moves";
+
+    /// <summary>Subtitle of the home "Fees" link.</summary>
+    string ToolFeesSubtitle => "Card and bank fees";
+
+    // ---------- Details pane (redesign): Markdown body and hero caption ----------
+
+    /// <summary>"{0} converted to {1}": line under the converted amount; {0} = "250.00 EUR", {1} = target currency name.</summary>
+    string DetailsConvertedTo(string amount, string currency) => $"{amount} converted to {currency}";
+
+    /// <summary>"Low": header of the low column of the trend table.</summary>
+    string DetailsLowHeader => "Low";
+
+    /// <summary>"High": header of the high column of the trend table.</summary>
+    string DetailsHighHeader => "High";
+
+    /// <summary>"Change": header of the change column of the trend table.</summary>
+    string DetailsChangeHeader => "Change";
+
+    /// <summary>"{0}d": short label of a window of the trend table ("7d", "30d").</summary>
+    string DetailsWindowShort(int days) => $"{days}d";
+
+    /// <summary>"{0} · {1} days": label of the hero card; {0} = "EUR → USD", {1} = days of the chart.</summary>
+    string DetailsHeroPeriod(string pair, int days) => $"{pair} · {days} days";
 }

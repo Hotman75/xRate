@@ -1,11 +1,12 @@
 using xRate.Core.Charting;
+using xRate.Presentation.Imaging.Text;
 
 namespace xRate.Presentation.Imaging;
 
 /// <summary>
 /// Small anti-aliased RGBA canvas for sparkline cards: polyline stroke of any width (round caps and joins), filled
 /// polygon, filled circle, rounded rectangle (fill, inner stroke, clip), solid or linear-gradient paint, source-over
-/// compositing. Pure managed code, no font, no reflection.
+/// compositing, text coverage masks (<see cref="FillMask"/>). Pure managed code, no font engine, no reflection.
 /// </summary>
 /// <remarks>
 /// Pixel (x, y) covers [x, x + 1) × [y, y + 1); its center is (x + 0.5, y + 0.5). Each shape first builds an exact or
@@ -119,6 +120,20 @@ public sealed class SparklineRaster
                 double dx = px + 0.5 - centerX, dy = py + 0.5 - centerY;
                 _coverage[py * Width + px] = Coverage(Math.Sqrt(dx * dx + dy * dy) - radius);
             }
+        Composite(box, Paint.Solid(color));
+    }
+
+    /// <summary>
+    /// Paints <paramref name="color"/> through a text coverage mask whose top-left corner is at pixel
+    /// (<paramref name="x"/>, <paramref name="y"/>) (whole pixels: text stays as crisp as the mask). Honors the clip.
+    /// </summary>
+    public void FillMask(TextMask mask, int x, int y, RgbaColor color)
+    {
+        ArgumentNullException.ThrowIfNull(mask);
+        var box = Bounds.Of(x, y, (double)x + mask.Width, (double)y + mask.Height, Width, Height);
+        for (int py = box.Y0; py < box.Y1; py++)
+            for (int px = box.X0; px < box.X1; px++)
+                _coverage[py * Width + px] = mask.AlphaAt(px - x, py - y) / 255f;
         Composite(box, Paint.Solid(color));
     }
 

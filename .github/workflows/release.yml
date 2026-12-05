@@ -1,7 +1,7 @@
 name: Release
 
 # Signed MSIX bundles on GitHub Releases, one product per tag:
-#   app-vX.Y.Z -> xRate (src/xRate.App), ext-vX.Y.Z -> xRate: Currency Converter for Command Palette (src/xRateExt).
+#   app-vX.Y.Z -> xRate (src/xRate.App), ext-vX.Y.Z -> xRate - Command Palette Extension (src/xRateExt).
 # Creates a DRAFT release; publish it by hand after checking it.
 # Secrets of the "release" environment: XRATE_SIGNING_PFX_BASE64, XRATE_SIGNING_PFX_PASSWORD
 # (created with tools/release/New-ReleaseCertificate.ps1). The certificate must be pinned in

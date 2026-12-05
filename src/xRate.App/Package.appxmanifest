@@ -18,7 +18,7 @@
 	<mp:PhoneIdentity PhoneProductId="de75ec5b-3717-4df6-8085-9b0eac5f5105" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
 	<Properties>
-		<DisplayName>xRate: Currency Converter</DisplayName>
+		<DisplayName>xRate - Quick Currency Converter</DisplayName>
 		<PublisherDisplayName>Othman AMOR</PublisherDisplayName>
 		<Logo>Assets\StoreLogo.png</Logo>
 	</Properties>

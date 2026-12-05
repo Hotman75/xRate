@@ -53,8 +53,8 @@ public class PackageIdentityTests
     }
 
     [Theory]
-    [InlineData("app", "xRate: Currency Converter")]
-    [InlineData("ext", "xRate: Currency Converter for Command Palette")]
+    [InlineData("app", "xRate - Quick Currency Converter")]
+    [InlineData("ext", "xRate - Command Palette Extension")]
     public void DisplayName_IsFrozen(string package, string expected) =>
         Assert.Equal(expected, PackageManifestReader.PackageDisplayName(package));
 }

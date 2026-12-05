@@ -367,4 +367,34 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
         ResourceFormat.Get("FavoriteRestored", () => English.FavoriteRestored(code), code);
 
     public string RefreshingRates => Loc.Get("RefreshingRates", English.RefreshingRates);
+
+    public string PairNames(string source, string target) =>
+        ResourceFormat.Get("PairNames", () => English.PairNames(source, target), source, target);
+
+    public string CopyRawRate => Loc.Get("CopyRawRate", English.CopyRawRate);
+
+    public string ToolFavoritesSubtitle => Loc.Get("ToolFavoritesSubtitle", English.ToolFavoritesSubtitle);
+
+    public string ToolClipboardSubtitle => Loc.Get("ToolClipboardSubtitle", English.ToolClipboardSubtitle);
+
+    public string ToolRecentConversionsSubtitle => Loc.Get("ToolRecentConversionsSubtitle", English.ToolRecentConversionsSubtitle);
+
+    public string ToolRateAlertsSubtitle => Loc.Get("ToolRateAlertsSubtitle", English.ToolRateAlertsSubtitle);
+
+    public string ToolFeesSubtitle => Loc.Get("ToolFeesSubtitle", English.ToolFeesSubtitle);
+
+    public string DetailsConvertedTo(string amount, string currency) =>
+        ResourceFormat.Get("DetailsConvertedTo", () => English.DetailsConvertedTo(amount, currency), amount, currency);
+
+    public string DetailsLowHeader => Loc.Get("DetailsLowHeader", English.DetailsLowHeader);
+
+    public string DetailsHighHeader => Loc.Get("DetailsHighHeader", English.DetailsHighHeader);
+
+    public string DetailsChangeHeader => Loc.Get("DetailsChangeHeader", English.DetailsChangeHeader);
+
+    public string DetailsWindowShort(int days) =>
+        ResourceFormat.Get("DetailsWindowShort", () => English.DetailsWindowShort(days), days.ToString(System.Globalization.CultureInfo.CurrentCulture));
+
+    public string DetailsHeroPeriod(string pair, int days) =>
+        ResourceFormat.Get("DetailsHeroPeriod", () => English.DetailsHeroPeriod(pair, days), pair, days.ToString(System.Globalization.CultureInfo.CurrentCulture));
 }

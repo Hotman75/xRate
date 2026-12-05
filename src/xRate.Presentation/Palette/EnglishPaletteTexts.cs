@@ -334,4 +334,30 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
     public string FavoriteRestored(string code) => $"Restored {code}";
 
     public string RefreshingRates => "Refreshing rates…";
+
+    public string PairNames(string source, string target) => $"{source} to {target}";
+
+    public string CopyRawRate => "Copy raw rate";
+
+    public string ToolFavoritesSubtitle => "Choose and reorder your currencies";
+
+    public string ToolClipboardSubtitle => "Convert the amount you copied";
+
+    public string ToolRecentConversionsSubtitle => "Your last conversions";
+
+    public string ToolRateAlertsSubtitle => "Get notified when a rate moves";
+
+    public string ToolFeesSubtitle => "Card and bank fees";
+
+    public string DetailsConvertedTo(string amount, string currency) => $"{amount} converted to {currency}";
+
+    public string DetailsLowHeader => "Low";
+
+    public string DetailsHighHeader => "High";
+
+    public string DetailsChangeHeader => "Change";
+
+    public string DetailsWindowShort(int days) => $"{days}d";
+
+    public string DetailsHeroPeriod(string pair, int days) => $"{pair} · {days} days";
 }

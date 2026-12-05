@@ -5,7 +5,7 @@ internal static class StoreSampleListing
 {
     public const string AppEnglish = """
         ## Title
-        xRate: Currency Converter
+        xRate - Quick Currency Converter
 
         ## Short description
         A fast currency converter for Windows, with daily exchange rates.

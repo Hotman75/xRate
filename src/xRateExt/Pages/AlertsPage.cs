@@ -46,9 +46,8 @@ internal sealed partial class AlertsPage : ListPage
                 PaletteContext context = _host.CreateContext();
                 IReadOnlyList<PaletteRow> rows = AlertsRowComposer.Build(_host.Services.AlertsReader.Read(), context, CachedRate);
 
-                var items = new IListItem[rows.Count];
-                for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i]);
-                return items;
+                ListItemFactory factory = _factory;
+                return SectionHeaders.Build(rows, row => factory.Create(row));
             }
         }
 #pragma warning disable CA1031 // Never let an exception reach the Command Palette host.

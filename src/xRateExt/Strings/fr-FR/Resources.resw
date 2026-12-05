@@ -188,4 +188,17 @@
   <data name="Undo" xml:space="preserve"><value>Annuler</value></data>
   <data name="FavoriteRestored" xml:space="preserve"><value>{0} restauré</value></data>
   <data name="RefreshingRates" xml:space="preserve"><value>Actualisation des taux…</value></data>
+  <data name="PairNames" xml:space="preserve"><value>{0} en {1}</value></data>
+  <data name="CopyRawRate" xml:space="preserve"><value>Copier le taux brut</value></data>
+  <data name="ToolFavoritesSubtitle" xml:space="preserve"><value>Choisir et réordonner vos devises</value></data>
+  <data name="ToolClipboardSubtitle" xml:space="preserve"><value>Convertir le montant copié</value></data>
+  <data name="ToolRecentConversionsSubtitle" xml:space="preserve"><value>Vos dernières conversions</value></data>
+  <data name="ToolRateAlertsSubtitle" xml:space="preserve"><value>Être prévenu quand un taux bouge</value></data>
+  <data name="ToolFeesSubtitle" xml:space="preserve"><value>Frais de carte et de banque</value></data>
+  <data name="DetailsConvertedTo" xml:space="preserve"><value>{0} convertis en {1}</value></data>
+  <data name="DetailsLowHeader" xml:space="preserve"><value>Bas</value></data>
+  <data name="DetailsHighHeader" xml:space="preserve"><value>Haut</value></data>
+  <data name="DetailsChangeHeader" xml:space="preserve"><value>Variation</value></data>
+  <data name="DetailsWindowShort" xml:space="preserve"><value>{0} j</value></data>
+  <data name="DetailsHeroPeriod" xml:space="preserve"><value>{0} · {1} jours</value></data>
 </root>

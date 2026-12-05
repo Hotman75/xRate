@@ -1,4 +1,5 @@
 using xRate.Core.Currencies;
+using xRate.Presentation.Imaging;
 
 namespace xRate.Presentation.Palette.Details;
 
@@ -22,4 +23,28 @@ public sealed record PaletteDetails(
     /// empty by default.
     /// </summary>
     public IReadOnlyList<PaletteAction> Actions { get; init; } = [];
+
+    /// <summary>"250.00 EUR converted to US dollar": line under the converted amount; empty by default.</summary>
+    public string Subtitle { get; init; } = string.Empty;
+
+    /// <summary>Rows of the 7 / 30-day trend table (low, high, change), when the series of the pair is loaded; empty by default.</summary>
+    public IReadOnlyList<PaletteDetailsTrend> Trends { get; init; } = [];
+
+    /// <summary>Cells of the 1 / 10 / 100 / 1000 amounts table, in order; empty by default.</summary>
+    public IReadOnlyList<PaletteDetailsAmount> Amounts { get; init; } = [];
+
+    /// <summary>Caption drawn on the hero chart (<see cref="PairHeroCaptionComposer"/>); null: chart without text.</summary>
+    public HeroCaption? Hero { get; init; }
+
+    /// <summary>
+    /// Whether the pane shows the hero chart of the recent series; false for a rate of a past date (the recent curve
+    /// would not match the rate shown). True by default.
+    /// </summary>
+    public bool ShowsHero { get; init; } = true;
+
+    /// <summary>
+    /// Markdown body of the pane (<see cref="PaletteDetailsMarkdown"/>), shown instead of <see cref="Title"/> and
+    /// <see cref="Body"/> when not empty; empty by default.
+    /// </summary>
+    public string Markdown { get; init; } = string.Empty;
 }

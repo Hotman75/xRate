@@ -9,7 +9,11 @@ namespace xRateExt.Items;
 
 /// <summary>
 /// Maps a <see cref="PaletteDetails"/> to the Command Palette Details pane: text entries, tag entries, separators, the
-/// buttons (History, Swap currencies, Create alert) and the "Open in xRate" link. The hero chart comes only from <see cref="IPairHeroProvider"/> (none by default), as a full-width body image (<see cref="HeroMarkdown"/>).
+/// buttons (History, Swap currencies, Create alert) and the "Open in xRate" link. Body: the hero chart first, from
+/// <see cref="IPairHeroProvider"/> only (none by default) with the caption of <see cref="PaletteDetails.Hero"/>, as a
+/// full-width image (<see cref="HeroMarkdown"/>), then the Markdown of <see cref="PaletteDetails.Markdown"/> (the
+/// converted amount is its heading, so the pane title stays empty). A details without Markdown keeps the plain layout:
+/// title, body, hero image after the body.
 /// </summary>
 internal static class DetailsMapper
 {
@@ -47,12 +51,27 @@ internal static class DetailsMapper
         }
 
         // Hero chart as a body image (HeroMarkdown): Details.HeroImage is drawn as a 64 px icon, too small for a chart.
-        string body = heroes?.TryGetHeroImage(details.From, details.To) is { Light.Length: > 0, Dark.Length: > 0 } hero
-            ? HeroMarkdown.Append(details.Body, hero, $"{details.From.Value} → {details.To.Value}")
-            : details.Body;
+        bool markdown = details.Markdown.Length > 0;
+        string alt = $"{details.From.Value} → {details.To.Value}";
+        if (!details.ShowsHero) heroes = null;
+        string body;
+        if (markdown)
+        {
+            body = heroes?.TryGetHeroImage(details.From, details.To, details.Hero) is { Light.Length: > 0, Dark.Length: > 0 } hero
+                ? HeroMarkdown.Prepend(details.Markdown, hero, details.Hero?.Label ?? alt)
+                : details.Markdown;
+        }
+        else
+        {
+            body = heroes?.TryGetHeroImage(details.From, details.To) is { Light.Length: > 0, Dark.Length: > 0 } hero
+                ? HeroMarkdown.Append(details.Body, hero, alt)
+                : details.Body;
+        }
+
         return new Details
         {
-            Title = details.Title,
+            // The Markdown opens with the converted amount as a heading: no title line above it.
+            Title = markdown ? string.Empty : details.Title,
             Body = body,
             Metadata = metadata.ToArray(),
         };

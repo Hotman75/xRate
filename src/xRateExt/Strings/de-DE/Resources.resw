@@ -183,4 +183,17 @@
   <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>
   <data name="FavoriteRestored" xml:space="preserve"><value>{0} wiederhergestellt</value></data>
   <data name="RefreshingRates" xml:space="preserve"><value>Kurse werden aktualisiert…</value></data>
+  <data name="PairNames" xml:space="preserve"><value>{0} in {1}</value></data>
+  <data name="CopyRawRate" xml:space="preserve"><value>Rohkurs kopieren</value></data>
+  <data name="ToolFavoritesSubtitle" xml:space="preserve"><value>Währungen auswählen und sortieren</value></data>
+  <data name="ToolClipboardSubtitle" xml:space="preserve"><value>Kopierten Betrag umrechnen</value></data>
+  <data name="ToolRecentConversionsSubtitle" xml:space="preserve"><value>Ihre letzten Umrechnungen</value></data>
+  <data name="ToolRateAlertsSubtitle" xml:space="preserve"><value>Bei Kursbewegungen benachrichtigt werden</value></data>
+  <data name="ToolFeesSubtitle" xml:space="preserve"><value>Karten- und Bankgebühren</value></data>
+  <data name="DetailsConvertedTo" xml:space="preserve"><value>{0} umgerechnet in {1}</value></data>
+  <data name="DetailsLowHeader" xml:space="preserve"><value>Tief</value></data>
+  <data name="DetailsHighHeader" xml:space="preserve"><value>Hoch</value></data>
+  <data name="DetailsChangeHeader" xml:space="preserve"><value>Änderung</value></data>
+  <data name="DetailsWindowShort" xml:space="preserve"><value>{0} T</value></data>
+  <data name="DetailsHeroPeriod" xml:space="preserve"><value>{0} · {1} Tage</value></data>
 </root>

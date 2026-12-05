@@ -154,8 +154,8 @@ internal sealed partial class HistoryPage : ListPage
                 var snapshot = new Dictionary<HistoryRange, RateSeries?>(_series);
                 IReadOnlyList<PaletteRow> rows = HistoryRowComposer.Build(_base, _quote, snapshot, context, _host.Today);
 
-                var items = new IListItem[rows.Count];
-                for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i]);
+                ListItemFactory factory = _factory;
+                IListItem[] items = SectionHeaders.Build(rows, row => factory.Create(row));
                 _items = items;
                 return items.Length;
             }

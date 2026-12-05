@@ -116,36 +116,33 @@ public class ConversionRowComposerTests
     // Result.
 
     [Fact]
-    public void Result_SinglePair_ResultThenRate()
+    public void Result_SinglePair_SingleRow_RateLineSubtitle()
     {
         IReadOnlyList<PaletteRow> rows = Result("100 usd eur");
-        Assert.Equal([PaletteRowKind.Result, PaletteRowKind.Rate], rows.Select(r => r.Kind));
+        Assert.Equal([PaletteRowKind.Result], rows.Select(r => r.Kind));
 
         PaletteRow result = rows[0];
         Assert.Equal("91.17 EUR", result.Title);
-        Assert.Equal("100.00 USD = 91.17 EUR", result.Subtitle);
+        Assert.Equal("1 USD = 0.9117 EUR", result.Subtitle);
         Assert.Equal(Eur, result.Icon);
         Assert.Equal("Copy Result", result.Primary.Name);
         Assert.Equal("91.17", result.Primary.Text);
-        Assert.False(result.WithSyncInfo);
+        Assert.True(result.WithSyncInfo);
 
-        PaletteRow rate = rows[1];
-        Assert.Equal("1 USD = 0.9117 EUR", rate.Title);
-        Assert.Equal("1 EUR = 1.0968 USD", rate.Subtitle);
-        Assert.Equal(Usd, rate.Icon);
-        Assert.Equal("Copy Rate", rate.Primary.Name);
-        Assert.Equal("0.9117", rate.Primary.Text);
-        Assert.True(rate.WithSyncInfo);
+        // The former Rate row's copies move to the result menu.
+        Assert.Equal("0.9117", result.More.Single(a => a.Name == "Copy Rate").Text);
+        Assert.Equal(PaletteShortcuts.CopyRate, result.More.Single(a => a.Name == "Copy Rate").Shortcut);
+        Assert.StartsWith("0.9117", result.More.Single(a => a.Name == "Copy raw rate").Text, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Result_French_Section2Example()
     {
         IReadOnlyList<PaletteRow> rows = Result("100 usd eur", Fr);
+        Assert.Single(rows);
         Assert.Equal("91,17 EUR", rows[0].Title);
-        Assert.Equal("100,00 USD = 91,17 EUR", rows[0].Subtitle);
+        Assert.Equal("1 USD = 0,9117 EUR", rows[0].Subtitle);
         Assert.Equal("91,17", rows[0].Primary.Text);
-        Assert.Equal("1 USD = 0,9117 EUR", rows[1].Title);
     }
 
     [Fact]
@@ -162,7 +159,7 @@ public class ConversionRowComposerTests
         PaletteRow result = Result("100 usd jpy", Fr)[0];
         double value = 100 * 165.20 / UsdPerEur;
         Assert.Equal(
-            [.. V1Menu(withRefresh: true), "Copy with code", "Copy raw value", "Open in xRate", "Add to favorites", "Favorites"],
+            [.. V1Menu(withRefresh: true), "Copy with code", "Copy raw value", "Open in xRate", "Add to favorites", "Favorites", "Copy Rate", "Copy raw rate"],
             Names(result.More));
         Assert.Equal(PaletteActionKind.OpenCatalog, result.More[0].Kind); // Ctrl+Enter (v1)
         Assert.Equal($"{value.ToString("F2", Fr)} JPY", result.More[4].Text);
@@ -205,12 +202,11 @@ public class ConversionRowComposerTests
     public void Result_SameCurrency_NoOpenNoSyncInfo()
     {
         IReadOnlyList<PaletteRow> rows = Result("100 usd");
-        Assert.Equal("100.00 USD", rows[0].Title);
-        Assert.Equal("100.00 USD = 100.00 USD", rows[0].Subtitle);
-        Assert.Equal("1 USD = 1.0000 USD", rows[1].Title);
-        Assert.Equal("1 USD = 1.0000 USD", rows[1].Subtitle);
-        Assert.False(rows[1].WithSyncInfo);
-        Assert.All(rows, r => Assert.DoesNotContain(r.More, a => a.Kind == PaletteActionKind.OpenPair));
+        PaletteRow result = Assert.Single(rows);
+        Assert.Equal("100.00 USD", result.Title);
+        Assert.Equal("1 USD = 1.0000 USD", result.Subtitle);
+        Assert.False(result.WithSyncInfo);
+        Assert.DoesNotContain(result.More, a => a.Kind == PaletteActionKind.OpenPair);
     }
 
     [Fact]
@@ -218,9 +214,8 @@ public class ConversionRowComposerTests
     {
         IReadOnlyList<PaletteRow> rows = Result("1 btc");
         Assert.Equal("60,151.37 USD", rows[0].Title);
-        Assert.Equal("1 BTC = 60,151.3656 USD", rows[1].Title);
-        Assert.Equal("1 USD = 0.00001662 BTC", rows[1].Subtitle);
-        Assert.Equal("60151.3656", rows[1].Primary.Text);
+        Assert.Equal("1 BTC = 60,151.3656 USD", rows[0].Subtitle);
+        Assert.Equal("60151.3656", rows[0].More.Single(a => a.Name == "Copy Rate").Text);
     }
 
     [Fact]

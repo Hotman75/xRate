@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs an xRate package downloaded from GitHub Releases (xRate app or xRate: Currency Converter for Command Palette).
+  Installs an xRate package downloaded from GitHub Releases (xRate app or xRate - Command Palette Extension).
 .DESCRIPTION
   Put this script, the .msixbundle and xRate-signing.cer in the same folder, then run:
       powershell -ExecutionPolicy Bypass -File .\Install-xRate.ps1

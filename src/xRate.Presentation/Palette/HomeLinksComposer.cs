@@ -1,8 +1,9 @@
 namespace xRate.Presentation.Palette;
 
 /// <summary>
-/// Extra links of the main page home view, appended after the rows of <see cref="ConversionRowComposer.Home"/>
-/// (which stay unchanged): Recent conversions, Rate alerts, Convert clipboard, Fees. Pure.
+/// Extra links of the main page home view, appended after the rows of <see cref="ConversionRowComposer.Home"/>:
+/// Convert clipboard, Recent conversions, Rate alerts, Fees. Each link has a short subtitle, and so does the
+/// "Favorites" link of the home rows (their other rows stay unchanged). Pure.
 /// </summary>
 public static class HomeLinksComposer
 {
@@ -14,14 +15,20 @@ public static class HomeLinksComposer
         IPaletteTexts texts = context.Texts;
 
         var rows = new List<PaletteRow>(home.Count + 4);
-        rows.AddRange(home);
-        rows.Add(Link(PaletteActionKind.OpenClipboard, texts.ConvertClipboard));
-        rows.Add(Link(PaletteActionKind.OpenRecentConversions, texts.RecentConversions));
-        rows.Add(Link(PaletteActionKind.OpenAlerts, texts.RateAlerts));
-        rows.Add(Link(PaletteActionKind.OpenFees, texts.Fees));
+        foreach (PaletteRow row in home)
+        {
+            // "Favorites" link of the home rows: subtitle of the Tools section, unless it already has one.
+            rows.Add(row.Kind == PaletteRowKind.Info && row.Primary.Kind == PaletteActionKind.OpenFavorites && string.IsNullOrEmpty(row.Subtitle)
+                ? row with { Subtitle = texts.ToolFavoritesSubtitle }
+                : row);
+        }
+        rows.Add(Link(PaletteActionKind.OpenClipboard, texts.ConvertClipboard, texts.ToolClipboardSubtitle));
+        rows.Add(Link(PaletteActionKind.OpenRecentConversions, texts.RecentConversions, texts.ToolRecentConversionsSubtitle));
+        rows.Add(Link(PaletteActionKind.OpenAlerts, texts.RateAlerts, texts.ToolRateAlertsSubtitle));
+        rows.Add(Link(PaletteActionKind.OpenFees, texts.Fees, texts.ToolFeesSubtitle));
         return rows;
     }
 
-    private static PaletteRow Link(PaletteActionKind kind, string title) =>
-        new(PaletteRowKind.Link, title, string.Empty, null, new PaletteAction(kind, title), [], []);
+    private static PaletteRow Link(PaletteActionKind kind, string title, string subtitle) =>
+        new(PaletteRowKind.Link, title, subtitle, null, new PaletteAction(kind, title), [], []);
 }

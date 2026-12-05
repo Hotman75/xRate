@@ -183,4 +183,17 @@
   <data name="Undo" xml:space="preserve"><value>元に戻す</value></data>
   <data name="FavoriteRestored" xml:space="preserve"><value>{0} を元に戻しました</value></data>
   <data name="RefreshingRates" xml:space="preserve"><value>レートを更新中…</value></data>
+  <data name="PairNames" xml:space="preserve"><value>{0}から{1}</value></data>
+  <data name="CopyRawRate" xml:space="preserve"><value>生のレートをコピー</value></data>
+  <data name="ToolFavoritesSubtitle" xml:space="preserve"><value>通貨の選択と並べ替え</value></data>
+  <data name="ToolClipboardSubtitle" xml:space="preserve"><value>コピーした金額を換算</value></data>
+  <data name="ToolRecentConversionsSubtitle" xml:space="preserve"><value>最近の換算</value></data>
+  <data name="ToolRateAlertsSubtitle" xml:space="preserve"><value>レートが動いたら通知</value></data>
+  <data name="ToolFeesSubtitle" xml:space="preserve"><value>カードと銀行の手数料</value></data>
+  <data name="DetailsConvertedTo" xml:space="preserve"><value>{0} を {1} に換算</value></data>
+  <data name="DetailsLowHeader" xml:space="preserve"><value>安値</value></data>
+  <data name="DetailsHighHeader" xml:space="preserve"><value>高値</value></data>
+  <data name="DetailsChangeHeader" xml:space="preserve"><value>変動</value></data>
+  <data name="DetailsWindowShort" xml:space="preserve"><value>{0}日</value></data>
+  <data name="DetailsHeroPeriod" xml:space="preserve"><value>{0} · {1} 日間</value></data>
 </root>

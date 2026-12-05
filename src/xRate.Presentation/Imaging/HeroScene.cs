@@ -9,4 +9,8 @@ namespace xRate.Presentation.Imaging;
 /// <param name="Direction">Trend of the series (Flat for the banner and single points).</param>
 /// <param name="IsBanner">True when no series could be drawn.</param>
 internal sealed record HeroScene(
-    SparklineRaster Raster, IReadOnlyList<ChartPoint> Line, ChartPoint? LastPoint, TrendDirection Direction, bool IsBanner);
+    SparklineRaster Raster, IReadOnlyList<ChartPoint> Line, ChartPoint? LastPoint, TrendDirection Direction, bool IsBanner)
+{
+    /// <summary>Boxes of the drawn caption; null when the hero has no text.</summary>
+    public HeroTextLayout? Text { get; init; }
+}

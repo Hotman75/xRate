@@ -34,6 +34,18 @@ public class ResultCopyVariantsTests
     }
 
     [Fact]
+    public void Apply_CopyRateAlreadyInTheMenu_NotDuplicated()
+    {
+        PaletteAction copyRate = PaletteActions.Copy("Copy Rate", "1.0834") with { Shortcut = PaletteShortcuts.CopyRate };
+        PaletteRow source = Row(new PaletteDetailsSeed(Eur, Usd, 100, 1.0834)) with { More = [Existing, copyRate] };
+
+        PaletteRow row = ResultCopyVariants.Apply(source, null, Info, Context());
+
+        Assert.Single(row.More, a => a.Shortcut == PaletteShortcuts.CopyRate);
+        Assert.Equal(["Copy with code", "Copy Rate", "Copy sentence", "Copy receipt", "Create alert"], Names(row.More));
+    }
+
+    [Fact]
     public void Apply_Receipt_IsDatedWithTheRatesAndProvider()
     {
         PaletteRow row = ResultCopyVariants.Apply(Row(new PaletteDetailsSeed(Eur, Usd, 100, 1.0834)), null, Info, Context());

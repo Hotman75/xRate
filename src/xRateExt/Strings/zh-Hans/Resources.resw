@@ -183,4 +183,17 @@
   <data name="Undo" xml:space="preserve"><value>撤消</value></data>
   <data name="FavoriteRestored" xml:space="preserve"><value>已恢复 {0}</value></data>
   <data name="RefreshingRates" xml:space="preserve"><value>正在刷新汇率…</value></data>
+  <data name="PairNames" xml:space="preserve"><value>{0}兑{1}</value></data>
+  <data name="CopyRawRate" xml:space="preserve"><value>复制原始汇率</value></data>
+  <data name="ToolFavoritesSubtitle" xml:space="preserve"><value>选择并排序货币</value></data>
+  <data name="ToolClipboardSubtitle" xml:space="preserve"><value>换算已复制的金额</value></data>
+  <data name="ToolRecentConversionsSubtitle" xml:space="preserve"><value>最近的换算记录</value></data>
+  <data name="ToolRateAlertsSubtitle" xml:space="preserve"><value>汇率变动时获得通知</value></data>
+  <data name="ToolFeesSubtitle" xml:space="preserve"><value>银行卡和银行手续费</value></data>
+  <data name="DetailsConvertedTo" xml:space="preserve"><value>{0} 换算为 {1}</value></data>
+  <data name="DetailsLowHeader" xml:space="preserve"><value>最低</value></data>
+  <data name="DetailsHighHeader" xml:space="preserve"><value>最高</value></data>
+  <data name="DetailsChangeHeader" xml:space="preserve"><value>涨跌</value></data>
+  <data name="DetailsWindowShort" xml:space="preserve"><value>{0}天</value></data>
+  <data name="DetailsHeroPeriod" xml:space="preserve"><value>{0} · {1} 天</value></data>
 </root>

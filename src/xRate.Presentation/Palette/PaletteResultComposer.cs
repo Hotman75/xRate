@@ -10,7 +10,7 @@ namespace xRate.Presentation.Palette;
 /// Rows of a convert intent over acquired rates, fee and custom rates applied. Pure, no I/O.
 /// <list type="bullet">
 /// <item>One target: the rows of <see cref="ConversionRowComposer.Result(PaletteIntent, PaletteComputation, PaletteContext, PaletteFavoritesState, IReadOnlyList{string})"/>
-/// as before (result then rate row), with their Details pair.</item>
+/// (the result row, rate line as subtitle), with its Details pair.</item>
 /// <item>Several targets ("250 eur to usd, gbp, jpy"): one row per target, the rate as subtitle.</item>
 /// <item>Other reading of an ambiguous number: one more row in the "Other reading" section.</item>
 /// <item>Corrected currency word: "uds → USD" warning tag on the first row.</item>

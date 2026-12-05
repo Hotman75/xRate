@@ -84,7 +84,7 @@ public class StoreListingTests
     }
 
     [Theory]
-    [InlineData("xRate: Currency Converter", "xRate - Quick Currency Converter", "reserved name")]
+    [InlineData("xRate - Quick Currency Converter", "xRate: Currency Converter", "reserved name")]
     [InlineData("## Copyright", "## Rights", "sections [")]
     [InlineData("Version 2.0.", "", "« What's new » empty")]
     [InlineData("- currency converter", "- currency converter\n- currency converter", "duplicate keyword")]

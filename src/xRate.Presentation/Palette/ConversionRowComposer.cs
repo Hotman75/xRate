@@ -64,7 +64,8 @@ public static class ConversionRowComposer
 
     /// <summary>Result rows (total, rate, terms) with copy, open and favorite actions.</summary>
     /// <remarks>
-    /// One term: result row ("91.17 EUR", subtitle "100.00 USD = 91.17 EUR") then the rate row (v1).
+    /// One term: the result row alone ("91.17 EUR", subtitle "1 USD = 0.9117 EUR"), with the rate copies and sync
+    /// info of the former v1 rate row (the inverse rate is shown by the Details pane).
     /// Several terms: total row (sync info), then one row per term; no single rate row.
     /// A failed computation gives the matching error row.
     /// </remarks>
@@ -74,7 +75,7 @@ public static class ConversionRowComposer
 
     /// <summary>
     /// Result rows with <paramref name="tags"/> (fee, custom rate, rate date; see
-    /// <see cref="PaletteAdjustments.Tags"/>) on the result and rate rows. A missing rate of a dated query reads
+    /// <see cref="PaletteAdjustments.Tags"/>) on the result row. A missing rate of a dated query reads
     /// "No rate for BTC on Mar 1, 2024" (<see cref="PaletteErrorKind.MissingDatedRate"/>).
     /// </summary>
     public static IReadOnlyList<PaletteRow> Result(
@@ -99,16 +100,14 @@ public static class ConversionRowComposer
 
         if (computation.Lines.Count == 1)
         {
+            // One row: the rate line as subtitle; the actions and sync info of the former rate row move to it.
             PaletteLine line = computation.Lines[0];
             double rate = line.Rate ?? 1;
-            return
-            [
-                ValueRow(
-                    PaletteRowKind.Result, total, to,
-                    PaletteFormat.Equation(line.Amount, line.Currency, total, to, context.Culture),
-                    line.Currency, context, favorites, withSyncInfo: false, tags: tags),
-                RateRow(line.Currency, rate, to, context, tags),
-            ];
+            PaletteRow result = ValueRow(
+                PaletteRowKind.Result, total, to,
+                PaletteFormat.RateLine(line.Currency, rate, to, context.Culture),
+                line.Currency, context, favorites, withSyncInfo: line.Currency != to, tags: tags);
+            return [WithRateCopies(result, rate, context)];
         }
 
         var rows = new List<PaletteRow>(computation.Lines.Count + 1)
@@ -237,6 +236,26 @@ public static class ConversionRowComposer
             more,
             PaletteTag.From(tags ?? []),
             WithSyncInfo: from != to);
+    }
+
+    /// <summary>
+    /// <paramref name="row"/> with the copies of the former rate row appended to its menu: Copy Rate (formatted,
+    /// <see cref="PaletteShortcuts.CopyRate"/>) and Copy raw rate. <see cref="ResultCopyVariants"/> does not add its
+    /// own Copy Rate again.
+    /// </summary>
+    private static PaletteRow WithRateCopies(PaletteRow row, double rate, PaletteContext context)
+    {
+        if (!double.IsFinite(rate) || rate <= 0) return row;
+        IPaletteTexts texts = context.Texts;
+        return row with
+        {
+            More =
+            [
+                .. row.More,
+                PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(rate, context.CopyCulture)) with { Shortcut = PaletteShortcuts.CopyRate },
+                PaletteActions.Copy(texts.CopyRawRate, PaletteCopyTexts.Raw(rate, PaletteCopyTexts.RateDecimals)),
+            ],
+        };
     }
 
     /// <summary>Informative row (hint, pending, error, Favorites link) with the v1 menu.</summary>

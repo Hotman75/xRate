@@ -67,15 +67,14 @@ public class PaletteAdjustmentsTests
     }
 
     [Fact]
-    public void Composer_TagsOnResultAndRateRows()
+    public void Composer_TagsOnResultRow()
     {
         PaletteIntent intent = Intent("100 gbp to eur");
         PaletteComputation computation = PaletteCalculator.Compute(intent, Context(), Rates);
 
         var rows = ConversionRowComposer.Result(intent, computation, Context(), Favorites("USD"), ["incl. 2.5% fee"]);
 
-        Assert.Equal(["incl. 2.5% fee"], rows[0].Tags);
-        Assert.Equal(["incl. 2.5% fee"], rows[1].Tags);
+        Assert.Equal(["incl. 2.5% fee"], Assert.Single(rows).Tags);
         Assert.Empty(ConversionRowComposer.Result(intent, computation, Context(), Favorites("USD"))[0].Tags);
     }
 

@@ -23,11 +23,11 @@ internal static class StoreProducts
         _ => throw new ArgumentOutOfRangeException(nameof(product)),
     };
 
-    /// <summary>Name reserved on 2026-11-30: the "Title" section must equal it exactly.</summary>
+    /// <summary>Name reserved (verified in Partner Center on 2026-12-05): the "Title" section must equal it exactly.</summary>
     public static string ReservedName(this StoreProduct product) => product switch
     {
-        StoreProduct.App => "xRate: Currency Converter",
-        StoreProduct.Ext => "xRate: Currency Converter for Command Palette",
+        StoreProduct.App => "xRate - Quick Currency Converter",
+        StoreProduct.Ext => "xRate - Command Palette Extension",
         _ => throw new ArgumentOutOfRangeException(nameof(product)),
     };
 }

@@ -84,9 +84,9 @@ internal sealed partial class ListCurrenciesPage : ListPage
         // "Open in xRate" opens the pair from the source of the app, as the favorites do.
         PaletteFavoritesState favorites = _host.ReadFavorites();
         IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build(CatalogFilter.Apply(currencies, _filters.CurrentFilterId, favorites), favorites, _host.CreateContext(), favorites.Source);
-        var items = new IListItem[rows.Count];
-        for (int i = 0; i < rows.Count; i++) items[i] = _factory!.Create(rows[i]);
-        return items;
+        // One header per kind of currency (fiat, crypto, metals).
+        ListItemFactory factory = _factory!;
+        return SectionHeaders.Build(rows, row => factory.Create(row));
     }
 
     private void OnPreferencesChanged(object? sender, EventArgs e) => Invalidate();

@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CommandPalette.Extensions;
 using xRate.Core.Currencies;
+using xRate.Core.History;
 using xRate.Core.Models;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Markup;
@@ -34,6 +35,8 @@ internal sealed partial class ConversionSearchController : IDisposable
     private readonly Action<IListItem[]> _setItems;
     private readonly Action<int> _raiseItemsChanged;
     private readonly Func<PaletteContext, IReadOnlyList<PaletteRow>>? _emptyView;
+    private readonly HomeFavoritesSource _homeFavorites;
+    private readonly WeekSeriesFetch _resultWeek;
 
     // Written under the session lock (TryPublish), read without it.
     private volatile ShownConversion? _shown;
@@ -64,7 +67,14 @@ internal sealed partial class ConversionSearchController : IDisposable
         _setItems = setItems;
         _raiseItemsChanged = raiseItemsChanged;
         _emptyView = emptyView;
-        _items = composition.CreateItemFactory(Redraw, replaceQuery);
+        // Home favorite rows and 7-day tags of the results: series fetched in the background, redraw when loaded.
+        _homeFavorites = new HomeFavoritesSource(host, Redraw);
+        _resultWeek = new WeekSeriesFetch(host, Redraw);
+        _items = composition.CreateItemFactory(Redraw, replaceQuery, onRefreshSucceeded: () =>
+        {
+            _homeFavorites.Invalidate();
+            _resultWeek.Invalidate();
+        });
         _loading = new LoadingIndicator(host.Rates, setLoading);
     }
 
@@ -268,7 +278,10 @@ internal sealed partial class ConversionSearchController : IDisposable
         }
     }
 
-    /// <summary>Home rows: "Enter Amount...", default pair rate from the cache, "Favorites"; silent fetch if stale (v1).</summary>
+    /// <summary>
+    /// Home rows: "Enter Amount...", the favorite pairs (default source → each favorite, 7-day tag) or, without
+    /// favorite pair, the default pair rate (v1), from the cache; examples and links; silent fetch if a rate is stale or missing.
+    /// </summary>
     private void ShowHome(PaletteSearchTicket ticket, PaletteContext context, bool allowFetch)
     {
         if (_emptyView is not null)
@@ -282,28 +295,34 @@ internal sealed partial class ConversionSearchController : IDisposable
         ConversionResult? cache = _host.Rates.GetCachedConversion(from, to);
         double? rate = cache?.Rates is { Length: > 0 } rates ? rates[0].Rate : null;
 
-        // Links to the new pages after the v1 home rows (unchanged).
+        // Favorite pairs in place of the default pair rate (kept without favorite pair).
+        IReadOnlyList<PaletteRow> favoriteRows = _homeFavorites.Build(context, out bool favoritesNeedFetch);
+        IReadOnlyList<PaletteRow> home = HomeFavoritesComposer.Apply(ConversionRowComposer.Home(context, rate), favoriteRows);
+
+        // Links to the new pages after the home rows.
         // Sections (Favorites, Examples, Tools) over the same rows.
         Publish(
             ticket.Generation,
-            HomeSectionsComposer.Apply(HomeLinksComposer.Apply(ConversionRowComposer.Home(context, rate), context), context),
+            HomeSectionsComposer.Apply(HomeLinksComposer.Apply(home, context), context),
             cache,
             null);
 
-        if (allowFetch && (cache is null || cache.IsStale))
+        if (allowFetch && (cache is null || cache.IsStale || favoritesNeedFetch))
         {
-            FetchHomeSilently(ticket, from, to);
+            FetchHomeSilently(ticket, context, from, to);
         }
     }
 
-    private void FetchHomeSilently(PaletteSearchTicket ticket, string from, string to)
+    private void FetchHomeSilently(PaletteSearchTicket ticket, PaletteContext context, string from, string to)
     {
         _ = Task.Run(async () =>
         {
             try
             {
                 ConversionResult? result = await _host.Rates.GetConversionAsync(from, to).WaitAsync(ticket.Token).ConfigureAwait(false);
-                if (!ticket.Token.IsCancellationRequested && result is not null)
+                // Favorite pairs: one cache refresh, then the pairs it lacks (failures logged, the default pair still shows).
+                bool favoritesFetched = await FetchHomeFavoritesAsync(context, ticket.Token).ConfigureAwait(false);
+                if (!ticket.Token.IsCancellationRequested && (result is not null || favoritesFetched))
                 {
                     // No new fetch from here: a still-stale cache (offline) would otherwise loop (v1).
                     ShowHome(ticket, _host.CreateContext(), allowFetch: false);
@@ -319,6 +338,27 @@ internal sealed partial class ConversionSearchController : IDisposable
                 System.Diagnostics.Debug.WriteLine($"Default rate fetch failed: {ex.Message}");
             }
         });
+    }
+
+    /// <summary>Rates of the home favorite pairs (<see cref="HomeFavoritesSource.FetchMissingAsync"/>); false when it failed.</summary>
+    private async Task<bool> FetchHomeFavoritesAsync(PaletteContext context, CancellationToken ct)
+    {
+        try
+        {
+            await _homeFavorites.FetchMissingAsync(context, ct).ConfigureAwait(false);
+            return true;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+#pragma warning disable CA1031 // Background task: logged, the home shows what is known.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorite rates fetch failed: {ex.Message}");
+            return false;
+        }
     }
 
     /// <summary>Failed background refresh: the cached result stays, without the "updating…" tag. Never throws.</summary>
@@ -354,17 +394,29 @@ internal sealed partial class ConversionSearchController : IDisposable
             // History and Swap currencies on the result and rate rows of each single pair.
             AdjustedResult result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), favorites, withPairActions: true);
             rows = result.Rows;
+            // 7-day tag of each converted pair (current rates only), shown once its series is loaded.
+            if (rates.AsOf is null) rows = WithWeekTrend(rows, context);
         }
         if (refreshPending) rows = StaleRatesMarker.Apply(rows, rates.Sync, DateTime.UtcNow, context);
         Publish(generation, rows, rates.Sync, new ShownConversion(generation, intent, context, rates, refreshPending));
     }
 
-    /// <summary>Maps <paramref name="rows"/> to items and publishes them if <paramref name="generation"/> is current.</summary>
+    /// <summary>Result rows with the 7-day tags of <see cref="ResultTrendComposer"/> when their series are loaded.</summary>
+    private IReadOnlyList<PaletteRow> WithWeekTrend(IReadOnlyList<PaletteRow> rows, PaletteContext context)
+    {
+        if (ResultTrendComposer.SeriesRequest(rows, context) is not { } request) return rows;
+        IReadOnlyDictionary<string, RateSeries>? series = _resultWeek.Get(request.Source, request.Quotes);
+        return series is null ? rows : ResultTrendComposer.Apply(rows, series, context);
+    }
+
+    /// <summary>
+    /// Maps <paramref name="rows"/> to items, with a header before each section (<see cref="SectionHeaders"/>), and
+    /// publishes them if <paramref name="generation"/> is current.
+    /// </summary>
     private void Publish(int generation, IReadOnlyList<PaletteRow> rows, ConversionResult? sync, ShownConversion? shown)
     {
         rows = WithSuggestions(rows);
-        var items = new IListItem[rows.Count];
-        for (int i = 0; i < rows.Count; i++) items[i] = _items.Create(rows[i], sync);
+        IListItem[] items = SectionHeaders.Build(rows, row => _items.Create(row, sync));
 
         if (_session.TryPublish(generation, () =>
         {

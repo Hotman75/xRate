@@ -8,10 +8,12 @@ using xRate.Presentation.Launch;
 namespace xRate.Presentation.Palette.Details;
 
 /// <summary>
-/// Details pane of a pair (result or favorite row), from memory only; pure, never throws for valid input:
-/// rate and inverse rate, low / high / change over 7 and 30 days when the series is loaded, the 1 / 10 / 100 / 1000
-/// table, Before / After fees when a fee applies, then source and freshness last (warning tag when offline, failed or
-/// out of date), and the "Open in xRate" link (<c>xrate://pair?…</c>).
+/// Details pane of a pair (result or favorite row), from memory only; pure, never throws for valid input.
+/// Markdown body (<see cref="PaletteDetailsMarkdown"/>): converted amount, "converted to" line, low / high / change over
+/// 7 and 30 days when the series is loaded and the 1 / 10 / 100 / 1000 table; hero caption
+/// (<see cref="PairHeroCaptionComposer"/>). Metadata: rate and inverse rate, Before / After fees when a fee applies, then
+/// source and freshness last (warning tag when offline, failed or out of date), and the "Open in xRate" link
+/// (<c>xrate://pair?…</c>).
 /// </summary>
 public static class PaletteDetailsComposer
 {
@@ -39,15 +41,6 @@ public static class PaletteDetailsComposer
         string inverse = PaletteFormat.InverseRateLine(from, seed.Rate, to, culture);
         if (inverse.Length > 0) entries.Add(PaletteDetailsEntry.Text(texts.DetailsInverse, inverse));
 
-        if (from != to) AddWindows(entries, seed, data, context);
-
-        entries.Add(PaletteDetailsEntry.Separator(texts.DetailsAmounts));
-        foreach (double amount in TableAmounts)
-        {
-            entries.Add(PaletteDetailsEntry.Text(
-                $"{RateFormatter.Format(amount, 0, culture)} {from.Value}", PaletteFormat.Money(amount * seed.Rate, to, culture)));
-        }
-
         if (seed.FeePercent is { } fee && seed.MarketRate is { } market && double.IsFinite(market) && market > 0)
         {
             entries.Add(PaletteDetailsEntry.Separator());
@@ -66,13 +59,28 @@ public static class PaletteDetailsComposer
             ? new PaletteDetailsLink(texts.OpenInXRate, ActivationParser.ToProtocolUri(new ActivationRequest(from.Value, to.Value)))
             : null;
 
-        return new PaletteDetails(
+        var amounts = new List<PaletteDetailsAmount>(TableAmounts.Count);
+        foreach (double amount in TableAmounts)
+        {
+            amounts.Add(new PaletteDetailsAmount(RateFormatter.Format(amount, 0, culture), AmountFormatter.Format(amount * seed.Rate, culture)));
+        }
+
+        string currency = PaletteCurrencyNames.NameOf(to, data.Catalog) ?? to.Value;
+        var details = new PaletteDetails(
             PaletteFormat.Money(converted, to, culture),
             PaletteFormat.Equation(seed.Amount, from, converted, to, culture),
             entries,
             link,
             from,
-            to);
+            to)
+        {
+            Subtitle = texts.DetailsConvertedTo(PaletteFormat.Money(seed.Amount, from, culture), currency),
+            Trends = from != to ? TrendsOf(seed, data, context) : [],
+            Amounts = amounts,
+            Hero = PairHeroCaptionComposer.Compose(seed, data, context),
+            ShowsHero = seed.AsOf is null,
+        };
+        return details with { Markdown = PaletteDetailsMarkdown.Render(details, texts) };
     }
 
     /// <summary>
@@ -144,22 +152,22 @@ public static class PaletteDetailsComposer
         }
     }
 
-    /// <summary>"Last 7 days" / "Last 30 days": [Low] [High] [change], from a series of this pair only.</summary>
-    private static void AddWindows(List<PaletteDetailsEntry> entries, PaletteDetailsSeed seed, PaletteDetailsData data, PaletteContext context)
+    /// <summary>Trend table rows "7d" / "30d": low, high, change, from a series of this pair only (none for a dated rate).</summary>
+    private static List<PaletteDetailsTrend> TrendsOf(PaletteDetailsSeed seed, PaletteDetailsData data, PaletteContext context)
     {
-        if (seed.AsOf is not null || data.Series is not { } series || series.Base != seed.From || series.Quote != seed.To) return;
+        var trends = new List<PaletteDetailsTrend>(WindowDays.Count);
+        if (seed.AsOf is not null || data.Series is not { } series || series.Base != seed.From || series.Quote != seed.To) return trends;
         IPaletteTexts texts = context.Texts;
 
         foreach (int days in WindowDays)
         {
             if (RateWindowStatistics.Of(series.Points, days) is not { } stats) continue;
-            var tags = new List<PaletteTag>(3)
-            {
-                texts.DetailsLow(AmountFormatter.FormatRate(stats.Low, context.Culture)),
-                texts.DetailsHigh(AmountFormatter.FormatRate(stats.High, context.Culture)),
-            };
-            if (stats.Change is { } change) tags.Add(ChangeTag(change, context));
-            entries.Add(PaletteDetailsEntry.WithTags(texts.DetailsLastDays(days), tags));
+            trends.Add(new PaletteDetailsTrend(
+                texts.DetailsWindowShort(days),
+                AmountFormatter.FormatRate(stats.Low, context.Culture),
+                AmountFormatter.FormatRate(stats.High, context.Culture),
+                stats.Change is { } change ? ChangeTag(change, context) : null));
         }
+        return trends;
     }
 }

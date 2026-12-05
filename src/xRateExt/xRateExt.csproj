@@ -72,6 +72,8 @@
 
 	<PropertyGroup>
 		<IsAotCompatible>true</IsAotCompatible>
+		<!-- [LibraryImport] stubs (GDI text of the Details hero, Imaging/GdiNative.cs) are generated as unsafe code. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<CsWinRTAotOptimizerEnabled>true</CsWinRTAotOptimizerEnabled>
 		<CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
 		<WarningsNotAsErrors>IL2081;$(WarningsNotAsErrors)</WarningsNotAsErrors>

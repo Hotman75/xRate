@@ -1,4 +1,5 @@
 using xRate.Core.Currencies;
+using xRate.Presentation.Imaging;
 
 namespace xRate.Presentation.Palette.Details;
 
@@ -17,4 +18,11 @@ public interface IPairHeroProvider
     /// </summary>
     PairHeroImage? TryGetHeroImage(CurrencyCode source, CurrencyCode target) =>
         TryGetHero(source, target) is { Length: > 0 } path ? new PairHeroImage(path, path) : null;
+
+    /// <summary>
+    /// Light and dark variants of the hero of <paramref name="source"/> → <paramref name="target"/> with
+    /// <paramref name="caption"/> drawn on it (null: no text); an image with another caption is never returned. Null when
+    /// none is ready. Default: <see cref="TryGetHeroImage(CurrencyCode, CurrencyCode)"/> (a provider without text).
+    /// </summary>
+    PairHeroImage? TryGetHeroImage(CurrencyCode source, CurrencyCode target, HeroCaption? caption) => TryGetHeroImage(source, target);
 }

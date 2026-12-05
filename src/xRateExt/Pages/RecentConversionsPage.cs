@@ -44,9 +44,9 @@ internal sealed partial class RecentConversionsPage : ListPage
                 PaletteContext context = _host.CreateContext();
                 IReadOnlyList<PaletteRow> rows = RecentConversionsRowComposer.Build(_host.Services.ConversionHistoryReader.Read(), context);
 
-                var items = new IListItem[rows.Count];
-                for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i]);
-                return items;
+                // One header per day (section of the rows).
+                ListItemFactory factory = _factory;
+                return SectionHeaders.Build(rows, row => factory.Create(row));
             }
         }
 #pragma warning disable CA1031 // Never let an exception reach the Command Palette host.

@@ -149,9 +149,9 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 rows = QueryCompletion.Apply(rows, search, favorites.Favorites, _host.Catalog.All);
                 var sync = PaletteCacheSync.From(_host.Rates);
 
-                var items = new IListItem[rows.Count];
                 // Favorite rows carry the stable id of their pair: they can be pinned to the Dock.
-                for (int i = 0; i < rows.Count; i++) items[i] = DockPinning.Apply(_factory.Create(rows[i], sync), rows[i]);
+                ListItemFactory factory = _factory;
+                IListItem[] items = SectionHeaders.Build(rows, row => DockPinning.Apply(factory.Create(row, sync), row));
                 _items = items;
                 return items.Length;
             }

@@ -87,14 +87,64 @@ public class PaletteDetailsComposerTests
     {
         PaletteDetails details = Build(Seed, Sync(), Series(1.00, 1.05, 1.02, 1.10, 1.08, 1.12, 1.20, 1.15, 1.10));
 
-        PaletteDetailsEntry week = Entry(details, "Last 7 days");
-        Assert.Equal(3, week.Tags.Count);
-        Assert.StartsWith("Low ", week.Tags[0].Text, StringComparison.Ordinal);
-        Assert.StartsWith("High ", week.Tags[1].Text, StringComparison.Ordinal);
-        Assert.Contains(week.Tags[2].Tone, new[] { PaletteTagTone.Up, PaletteTagTone.Down, PaletteTagTone.Neutral });
-        PaletteDetailsEntry month = Entry(details, "Last 30 days");
-        Assert.Equal(PaletteTagTone.Up, month.Tags[2].Tone);
-        Assert.StartsWith("▲ ", month.Tags[2].Text, StringComparison.Ordinal);
+        Assert.Equal(2, details.Trends.Count);
+        PaletteDetailsTrend week = details.Trends[0];
+        Assert.Equal("7d", week.Label);
+        Assert.Equal("1.0200", week.Low);
+        Assert.Equal("1.2000", week.High);
+        Assert.NotNull(week.Change);
+        PaletteDetailsTrend month = details.Trends[1];
+        Assert.Equal("30d", month.Label);
+        Assert.Equal("1.0000", month.Low);
+        Assert.Equal(PaletteTagTone.Up, month.Change!.Tone);
+        Assert.StartsWith("▲ ", month.Change.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_Windows_NotInTheMetadata()
+    {
+        PaletteDetails details = Build(Seed, Sync(), Series(1.00, 1.05, 1.10));
+
+        Assert.NotEmpty(details.Trends);
+        Assert.DoesNotContain(details.Entries, e => e.Key.StartsWith("Last ", StringComparison.Ordinal) || e.Key == "Amounts");
+    }
+
+    [Fact]
+    public void Build_Metadata_RateInverseFeesThenSourceAndUpdatedLast()
+    {
+        PaletteDetails details = Build(Seed with { MarketRate = 1.12, FeePercent = 2 }, Sync(), Series(1.00, 1.05, 1.10));
+
+        Assert.Equal(
+            ["Rate", "Inverse rate", "", "Before fees", "After fees", "", "Source", "Updated"],
+            details.Entries.Select(e => e.Key));
+    }
+
+    [Fact]
+    public void Build_Subtitle_AmountConvertedToTheCurrencyName()
+    {
+        PaletteDetails details = Build(Seed, Sync());
+
+        Assert.Equal("100.00 EUR converted to US Dollar", details.Subtitle);
+    }
+
+    [Fact]
+    public void Build_Markdown_HeadingSubtitleAndTables()
+    {
+        PaletteDetails details = Build(Seed, Sync(), Series(1.00, 1.05, 1.10));
+
+        Assert.Equal(PaletteDetailsMarkdown.Render(details, Context().Texts), details.Markdown);
+        Assert.StartsWith("## 110.00 USD\n\n100.00 EUR converted to US Dollar\n\n|  | Low | High | Change |", details.Markdown, StringComparison.Ordinal);
+        Assert.Contains("| EUR | USD | EUR | USD |", details.Markdown, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Build_Hero_CaptionOfThePair()
+    {
+        PaletteDetails details = Build(Seed, Sync(), Series(1.00, 1.05, 1.10));
+
+        Assert.NotNull(details.Hero);
+        Assert.Equal("EUR → USD · 30 days", details.Hero.Label);
+        Assert.Equal("1.1000", details.Hero.Value);
     }
 
     [Fact]
@@ -104,6 +154,7 @@ public class PaletteDetailsComposerTests
 
         PaletteDetails details = Build(Seed, Sync(), other);
 
+        Assert.Empty(details.Trends);
         Assert.DoesNotContain(details.Entries, e => e.Key.StartsWith("Last ", StringComparison.Ordinal));
     }
 
@@ -114,14 +165,22 @@ public class PaletteDetailsComposerTests
 
         Assert.Contains("2024", Entry(details, "Source").Value, StringComparison.Ordinal);
         Assert.DoesNotContain(details.Entries, e => e.Key == "Updated" || e.Key.StartsWith("Last ", StringComparison.Ordinal));
+        Assert.Empty(details.Trends);
+        Assert.False(details.ShowsHero);
     }
+
+    [Fact]
+    public void Build_CurrentRate_ShowsHero() => Assert.True(Build(Seed).ShowsHero);
 
     [Fact]
     public void Build_AmountsTable_1_10_100_1000()
     {
         PaletteDetails details = Build(Seed);
 
-        Assert.Equal(["1 EUR", "10 EUR", "100 EUR", "1,000 EUR"], PaletteDetailsComposer.TableAmounts.Select(a => details.Entries.Single(e => e.Value == $"{a * 1.10:N2} USD").Key));
+        Assert.Equal(
+            [new("1", "1.10"), new("10", "11.00"), new("100", "110.00"), new("1,000", "1,100.00")],
+            details.Amounts);
+        Assert.DoesNotContain(details.Entries, e => e.Key == "Amounts" || e.Key.EndsWith(" EUR", StringComparison.Ordinal));
     }
 
     [Fact]

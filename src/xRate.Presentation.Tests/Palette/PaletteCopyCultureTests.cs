@@ -46,8 +46,8 @@ public class PaletteCopyCultureTests
         Assert.Equal(PaletteFormat.Money(value, Jpy, Fr), result.Title);
         Assert.Equal(value.ToString("F2", CultureInfo.InvariantCulture), result.Primary.Text);
         Assert.Equal($"{value.ToString("F2", CultureInfo.InvariantCulture)} JPY", result.More.Single(a => a.Name == "Copy with code").Text);
-        Assert.Contains(",", rows[1].Title, StringComparison.Ordinal);
-        Assert.DoesNotContain(",", rows[1].Primary.Text, StringComparison.Ordinal);
+        Assert.Contains(",", result.Subtitle, StringComparison.Ordinal);
+        Assert.DoesNotContain(",", result.More.Single(a => a.Name == "Copy Rate").Text, StringComparison.Ordinal);
     }
 
     [Fact]

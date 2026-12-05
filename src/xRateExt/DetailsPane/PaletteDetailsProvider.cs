@@ -6,6 +6,7 @@ using xRate.Core.Models;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Details;
 using xRateExt.Hosting;
+using xRateExt.Imaging;
 using xRateExt.Items;
 
 namespace xRateExt.DetailsPane;
@@ -43,7 +44,7 @@ internal sealed class PaletteDetailsProvider
         _host = host;
         _commands = commands;
         _series = new PairSeriesCache(() => host.Services.History, redraw);
-        _ownHeroes = heroes is null ? new PairHeroCache(_series.Peek, () => host.Today, redraw) : null;
+        _ownHeroes = heroes is null ? new PairHeroCache(_series.Peek, () => host.Today, redraw, GdiTextRasterizer.Instance) : null;
         _heroes = heroes ?? _ownHeroes!;
     }
 
@@ -60,7 +61,7 @@ internal sealed class PaletteDetailsProvider
         {
             // A dated conversion shows no 7 / 30-day window: no series needed.
             var series = seed.AsOf is null ? _series.TryGet(seed.From, seed.To) : null;
-            var data = new PaletteDetailsData(sync, series, DateTime.UtcNow, _host.Today);
+            var data = new PaletteDetailsData(sync, series, DateTime.UtcNow, _host.Today) { Catalog = _host.Catalog };
             // Culture and texts only: no default pair needed, so no settings file is checked per row.
             var context = new PaletteContext(CultureInfo.CurrentCulture, default, default, _host.Texts);
             PaletteDetails details = PaletteDetailsComposer.Build(seed, data, context, rowMenu ?? []);
