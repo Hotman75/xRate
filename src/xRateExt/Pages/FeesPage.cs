@@ -6,7 +6,7 @@ using xRateExt.Pages.Fees;
 namespace xRateExt.Pages;
 
 /// <summary>
-/// "Fees" page, one form over the Fees node of preferences.json (targeted edit, never creates the file),
+/// "Fees" page, one form over the Fees node of preferences.json (targeted edit; a missing file is created from the initial preferences),
 /// rebuilt each time the page opens.
 /// </summary>
 internal sealed partial class FeesPage : ContentPage

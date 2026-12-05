@@ -45,4 +45,14 @@ public sealed record CoreServicesOptions
     /// extension leaves it in place.
     /// </summary>
     public bool BackUpCorruptPreferences { get; init; } = true;
+
+    /// <summary>
+    /// Standalone Command Palette extension (app possibly not installed): the first favorites or fee edit that changes
+    /// something creates a <i>missing</i> preferences.json from the initial preferences the app would create
+    /// (<see cref="Settings.PreferencesMigrator.FromLegacy"/>: settings.json v1 read only, then the region), plus the
+    /// edit, through <c>AtomicFile</c>. An existing file is never replaced (unreadable: left alone, as before);
+    /// settings.json and the .bak files are never written. False (default): the targeted editors never create the
+    /// file. Ignored in demo mode (nothing is written).
+    /// </summary>
+    public bool CreatePreferencesOnFirstEdit { get; init; }
 }

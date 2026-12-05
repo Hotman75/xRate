@@ -5,7 +5,9 @@ namespace xRate.Core.Settings;
 /// Re-reads the file, applies the <see cref="FavoritesManager"/> rules, rewrites only the <c>Favorites</c> and
 /// <c>SelectedFavorite</c> nodes (plus <c>SourceCurrency</c> for <see cref="SetDefaultPairAsync"/>) through
 /// <see cref="Helpers.AtomicFile"/> and keeps unknown fields.
-/// Never creates the file: <see cref="SharedFavoriteEditResult.Unavailable"/> when it is missing, unreadable
+/// Never creates the file (unless the services were built with
+/// <see cref="Hosting.CoreServicesOptions.CreatePreferencesOnFirstEdit"/>: a missing file is then created from the
+/// initial preferences): <see cref="SharedFavoriteEditResult.Unavailable"/> when it is missing, unreadable
 /// or has a <c>SchemaVersion</c> greater than <see cref="AppPreferences.CurrentSchemaVersion"/>.
 /// </summary>
 public interface ISharedFavoritesEditor

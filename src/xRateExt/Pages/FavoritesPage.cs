@@ -16,7 +16,8 @@ namespace xRateExt.Pages;
 /// "Favorites" page: source amount, then the shared favorites of preferences.json,
 /// computed from the shared rates cache (no network per keystroke; the cache is refreshed in the background when
 /// stale). Redrawn when preferences.json changes (app or this extension) and when the sync state changes.
-/// preferences.json absent: initial preferences in memory and "Open xRate to manage favorites"; never created here.
+/// preferences.json absent: initial preferences in memory, editable (the first edit creates the file with them);
+/// demo mode: "Open xRate to manage favorites".
 /// </summary>
 internal sealed partial class FavoritesPage : DynamicListPage
 {

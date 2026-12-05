@@ -28,8 +28,9 @@ internal sealed class PaletteHost
     private static readonly CurrencyCode DefaultSource = CurrencyCode.Parse("EUR");
 
     private readonly Lazy<CoreServices> _services = new(
-        // Never writes preferences.json.bak, which belongs to the app.
-        () => CoreServicesFactory.Create(new CoreServicesOptions { BackUpCorruptPreferences = false }),
+        // Never writes preferences.json.bak, which belongs to the app. Standalone (app not installed or never run): the
+        // first favorites or fee edit creates the missing preferences.json from the app's initial preferences.
+        () => CoreServicesFactory.Create(new CoreServicesOptions { BackUpCorruptPreferences = false, CreatePreferencesOnFirstEdit = true }),
         LazyThreadSafetyMode.ExecutionAndPublication);
 
     private readonly Lazy<PaletteRateAcquirer> _acquirer;
@@ -81,7 +82,10 @@ internal sealed class PaletteHost
     /// <summary>preferences.json (watched: <see cref="IPreferencesService.Changed"/> on external writes).</summary>
     public IPreferencesService Preferences => Services.Preferences;
 
-    /// <summary>Targeted favorites edit (never creates preferences.json).</summary>
+    /// <summary>
+    /// Targeted favorites edit; a missing preferences.json is created by the first edit that changes something, from
+    /// the initial preferences the palette already shows (never settings.json, never a .bak).
+    /// </summary>
     public ISharedFavoritesEditor SharedFavorites => Services.SharedFavorites;
 
     /// <summary>
@@ -252,8 +256,9 @@ internal sealed class PaletteHost
     }
 
     /// <summary>
-    /// Shared favorites as of now. preferences.json absent (or demo): initial preferences in memory, not editable
-    /// (the composers then show "Open xRate to manage favorites"). Never creates the file.
+    /// Shared favorites as of now. preferences.json absent: initial preferences in memory, editable (the first edit
+    /// creates the file with them). Demo: not editable (the composers then show "Open xRate to manage favorites").
+    /// Never writes.
     /// </summary>
     public PaletteFavoritesState ReadFavorites()
     {
@@ -271,8 +276,19 @@ internal sealed class PaletteHost
             available, ParseOr(preferences.SourceCurrency, DefaultSource), favorites, AppPreferences.MaxFavorites);
     }
 
-    /// <summary>Favorites can be edited: not in demo mode and preferences.json exists (never created here).</summary>
-    public bool IsFavoritesEditable() => !Services.IsDemo && PreferencesFileExists();
+    /// <summary>
+    /// Favorites (and fees) can be edited: not in demo mode. preferences.json missing is no longer a reason: the editors
+    /// create it on the first edit (<see cref="CoreServicesOptions.CreatePreferencesOnFirstEdit"/>); an unreadable file
+    /// still makes the edit report "unavailable".
+    /// </summary>
+    public bool IsFavoritesEditable() => !Services.IsDemo;
+
+    /// <summary>
+    /// preferences.json exists and may be edited in place (not in demo mode). The default pair of the settings form is
+    /// written to preferences.json only then: otherwise settings.json v1 carries it, and the initial preferences derive
+    /// from it when the file is created later.
+    /// </summary>
+    public bool HasStoredPreferencesFile() => !Services.IsDemo && PreferencesFileExists();
 
     private void OnPreferencesChanged(object? sender, EventArgs e)
     {

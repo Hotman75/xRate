@@ -27,7 +27,7 @@ internal sealed class DefaultPairWriter
         bool settingsSaved = false;
         try
         {
-            if (_host.IsFavoritesEditable())
+            if (_host.HasStoredPreferencesFile())
             {
                 preferences = await _host.SharedFavorites.SetDefaultPairAsync(from.Value, to.Value).ConfigureAwait(false);
             }
