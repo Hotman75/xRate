@@ -139,4 +139,48 @@ public class BankMarkupViewModelTests
 
         Assert.Equal(4, vm.Currencies.Count);
     }
+
+    [Fact]
+    public void Typing_ReadsTheMarketRateOncePerPair()
+    {
+        int reads = 0;
+        double? Counting(CurrencyCode from, CurrencyCode to)
+        {
+            reads++;
+            return Market(from, to);
+        }
+        using var vm = new BankMarkupViewModel(_board, Counting, _applied.Add, EnglishAppTexts.Instance, En);
+
+        vm.PaidAmount = 1;
+        vm.PaidAmount = 11;
+        vm.PaidAmount = 112;
+        vm.ReceivedAmount = 1;
+        vm.ReceivedAmount = 12;
+        vm.ReceivedAmount = 120;
+
+        Assert.Equal(1, reads);
+        Assert.Equal("Bank rate 1 EUR = 1.0714 USD · 2.3% below market", vm.ResultText);
+
+        vm.ReceivedCurrency = "GBP";
+        vm.ReceivedAmount = 95;
+        Assert.Equal(2, reads);
+    }
+
+    [Fact]
+    public void BoardStateChanged_ReadsTheRefreshedRate()
+    {
+        double usd = 1.0968;
+        double? Live(CurrencyCode from, CurrencyCode to) => (from.Value, to.Value) == ("EUR", "USD") ? usd : Market(from, to);
+        using var vm = new BankMarkupViewModel(_board, Live, _applied.Add, EnglishAppTexts.Instance, En);
+        vm.PaidAmount = 112;
+        vm.ReceivedAmount = 120;
+
+        usd = 1.0714;
+        vm.ReceivedAmount = 120.0001;
+        Assert.Contains("below market", vm.ResultText, StringComparison.Ordinal);
+
+        _board.Publish(BoardStates.Default());
+
+        Assert.Equal(EnglishAppTexts.Instance.BankCheckAtMarket, vm.ResultText.Split(" · ")[1]);
+    }
 }

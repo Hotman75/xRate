@@ -23,6 +23,8 @@ public sealed partial class BankMarkupViewModel : ObservableObject, IDisposable
     private readonly IAppTexts _texts;
     private readonly CultureInfo _culture;
     private bool _disposed;
+    private (CurrencyCode Paid, CurrencyCode Received)? _ratePair; // pair of _rate; null: to read again
+    private double? _rate; // market rate of _ratePair, read once per pair until the board state changes
 
     /// <param name="board">Currencies offered (source and quotes); a change of rates recomputes the result.</param>
     /// <param name="marketRate">Market rate of 1 paid currency in the received currency, null when unknown.</param>
@@ -134,6 +136,8 @@ public sealed partial class BankMarkupViewModel : ObservableObject, IDisposable
     private void OnBoardStateChanged(object? sender, EventArgs e)
     {
         if (_disposed) return;
+        // Rates may have been refreshed: the market rate is read again (once) by the next computation.
+        _ratePair = null;
         BoardState state = _board.State;
         IReadOnlyList<string> currencies = CurrenciesOf(state);
         if (!currencies.SequenceEqual(Currencies))
@@ -160,7 +164,7 @@ public sealed partial class BankMarkupViewModel : ObservableObject, IDisposable
             && CurrencyCode.TryParse(ReceivedCurrency, out CurrencyCode received)
             && paid != received)
         {
-            double? market = _marketRate(paid, received);
+            double? market = MarketRate(paid, received);
             markup = market is double rate
                 ? BankMarkupCalculator.Compute(PaidAmount, paid, ReceivedAmount, received, rate)
                 : null;
@@ -171,6 +175,20 @@ public sealed partial class BankMarkupViewModel : ObservableObject, IDisposable
         StatusText = status;
         ResultText = markup is null ? string.Empty : ResultOf(markup);
         DetailText = markup is null ? string.Empty : DetailOf(markup);
+    }
+
+    /// <summary>
+    /// Market rate of the pair, read from the cache only when the pair changes or after <see cref="IBoardController.StateChanged"/>
+    /// (rates refreshed): typing an amount reuses it.
+    /// </summary>
+    private double? MarketRate(CurrencyCode paid, CurrencyCode received)
+    {
+        if (_ratePair != (paid, received))
+        {
+            _rate = _marketRate(paid, received);
+            _ratePair = (paid, received);
+        }
+        return _rate;
     }
 
     private string ResultOf(BankMarkup markup)
