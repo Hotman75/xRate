@@ -75,7 +75,7 @@ public static class ShellViewModelsFactory
     public static CopyFeedbackViewModel CreateCopyFeedback(AppHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return new CopyFeedbackViewModel(host.Clipboard, host.Texts, host.Announcer, host.Dispatcher, host.Core.Time);
+        return new CopyFeedbackViewModel(host.Clipboard, host.Texts, host.Announcer, host.Dispatcher, host.Core.Time, host.Core.Preferences);
     }
 
     /// <summary>Compact window ViewModel, sharing the board of the main window; Expand and X go through <paramref name="shell"/>.</summary>

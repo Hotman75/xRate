@@ -16,6 +16,10 @@
   <data name="Settings" xml:space="preserve"><value>設定</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>既定の「変換元」通貨</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>既定の「変換先」通貨</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>コピー時の小数点記号</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>自動 (言語に合わせる)</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>ピリオド (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>カンマ (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>設定を保存</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>デスクトップ アプリ</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>レートを更新</value></data>

@@ -22,6 +22,11 @@
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>
   <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>
   <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>Sprache</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.Header" xml:space="preserve"><value>Dezimaltrennzeichen beim Kopieren</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dezimaltrennzeichen beim Kopieren</value></data>
+  <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>Automatisch (nach Sprache)</value></data>
+  <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>Punkt (1234.56)</value></data>
+  <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>Komma (1234,56)</value></data>
   <data name="HistoryRate" xml:space="preserve"><value>Kurs {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>Kopiert</value></data>
   <data name="AmountIn" xml:space="preserve"><value>Betrag in {0}</value></data>

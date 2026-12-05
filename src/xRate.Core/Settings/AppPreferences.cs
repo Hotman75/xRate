@@ -94,4 +94,13 @@ public sealed class AppPreferences
     /// <c>ComparedFavorites</c> key (never published), now ignored on read.
     /// </summary>
     public List<string>? CompareSelection { get; set; }
+
+    // ---------- Copies (schema 2 unchanged: a missing field keeps this default) ----------
+
+    /// <summary>
+    /// Decimal separator of the formatted copies (app and extension); an unknown name reads as
+    /// <see cref="CopyDecimalSeparator.Automatic"/>. Display, editing and raw copies are not affected.
+    /// </summary>
+    [JsonConverter(typeof(CopyDecimalSeparatorJsonConverter))]
+    public CopyDecimalSeparator CopyDecimalSeparator { get; set; } = CopyDecimalSeparator.Automatic;
 }

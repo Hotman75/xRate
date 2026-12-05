@@ -16,6 +16,10 @@
   <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>Standardwährung „Von“</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>Standardwährung „In“</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>Dezimaltrennzeichen beim Kopieren</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>Automatisch (nach Sprache)</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>Punkt (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>Komma (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>Desktop-App</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>Kurse aktualisieren</value></data>

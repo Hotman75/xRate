@@ -10,6 +10,7 @@ using xRate.Core.Hosting;
 using xRate.Core.Rates.Adjustments;
 using xRate.Core.Services;
 using xRate.Core.Settings;
+using xRate.Presentation.Formatting;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Search;
 using xRateExt.Text;
@@ -89,6 +90,16 @@ internal sealed class PaletteHost
     public ISharedFavoritesEditor SharedFavorites => Services.SharedFavorites;
 
     /// <summary>
+    /// Targeted edit of the decimal separator of copies (settings form); same creation rule as the favorites. Demo mode:
+    /// always unavailable, nothing written.
+    /// </summary>
+    public ISharedCopyFormatEditor SharedCopyFormat => Services.SharedCopyFormat;
+
+    /// <summary>Decimal separator of copies saved in preferences.json (demo: the demo preferences); Automatic when missing or invalid.</summary>
+    public CopyDecimalSeparator ReadCopyDecimalSeparator() =>
+        Services.Preferences.ReadLatestStored()?.CopyDecimalSeparator ?? CopyDecimalSeparator.Automatic;
+
+    /// <summary>
     /// Rates of a query (v1 path, mixed currencies, cache only). A dated query takes the rates of
     /// <see cref="CoreServices.HistoricalRates"/> (kept in memory by this process), never today's rate.
     /// </summary>
@@ -166,12 +177,19 @@ internal sealed class PaletteHost
     /// <summary>
     /// Context of one query: Windows culture, default pair of <see cref="ResolveDefaultPair"/> (the app's source and first
     /// favorite). Files are re-read only when their date changed, so a change made in the app, in Settings or by hand is
-    /// still seen on the next query.
+    /// still seen on the next query. Formatted copies use the decimal separator of preferences.json
+    /// (<see cref="PaletteContext.CopyCulture"/>; missing or invalid file: the Windows culture's separator).
     /// </summary>
     public PaletteContext CreateContext()
     {
-        ResolvedDefaultPair pair = ResolveDefaultPair();
-        return new PaletteContext(CultureInfo.CurrentCulture, pair.Source, pair.Target, Texts);
+        // Null when preferences.json is missing or invalid; the demo preferences otherwise count as saved.
+        AppPreferences? stored = Services.Preferences.ReadLatestStored();
+        ResolvedDefaultPair pair = ResolveDefaultPair(stored);
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        return new PaletteContext(culture, pair.Source, pair.Target, Texts)
+        {
+            CopyCulture = CopyCulture.Resolve(culture, stored?.CopyDecimalSeparator ?? CopyDecimalSeparator.Automatic),
+        };
     }
 
     /// <summary>
@@ -179,12 +197,12 @@ internal sealed class PaletteHost
     /// preferences.json source → first favorite when the file is valid (demo: the demo preferences), otherwise
     /// settings.json v1, otherwise the Windows region (<see cref="DefaultPairResolver"/>). Never writes.
     /// </summary>
-    public ResolvedDefaultPair ResolveDefaultPair()
-    {
+    public ResolvedDefaultPair ResolveDefaultPair() =>
         // Null when preferences.json is missing or invalid; the demo preferences otherwise count as saved.
-        AppPreferences? stored = Services.Preferences.ReadLatestStored();
-        return DefaultPairResolver.Resolve(stored, ReadStoredSettings(), DefaultPairResolver.CurrentRegionSuggestion());
-    }
+        ResolveDefaultPair(Services.Preferences.ReadLatestStored());
+
+    private ResolvedDefaultPair ResolveDefaultPair(AppPreferences? stored) =>
+        DefaultPairResolver.Resolve(stored, ReadStoredSettings(), DefaultPairResolver.CurrentRegionSuggestion());
 
     /// <summary>
     /// settings.json v1 as read from the file (codes validated by <see cref="SettingsService.GetSettings(bool)"/>), null

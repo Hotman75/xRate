@@ -107,7 +107,7 @@ public sealed class ClipboardConversionController
                 ConversionTexts.Details(outcome, _texts, culture),
                 new ActivationRequest(from, outcome.Target!.Value.Value)));
 
-            if (options.CopyResult && CopyTextBuilder.Amount(outcome.Total, culture) is { } copy)
+            if (options.CopyResult && CopyTextBuilder.Amount(outcome.Total, CopyCulture.Resolve(culture, _preferences.Current?.CopyDecimalSeparator ?? CopyDecimalSeparator.Automatic)) is { } copy)
             {
                 _clipboard.SetText(copy);
             }

@@ -27,9 +27,11 @@ public static class ResultCopyVariants
 
         IPaletteTexts texts = context.Texts;
         ConversionReceipt receipt = ReceiptOf(seed, adjustment, info);
+        // The rate copy follows the separator of the copies (no grouping); the sentence and the receipt are grouped
+        // display texts, kept in the display culture so that a forced comma is never mixed with a group separator.
         var extra = new List<PaletteAction>(4)
         {
-            PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(seed.Rate, context.Culture)),
+            PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(seed.Rate, context.CopyCulture)),
             PaletteActions.Copy(texts.CopySentence, ConversionReceiptFormatter.EquationLine(receipt, context.Culture)),
             PaletteActions.Copy(texts.CopyReceipt, ConversionReceiptFormatter.Format(receipt, new PaletteReceiptTexts(texts), context.Culture)),
         };

@@ -41,6 +41,15 @@ public interface IPaletteTexts
 
     string SettingsDefaultTo { get; }
 
+    /// <summary>Label of the "decimal separator in copies" list of the settings form.</summary>
+    string SettingsCopySeparator { get; }
+
+    string SettingsCopySeparatorAutomatic { get; }
+
+    string SettingsCopySeparatorPeriod { get; }
+
+    string SettingsCopySeparatorComma { get; }
+
     string SaveSettings { get; }
 
     string DesktopApp { get; }

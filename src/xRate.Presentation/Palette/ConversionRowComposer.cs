@@ -198,7 +198,7 @@ public static class ConversionRowComposer
         IPaletteTexts texts = context.Texts;
         var more = new List<PaletteAction>(9);
         PaletteActions.AddV1Menu(more, texts, withRefresh: true); // first: Ctrl+Enter stays "Supported Currencies" (v1)
-        more.Add(PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(value, code, context.Culture)));
+        more.Add(PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(value, code, context.CopyCulture)));
         more.Add(PaletteActions.Copy(texts.CopyRawValue, PaletteCopyTexts.Raw(value, PaletteCopyTexts.AmountDecimals)));
         if (openFrom is { } from) PaletteActions.AddIf(more, PaletteActions.OpenPair(texts, from, code));
         if (favorites is not null) PaletteActions.AddIf(more, PaletteActions.ToggleFavorite(texts, code, favorites));
@@ -209,7 +209,7 @@ public static class ConversionRowComposer
             PaletteFormat.Money(value, code, context.Culture),
             subtitle,
             icon ?? code,
-            PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.Culture)),
+            PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.CopyCulture)),
             more,
             PaletteTag.From(tags ?? []),
             WithSyncInfo: withSyncInfo);
@@ -233,7 +233,7 @@ public static class ConversionRowComposer
             PaletteFormat.RateLine(from, rate, to, context.Culture),
             PaletteFormat.InverseRateLine(from, rate, to, context.Culture),
             NullIfEmpty(from),
-            PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(rate, context.Culture)),
+            PaletteActions.Copy(texts.CopyRate, PaletteCopyTexts.Rate(rate, context.CopyCulture)),
             more,
             PaletteTag.From(tags ?? []),
             WithSyncInfo: from != to);

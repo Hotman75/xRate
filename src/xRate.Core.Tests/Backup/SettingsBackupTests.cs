@@ -24,6 +24,7 @@ public class SettingsBackupTests
         ShowHistoryChart = false,
         Fees = new FeePreferences { Enabled = true, Percent = 2.5, Preset = FeePreset.Bank },
         CustomRates = [new CustomRatePreference { Base = "EUR", Quote = "USD", Rate = 1.25 }],
+        CopyDecimalSeparator = CopyDecimalSeparator.Comma,
         // Never backed up:
         LastAmountText = "123",
         LanguageOverride = "fr",
@@ -54,7 +55,32 @@ public class SettingsBackupTests
         Assert.Equal(FeePreset.Bank, p.Fees.Preset);
         var rate = Assert.Single(p.CustomRates);
         Assert.Equal(("EUR", "USD", 1.25), (rate.Base, rate.Quote, rate.Rate));
+        Assert.Equal(CopyDecimalSeparator.Comma, p.CopyDecimalSeparator);
         Assert.Equal(alert, Assert.Single(document.Alerts));
+    }
+
+    [Theory]
+    [InlineData("\"Period\"", CopyDecimalSeparator.Period)]
+    [InlineData("\"comma\"", CopyDecimalSeparator.Comma)]
+    [InlineData("\"Semicolon\"", CopyDecimalSeparator.Automatic)]
+    [InlineData("\"1\"", CopyDecimalSeparator.Automatic)]
+    public void Import_CopyDecimalSeparator_IsReadWithTolerance(string value, CopyDecimalSeparator expected)
+    {
+        string json = $$"""{ "Format": "{{BackupFile.FormatName}}", "Preferences": { "SourceCurrency": "GBP", "CopyDecimalSeparator": {{value}} } }""";
+
+        var document = _backup.Import(json);
+
+        Assert.NotNull(document);
+        Assert.Equal(expected, document.Preferences.CopyDecimalSeparator);
+        Assert.Equal("GBP", document.Preferences.SourceCurrency);
+    }
+
+    [Fact]
+    public void Import_WithoutCopyDecimalSeparator_KeepsAutomatic()
+    {
+        string json = $$"""{ "Format": "{{BackupFile.FormatName}}", "Preferences": { "SourceCurrency": "GBP" } }""";
+
+        Assert.Equal(CopyDecimalSeparator.Automatic, _backup.Import(json)!.Preferences.CopyDecimalSeparator);
     }
 
     [Fact]

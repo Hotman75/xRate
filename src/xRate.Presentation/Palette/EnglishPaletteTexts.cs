@@ -35,6 +35,14 @@ public sealed class EnglishPaletteTexts : IPaletteTexts
 
     public string SettingsDefaultTo => "Default 'To' Currency";
 
+    public string SettingsCopySeparator => "Decimal separator in copies";
+
+    public string SettingsCopySeparatorAutomatic => "Automatic (from language)";
+
+    public string SettingsCopySeparatorPeriod => "Period (1234.56)";
+
+    public string SettingsCopySeparatorComma => "Comma (1234,56)";
+
     public string SaveSettings => "Save Settings";
 
     public string DesktopApp => "Desktop App";

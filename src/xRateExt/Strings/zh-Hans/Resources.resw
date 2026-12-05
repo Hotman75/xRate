@@ -16,6 +16,10 @@
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>默认“源”货币</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>默认“目标”货币</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>复制时的小数分隔符</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>自动（跟随语言）</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>句点 (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>逗号 (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>保存设置</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>桌面应用</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>刷新汇率</value></data>

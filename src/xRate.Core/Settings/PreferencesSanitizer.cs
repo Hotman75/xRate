@@ -15,6 +15,7 @@ internal static class PreferencesSanitizer
 
         if (!Enum.IsDefined(p.ChartRange)) p.ChartRange = defaults.ChartRange;
         if (!Enum.IsDefined(p.Theme)) p.Theme = defaults.Theme;
+        if (!Enum.IsDefined(p.CopyDecimalSeparator)) p.CopyDecimalSeparator = defaults.CopyDecimalSeparator;
 
         p.Compact ??= new CompactPreferences();
         p.Compact.RowCount = Math.Clamp(p.Compact.RowCount, 1, AppPreferences.MaxFavorites); // obsolete, still kept sane for older versions

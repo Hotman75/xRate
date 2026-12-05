@@ -100,6 +100,18 @@ public sealed class CoreServicesFactoryPreferencesCreationTests : IDisposable
     }
 
     [Fact]
+    public async Task FirstCopySeparatorEdit_CreatesFile()
+    {
+        var services = Create();
+
+        Assert.Equal(SharedCopyFormatEditResult.Saved, await services.SharedCopyFormat.SetDecimalSeparatorAsync(CopyDecimalSeparator.Comma, Ct));
+
+        AppPreferences stored = services.Preferences.ReadLatestStored()!;
+        Assert.NotNull(stored);
+        Assert.Equal(CopyDecimalSeparator.Comma, stored.CopyDecimalSeparator);
+    }
+
+    [Fact]
     public async Task LegacySettings_SeedTheCreatedFile_AndAreNeverWritten()
     {
         string settingsPath = _temp.File("settings.json");
@@ -127,6 +139,7 @@ public sealed class CoreServicesFactoryPreferencesCreationTests : IDisposable
 
         Assert.Equal(SharedFavoriteEditResult.Unavailable, await services.SharedFavorites.AddAsync("NOK", Ct));
         Assert.Equal(SharedFeeEditResult.Unavailable, await services.SharedFees.SetAsync(FeePreset.Bank, 0, Ct));
+        Assert.Equal(SharedCopyFormatEditResult.Unavailable, await services.SharedCopyFormat.SetDecimalSeparatorAsync(CopyDecimalSeparator.Comma, Ct));
 
         Assert.Empty(Directory.EnumerateFileSystemEntries(_temp.Path, "*", SearchOption.AllDirectories));
     }

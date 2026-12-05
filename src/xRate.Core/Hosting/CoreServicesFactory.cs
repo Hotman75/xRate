@@ -114,6 +114,9 @@ public static class CoreServicesFactory
         ISharedFeeEditor sharedFees = demo
             ? UnavailableSharedFeeEditor.Instance
             : new SharedFeeEditor(paths.Preferences, initialPreferences);
+        ISharedCopyFormatEditor sharedCopyFormat = demo
+            ? UnavailableSharedCopyFormatEditor.Instance
+            : new SharedCopyFormatEditor(paths.Preferences, initialPreferences);
         IConversionHistoryReader conversionHistoryReader = demo
             ? new SnapshotConversionHistoryReader(conversionHistory)
             : new ConversionHistoryReader(ConversionsPath(paths));
@@ -125,6 +128,7 @@ public static class CoreServicesFactory
             historicalRates, historyRange, conversionHistory, backup)
         {
             SharedFees = sharedFees,
+            SharedCopyFormat = sharedCopyFormat,
             ConversionHistoryReader = conversionHistoryReader,
             AlertsReader = alertsReader,
             CreatesPreferencesOnFirstEdit = !demo && initialPreferences is not null,

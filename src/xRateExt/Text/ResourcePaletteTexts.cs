@@ -43,6 +43,14 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
 
     public string SettingsDefaultTo => Loc.Get("SettingsDefaultTo", English.SettingsDefaultTo);
 
+    public string SettingsCopySeparator => Loc.Get("SettingsCopySeparator", English.SettingsCopySeparator);
+
+    public string SettingsCopySeparatorAutomatic => Loc.Get("SettingsCopySeparatorAutomatic", English.SettingsCopySeparatorAutomatic);
+
+    public string SettingsCopySeparatorPeriod => Loc.Get("SettingsCopySeparatorPeriod", English.SettingsCopySeparatorPeriod);
+
+    public string SettingsCopySeparatorComma => Loc.Get("SettingsCopySeparatorComma", English.SettingsCopySeparatorComma);
+
     public string SaveSettings => Loc.Get("SaveSettings", English.SaveSettings);
 
     public string DesktopApp => Loc.Get("DesktopApp", English.DesktopApp);

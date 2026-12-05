@@ -1,5 +1,9 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using xRate.Core.Helpers;
+using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
+using xRate.Presentation.Formatting;
 
 namespace xRate.Presentation.ViewModels;
 
@@ -17,6 +21,7 @@ public sealed partial class CopyFeedbackViewModel : ObservableObject, IDisposabl
     private readonly IAnnouncer _announcer;
     private readonly IUiDispatcher _dispatcher;
     private readonly TimeProvider _time;
+    private readonly IPreferencesService? _preferences;
     private ITimer? _hideTimer;
     private int _generation;
 
@@ -33,6 +38,35 @@ public sealed partial class CopyFeedbackViewModel : ObservableObject, IDisposabl
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         _time = time ?? throw new ArgumentNullException(nameof(time));
     }
+
+    /// <summary>
+    /// Same, with the preferences whose <see cref="AppPreferences.CopyDecimalSeparator"/> sets the decimal separator of
+    /// the formatted copies (<see cref="Culture"/>, <see cref="CultureFor"/>); null: the display culture's separator.
+    /// </summary>
+    public CopyFeedbackViewModel(
+        IClipboardService clipboard,
+        IAppTexts texts,
+        IAnnouncer announcer,
+        IUiDispatcher dispatcher,
+        TimeProvider time,
+        IPreferencesService? preferences)
+        : this(clipboard, texts, announcer, dispatcher, time)
+    {
+        _preferences = preferences;
+    }
+
+    /// <summary>
+    /// Culture of the formatted copies of the main screen: <see cref="UserCulture.Current"/> with the decimal separator
+    /// of the preferences.
+    /// </summary>
+    public CultureInfo Culture => CultureFor(UserCulture.Current);
+
+    /// <summary>
+    /// Culture of a formatted copy whose display culture is <paramref name="display"/>: the decimal separator of the
+    /// preferences applied (<see cref="CopyCulture.Resolve"/>), read at each copy so that a change applies at once.
+    /// </summary>
+    public CultureInfo CultureFor(CultureInfo display) =>
+        CopyCulture.Resolve(display, _preferences?.Current?.CopyDecimalSeparator ?? CopyDecimalSeparator.Automatic);
 
     /// <summary>Raised after each copy, with the copied text.</summary>
     public event EventHandler<string>? Copied;

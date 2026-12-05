@@ -59,7 +59,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(rates);
         _time = time ?? throw new ArgumentNullException(nameof(time));
 
-        CopyFeedback = new CopyFeedbackViewModel(clipboard, texts, announcer, dispatcher, time);
+        CopyFeedback = new CopyFeedbackViewModel(clipboard, texts, announcer, dispatcher, time, services?.Preferences);
         Sync = new SyncStatusViewModel(
             rates, texts, announcer, dispatcher, time, board.RefreshAsync,
             () => HasCrossRates(board.State) || rates.RatesDate is not null || rates.LastSyncUtc is not null);

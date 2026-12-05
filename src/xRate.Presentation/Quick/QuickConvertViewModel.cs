@@ -103,7 +103,7 @@ public sealed partial class QuickConvertViewModel : ObservableObject, IDisposabl
     {
         if (_disposed || !_outcome.IsSuccess) return false;
         var outcome = _outcome;
-        if (!_copy.Copy(CopyTextBuilder.Amount(outcome.Total, _engine.Culture))) return false;
+        if (!_copy.Copy(CopyTextBuilder.Amount(outcome.Total, _copy.CultureFor(_engine.Culture)))) return false;
         if (_recorder is not null) await _recorder.RecordAsync(outcome, ConversionOrigin.QuickConvert);
         return true;
     }

@@ -398,7 +398,7 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     public bool Copy(FavoriteRowViewModel row, CopyKind kind)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return _copy.Copy(CopyTextBuilder.Build(kind, row.Amount, row.Rate, row.Code, UserCulture.Current));
+        return _copy.Copy(CopyTextBuilder.Build(kind, row.Amount, row.Rate, row.Code, _copy.Culture));
     }
 
     /// <summary>

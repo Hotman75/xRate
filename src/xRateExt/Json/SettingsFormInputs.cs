@@ -6,4 +6,6 @@ internal sealed class SettingsFormInputs
     public string? DefaultFrom { get; set; }
 
     public string? DefaultTo { get; set; }
+
+    public string? CopyDecimalSeparator { get; set; }
 }

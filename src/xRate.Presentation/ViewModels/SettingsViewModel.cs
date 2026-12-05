@@ -380,6 +380,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             }
             KeepConversionHistory = p.KeepConversionHistory;
             LoadClipboardFrom(p.ClipboardHotkey ?? new ClipboardHotkeyPreferences());
+            LoadCopyFrom(p);
         }
         finally
         {

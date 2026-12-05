@@ -63,6 +63,31 @@ public sealed class TolerantEnumConvertersTests
     }
 
     [Theory]
+    [InlineData("\"Comma\"", CopyDecimalSeparator.Comma)]
+    [InlineData("\"period\"", CopyDecimalSeparator.Period)]
+    [InlineData("\"Automatic\"", CopyDecimalSeparator.Automatic)]
+    [InlineData("\"Semicolon\"", CopyDecimalSeparator.Automatic)]
+    [InlineData("42", CopyDecimalSeparator.Automatic)]
+    [InlineData("null", CopyDecimalSeparator.Automatic)]
+    [InlineData("{ \"x\": 1 }", CopyDecimalSeparator.Automatic)]
+    public void CopyDecimalSeparator_IsReadWithTolerance(string value, CopyDecimalSeparator expected)
+    {
+        var p = Read($$"""{ "CopyDecimalSeparator": {{value}}, "SourceCurrency": "CAD" }""");
+
+        Assert.Equal(expected, p.CopyDecimalSeparator);
+        Assert.Equal("CAD", p.SourceCurrency);
+    }
+
+    [Fact]
+    public void CopyDecimalSeparator_MissingField_IsAutomatic_AndWrittenByName()
+    {
+        Assert.Equal(CopyDecimalSeparator.Automatic, Read("""{ "SourceCurrency": "CAD" }""").CopyDecimalSeparator);
+
+        string json = JsonSerializer.Serialize(new AppPreferences { CopyDecimalSeparator = CopyDecimalSeparator.Comma }, PreferencesJsonContext.Default.AppPreferences);
+        Assert.Contains("\"CopyDecimalSeparator\": \"Comma\"", json, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"Dark\"", AppTheme.Dark)]
     [InlineData("\"light\"", AppTheme.Light)]
     [InlineData("\"Neon\"", AppTheme.System)]

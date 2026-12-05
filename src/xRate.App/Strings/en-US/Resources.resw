@@ -23,6 +23,11 @@
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Keep conversion history</value></data>
   <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Keep conversion history</value></data>
   <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>Language</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.Header" xml:space="preserve"><value>Decimal separator in copies</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Decimal separator in copies</value></data>
+  <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>Automatic (from language)</value></data>
+  <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>Period (1234.56)</value></data>
+  <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>Comma (1234,56)</value></data>
   <!-- Detail of a conversion history item ("rate 0.9241"); IAppTexts.HistoryRate, English in code until phase 8. -->
   <data name="HistoryRate" xml:space="preserve"><value>rate {0}</value></data>
   <!-- Phase 8 (T1): code keys read by xRate.Presentation.Text.Resources.ResourceAppTexts / ResourceSyncTexts.

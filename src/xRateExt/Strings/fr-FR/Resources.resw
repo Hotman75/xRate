@@ -18,6 +18,10 @@
   <data name="Settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>Devise « De » par défaut</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>Devise « Vers » par défaut</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>Séparateur décimal des copies</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>Automatique (selon la langue)</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>Point (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>Virgule (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Enregistrer les paramètres</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>Application de bureau</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>Actualiser les taux</value></data>

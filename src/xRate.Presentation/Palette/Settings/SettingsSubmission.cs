@@ -1,11 +1,13 @@
 using System.Text.Json;
 using xRate.Core.Currencies;
+using xRate.Core.Settings;
 
 namespace xRate.Presentation.Palette.Settings;
 
 /// <summary>
 /// Typed reading of the inputs submitted by the extension settings form: JSON object
-/// <c>{"DefaultFrom":"EUR","DefaultTo":"USD"}</c> (ids of the two <c>Input.ChoiceSet</c>). Never throws: unreadable
+/// <c>{"DefaultFrom":"EUR","DefaultTo":"USD","CopyDecimalSeparator":"Comma"}</c> (ids of the <c>Input.ChoiceSet</c>
+/// fields; the separator is optional). Never throws: unreadable
 /// inputs give a non-valid <see cref="Status"/>. Reads with <see cref="JsonDocument"/> (no reflection, AOT-compatible).
 /// </summary>
 /// <param name="Status">Outcome; codes are set only when <see cref="SettingsSubmissionStatus.Valid"/>.</param>
@@ -21,6 +23,15 @@ public sealed record SettingsSubmission(
     /// <summary>Id of the target-currency field of the card (v1 name, kept).</summary>
     public const string ToInputId = "DefaultTo";
 
+    /// <summary>Id of the "decimal separator in copies" field of the card (values: names of <see cref="Core.Settings.CopyDecimalSeparator"/>).</summary>
+    public const string CopySeparatorInputId = "CopyDecimalSeparator";
+
+    /// <summary>
+    /// Decimal separator of the copies submitted; null when the field is absent (older card) or not a string: nothing to
+    /// save. An unknown name reads as <see cref="Core.Settings.CopyDecimalSeparator.Automatic"/>. Set only when valid.
+    /// </summary>
+    public CopyDecimalSeparator? CopyDecimalSeparator { get; init; }
+
     /// <summary>True when both codes can be saved.</summary>
     public bool IsValid => Status == SettingsSubmissionStatus.Valid;
 
@@ -33,13 +44,14 @@ public sealed record SettingsSubmission(
         ArgumentNullException.ThrowIfNull(choices);
         if (string.IsNullOrWhiteSpace(inputs)) return Failure(SettingsSubmissionStatus.InvalidInput);
 
-        string? from, to;
+        string? from, to, separator;
         try
         {
             using JsonDocument document = JsonDocument.Parse(inputs);
             if (document.RootElement.ValueKind != JsonValueKind.Object) return Failure(SettingsSubmissionStatus.InvalidInput);
             from = ReadString(document.RootElement, FromInputId);
             to = ReadString(document.RootElement, ToInputId);
+            separator = ReadString(document.RootElement, CopySeparatorInputId);
         }
         catch (JsonException)
         {
@@ -50,7 +62,24 @@ public sealed record SettingsSubmission(
         if (!TryCode(from, choices, out CurrencyCode fromCode)) return Failure(SettingsSubmissionStatus.InvalidCode, from);
         if (!TryCode(to, choices, out CurrencyCode toCode)) return Failure(SettingsSubmissionStatus.InvalidCode, to);
 
-        return new SettingsSubmission(SettingsSubmissionStatus.Valid, fromCode, toCode);
+        return new SettingsSubmission(SettingsSubmissionStatus.Valid, fromCode, toCode)
+        {
+            CopyDecimalSeparator = separator is null ? null : ParseSeparator(separator),
+        };
+    }
+
+    /// <summary>Card value of <paramref name="separator"/> (its name), as offered by the "decimal separator" list.</summary>
+    public static string SeparatorValue(CopyDecimalSeparator separator) =>
+        (Enum.IsDefined(separator) ? separator : Core.Settings.CopyDecimalSeparator.Automatic).ToString();
+
+    /// <summary>A defined name (any case); anything else reads as Automatic.</summary>
+    private static CopyDecimalSeparator ParseSeparator(string text)
+    {
+        string trimmed = text.Trim();
+        return trimmed.Length > 0 && char.IsLetter(trimmed[0]) && !trimmed.Contains(',')
+            && Enum.TryParse(trimmed, ignoreCase: true, out CopyDecimalSeparator parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : Core.Settings.CopyDecimalSeparator.Automatic;
     }
 
     /// <summary>

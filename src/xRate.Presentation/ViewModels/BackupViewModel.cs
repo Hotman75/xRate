@@ -198,6 +198,7 @@ public sealed partial class BackupViewModel : ObservableObject
         p.Fees = new FeePreferences { Enabled = fees.Enabled, Percent = fees.Percent, Preset = fees.Preset };
         p.CustomRates = [.. (imported.CustomRates ?? []).Where(r => r is not null)
             .Select(r => new CustomRatePreference { Base = r.Base, Quote = r.Quote, Rate = r.Rate })];
+        p.CopyDecimalSeparator = imported.CopyDecimalSeparator;
     }
 
     /// <summary>

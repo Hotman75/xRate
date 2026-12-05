@@ -119,19 +119,19 @@ public sealed partial class SourceCardViewModel : ObservableObject
 
     /// <summary>Copies the source amount, then "Copied".</summary>
     [RelayCommand]
-    private void CopyAmount() => _copy.Copy(CopyTextBuilder.Amount(Amount, UserCulture.Current));
+    private void CopyAmount() => _copy.Copy(CopyTextBuilder.Amount(Amount, _copy.Culture));
 
     /// <summary>Copies the source amount followed by its code, then "Copied".</summary>
     [RelayCommand]
-    private void CopyAmountWithCode() => _copy.Copy(CopyTextBuilder.AmountWithCode(Amount, Code, UserCulture.Current));
+    private void CopyAmountWithCode() => _copy.Copy(CopyTextBuilder.AmountWithCode(Amount, Code, _copy.Culture));
 
     /// <summary>Copies the converted amount of the target favorite, then "Copied"; disabled when unknown.</summary>
     [RelayCommand(CanExecute = nameof(CanCopyConverted))]
-    private void CopyConverted() => _copy.Copy(CopyTextBuilder.Amount(ConvertedAmount, UserCulture.Current));
+    private void CopyConverted() => _copy.Copy(CopyTextBuilder.Amount(ConvertedAmount, _copy.Culture));
 
     /// <summary>Copies the rate source → target favorite, then "Copied"; disabled when unknown.</summary>
     [RelayCommand(CanExecute = nameof(CanCopyRate))]
-    private void CopyRate() => _copy.Copy(CopyTextBuilder.Rate(SelectedRate, UserCulture.Current));
+    private void CopyRate() => _copy.Copy(CopyTextBuilder.Rate(SelectedRate, _copy.Culture));
 
     private bool CanCopyConverted() => ConvertedAmount is not null;
 

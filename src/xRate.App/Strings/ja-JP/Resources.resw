@@ -22,6 +22,11 @@
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>換算履歴を保存する</value></data>
   <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>換算履歴を保存する</value></data>
   <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>言語</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.Header" xml:space="preserve"><value>コピー時の小数点記号</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コピー時の小数点記号</value></data>
+  <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>自動 (言語に合わせる)</value></data>
+  <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>ピリオド (1234.56)</value></data>
+  <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>カンマ (1234,56)</value></data>
   <data name="HistoryRate" xml:space="preserve"><value>レート {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>コピーしました</value></data>
   <data name="AmountIn" xml:space="preserve"><value>{0} の金額</value></data>

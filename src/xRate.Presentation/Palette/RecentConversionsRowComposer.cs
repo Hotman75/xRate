@@ -42,7 +42,7 @@ public static class RecentConversionsRowComposer
 
             var more = new List<PaletteAction>(3)
             {
-                PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(record.Result, to, context.Culture)),
+                PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(record.Result, to, context.CopyCulture)),
                 PaletteActions.Copy(texts.CopyRawValue, PaletteCopyTexts.Raw(record.Result, PaletteCopyTexts.AmountDecimals)),
             };
             PaletteActions.AddIf(more, PaletteActions.OpenPair(texts, from, to));
@@ -52,7 +52,7 @@ public static class RecentConversionsRowComposer
                 PaletteFormat.Money(record.Result, to, context.Culture),
                 subtitle,
                 to,
-                PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(record.Result, context.Culture)),
+                PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(record.Result, context.CopyCulture)),
                 more,
                 PaletteTag.From(tags),
                 Section: section));

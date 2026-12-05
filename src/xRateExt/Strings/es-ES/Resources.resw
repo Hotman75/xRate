@@ -18,6 +18,10 @@
   <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>Moneda “De” predeterminada</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>Moneda “A” predeterminada</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>Separador decimal al copiar</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>Automático (según el idioma)</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>Punto (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>Coma (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>Aplicación de escritorio</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>Actualizar tasas</value></data>

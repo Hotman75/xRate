@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Core.Currencies;
@@ -15,7 +16,8 @@ namespace xRateExt.Pages.Settings;
 /// <summary>
 /// Settings form (default pair of the palette: shown as resolved by <see cref="PaletteHost.ResolveDefaultPair"/>, saved
 /// by <see cref="DefaultPairWriter"/> to preferences.json and settings.json v1, format unchanged). Choices from the localized
-/// catalog (<see cref="SettingsChoices"/>), submission validated (<see cref="SettingsSubmission"/>). The save runs in the
+/// catalog (<see cref="SettingsChoices"/>), submission validated (<see cref="SettingsSubmission"/>). The decimal separator of
+/// copies is saved to preferences.json after the pair (<see cref="PaletteHost.SharedCopyFormat"/>). The save runs in the
 /// background (<see cref="SafeInvoke.RunInBackground"/>, the COM thread is never blocked) and its outcome is announced by
 /// a toast (<see cref="StatusToast"/>); the form stays open (no navigation is possible from the background).
 /// </summary>
@@ -50,7 +52,7 @@ internal sealed partial class SettingsFormContent : FormContent
             IReadOnlyList<SettingsChoice> choices = SettingsChoices.Build(_host.Catalog, from, to);
 
             _choices = choices;
-            TemplateJson = SettingsCardBuilder.Build(texts, choices, from.Value, to.Value);
+            TemplateJson = SettingsCardBuilder.Build(texts, choices, from.Value, to.Value, _host.ReadCopyDecimalSeparator());
         }
 #pragma warning disable CA1031 // Unreadable catalog or settings: built-in v1 list with the v1 defaults.
         catch (Exception ex)
@@ -79,10 +81,35 @@ internal sealed partial class SettingsFormContent : FormContent
         // navigation from the background, so no GoHome after the save); the outcome is announced by a toast.
         CurrencyCode from = submission.DefaultFrom;
         CurrencyCode to = submission.DefaultTo;
+        CopyDecimalSeparator? separator = submission.CopyDecimalSeparator;
         return SafeInvoke.RunInBackground(
-            async () => await _writer.SaveAsync(from, to).ConfigureAwait(false),
+            async () =>
+            {
+                string pairMessage = await _writer.SaveAsync(from, to).ConfigureAwait(false);
+                SharedCopyFormatEditResult? separatorResult = separator is { } value ? await SaveSeparatorAsync(value).ConfigureAwait(false) : null;
+                return CopySeparatorSettings.Message(pairMessage, separatorResult, texts);
+            },
             texts,
             "Save settings");
+    }
+
+    /// <summary>
+    /// Writes the decimal separator of copies to preferences.json (after the pair, so that the pair keeps its v1 path);
+    /// Unavailable on any failure. Never throws.
+    /// </summary>
+    private async Task<SharedCopyFormatEditResult> SaveSeparatorAsync(CopyDecimalSeparator separator)
+    {
+        try
+        {
+            return await _host.SharedCopyFormat.SetDecimalSeparatorAsync(separator).ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // Any failure is reported to the user as "Couldn't save settings".
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Copy separator save failed: {ex.Message}");
+            return SharedCopyFormatEditResult.Unavailable;
+        }
     }
 
     private static CommandResult Toast(string message, ICommandResult then) =>

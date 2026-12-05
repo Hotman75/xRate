@@ -22,6 +22,11 @@
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>保留换算历史记录</value></data>
   <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保留换算历史记录</value></data>
   <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>语言</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.Header" xml:space="preserve"><value>复制时的小数分隔符</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制时的小数分隔符</value></data>
+  <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>自动（跟随语言）</value></data>
+  <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>句点 (1234.56)</value></data>
+  <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>逗号 (1234,56)</value></data>
   <data name="HistoryRate" xml:space="preserve"><value>汇率 {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>已复制</value></data>
   <data name="AmountIn" xml:space="preserve"><value>{0} 金额</value></data>

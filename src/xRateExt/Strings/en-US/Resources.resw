@@ -18,6 +18,10 @@
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>Default 'From' Currency</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>Default 'To' Currency</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>Decimal separator in copies</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>Automatic (from language)</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>Period (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>Comma (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Save Settings</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>Desktop App</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>Refresh rates</value></data>

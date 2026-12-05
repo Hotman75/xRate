@@ -105,7 +105,7 @@ public static class FavoritesRowComposer
         IPaletteTexts texts = context.Texts;
         var more = new List<PaletteAction>(6)
         {
-            PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(view.Amount, view.Source, context.Culture)),
+            PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(view.Amount, view.Source, context.CopyCulture)),
             PaletteActions.Copy(texts.CopyRawValue, PaletteCopyTexts.Raw(view.Amount, PaletteCopyTexts.AmountDecimals)),
         };
         PaletteActions.AddV1Menu(more, texts, withRefresh: true);
@@ -115,7 +115,7 @@ public static class FavoritesRowComposer
             PaletteFormat.Money(view.Amount, view.Source, context.Culture),
             PaletteCurrencyNames.Prefix(PaletteCurrencyNames.NameOf(view.Source, catalog), texts.FavoriteSourceSubtitle),
             view.Source,
-            PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(view.Amount, context.Culture)),
+            PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(view.Amount, context.CopyCulture)),
             more,
             [],
             WithSyncInfo: true);
@@ -140,8 +140,8 @@ public static class FavoritesRowComposer
             double value = view.Amount * r;
             title = PaletteFormat.Money(value, code, context.Culture);
             subtitle = PaletteCurrencyNames.Prefix(name, PaletteFormat.RateLine(view.Source, r, code, context.Culture));
-            primary = PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.Culture));
-            more.Add(PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(value, code, context.Culture)));
+            primary = PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.CopyCulture));
+            more.Add(PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(value, code, context.CopyCulture)));
             more.Add(PaletteActions.Copy(texts.CopyRawValue, PaletteCopyTexts.Raw(value, PaletteCopyTexts.AmountDecimals)));
         }
         else

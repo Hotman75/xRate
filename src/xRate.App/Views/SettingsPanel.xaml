@@ -129,6 +129,29 @@
         <!-- Language: LanguageViewModel set by MainView.AttachLanguage (hidden without ViewModel) -->
         <local:LanguageSection x:Name="LanguageSectionView" Visibility="Collapsed" />
 
+        <!-- Decimal separator of the formatted copies (static items, index bound: no .NET object handed to XAML) -->
+        <ComboBox
+            x:Name="CopySeparatorBox"
+            x:Uid="SettingsPanel_CopySeparatorBox"
+            MinWidth="200"
+            AutomationProperties.AutomationId="CopySeparatorBox"
+            AutomationProperties.Name="Decimal separator in copies"
+            Header="Decimal separator in copies"
+            SelectedIndex="{x:Bind ViewModel.CopyDecimalSeparatorIndex, Mode=TwoWay}">
+            <ComboBoxItem
+                x:Uid="SettingsPanel_CopySeparatorAutomatic"
+                AutomationProperties.AutomationId="CopySeparatorAutomatic"
+                Content="Automatic (from language)" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_CopySeparatorPeriod"
+                AutomationProperties.AutomationId="CopySeparatorPeriod"
+                Content="Period (1234.56)" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_CopySeparatorComma"
+                AutomationProperties.AutomationId="CopySeparatorComma"
+                Content="Comma (1234,56)" />
+        </ComboBox>
+
         <!-- Global shortcut: activation, recorder, Reset, status (conflict, failure) -->
         <StackPanel Spacing="6">
             <TextBlock
