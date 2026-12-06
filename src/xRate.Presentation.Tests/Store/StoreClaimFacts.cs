@@ -29,4 +29,10 @@ internal static class StoreClaimFacts
 
     /// <summary>Bundle packages (<c>AppxBundlePlatforms</c>) of the two projects.</summary>
     public const string BundlePlatforms = "x64|arm64";
+
+    /// <summary>Command Palette: at most this many targets in one query ("100 usd to eur, gbp, jpy"; <c>ConversionQuery.MaxTargets</c>).</summary>
+    public const int MaxTargets = 5;
+
+    /// <summary>Command Palette: at most this many favorites in the Dock band ("your first 5 favorites"; <c>DockTicker.MaxEntries</c>).</summary>
+    public const int DockMaxEntries = 5;
 }
