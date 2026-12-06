@@ -83,12 +83,13 @@ public sealed partial class WindowCoordinator
         }
     }
 
-    /// <summary>"Quick convert" popup at the cursor (the taskbar the user just clicked); main window when unavailable.</summary>
+    /// <summary>"Quick convert" popup at the cursor (tray click, Jump List or global shortcut); main window when unavailable.</summary>
     private void ShowQuickConvert()
     {
-        if (_quickConvert is { } quick)
+        if (_exiting) return;
+        if (EnsureQuickConvert() is { } popup)
         {
-            quick.Popup.Show(CursorPosition.AnchorOrWorkAreaCenter());
+            popup.Show(CursorPosition.AnchorOrWorkAreaCenter());
             return;
         }
         _shell?.ActivateMain();

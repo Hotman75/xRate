@@ -8,6 +8,9 @@
   <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>リセット</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ショートカットを Ctrl + Alt + C にリセット</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>ショートカットを Ctrl + Alt + C にリセット</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.Content" xml:space="preserve"><value>リセット</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ショートカットを Ctrl + Alt + K にリセット</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>ショートカットを Ctrl + Alt + K にリセット</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>その他のオプション</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>その他のオプション</value></data>
   <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コピー</value></data>
@@ -120,7 +123,7 @@
   <data name="TrayQuit" xml:space="preserve"><value>xRate を終了</value></data>
   <data name="HotkeyStatusRegistered" xml:space="preserve"><value>ショートカットは有効です</value></data>
   <data name="HotkeyStatusConflict" xml:space="preserve"><value>ショートカットは別のアプリで使用されています</value></data>
-  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>もう 1 つの xRate ショートカットと同じです</value></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>別の xRate ショートカットと同じです</value></data>
   <data name="HotkeyStatusFailed" xml:space="preserve"><value>ショートカットを登録できませんでした</value></data>
   <data name="HotkeyStatusOff" xml:space="preserve"><value>オフ</value></data>
   <data name="ModifierKeyName_Control" xml:space="preserve"><value>Ctrl</value></data>
@@ -209,6 +212,8 @@
   <data name="ClipboardShortcut" xml:space="preserve"><value>クリップボードを変換するショートカット</value></data>
   <data name="ClipboardCopyResult" xml:space="preserve"><value>結果をクリップボードにコピーする</value></data>
   <data name="ClipboardUseSelection" xml:space="preserve"><value>選択したテキストを変換する</value></data>
+  <data name="QuickConvertShortcut" xml:space="preserve"><value>クイック変換のショートカット</value></data>
+  <data name="QuickConvertShortcutDescription" xml:space="preserve"><value>どのアプリからでもクイック変換を開きます。</value></data>
   <data name="NothingToConvert" xml:space="preserve"><value>変換するものがありません</value></data>
   <data name="ClipboardNoAmount" xml:space="preserve"><value>クリップボードに金額が含まれていません。</value></data>
   <data name="RateOnDate" xml:space="preserve"><value>レート {0} · {1}</value></data>
@@ -314,6 +319,7 @@
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通貨</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>グローバル ショートカット</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>クリップボードを変換するショートカット</value></data>
+  <data name="QuickConvertShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>クイック変換のショートカット</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>クリックしてから新しいショートカットを押してください</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>ショートカットを押してください…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>スパークラインを表示</value></data>

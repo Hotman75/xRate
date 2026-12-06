@@ -3,7 +3,7 @@
     Settings: Show sparklines, Trend period, Show history chart, Theme, Accent. Bound to SettingsViewModel by compiled x:Bind.
     Global shortcut (activation, HotkeyRecorder, Reset, status) and Keep xRate in the notification area.
     Rate alerts section (AlertsSection), scrolling panel.
-    Convert clipboard shortcut, Keep conversion history, Fees, Backup.
+    Convert clipboard shortcut, Quick convert shortcut, Keep conversion history, Fees, Backup.
     Language (LanguageSection), after Theme and Accent.
 -->
 <UserControl
@@ -238,6 +238,9 @@
 
         <!-- Clipboard shortcut (id 2: Ctrl+Alt+C, off by default): SettingsViewModel and texts set by code -->
         <local:ClipboardShortcutSection x:Name="ClipboardShortcutView" />
+
+        <!-- Quick convert shortcut (id 3: Ctrl+Alt+K, off by default): SettingsViewModel and texts set by code -->
+        <local:QuickConvertShortcutSection x:Name="QuickConvertShortcutView" />
 
         <!-- Notification area -->
         <ToggleSwitch

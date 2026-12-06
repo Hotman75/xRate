@@ -155,7 +155,7 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string HotkeyStatusConflict => "Shortcut in use by another app";
 
-    public string HotkeyStatusSiblingConflict => "Same shortcut as the other xRate shortcut";
+    public string HotkeyStatusSiblingConflict => "Same shortcut as another xRate shortcut";
 
     public string HotkeyStatusFailed => "Couldn't register shortcut";
 
@@ -335,6 +335,10 @@ public sealed class EnglishAppTexts : IAppTexts
     public string ClipboardCopyResult => "Copy the result to the clipboard";
 
     public string ClipboardUseSelection => "Convert the selected text";
+
+    public string QuickConvertShortcut => "Quick convert shortcut";
+
+    public string QuickConvertShortcutDescription => "Open the quick converter from any app.";
 
     public string NothingToConvert => "Nothing to convert";
 

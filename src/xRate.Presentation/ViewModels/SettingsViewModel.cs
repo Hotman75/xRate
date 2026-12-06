@@ -10,7 +10,8 @@ namespace xRate.Presentation.ViewModels;
 /// <summary>
 /// Settings page: curves (sparklines, history chart), theme, Windows accent,
 /// notification area and global hotkey of the compact mode; also the clipboard hotkey
-/// (<c>SettingsViewModel.Clipboard.cs</c>) and "Keep conversion history".
+/// (<c>SettingsViewModel.Clipboard.cs</c>), the quick convert hotkey (<c>SettingsViewModel.QuickConvert.cs</c>)
+/// and "Keep conversion history".
 /// Each change is written immediately through the preferences write delegate;
 /// a change coming from elsewhere (other window, file) is reread without rewriting.
 /// </summary>
@@ -106,6 +107,33 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         HotkeyController? hotkeys,
         HotkeyController? clipboardHotkeys,
         IStartupRegistration? startup)
+        : this(preferences, updatePreferences, dispatcher, texts, hotkeys, clipboardHotkeys, quickConvertHotkeys: null, startup)
+    {
+    }
+
+    /// <param name="preferences">Reads the preferences and notifies of changes.</param>
+    /// <param name="updatePreferences">Only write point for the preferences (PreferencesUpdater.UpdateAsync on the app side).</param>
+    /// <param name="dispatcher">UI thread (preference changes may arrive from elsewhere).</param>
+    /// <param name="texts">Texts ("Ctrl + Alt + X" hotkeys, registration state, start with Windows).</param>
+    /// <param name="hotkeys">Compact mode hotkey (not owned); null: written without trying.</param>
+    /// <param name="clipboardHotkeys">Clipboard hotkey (not owned); null: written without trying.</param>
+    /// <param name="quickConvertHotkeys">
+    /// "Quick convert shortcut" hotkey (<see cref="HotkeySlot.QuickConvert"/>, not owned);
+    /// null (demo, tests): written without trying.
+    /// </param>
+    /// <param name="startup">
+    /// "Start with Windows" (<c>SettingsViewModel.Startup.cs</c>, not owned); null (demo, no package identity,
+    /// tests): setting hidden.
+    /// </param>
+    public SettingsViewModel(
+        IPreferencesService preferences,
+        Func<Action<AppPreferences>, Task> updatePreferences,
+        IUiDispatcher dispatcher,
+        IAppTexts texts,
+        HotkeyController? hotkeys,
+        HotkeyController? clipboardHotkeys,
+        HotkeyController? quickConvertHotkeys,
+        IStartupRegistration? startup)
     {
         ArgumentNullException.ThrowIfNull(preferences);
         ArgumentNullException.ThrowIfNull(updatePreferences);
@@ -117,13 +145,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _texts = texts;
         _hotkeys = hotkeys;
         _clipboardHotkeys = clipboardHotkeys;
+        _quickConvertHotkeys = quickConvertHotkeys;
 
         LoadFrom(_preferences.Current);
         UpdateHotkeyTexts();
         UpdateClipboardHotkeyTexts();
+        UpdateQuickConvertHotkeyTexts();
         _preferences.Changed += OnPreferencesChanged;
         if (_hotkeys is not null) _hotkeys.PropertyChanged += OnHotkeysPropertyChanged;
         if (_clipboardHotkeys is not null) _clipboardHotkeys.PropertyChanged += OnClipboardHotkeysPropertyChanged;
+        if (_quickConvertHotkeys is not null) _quickConvertHotkeys.PropertyChanged += OnQuickConvertHotkeysPropertyChanged;
         InitializeStartup(startup);
     }
 
@@ -207,7 +238,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         // Same shortcut: nothing to do, unless the controller should hold it but does not (conflict at startup):
         // entering it again retries the registration.
         if (same && (_hotkeys is null || _hotkeys.IsActive || !_hotkeys.IsEnabled)) return true;
-        if (_hotkeys is not null && !_hotkeys.TrySetHotkey(modifiers, key)) return false;
+        if (_hotkeys is not null && !_hotkeys.TrySetHotkey(modifiers, key))
+        {
+            UpdateHotkeyTexts();
+            return false;
+        }
         if (same) return true; // registered again, preferences unchanged
 
         _syncing = true;
@@ -238,6 +273,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _preferences.Changed -= OnPreferencesChanged;
         if (_hotkeys is not null) _hotkeys.PropertyChanged -= OnHotkeysPropertyChanged;
         if (_clipboardHotkeys is not null) _clipboardHotkeys.PropertyChanged -= OnClipboardHotkeysPropertyChanged;
+        if (_quickConvertHotkeys is not null) _quickConvertHotkeys.PropertyChanged -= OnQuickConvertHotkeysPropertyChanged;
     }
 
     /// <summary>
@@ -297,7 +333,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// "Off", "Shortcut active", "Shortcut in use by another app", "Same shortcut as the other xRate shortcut"
+    /// "Off", "Shortcut active", "Shortcut in use by another app", "Same shortcut as another xRate shortcut"
     /// (<paramref name="siblingConflict"/>), "Couldn't register shortcut" or empty.
     /// </summary>
     private string StatusTextOf(bool enabled, HotkeyRegistration? status, bool siblingConflict = false) =>
@@ -341,6 +377,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             Reload();
             _hotkeys?.Resync();
             _clipboardHotkeys?.Resync();
+            _quickConvertHotkeys?.Resync();
         }
     }
 
@@ -380,6 +417,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             }
             KeepConversionHistory = p.KeepConversionHistory;
             LoadClipboardFrom(p.ClipboardHotkey ?? new ClipboardHotkeyPreferences());
+            LoadQuickConvertFrom(p.QuickConvertHotkey ?? new QuickConvertHotkeyPreferences());
             LoadCopyFrom(p);
             LoadTrendFrom(p);
         }
@@ -390,5 +428,6 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         // Really saved values (including a failed write): the controller aligns with them.
         _hotkeys?.SetEnabled(HotkeyEnabled);
         _clipboardHotkeys?.SetEnabled(ClipboardHotkeyEnabled);
+        _quickConvertHotkeys?.SetEnabled(QuickConvertHotkeyEnabled);
     }
 }

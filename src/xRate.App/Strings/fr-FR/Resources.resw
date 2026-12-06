@@ -9,6 +9,9 @@
   <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>Réinitialiser</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Réinitialiser le raccourci à Ctrl + Alt + C</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Réinitialiser le raccourci à Ctrl + Alt + C</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.Content" xml:space="preserve"><value>Réinitialiser</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Réinitialiser le raccourci à Ctrl + Alt + K</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Réinitialiser le raccourci à Ctrl + Alt + K</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plus d'options</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Plus d'options</value></data>
   <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copier</value></data>
@@ -129,7 +132,7 @@
   <data name="TrayQuit" xml:space="preserve"><value>Quitter xRate</value><comment>Tray menu; keep "xRate"</comment></data>
   <data name="HotkeyStatusRegistered" xml:space="preserve"><value>Raccourci actif</value><comment>Global shortcut status</comment></data>
   <data name="HotkeyStatusConflict" xml:space="preserve"><value>Raccourci utilisé par une autre application</value><comment>Global shortcut status</comment></data>
-  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Même raccourci que l'autre raccourci xRate</value><comment>Global shortcut status: both xRate shortcuts share a combination</comment></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Même raccourci qu'un autre raccourci xRate</value><comment>Global shortcut status: two xRate shortcuts share a combination</comment></data>
   <data name="HotkeyStatusFailed" xml:space="preserve"><value>Impossible d'enregistrer le raccourci</value><comment>Global shortcut status</comment></data>
   <data name="HotkeyStatusOff" xml:space="preserve"><value>Désactivé</value><comment>Global shortcut status: disabled</comment></data>
   <data name="ModifierKeyName_Control" xml:space="preserve"><value>Ctrl</value><comment>Modifier key name as printed on keyboards</comment></data>
@@ -220,6 +223,8 @@
   <data name="ClipboardShortcut" xml:space="preserve"><value>Raccourci de conversion du presse-papiers</value><comment>Settings section</comment></data>
   <data name="ClipboardCopyResult" xml:space="preserve"><value>Copier le résultat dans le presse-papiers</value><comment>Clipboard shortcut option</comment></data>
   <data name="ClipboardUseSelection" xml:space="preserve"><value>Convertir le texte sélectionné</value><comment>Clipboard shortcut option</comment></data>
+  <data name="QuickConvertShortcut" xml:space="preserve"><value>Raccourci de conversion rapide</value><comment>Settings section</comment></data>
+  <data name="QuickConvertShortcutDescription" xml:space="preserve"><value>Ouvrir le convertisseur rapide depuis n'importe quelle application.</value><comment>One-line description of the quick convert shortcut setting</comment></data>
   <data name="NothingToConvert" xml:space="preserve"><value>Rien à convertir</value><comment>Notification title</comment></data>
   <data name="ClipboardNoAmount" xml:space="preserve"><value>Le presse-papiers ne contient pas de montant.</value><comment>Notification body</comment></data>
   <data name="RateOnDate" xml:space="preserve"><value>Taux {0} · {1}</value><comment>Notification body; {0} = rate, {1} = date</comment></data>
@@ -327,6 +332,7 @@
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Devises</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Raccourci global</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Raccourci de conversion du presse-papiers</value></data>
+  <data name="QuickConvertShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Raccourci de conversion rapide</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Cliquez, puis appuyez sur un nouveau raccourci</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Appuyez sur un raccourci…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Afficher les minigraphiques</value></data>

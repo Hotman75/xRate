@@ -215,6 +215,8 @@ public static class AppTextsExercise
         Add(nameof(t.ClipboardShortcut), t.ClipboardShortcut);
         Add(nameof(t.ClipboardCopyResult), t.ClipboardCopyResult);
         Add(nameof(t.ClipboardUseSelection), t.ClipboardUseSelection);
+        Add(nameof(t.QuickConvertShortcut), t.QuickConvertShortcut);
+        Add(nameof(t.QuickConvertShortcutDescription), t.QuickConvertShortcutDescription);
         Add(nameof(t.NothingToConvert), t.NothingToConvert);
         Add(nameof(t.ClipboardNoAmount), t.ClipboardNoAmount);
         Add(nameof(t.RateOnDate), t.RateOnDate("1.08", "Jan 4, 2026"));

@@ -41,6 +41,10 @@ internal static class PreferencesSanitizer
         p.ClipboardHotkey.Modifiers &= allModifiers;
         if (p.ClipboardHotkey.Key is <= 0 or > 0xFF) p.ClipboardHotkey.Key = ClipboardHotkeyPreferences.DefaultKey;
 
+        p.QuickConvertHotkey ??= new QuickConvertHotkeyPreferences();
+        p.QuickConvertHotkey.Modifiers &= allModifiers;
+        if (p.QuickConvertHotkey.Key is <= 0 or > 0xFF) p.QuickConvertHotkey.Key = QuickConvertHotkeyPreferences.DefaultKey;
+
         // Chart range, theme, compare (after the favorites are normalized). Null (no explicit choice) is kept.
         p.CompareSelection = SanitizeCompareSelection(p.CompareSelection, p.Favorites);
 

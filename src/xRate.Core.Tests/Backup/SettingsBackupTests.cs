@@ -94,7 +94,7 @@ public class SettingsBackupTests
         Assert.Equal(1, root["Version"]!.GetValue<int>());
         foreach (var excluded in new[]
         {
-            "MainPlacement", "Compact", "ClipboardHotkey", "LanguageOverride", "LastAmountText",
+            "MainPlacement", "Compact", "ClipboardHotkey", "QuickConvertHotkey", "LanguageOverride", "LastAmountText",
             "KeepConversionHistory", "StayInTray", "Onboarding", "Rating", "SchemaVersion", "ChartRange",
         })
         {
@@ -114,6 +114,9 @@ public class SettingsBackupTests
         Assert.Equal(defaults.LastAmountText, p.LastAmountText);
         Assert.Equal(defaults.LanguageOverride, p.LanguageOverride);
         Assert.Equal(defaults.StayInTray, p.StayInTray);
+        Assert.Equal(defaults.QuickConvertHotkey.Enabled, p.QuickConvertHotkey.Enabled);
+        Assert.Equal(defaults.QuickConvertHotkey.Modifiers, p.QuickConvertHotkey.Modifiers);
+        Assert.Equal(defaults.QuickConvertHotkey.Key, p.QuickConvertHotkey.Key);
     }
 
     [Fact]

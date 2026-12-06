@@ -19,7 +19,7 @@ Currency converter for Windows. Free, no ads, open source (MIT). Available as a 
 * **Compare mode**: plot up to 4 currencies on one chart as a percentage change, picked with the dots on your favorites.
 * **Compact mode**: a small always-on-top window, opened with the global shortcut Ctrl+Alt+X (configurable).
 * **Start with Windows**: optional, off by default; starts quietly in the notification area when "Keep in tray" is on.
-* **Quick convert**: from the notification area icon. Optional Ctrl+Alt+C converts the clipboard or the selected text (off by default).
+* **Quick convert**: from the notification area icon, or from any app with an optional shortcut (Ctrl+Alt+K, configurable, off by default). Optional Ctrl+Alt+C converts the clipboard or the selected text (off by default).
 * **Fees and custom rates**: add a bank or card fee (Visa, Mastercard, Bank presets or custom %) and set your own rate for a pair.
 * **Check your bank's fee**: enter what your bank actually gave you to see its markup over the market rate, then reuse it as your fee.
 * **Past dates**: convert at the rate of a given day, with no fallback to today's rate.

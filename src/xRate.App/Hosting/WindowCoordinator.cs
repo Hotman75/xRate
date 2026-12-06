@@ -60,6 +60,7 @@ public sealed partial class WindowCoordinator : IShellWindows
     private AlertsViewModel? _alerts;
     private ConversionHistoryRecorder? _recorder;
     private ClipboardShortcutHost? _clipboardShortcut;
+    private QuickConvertShortcutHost? _quickConvertShortcut;
     private QuickConvertHost? _quickConvert;
     private ConversionTools? _tools;
     private LanguageViewModel? _language;
@@ -133,11 +134,11 @@ public sealed partial class WindowCoordinator : IShellWindows
             }
         }
 
-        // 1b. conversion history recorder and engine; clipboard shortcut (id 2) when the shell is native.
+        // 1b. conversion history recorder and engine; clipboard (id 2) and quick convert (id 3) shortcuts when the shell is native.
         StartConversionServices();
 
         // 2. ViewModels shared with the main window.
-        _settings = ShellViewModelsFactory.CreateSettings(_host, _hotkeys, _clipboardShortcut?.Hotkeys);
+        _settings = ShellViewModelsFactory.CreateSettings(_host, _hotkeys, _clipboardShortcut?.Hotkeys, _quickConvertShortcut?.Hotkeys);
         _settings.PropertyChanged += OnSettingsPropertyChanged;
         _rating = ShellViewModelsFactory.CreateRatingPrompt(_host, new StoreReviewService(() => _mainHwnd), _isDemo);
 
@@ -215,7 +216,7 @@ public sealed partial class WindowCoordinator : IShellWindows
                 _native.CreateTray(_mainHwnd);
                 _native.TrayMenu!.ItemInvoked += OnTrayItemInvoked;
                 // Live tooltip and "Quick convert" (id 4) when its window could be created.
-                _tray = ShellViewModelsFactory.CreateTray(_host, _native.TrayIcon!, _native.TrayMenu, _shell, CreateQuickConvert());
+                _tray = ShellViewModelsFactory.CreateTray(_host, _native.TrayIcon!, _native.TrayMenu, _shell, EnsureQuickConvert());
             }
             catch (Exception ex)
             {
@@ -335,6 +336,7 @@ public sealed partial class WindowCoordinator : IShellWindows
             if (_hotkeys is not null) _hotkeys.Pressed -= OnHotkeyPressed;
             Try(() => _hotkeys?.Dispose());
             Try(() => _clipboardShortcut?.Dispose());
+            Try(() => _quickConvertShortcut?.Dispose());
             Try(() => _conversions?.Dispose());
             if (_settings is not null) _settings.PropertyChanged -= OnSettingsPropertyChanged;
 

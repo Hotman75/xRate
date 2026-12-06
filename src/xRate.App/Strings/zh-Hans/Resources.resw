@@ -8,6 +8,9 @@
   <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>重置</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + C</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + C</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.Content" xml:space="preserve"><value>重置</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + K</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>将快捷键重置为 Ctrl + Alt + K</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多选项</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>更多选项</value></data>
   <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制</value></data>
@@ -120,7 +123,7 @@
   <data name="TrayQuit" xml:space="preserve"><value>退出 xRate</value></data>
   <data name="HotkeyStatusRegistered" xml:space="preserve"><value>快捷键已启用</value></data>
   <data name="HotkeyStatusConflict" xml:space="preserve"><value>快捷键已被其他应用占用</value></data>
-  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>与另一个 xRate 快捷键相同</value></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>与其他 xRate 快捷键相同</value></data>
   <data name="HotkeyStatusFailed" xml:space="preserve"><value>无法注册快捷键</value></data>
   <data name="HotkeyStatusOff" xml:space="preserve"><value>关</value></data>
   <data name="ModifierKeyName_Control" xml:space="preserve"><value>Ctrl</value></data>
@@ -209,6 +212,8 @@
   <data name="ClipboardShortcut" xml:space="preserve"><value>转换剪贴板快捷键</value></data>
   <data name="ClipboardCopyResult" xml:space="preserve"><value>将结果复制到剪贴板</value></data>
   <data name="ClipboardUseSelection" xml:space="preserve"><value>转换所选文本</value></data>
+  <data name="QuickConvertShortcut" xml:space="preserve"><value>快速转换快捷键</value></data>
+  <data name="QuickConvertShortcutDescription" xml:space="preserve"><value>从任意应用打开快速转换窗口。</value></data>
   <data name="NothingToConvert" xml:space="preserve"><value>没有可转换的内容</value></data>
   <data name="ClipboardNoAmount" xml:space="preserve"><value>剪贴板中不包含金额。</value></data>
   <data name="RateOnDate" xml:space="preserve"><value>汇率 {0} · {1}</value></data>
@@ -314,6 +319,7 @@
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>货币</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>全局快捷键</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>转换剪贴板快捷键</value></data>
+  <data name="QuickConvertShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>快速转换快捷键</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>单击，然后按下新的快捷键</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>请按下快捷键…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>显示迷你走势图</value></data>

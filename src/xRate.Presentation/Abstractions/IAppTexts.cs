@@ -180,7 +180,7 @@ public interface IAppTexts
     /// <summary>"Shortcut in use by another app" (hotkey status: conflict).</summary>
     string HotkeyStatusConflict { get; }
 
-    /// <summary>"Same shortcut as the other xRate shortcut" (hotkey status: both shortcuts of the app share a combination).</summary>
+    /// <summary>"Same shortcut as another xRate shortcut" (hotkey status: two xRate shortcuts share a combination).</summary>
     string HotkeyStatusSiblingConflict { get; }
 
     /// <summary>"Couldn't register shortcut" (hotkey status: failure).</summary>
@@ -427,6 +427,12 @@ public interface IAppTexts
 
     /// <summary>"Convert the selected text" (clipboard shortcut option).</summary>
     string ClipboardUseSelection { get; }
+
+    /// <summary>"Quick convert shortcut" (settings section).</summary>
+    string QuickConvertShortcut { get; }
+
+    /// <summary>"Open the quick converter from any app." (one-line description in the quick convert shortcut section).</summary>
+    string QuickConvertShortcutDescription { get; }
 
     /// <summary>"Nothing to convert" (notification title).</summary>
     string NothingToConvert { get; }

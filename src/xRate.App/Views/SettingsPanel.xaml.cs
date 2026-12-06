@@ -12,7 +12,8 @@ namespace xRate.App.Views;
 /// Global shortcut (toggle, <see cref="HotkeyRecorder"/> → <see cref="SettingsViewModel.TrySetHotkey"/>,
 /// Reset, status) and "Keep xRate in the notification area" (<see cref="SettingsViewModel.StayInTray"/>).
 /// "Rate alerts" (<see cref="AlertsSection"/>, <see cref="Alerts"/>); the panel scrolls vertically.
-/// "Convert clipboard shortcut" (<see cref="ClipboardShortcutSection"/>, same ViewModel), "Keep conversion
+/// "Convert clipboard shortcut" (<see cref="ClipboardShortcutSection"/>, same ViewModel), "Quick convert shortcut"
+/// (<see cref="QuickConvertShortcutSection"/>, same ViewModel), "Keep conversion
 /// history", "Fees" and "Backup" (<see cref="Fees"/>, <see cref="Backup"/>, see SettingsPanel.ConversionTools.cs).
 /// "Language" (<see cref="LanguageSection"/>, <see cref="LanguageSettings"/>) after the appearance settings.
 /// "Start with Windows" after "Keep in tray" (system state re-read each time the panel opens).
@@ -80,6 +81,7 @@ public sealed partial class SettingsPanel : UserControl
             _viewModel = value;
             Observe(IsLoaded ? value : null); // followed while the panel is loaded only
             ClipboardShortcutView.ViewModel = value;
+            QuickConvertShortcutView.ViewModel = value;
             Bindings?.Update();
             SyncSegments();
         }

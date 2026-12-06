@@ -85,6 +85,9 @@ public sealed class AppPreferences
     /// <summary>"Convert clipboard shortcut" (off by default, Ctrl+Alt+C).</summary>
     public ClipboardHotkeyPreferences ClipboardHotkey { get; set; } = new();
 
+    /// <summary>"Quick convert shortcut" (off by default, Ctrl+Alt+K).</summary>
+    public QuickConvertHotkeyPreferences QuickConvertHotkey { get; set; } = new();
+
     /// <summary>"Keep conversion history".</summary>
     public bool KeepConversionHistory { get; set; } = true;
 

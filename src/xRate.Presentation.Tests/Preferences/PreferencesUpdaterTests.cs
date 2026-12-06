@@ -96,6 +96,7 @@ public class PreferencesUpdaterTests
         {
             MainPlacement = new WindowPlacement { X = 10, Y = 20, Width = 440, Height = 744 },
             Compact = new CompactPreferences { RowCount = 3 },
+            QuickConvertHotkey = new QuickConvertHotkeyPreferences { Enabled = true, Modifiers = HotkeyModifiers.Control | HotkeyModifiers.Shift, Key = 'Q' },
             ChartRange = xRate.Core.History.HistoryRange.Year,
         };
         var (prefs, updater) = Create(TimeSpan.Zero, initial);
@@ -106,8 +107,12 @@ public class PreferencesUpdaterTests
         Assert.True(saved.UseWindowsAccent);
         Assert.Equal(440, saved.MainPlacement!.Width);
         Assert.Equal(3, saved.Compact.RowCount);
+        Assert.True(saved.QuickConvertHotkey.Enabled);
+        Assert.Equal(HotkeyModifiers.Control | HotkeyModifiers.Shift, saved.QuickConvertHotkey.Modifiers);
+        Assert.Equal('Q', saved.QuickConvertHotkey.Key);
         Assert.Equal(xRate.Core.History.HistoryRange.Year, saved.ChartRange);
         Assert.NotSame(initial.Compact, saved.Compact);
+        Assert.NotSame(initial.QuickConvertHotkey, saved.QuickConvertHotkey);
     }
 
     [Fact]

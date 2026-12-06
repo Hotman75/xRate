@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    "Quick convert shortcut" settings section: activation, one-line description, HotkeyRecorder, Reset
+    (Ctrl + Alt + K) and status (conflict, failure).
+    Bound to SettingsViewModel (QuickConvert part) by compiled x:Bind; titles taken from IAppTexts (Texts property).
+-->
+<UserControl
+    x:Class="xRate.App.Views.QuickConvertShortcutSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:xRate.App.Views"
+    IsTabStop="False">
+    <StackPanel
+        x:Name="SectionRoot"
+        AutomationProperties.AutomationId="QuickConvertShortcutSection"
+        Spacing="6">
+        <TextBlock
+            x:Name="HeaderLabel"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind local:QuickConvertShortcutSection.HeaderText(Texts), Mode=OneWay}" />
+        <TextBlock
+            x:Name="DescriptionLabel"
+            AutomationProperties.AutomationId="QuickConvertShortcutDescription"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind local:QuickConvertShortcutSection.DescriptionText(Texts), Mode=OneWay}"
+            TextWrapping="Wrap" />
+        <ToggleSwitch
+            x:Name="QuickConvertHotkeyToggle"
+            AutomationProperties.AutomationId="QuickConvertHotkeyToggle"
+            AutomationProperties.Name="{x:Bind local:QuickConvertShortcutSection.ToggleName(Texts), Mode=OneWay}"
+            IsOn="{x:Bind ViewModel.QuickConvertHotkeyEnabled, Mode=TwoWay}"
+            OffContent=""
+            OnContent="" />
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <local:HotkeyRecorder
+                x:Name="QuickConvertRecorder"
+                x:Uid="QuickConvertShortcutSection_Recorder"
+                AccessibleName="Quick convert shortcut"
+                Grid.Column="0"
+                HasError="{x:Bind ViewModel.HasQuickConvertHotkeyProblem, Mode=OneWay, FallbackValue=False}"
+                HotkeyRecorded="OnHotkeyRecorded"
+                IsEnabled="{x:Bind ViewModel.QuickConvertHotkeyEnabled, Mode=OneWay, FallbackValue=False}"
+                Text="{x:Bind ViewModel.QuickConvertHotkeyText, Mode=OneWay}" />
+            <Button
+                x:Name="QuickConvertResetButton"
+                x:Uid="QuickConvertShortcutSection_ResetButton"
+                Grid.Column="1"
+                Height="32"
+                AutomationProperties.AutomationId="QuickConvertHotkeyResetButton"
+                AutomationProperties.Name="Reset shortcut to Ctrl + Alt + K"
+                Click="OnResetClick"
+                Content="Reset"
+                IsEnabled="{x:Bind local:QuickConvertShortcutSection.ResetEnabled(ViewModel.QuickConvertHotkeyEnabled, ViewModel.IsDefaultQuickConvertHotkey), Mode=OneWay}"
+                ToolTipService.ToolTip="Reset shortcut to Ctrl + Alt + K" />
+        </Grid>
+        <TextBlock
+            x:Name="QuickConvertStatusLabel"
+            AutomationProperties.AutomationId="QuickConvertHotkeyStatusText"
+            AutomationProperties.LiveSetting="Polite"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.QuickConvertHotkeyStatusText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind local:QuickConvertShortcutSection.StatusVisibility(ViewModel.HasQuickConvertHotkeyProblem), Mode=OneWay}" />
+        <TextBlock
+            x:Name="QuickConvertErrorLabel"
+            AutomationProperties.AutomationId="QuickConvertHotkeyErrorText"
+            AutomationProperties.LiveSetting="Assertive"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Style="{StaticResource StatusTextStyle}"
+            Text="{x:Bind ViewModel.QuickConvertHotkeyStatusText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind ViewModel.HasQuickConvertHotkeyProblem, Mode=OneWay, FallbackValue=Collapsed}" />
+    </StackPanel>
+</UserControl>

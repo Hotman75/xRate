@@ -92,6 +92,11 @@ public sealed partial class ResourceAppTexts
 
     public string ClipboardUseSelection => Text.Get(nameof(ClipboardUseSelection), _english.ClipboardUseSelection);
 
+    public string QuickConvertShortcut => Text.Get(nameof(QuickConvertShortcut), _english.QuickConvertShortcut);
+
+    public string QuickConvertShortcutDescription =>
+        Text.Get(nameof(QuickConvertShortcutDescription), _english.QuickConvertShortcutDescription);
+
     public string NothingToConvert => Text.Get(nameof(NothingToConvert), _english.NothingToConvert);
 
     public string ClipboardNoAmount => Text.Get(nameof(ClipboardNoAmount), _english.ClipboardNoAmount);

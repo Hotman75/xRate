@@ -9,6 +9,9 @@
   <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>Restablecer</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + C</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + C</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.Content" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + K</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Restablecer el método abreviado a Ctrl + Alt + K</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Más opciones</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Más opciones</value></data>
   <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copiar</value></data>
@@ -129,7 +132,7 @@
   <data name="TrayQuit" xml:space="preserve"><value>Salir de xRate</value><comment>Tray menu; keep "xRate"</comment></data>
   <data name="HotkeyStatusRegistered" xml:space="preserve"><value>Método abreviado activo</value><comment>Global shortcut status</comment></data>
   <data name="HotkeyStatusConflict" xml:space="preserve"><value>Método abreviado en uso por otra aplicación</value><comment>Global shortcut status</comment></data>
-  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Mismo método abreviado que el otro de xRate</value><comment>Global shortcut status: both xRate shortcuts share a combination</comment></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Mismo método abreviado que otro de xRate</value><comment>Global shortcut status: two xRate shortcuts share a combination</comment></data>
   <data name="HotkeyStatusFailed" xml:space="preserve"><value>No se pudo registrar el método abreviado</value><comment>Global shortcut status</comment></data>
   <data name="HotkeyStatusOff" xml:space="preserve"><value>Desactivado</value><comment>Global shortcut status: disabled</comment></data>
   <data name="ModifierKeyName_Control" xml:space="preserve"><value>Ctrl</value><comment>Modifier key name as printed on keyboards</comment></data>
@@ -220,6 +223,8 @@
   <data name="ClipboardShortcut" xml:space="preserve"><value>Método abreviado para convertir el portapapeles</value><comment>Settings section</comment></data>
   <data name="ClipboardCopyResult" xml:space="preserve"><value>Copiar el resultado al portapapeles</value><comment>Clipboard shortcut option</comment></data>
   <data name="ClipboardUseSelection" xml:space="preserve"><value>Convertir el texto seleccionado</value><comment>Clipboard shortcut option</comment></data>
+  <data name="QuickConvertShortcut" xml:space="preserve"><value>Método abreviado de conversión rápida</value><comment>Settings section</comment></data>
+  <data name="QuickConvertShortcutDescription" xml:space="preserve"><value>Abre la conversión rápida desde cualquier aplicación.</value><comment>One-line description of the quick convert shortcut setting</comment></data>
   <data name="NothingToConvert" xml:space="preserve"><value>Nada que convertir</value><comment>Notification title</comment></data>
   <data name="ClipboardNoAmount" xml:space="preserve"><value>El portapapeles no contiene ningún importe.</value><comment>Notification body</comment></data>
   <data name="RateOnDate" xml:space="preserve"><value>Tasa {0} · {1}</value><comment>Notification body; {0} = rate, {1} = date</comment></data>
@@ -327,6 +332,7 @@
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Divisas</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Método abreviado global</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Método abreviado para convertir el portapapeles</value></data>
+  <data name="QuickConvertShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Método abreviado de conversión rápida</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Haz clic y presiona un método abreviado nuevo</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Presiona un método abreviado…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mostrar minigráficos</value></data>

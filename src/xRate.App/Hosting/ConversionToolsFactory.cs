@@ -78,13 +78,14 @@ public static class ConversionToolsFactory
 
         var history = new ConversionHistoryViewModel(core.ConversionHistory, board, copy, host.Texts, host.Dispatcher);
         var fees = new FeesViewModel(core.Preferences, update, host.Dispatcher, host.Texts);
-        // "Check your bank's fee": market rate of the pair read from the shared cache (no network call).
+        // "Check your bank's fee": raw market rate from the shared cache, or the board's dated rates / historical cache when a past date is active (no network call).
         fees.BankCheck = new BankMarkupViewModel(
             board,
             (paid, received) =>
                 rates.GetCachedRates(paid.Value, [received.Value]).TryGetValue(received.Value, out double rate) ? rate : null,
             fees.ApplyCustomPercent,
-            host.Texts);
+            host.Texts,
+            historicalRates: core.HistoricalRates);
         var backup = new BackupViewModel(core.Preferences, update, core.Backup, fileDialogs, core.AlertManager, core.IsDemo, host.Texts);
 
         // Market rate of the pair read from the shared cache (placeholder of the editor, no network call).

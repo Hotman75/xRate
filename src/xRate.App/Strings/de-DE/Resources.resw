@@ -8,6 +8,9 @@
   <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + C zurücksetzen</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + C zurücksetzen</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.Content" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + K zurücksetzen</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + K zurücksetzen</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Weitere Optionen</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Weitere Optionen</value></data>
   <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kopieren</value></data>
@@ -120,7 +123,7 @@
   <data name="TrayQuit" xml:space="preserve"><value>xRate beenden</value></data>
   <data name="HotkeyStatusRegistered" xml:space="preserve"><value>Tastenkombination aktiv</value></data>
   <data name="HotkeyStatusConflict" xml:space="preserve"><value>Tastenkombination wird von einer anderen App verwendet</value></data>
-  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Gleiche Tastenkombination wie die andere xRate-Tastenkombination</value></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Gleiche Tastenkombination wie eine andere xRate-Tastenkombination</value></data>
   <data name="HotkeyStatusFailed" xml:space="preserve"><value>Tastenkombination konnte nicht registriert werden</value></data>
   <data name="HotkeyStatusOff" xml:space="preserve"><value>Aus</value></data>
   <data name="ModifierKeyName_Control" xml:space="preserve"><value>Strg</value></data>
@@ -209,6 +212,8 @@
   <data name="ClipboardShortcut" xml:space="preserve"><value>Zwischenablage umrechnen</value></data>
   <data name="ClipboardCopyResult" xml:space="preserve"><value>Ergebnis in die Zwischenablage kopieren</value></data>
   <data name="ClipboardUseSelection" xml:space="preserve"><value>Markierten Text umrechnen</value></data>
+  <data name="QuickConvertShortcut" xml:space="preserve"><value>Tastenkombination für Schnellumrechnung</value></data>
+  <data name="QuickConvertShortcutDescription" xml:space="preserve"><value>Öffnet die Schnellumrechnung aus jeder App.</value></data>
   <data name="NothingToConvert" xml:space="preserve"><value>Nichts umzurechnen</value></data>
   <data name="ClipboardNoAmount" xml:space="preserve"><value>Die Zwischenablage enthält keinen Betrag.</value></data>
   <data name="RateOnDate" xml:space="preserve"><value>Kurs {0} · {1}</value></data>
@@ -314,6 +319,7 @@
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Währungen</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Globale Tastenkombination</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Zwischenablage umrechnen</value></data>
+  <data name="QuickConvertShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Tastenkombination für Schnellumrechnung</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Klicken und dann eine neue Tastenkombination drücken</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Tastenkombination drücken…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Minidiagramme anzeigen</value></data>

@@ -3,15 +3,17 @@ using System.Diagnostics;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Clipboard;
 using xRate.Presentation.Conversions;
+using xRate.Presentation.Hotkeys;
 using xRate.Presentation.Quick;
 using xRate.Presentation.ViewModels;
 
 namespace xRate.App.Hosting;
 
 /// <summary>
-/// Conversion tools part of the coordinator: conversion history recorder, clipboard shortcut (id 2), "Quick convert" popup of
-/// the tray icon and the main screen tools (history, fees, custom rates, backup). Each step is optional: a failure is
-/// logged and the converter keeps working without the feature. Released by <c>ExitCoreAsync</c>.
+/// Conversion tools part of the coordinator: conversion history recorder, clipboard shortcut (id 2), quick convert
+/// shortcut (id 3), "Quick convert" popup of the tray icon and the main screen tools (history, fees, custom rates,
+/// backup). Each step is optional: a failure is logged and the converter keeps working without the feature. Released by
+/// <c>ExitCoreAsync</c>.
 /// </summary>
 public sealed partial class WindowCoordinator
 {
@@ -46,18 +48,33 @@ public sealed partial class WindowCoordinator
         {
             Debug.WriteLine($"WindowCoordinator: clipboard conversion unavailable: {ex.Message}");
             _clipboardConversion = null;
-            return;
         }
 
         if (_hotkeys is null) return;
+        if (_clipboardConversion is not null)
+        {
+            try
+            {
+                _clipboardShortcut = ClipboardShortcutHost.Create(_host, _native, _hotkeys, _clipboardConversion);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"WindowCoordinator: clipboard shortcut unavailable: {ex.Message}");
+                _clipboardShortcut = null;
+            }
+        }
+
         try
         {
-            _clipboardShortcut = ClipboardShortcutHost.Create(_host, _native, _hotkeys, _clipboardConversion);
+            HotkeyController[] siblings = _clipboardShortcut is not null
+                ? [_hotkeys, _clipboardShortcut.Hotkeys]
+                : [_hotkeys];
+            _quickConvertShortcut = QuickConvertShortcutHost.Create(_host, _native, OnQuickConvertHotkeyPressed, siblings);
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"WindowCoordinator: clipboard shortcut unavailable: {ex.Message}");
-            _clipboardShortcut = null;
+            Debug.WriteLine($"WindowCoordinator: quick convert shortcut unavailable: {ex.Message}");
+            _quickConvertShortcut = null;
         }
     }
 
@@ -74,6 +91,16 @@ public sealed partial class WindowCoordinator
         {
             Debug.WriteLine($"WindowCoordinator: conversion tools unavailable: {ex.Message}");
         }
+    }
+
+    /// <summary>"Quick convert" window; created once and reused by the tray icon, the Jump List and the shortcut.</summary>
+    private ITrayPopup? EnsureQuickConvert() => _quickConvert?.Popup ?? CreateQuickConvert();
+
+    /// <summary>Global "Quick convert" shortcut pressed: opens the same popup as the tray menu.</summary>
+    private void OnQuickConvertHotkeyPressed()
+    {
+        if (_exiting || _welcomePending || _welcomeOpen) return;
+        ShowQuickConvert();
     }
 
     /// <summary>"Quick convert" window of the tray icon; null when it cannot be created (the menu then has no entry).</summary>

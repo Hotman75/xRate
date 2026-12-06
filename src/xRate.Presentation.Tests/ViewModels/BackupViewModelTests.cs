@@ -63,6 +63,8 @@ public class BackupViewModelTests
         _store.Alerts.Add(Alert("USD", 1.2)); // already there
         _preferences.Current.StayInTray = true;
         _preferences.Current.Compact.HotkeyKey = 'Z';
+        _preferences.Current.QuickConvertHotkey.Enabled = true;
+        _preferences.Current.QuickConvertHotkey.Key = 'Q';
         var vm = Create();
 
         await vm.ImportCommand.ExecuteAsync(null);
@@ -76,6 +78,8 @@ public class BackupViewModelTests
         Assert.Single(p.CustomRates);
         Assert.True(p.StayInTray);              // outside the backup
         Assert.Equal('Z', p.Compact.HotkeyKey); // shortcuts never imported
+        Assert.True(p.QuickConvertHotkey.Enabled);
+        Assert.Equal('Q', p.QuickConvertHotkey.Key);
         Assert.Equal(2, _store.Alerts.Count);
         var chf = Assert.Single(_store.Alerts, a => a.Quote == "CHF");
         Assert.False(chf.IsEnabled);
