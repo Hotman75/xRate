@@ -14,7 +14,7 @@ Currency converter for Windows. Free, no ads, open source (MIT). Available as a 
 * **Instant conversion**: type an amount, see it converted. Type in any row to convert the other way. Over 150 currencies, plus precious metals and cryptocurrencies.
 * **Math support**: arithmetic (+, -, *, /) directly in the amount field.
 * **Favorites**: up to 12 currencies converted at once, each with a sparkline and its change over the trend period you choose (1 week, 1 month, 3 months or 1 year).
-* **At a glance**: 7-day and 30-day change chips and a quick conversion table (1, 10, 100, 1000).
+* **At a glance**: 7-day and 30-day change chips on the history chart, and a quick conversion table (1, 10, 100, 1000) from a favorite's menu.
 * **History chart**: 1 week, 1 month, 3 months, 1 year, 5 years, Max (all available history) or a custom range, with Low / High / Average, values on hover and CSV export. Zoom by dragging across the chart (double-click or Reset to go back), or step through the ranges with Ctrl+mouse wheel.
 * **Compare mode**: plot up to 4 currencies on one chart as a percentage change, picked with the dots on your favorites.
 * **Compact mode**: a small always-on-top window, opened with the global shortcut Ctrl+Alt+X (configurable).
@@ -26,7 +26,7 @@ Currency converter for Windows. Free, no ads, open source (MIT). Available as a 
 * **Conversion history**: your last 200 conversions.
 * **Rate alerts**: notified when a pair crosses a threshold, checked every hour in the background.
 * **Jump List**: right-click the taskbar icon to open the compact window, quick convert or convert the clipboard.
-* **Windows 11 widget**: small, medium and large.
+* **Windows 11 widget**: small, medium and large; the small one can swap the pair or show the next favorite.
 * **Copy format**: choose the decimal separator of copied values (automatic, point or comma), shared with the extension.
 * **Backup**: export and import your settings to a file.
 * **Offline**: the last downloaded rates stay available without a connection.
@@ -55,7 +55,7 @@ xRate integrates into the PowerToys Command Palette for near-instant access.
 * **xRate favorites** page shared with the app, with the 7-day change of each currency; add, remove and reorder favorites from the palette.
 * **Details pane**: rate chart, rate and inverse rate, 7-day and 30-day low / high / change, and a conversion table.
 * **Actions** on every result: copy the result, the value with its code or the raw value, swap the pair, open it in the app. Keyboard shortcuts, Undo after removing a favorite, Tab completion of currency codes.
-* **Dock**: a band with your favorites, and pinned pairs (PowerToys Dock).
+* **Dock**: a band with your first 5 favorites and their daily change, and pinned pairs (PowerToys Dock).
 * **History**: rate history of a pair (copy as CSV), plus your recent conversions and rate alerts from the app (read-only).
 * **Supported currencies**: browse the full catalog, filtered by fiat, crypto, metals or favorites.
 * **Direct result** without opening a page: conversions also show up in the main palette results.
