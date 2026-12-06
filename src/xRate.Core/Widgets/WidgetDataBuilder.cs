@@ -14,6 +14,9 @@ namespace xRate.Core.Widgets;
 /// </summary>
 public static class WidgetDataBuilder
 {
+    /// <summary>Longest value shown next to the sparkline on the small card; a longer one takes its place ("0,00005882").</summary>
+    internal const int SmallSparklineMaxValueLength = 8;
+
     /// <summary>Maximum number of rows for <paramref name="size"/>: 1 / 3 / 5.</summary>
     public static int MaxRows(WidgetSize size) => size switch
     {
@@ -108,7 +111,9 @@ public static class WidgetDataBuilder
             color = WidgetNumberFormatter.Color(direction);
         }
 
-        string spark = SparklineSvg.DataUriOf(quote.Sparkline, input.SparklineColor);
+        string valueText = WidgetNumberFormatter.Value(value, culture);
+        bool hasSparkRoom = input.Size != WidgetSize.Small || valueText.Length <= SmallSparklineMaxValueLength;
+        string spark = hasSparkRoom ? SparklineSvg.DataUriOf(quote.Sparkline, input.SparklineColor) : string.Empty;
         string sparkAlt = spark.Length == 0 ? string.Empty
             : inverted ? $"{code} {baseCode} 7 days" : $"{baseCode} {code} 7 days";
 
@@ -119,7 +124,7 @@ public static class WidgetDataBuilder
             code,
             quote.Currency.Name,
             openBase + openQuote,
-            WidgetNumberFormatter.Value(value, culture),
+            valueText,
             change,
             trend,
             changeText,

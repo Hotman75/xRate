@@ -54,6 +54,21 @@ public class WidgetDataBuilderStateTests
         Assert.Equal("up", row.Trend);
     }
 
+    [Theory]
+    [InlineData(WidgetSize.Small, 1.0969, true)]
+    [InlineData(WidgetSize.Small, 20345.0, true)]
+    [InlineData(WidgetSize.Small, 0.00005882, false)]
+    [InlineData(WidgetSize.Small, 1234567890.0, false)]
+    [InlineData(WidgetSize.Medium, 0.00005882, true)]
+    public void LongValue_HidesSparklineOnSmallCardOnly(WidgetSize size, double rate, bool hasSparkline)
+    {
+        var data = Build(Input(size, [Quote("USD", "US dollar", rate, 0.4, rate * 0.9, rate)]));
+
+        var row = Assert.Single(data.Rows);
+        Assert.Equal(hasSparkline, row.Spark.Length > 0);
+        Assert.NotEmpty(row.ChangeText);
+    }
+
     [Fact]
     public void Small_OneFavorite_SwapButNoNext()
     {

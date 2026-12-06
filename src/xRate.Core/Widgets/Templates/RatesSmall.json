@@ -8,8 +8,8 @@
       "type": "Container",
       "$when": "${!hasRows}",
       "items": [
-        { "type": "TextBlock", "text": "${baseLabel}", "weight": "Bolder", "size": "Medium" },
-        { "type": "TextBlock", "text": "${emptyText}", "wrap": true, "isSubtle": true }
+        { "type": "TextBlock", "text": "${baseLabel}", "weight": "Bolder" },
+        { "type": "TextBlock", "text": "${emptyText}", "wrap": true, "maxLines": 2, "isSubtle": true, "spacing": "None" }
       ]
     },
     {
@@ -49,22 +49,46 @@
                 }
               ]
             },
-            { "type": "TextBlock", "text": "${value}", "weight": "Bolder", "size": "ExtraLarge", "spacing": "None" },
-            { "type": "TextBlock", "$when": "${changeText != ''}", "text": "${changeText}", "color": "${color}", "size": "Small", "spacing": "None" },
-            { "type": "Image", "$when": "${spark != ''}", "url": "${spark}", "width": "96px", "height": "36px", "altText": "${sparkAlt}", "spacing": "Small" }
+            {
+              "type": "ColumnSet",
+              "spacing": "None",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "verticalContentAlignment": "Center",
+                  "items": [ { "type": "TextBlock", "text": "${value}", "weight": "Bolder", "size": "ExtraLarge" } ]
+                },
+                {
+                  "type": "Column",
+                  "$when": "${spark != ''}",
+                  "width": "auto",
+                  "verticalContentAlignment": "Center",
+                  "items": [ { "type": "Image", "url": "${spark}", "width": "64px", "height": "24px", "altText": "${sparkAlt}" } ]
+                },
+                {
+                  "type": "Column",
+                  "$when": "${changeText != ''}",
+                  "width": "auto",
+                  "spacing": "Small",
+                  "verticalContentAlignment": "Center",
+                  "items": [ { "type": "TextBlock", "text": "${changeText}", "color": "${color}", "size": "Small" } ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
       "type": "ColumnSet",
-      "spacing": "Small",
+      "spacing": "None",
       "columns": [
         {
           "type": "Column",
           "width": "stretch",
           "verticalContentAlignment": "Center",
-          "items": [ { "type": "TextBlock", "text": "${footerShort}", "size": "Small", "isSubtle": true, "wrap": true } ]
+          "items": [ { "type": "TextBlock", "text": "${footerShort}", "size": "Small", "isSubtle": true, "maxLines": 1 } ]
         },
         {
           "type": "Column",
