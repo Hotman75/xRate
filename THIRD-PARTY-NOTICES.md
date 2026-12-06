@@ -8,6 +8,8 @@ xRate includes third-party material listed below, distributed under their own li
 - Files: `src/xRate.App/Assets/Flags/svg/*.svg` (1x1 flags, subset matching the currency flag table, unmodified)
 - Derived files: `src/xRateExt/Assets/Round/*.png` (the same 1x1 flags rasterized at 128 px, clipped to a disc with a thin
   ring, by `tools/assets/Render-ExtIcons.ps1`)
+- Derived files: `src/xRate.App/Assets/Flags/*.png` (the 4x3 flags rasterized at 80x60 by
+  `tools/assets/Render-AppFlags.ps1`)
 - License: MIT
 
 ```
@@ -34,16 +36,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Country flag PNG images
-
-- Files: `src/xRate.App/Assets/Flags/*.png` (used by the Command Palette extension, carried over from xRate v1).
-- Origin and license: not yet documented. To be identified and credited here before the next release.
-
 ## Ubuntu font
 
-- Files: `src/xRate.App/Assets/Fonts/Ubuntu-Regular.ttf`, `Ubuntu-Medium.ttf`.
-- Project: https://design.ubuntu.com/font (Canonical Ltd and Dalton Maag).
-- License: Ubuntu Font Licence 1.0 (to be confirmed against the font files; the licence text is not yet bundled in this repository).
+- Files: `src/xRate.App/Assets/Fonts/Ubuntu-Regular.ttf`, `Ubuntu-Medium.ttf` (version 0.83).
+- Project: https://design.ubuntu.com/font
+- Copyright 2011 Canonical Ltd. Ubuntu and Canonical are registered trademarks of Canonical Ltd.
+- License: Ubuntu Font Licence 1.0, full text in `src/xRate.App/Assets/Fonts/LICENCE.txt` (`Assets/Fonts/LICENCE.txt` in
+  the installed app).
 
 ## NuGet packages
 
@@ -54,7 +53,7 @@ Referenced by the shipped projects (versions pinned in `src/Directory.Packages.p
 | Microsoft.WindowsAppSDK | 2.0.1 | app, extension | Microsoft Software License Terms (see the package) |
 | Microsoft.Windows.SDK.BuildTools | 10.0.28000.1839 | app, extension (build) | Microsoft Software License Terms (see the package) |
 | Microsoft.Windows.CsWinRT | 2.2.0 | extension | MIT |
-| Microsoft.CommandPalette.Extensions | 0.9.260303001 | extension | MIT |
+| Microsoft.CommandPalette.Extensions | 0.12.260812002 | extension | MIT |
 | Shmuelie.WinRTServer | 2.2.1 | app, extension | MIT |
 | CommunityToolkit.Mvvm | 8.4.2 | `xRate.Presentation` | MIT |
 
