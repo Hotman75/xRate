@@ -143,4 +143,6 @@ Layout: `src/xRate.Core` (logic), `src/xRate.Presentation` (view models), `src/x
 ---
 
 **Author**: Othman AMOR  
-**License**: MIT
+**License**: the code is under the [MIT License](LICENSE). Third-party material is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+The xRate name and logo are not covered by the MIT License. If you publish a modified version, please use your own name and icon.
