@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using xRate.Core.Currencies;
+using xRate.Core.History;
 using xRate.Core.Rates.Adjustments;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
@@ -13,30 +14,38 @@ namespace xRate.Presentation.ViewModels;
 /// "Check your bank's fee" (under the fees): what the user really paid and received, compared live with the market
 /// rate of the pair ("Bank rate 1 EUR = 1.0714 USD · 1.1% below market", "Market 1.0834 · costs you 1.27 EUR").
 /// "Use as my fee" applies the markup, rounded to 0.1, as a custom fee when it is above 0. The currencies offered are
-/// those of the board (source then quotes); the market rate is read from the shared cache (no network call).
+/// those of the board (source then quotes); the raw market rate (before fees and custom rates) is read from the shared
+/// cache, or derived from the board's dated market rates (with <see cref="IHistoricalRates.TryGetCached"/> as a
+/// fallback, never today's rate and no network call) when the board shows a past date (<see cref="BoardRateContext.AsOf"/>).
 /// </summary>
 public sealed partial class BankMarkupViewModel : ObservableObject, IDisposable
 {
     private readonly IBoardController _board;
     private readonly Func<CurrencyCode, CurrencyCode, double?> _marketRate;
+    private readonly IHistoricalRates? _historicalRates;
     private readonly Action<double> _applyFee;
     private readonly IAppTexts _texts;
     private readonly CultureInfo _culture;
     private bool _disposed;
-    private (CurrencyCode Paid, CurrencyCode Received)? _ratePair; // pair of _rate; null: to read again
-    private double? _rate; // market rate of _ratePair, read once per pair until the board state changes
+    private (CurrencyCode Paid, CurrencyCode Received, DateOnly? AsOf)? _ratePair; // pair and date of _rate; null: to read again
+    private double? _rate; // market rate of _ratePair, read once per pair and date until the board state changes
 
-    /// <param name="board">Currencies offered (source and quotes); a change of rates recomputes the result.</param>
-    /// <param name="marketRate">Market rate of 1 paid currency in the received currency, null when unknown.</param>
+    /// <param name="board">Currencies offered (source and quotes) and active past date; a change of state recomputes the result.</param>
+    /// <param name="marketRate">Latest raw market rate of 1 paid currency in the received currency, null when unknown.</param>
     /// <param name="applyFee">Sets a custom fee in percent (FeesViewModel.ApplyCustomPercent).</param>
     /// <param name="texts">App texts.</param>
     /// <param name="culture">Culture of the numbers (current culture by default).</param>
+    /// <param name="historicalRates">
+    /// Dated rates cache read via <see cref="IHistoricalRates.TryGetCached"/> when the board's own dated quotes cannot
+    /// provide the pair (no network call); null = board quotes only.
+    /// </param>
     public BankMarkupViewModel(
         IBoardController board,
         Func<CurrencyCode, CurrencyCode, double?> marketRate,
         Action<double> applyFee,
         IAppTexts texts,
-        CultureInfo? culture = null)
+        CultureInfo? culture = null,
+        IHistoricalRates? historicalRates = null)
     {
         ArgumentNullException.ThrowIfNull(board);
         ArgumentNullException.ThrowIfNull(marketRate);
@@ -44,6 +53,7 @@ public sealed partial class BankMarkupViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(texts);
         _board = board;
         _marketRate = marketRate;
+        _historicalRates = historicalRates;
         _applyFee = applyFee;
         _texts = texts;
         _culture = culture ?? CultureInfo.CurrentCulture;
@@ -178,18 +188,91 @@ public sealed partial class BankMarkupViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Market rate of the pair, read from the cache only when the pair changes or after <see cref="IBoardController.StateChanged"/>
-    /// (rates refreshed): typing an amount reuses it.
+    /// Raw market rate of the pair, read once per pair and date until <see cref="IBoardController.StateChanged"/>
+    /// (rates refreshed or date changed): typing an amount reuses it. In dated mode (<see cref="BoardRateContext.AsOf"/>),
+    /// returns null while dated rates are loading (<see cref="BoardRateContext.IsLoadingDated"/>) or unavailable, never
+    /// falling back to today's rate.
     /// </summary>
     private double? MarketRate(CurrencyCode paid, CurrencyCode received)
     {
-        if (_ratePair != (paid, received))
+        BoardState state = _board.State;
+        DateOnly? asOf = state.Context.AsOf;
+        if (asOf is not null && state.Context.IsLoadingDated) return null;
+
+        var key = (paid, received, asOf);
+        if (_ratePair != key)
         {
-            _rate = _marketRate(paid, received);
-            _ratePair = (paid, received);
+            _rate = asOf is { } date
+                ? DatedMarketRate(state, paid, received, date)
+                : _marketRate(paid, received);
+            _ratePair = key;
         }
         return _rate;
     }
+
+    private double? DatedMarketRate(BoardState state, CurrencyCode paid, CurrencyCode received, DateOnly asOf) =>
+        DatedRateFromBoard(state, paid, received) ?? DatedRateFromCache(paid, received, asOf);
+
+    /// <summary>
+    /// Derives the raw dated market rate of <paramref name="paid"/> → <paramref name="received"/> from the board's
+    /// loaded <see cref="xRate.Core.Board.FavoriteQuote.MarketRate"/> values (direct, inverse or cross through the board source).
+    /// </summary>
+    private static double? DatedRateFromBoard(BoardState state, CurrencyCode paid, CurrencyCode received)
+    {
+        if (paid == state.Source) return BoardMarketRateOf(state, received);
+        if (BoardMarketRateOf(state, paid) is not { } from) return null;
+        if (received == state.Source)
+        {
+            double inverse = 1.0 / from;
+            return IsValidRate(inverse) ? inverse : null;
+        }
+        if (BoardMarketRateOf(state, received) is not { } to) return null;
+        double cross = to / from;
+        return IsValidRate(cross) ? cross : null;
+    }
+
+    private static double? BoardMarketRateOf(BoardState state, CurrencyCode code)
+    {
+        foreach (var quote in state.Quotes)
+        {
+            if (quote.Currency.Code == code)
+                return quote.MarketRate is { } rate && IsValidRate(rate) ? rate : null;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Fallback to <see cref="IHistoricalRates.TryGetCached"/> (direct or inverse, no network call) when the board's
+    /// quotes cannot provide the dated pair.
+    /// </summary>
+    private double? DatedRateFromCache(CurrencyCode paid, CurrencyCode received, DateOnly asOf)
+    {
+        if (_historicalRates is null) return null;
+        if (SafeTryGetCached(paid, received, asOf) is { } direct && IsValidRate(direct.Rate)) return direct.Rate;
+        if (SafeTryGetCached(received, paid, asOf) is { } inverse && IsValidRate(inverse.Rate))
+        {
+            double rate = 1.0 / inverse.Rate;
+            if (IsValidRate(rate)) return rate;
+        }
+        return null;
+    }
+
+    private HistoricalRate? SafeTryGetCached(CurrencyCode @base, CurrencyCode quote, DateOnly date)
+    {
+        try
+        {
+            return _historicalRates!.TryGetCached(@base, quote, date);
+        }
+#pragma warning disable CA1031 // A failing memory cache only means "not in memory".
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"BankMarkupViewModel: dated cache unavailable: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static bool IsValidRate(double value) => double.IsFinite(value) && value > 0;
 
     private string ResultOf(BankMarkup markup)
     {
