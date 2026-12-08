@@ -19,6 +19,18 @@ internal static class FavoriteEditToasts
     }
 
     /// <summary>
+    /// "Removed {0}" toast with its <paramref name="undo"/> button (<see cref="IToastArgs2.Command"/>; a host without
+    /// it shows the plain toast), palette kept open.
+    /// </summary>
+    public static ICommandResult RemovedWithUndo(string code, ICommand undo, IPaletteTexts texts) =>
+        CommandResult.ShowToast(new ToastArgs
+        {
+            Message = texts.FavoriteRemoved(code),
+            Command = undo,
+            Result = CommandResult.KeepOpen(),
+        });
+
+    /// <summary>
     /// Text of the toast for <paramref name="outcome"/>. A refused edit is explained too (the source of the
     /// favorites, an invalid code), no edit stays silent.
     /// </summary>

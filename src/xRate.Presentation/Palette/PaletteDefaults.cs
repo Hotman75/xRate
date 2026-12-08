@@ -28,7 +28,8 @@ public static class PaletteDefaults
 
     /// <summary>
     /// True when every term of a <see cref="PaletteIntentKind.Convert"/> intent has the same source currency:
-    /// the rate of the single pair <paramref name="from"/> → <paramref name="to"/> is enough (v1 path).
+    /// the rate of the single pair <paramref name="from"/> → <paramref name="to"/> is enough (v1 path). False for several
+    /// targets ("100 usd to eur, gbp"): one pair per target is needed.
     /// </summary>
     public static bool TryGetSinglePair(PaletteIntent intent, PaletteContext context, out CurrencyCode from, out CurrencyCode to)
     {
@@ -37,6 +38,7 @@ public static class PaletteDefaults
         from = default;
         to = default;
         if (intent.Kind != PaletteIntentKind.Convert || intent.Query is not { Terms.Count: > 0 } query) return false;
+        if (query.ExtraTargets.Count > 0) return false;
 
         CurrencyCode first = SourceOf(query.Terms[0], context);
         for (int i = 1; i < query.Terms.Count; i++)

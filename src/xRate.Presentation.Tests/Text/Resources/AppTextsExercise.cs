@@ -60,6 +60,10 @@ public static class AppTextsExercise
         {
             Add($"{nameof(t.ChangeAccessible)}({direction})", t.ChangeAccessible(direction, "0.4 %"));
         }
+        foreach (var period in Enum.GetValues<TrendPeriod>())
+        {
+            Add($"{nameof(t.TrendChangeOver)}({period})", t.TrendChangeOver("up 0.4 %", period));
+        }
         Add(nameof(t.CopyAmountIn), t.CopyAmountIn("USD"));
         Add(nameof(t.MoveUp), t.MoveUp);
         Add(nameof(t.MoveDown), t.MoveDown);
@@ -124,6 +128,11 @@ public static class AppTextsExercise
         Add(nameof(t.WidgetEquals), t.WidgetEquals);
         Add(nameof(t.WidgetEmpty), t.WidgetEmpty);
         Add(nameof(t.WidgetRefresh), t.WidgetRefresh);
+        Add(nameof(t.WidgetSwap), t.WidgetSwap);
+        Add(nameof(t.WidgetNext), t.WidgetNext);
+        Add(nameof(t.JumpListCompactWindow), t.JumpListCompactWindow);
+        Add(nameof(t.JumpListQuickConvert), t.JumpListQuickConvert);
+        Add(nameof(t.JumpListConvertClipboard), t.JumpListConvertClipboard);
         Add(nameof(t.QuickConvert), t.QuickConvert);
         Add(nameof(t.TrayOfflineRatesFrom), t.TrayOfflineRatesFrom("Jan 4, 2026"));
         Add(nameof(t.BackupHeader), t.BackupHeader);
@@ -178,6 +187,19 @@ public static class AppTextsExercise
             Add($"{nameof(t.FeePresetName)}({preset})", t.FeePresetName(preset));
         }
         Add(nameof(t.FeeHint), t.FeeHint);
+        Add(nameof(t.BankCheckHeader), t.BankCheckHeader);
+        Add(nameof(t.BankCheckPaid), t.BankCheckPaid);
+        Add(nameof(t.BankCheckReceived), t.BankCheckReceived);
+        Add(nameof(t.BankCheckHint), t.BankCheckHint);
+        Add(nameof(t.BankCheckNoRate), t.BankCheckNoRate);
+        Add(nameof(t.BankCheckApply), t.BankCheckApply);
+        Add(nameof(t.BankCheckRate), t.BankCheckRate("1 EUR = 1.0714 USD", "1.1% below market"));
+        Add(nameof(t.BankCheckBelowMarket), t.BankCheckBelowMarket("1.1"));
+        Add(nameof(t.BankCheckAboveMarket), t.BankCheckAboveMarket("0.3"));
+        Add(nameof(t.BankCheckAtMarket), t.BankCheckAtMarket);
+        Add(nameof(t.BankCheckMarket), t.BankCheckMarket("1.0834"));
+        Add(nameof(t.BankCheckCost), t.BankCheckCost("1.24 EUR"));
+        Add(nameof(t.BankCheckSaving), t.BankCheckSaving("0.40 EUR"));
         Add(nameof(t.FeePill), t.FeePill("2.5"));
         Add(nameof(t.IncludingFee), t.IncludingFee("2.5"));
         Add(nameof(t.SetCustomRate), t.SetCustomRate);
@@ -193,6 +215,8 @@ public static class AppTextsExercise
         Add(nameof(t.ClipboardShortcut), t.ClipboardShortcut);
         Add(nameof(t.ClipboardCopyResult), t.ClipboardCopyResult);
         Add(nameof(t.ClipboardUseSelection), t.ClipboardUseSelection);
+        Add(nameof(t.QuickConvertShortcut), t.QuickConvertShortcut);
+        Add(nameof(t.QuickConvertShortcutDescription), t.QuickConvertShortcutDescription);
         Add(nameof(t.NothingToConvert), t.NothingToConvert);
         Add(nameof(t.ClipboardNoAmount), t.ClipboardNoAmount);
         Add(nameof(t.RateOnDate), t.RateOnDate("1.08", "Jan 4, 2026"));
@@ -200,6 +224,7 @@ public static class AppTextsExercise
         Add(nameof(t.HistoryHeader), t.HistoryHeader);
         Add(nameof(t.NoConversionsYet), t.NoConversionsYet);
         Add(nameof(t.CopyResult), t.CopyResult);
+        Add(nameof(t.CopyReceipt), t.CopyReceipt);
         Add(nameof(t.ClearHistory), t.ClearHistory);
         Add(nameof(t.KeepConversionHistory), t.KeepConversionHistory);
 

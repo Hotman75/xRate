@@ -87,7 +87,7 @@ public static class CatalogRowComposer
             code,
             PaletteActions.Copy(texts.CopyIsoCode, code.Value),
             more,
-            tags,
+            PaletteTag.From(tags),
             Section: section);
     }
 

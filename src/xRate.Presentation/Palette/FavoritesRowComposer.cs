@@ -1,4 +1,5 @@
 using xRate.Core.Currencies;
+using xRate.Presentation.Palette.Details;
 
 namespace xRate.Presentation.Palette;
 
@@ -30,11 +31,13 @@ public static class FavoritesRowComposer
     /// query in the source); <paramref name="valueRates"/>: rates of the favorite rows (fee and custom rates applied by
     /// <see cref="FavoritesAdjustment"/>); <paramref name="tagsOf"/>: tags of a favorite row (source, favorite), or null.
     /// <paramref name="acceptDated"/>: the lookups hold the rates of the date of the query, which is then shown
-    /// instead of refused.
+    /// instead of refused. <paramref name="feeOf"/>: fee percent applied to a favorite pair (source, favorite), null
+    /// when none; the Details pane then shows the amounts before and after fees.
     /// </summary>
     internal static IReadOnlyList<PaletteRow> Build(
         PaletteIntent intent, PaletteFavoritesState favorites, PaletteContext context, PaletteRateLookup rates, ICurrencyCatalog? catalog,
-        PaletteRateLookup valueRates, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf, bool acceptDated = false)
+        PaletteRateLookup valueRates, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf, bool acceptDated = false,
+        Func<CurrencyCode, CurrencyCode, double?>? feeOf = null)
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(favorites);
@@ -67,12 +70,11 @@ public static class FavoritesRowComposer
         var rows = new List<PaletteRow> { SourceRow(view, context, catalog) };
 
         List<CurrencyCode> codes = Ordered(view, favorites);
-        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, valueRates, catalog, tagsOf));
+        foreach (CurrencyCode code in codes) rows.Add(FavoriteRow(view, code, favorites, context, valueRates, rates, catalog, tagsOf, feeOf, intent.Query?.AsOf));
 
         if (codes.Count == 0 && favorites.Available)
         {
-            rows.Add(new PaletteRow(
-                PaletteRowKind.Info, texts.FavoritesEmpty, string.Empty, null, PaletteActions.None, PaletteActions.V1Menu(texts, false), []));
+            rows.Add(PaletteEmptyStates.Favorites(texts));
         }
 
         if (!favorites.Available)
@@ -103,7 +105,7 @@ public static class FavoritesRowComposer
         IPaletteTexts texts = context.Texts;
         var more = new List<PaletteAction>(6)
         {
-            PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(view.Amount, view.Source, context.Culture)),
+            PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(view.Amount, view.Source, context.CopyCulture)),
             PaletteActions.Copy(texts.CopyRawValue, PaletteCopyTexts.Raw(view.Amount, PaletteCopyTexts.AmountDecimals)),
         };
         PaletteActions.AddV1Menu(more, texts, withRefresh: true);
@@ -113,7 +115,7 @@ public static class FavoritesRowComposer
             PaletteFormat.Money(view.Amount, view.Source, context.Culture),
             PaletteCurrencyNames.Prefix(PaletteCurrencyNames.NameOf(view.Source, catalog), texts.FavoriteSourceSubtitle),
             view.Source,
-            PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(view.Amount, context.Culture)),
+            PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(view.Amount, context.CopyCulture)),
             more,
             [],
             WithSyncInfo: true);
@@ -121,7 +123,9 @@ public static class FavoritesRowComposer
 
     private static PaletteRow FavoriteRow(
         FavoritesView view, CurrencyCode code, PaletteFavoritesState favorites, PaletteContext context,
-        PaletteRateLookup rates, ICurrencyCatalog? catalog, Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf)
+        PaletteRateLookup rates, PaletteRateLookup marketRates, ICurrencyCatalog? catalog,
+        Func<CurrencyCode, CurrencyCode, IReadOnlyList<string>>? tagsOf, Func<CurrencyCode, CurrencyCode, double?>? feeOf,
+        DateOnly? asOf)
     {
         IPaletteTexts texts = context.Texts;
         string? name = PaletteCurrencyNames.NameOf(code, catalog);
@@ -136,8 +140,8 @@ public static class FavoritesRowComposer
             double value = view.Amount * r;
             title = PaletteFormat.Money(value, code, context.Culture);
             subtitle = PaletteCurrencyNames.Prefix(name, PaletteFormat.RateLine(view.Source, r, code, context.Culture));
-            primary = PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.Culture));
-            more.Add(PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(value, code, context.Culture)));
+            primary = PaletteActions.Copy(texts.CopyResult, PaletteCopyTexts.Result(value, context.CopyCulture));
+            more.Add(PaletteActions.Copy(texts.CopyWithCode, PaletteCopyTexts.ResultWithCode(value, code, context.CopyCulture)));
             more.Add(PaletteActions.Copy(texts.CopyRawValue, PaletteCopyTexts.Raw(value, PaletteCopyTexts.AmountDecimals)));
         }
         else
@@ -147,10 +151,20 @@ public static class FavoritesRowComposer
         }
 
         PaletteActions.AddIf(more, PaletteActions.OpenPair(texts, view.Source, code));
-        PaletteActions.AddIf(more, PaletteActions.ToggleFavorite(texts, code, favorites));
+        // No shortcut on Remove here: the next favorite takes the selection, a repeated shortcut would remove it too.
+        PaletteActions.AddIf(more, PaletteActions.ToggleFavorite(texts, code, favorites, removeShortcut: false));
         PaletteActions.AddV1Menu(more, texts, withRefresh: true);
 
         IReadOnlyList<string> tags = rate is not null && tagsOf is not null ? tagsOf(view.Source, code) : [];
-        return new PaletteRow(PaletteRowKind.Favorite, title, subtitle, code, primary, more, tags);
+        // Details pane: the pair of the view at the shown rate (fee or custom rate included); with a fee, the market rate
+        // too, so the pane shows the amounts before and after fees as for the main page result.
+        PaletteDetailsSeed? details = null;
+        if (rate is { } shown && code != view.Source)
+        {
+            double? fee = feeOf?.Invoke(view.Source, code);
+            double? market = fee is not null ? PaletteCalculator.RateOf(view.Source, code, marketRates) : null;
+            details = new PaletteDetailsSeed(view.Source, code, view.Amount, shown, market, market is null ? null : fee, asOf);
+        }
+        return new PaletteRow(PaletteRowKind.Favorite, title, subtitle, code, primary, more, PaletteTag.From(tags), Details: details);
     }
 }

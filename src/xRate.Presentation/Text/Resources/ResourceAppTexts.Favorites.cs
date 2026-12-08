@@ -1,4 +1,5 @@
 using xRate.Core.Charting;
+using xRate.Core.Settings;
 
 namespace xRate.Presentation.Text.Resources;
 
@@ -34,6 +35,9 @@ public sealed partial class ResourceAppTexts
     public string FavoriteAdded(string code) =>
         Text.Format(nameof(FavoriteAdded), () => _english.FavoriteAdded(code), code);
 
+    public string QuickTableName(string fromCode, string toCode) =>
+        Text.Format(nameof(QuickTableName), () => _english.QuickTableName(fromCode, toCode), fromCode, toCode);
+
     public string FavoriteRowAccessibleName(string code, string name, string amount, string? change) =>
         string.IsNullOrEmpty(change)
             ? Text.Format("FavoriteRowAccessibleName_NoChange",
@@ -50,6 +54,18 @@ public sealed partial class ResourceAppTexts
             _ => "ChangeAccessible_Flat",
         };
         return Text.Format(key, () => _english.ChangeAccessible(direction, percent), percent);
+    }
+
+    public string TrendChangeOver(string change, TrendPeriod period)
+    {
+        string key = period switch
+        {
+            TrendPeriod.Month => "TrendChangeOver_Month",
+            TrendPeriod.ThreeMonths => "TrendChangeOver_ThreeMonths",
+            TrendPeriod.Year => "TrendChangeOver_Year",
+            _ => "TrendChangeOver_Week",
+        };
+        return Text.Format(key, () => _english.TrendChangeOver(change, period), change);
     }
 
     public string CopyAmountIn(string code) => Text.Format(nameof(CopyAmountIn), () => _english.CopyAmountIn(code), code);

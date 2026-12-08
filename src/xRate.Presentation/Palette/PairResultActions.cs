@@ -30,7 +30,10 @@ public static class PairResultActions
         IPaletteTexts texts = context.Texts;
         var extra = new List<PaletteAction>(2);
         PaletteActions.AddIf(extra, FavoritesRowActions.OpenHistory(texts, from, to));
-        extra.Add(new PaletteAction(PaletteActionKind.ReplaceQuery, texts.SwapCurrencies, SwappedQuery(line.Amount, from, to, intent.Query?.AsOf)));
+        extra.Add(new PaletteAction(PaletteActionKind.ReplaceQuery, texts.SwapCurrencies, SwappedQuery(line.Amount, from, to, intent.Query?.AsOf))
+        {
+            Shortcut = PaletteShortcuts.SwapCurrencies,
+        });
 
         var result = new List<PaletteRow>(rows.Count);
         foreach (PaletteRow row in rows)

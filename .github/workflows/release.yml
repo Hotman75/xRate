@@ -1,0 +1,164 @@
+name: Release
+
+# Signed MSIX bundles on GitHub Releases, one product per tag:
+#   app-vX.Y.Z -> xRate (src/xRate.App), ext-vX.Y.Z -> xRate: Currency Converter for Command Palette (src/xRateExt).
+# Creates a DRAFT release; publish it by hand after checking it.
+# Secrets of the "release" environment: XRATE_SIGNING_PFX_BASE64, XRATE_SIGNING_PFX_PASSWORD
+# (created with tools/release/New-ReleaseCertificate.ps1). The certificate must be pinned in
+# tools/release/release-cert-thumbprints.txt.
+#
+# Two jobs on separate runners: "build" compiles the unsigned packages (NuGet packages, MSBuild tasks: third-party code)
+# without any secret; "sign" starts from a clean checkout, downloads the packages, and is the only job of the "release"
+# environment, hence the only one that can read the signing secrets. It runs no build.
+# Actions are pinned by commit SHA (tag in the comment).
+
+on:
+  push:
+    tags:
+      - 'app-v*'
+      - 'ext-v*'
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      product: ${{ steps.version.outputs.product }}
+      title: ${{ steps.version.outputs.title }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+
+      # Tag = manifest Identity Version = csproj AppxPackageVersion (X.Y.Z <-> X.Y.Z.0).
+      - name: Check tag and versions
+        id: version
+        shell: pwsh
+        run: tools/release/Test-ReleaseTag.ps1 -Tag $env:GITHUB_REF_NAME
+
+      - name: Build unsigned packages
+        shell: pwsh
+        env:
+          PRODUCT: ${{ steps.version.outputs.product }}
+        run: |
+          tools/release/Build-GitHubRelease.ps1 -Product $env:PRODUCT -BuildOnly
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload unsigned packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-packages
+          path: artifacts/github/${{ steps.version.outputs.product }}/build/bundle-content/*.msix
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write       # create the draft release
+      id-token: write       # build provenance attestation
+      attestations: write   # build provenance attestation
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Download unsigned packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: unsigned-packages
+          path: artifacts/github/${{ needs.build.outputs.product }}/build/bundle-content
+
+      # The secrets are copied into local variables and removed from the environment before anything else runs, so that
+      # signtool and makeappx do not inherit them. The PFX is written to the runner temp folder, never into the
+      # repository, and deleted right after the signing.
+      - name: Sign and bundle
+        shell: pwsh
+        env:
+          PRODUCT: ${{ needs.build.outputs.product }}
+          PFX_BASE64: ${{ secrets.XRATE_SIGNING_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.XRATE_SIGNING_PFX_PASSWORD }}
+        run: |
+          $pfxBase64 = $env:PFX_BASE64
+          $pfxPasswordText = $env:PFX_PASSWORD
+          Remove-Item -LiteralPath Env:PFX_BASE64, Env:PFX_PASSWORD -ErrorAction SilentlyContinue
+          if (-not $pfxBase64 -or -not $pfxPasswordText) { throw 'Missing secrets XRATE_SIGNING_PFX_BASE64 / XRATE_SIGNING_PFX_PASSWORD (environment "release").' }
+          $pfx = Join-Path $env:RUNNER_TEMP 'xrate-signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($pfxBase64))
+          $pfxBase64 = $null
+          try {
+            $password = ConvertTo-SecureString $pfxPasswordText -AsPlainText -Force
+            $pfxPasswordText = $null
+            tools/release/Build-GitHubRelease.ps1 -Product $env:PRODUCT -SignOnly -PfxPath $pfx -PfxPassword $password
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Remove-Item -LiteralPath $pfx -Force -ErrorAction SilentlyContinue
+          }
+
+      # Belt and braces: the signing step already deletes the PFX and removes the imported certificate with its key.
+      - name: Remove signing material
+        if: always()
+        shell: pwsh
+        run: |
+          Remove-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'xrate-signing.pfx') -Force -ErrorAction SilentlyContinue
+          Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=CA938298-1CC2-4C29-B546-D8367F20D6A1' |
+            ForEach-Object { Remove-Item -LiteralPath $_.PSPath -DeleteKey -Force }
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            artifacts/github/${{ needs.build.outputs.product }}/release/*.msixbundle
+            artifacts/github/${{ needs.build.outputs.product }}/release/xRate-signing.cer
+            artifacts/github/${{ needs.build.outputs.product }}/release/Install-xRate.ps1
+
+      - name: Create draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ needs.build.outputs.title }}
+          PRODUCT: ${{ needs.build.outputs.product }}
+        run: |
+          $dir = "artifacts/github/$env:PRODUCT/release"
+          $notes = @"
+          ## Install from GitHub
+
+          1. Download the ``.msixbundle``, ``xRate-signing.cer``, ``Install-xRate.ps1`` and ``SHA256SUMS`` into the same folder.
+          2. Check the files before running anything:
+             - checksums: ``sha256sum -c SHA256SUMS`` (or compare ``Get-FileHash <file>`` with ``SHA256SUMS``);
+             - provenance: ``gh attestation verify <file> --repo $env:GITHUB_REPOSITORY`` for the ``.msixbundle``,
+               ``xRate-signing.cer`` and ``Install-xRate.ps1``.
+          3. In that folder, run: ``powershell -ExecutionPolicy Bypass -File .\Install-xRate.ps1``
+             (one administrator prompt, to trust the self-signed certificate; the script only accepts the xRate release
+             certificates pinned in it).
+
+          This package has the same identity as the Microsoft Store version: it replaces it, and the Store takes over
+          again with its next higher version.
+          "@
+          $files = Get-ChildItem -LiteralPath $dir -File | ForEach-Object FullName
+          gh release create $env:GITHUB_REF_NAME --draft --verify-tag --title $env:TITLE --notes $notes @files
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

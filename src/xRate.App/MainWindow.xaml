@@ -25,7 +25,9 @@
 
         <!-- Title bar (40 px, 16 px icon, 12 px text) -->
         <!-- Drag area = the whole bar (SetTitleBar), except the "Compact mode" button (Passthrough region
-                  recomputed in the code-behind); the last column reserves room for the caption buttons. -->
+                  recomputed in the code-behind); the last column reserves room for the caption buttons.
+                  The "Compact mode" button looks like a caption button: top aligned, same width and height as the
+                  system ones (set in the code-behind from AppWindow.TitleBar), square corners, 10 px glyph. -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -41,16 +43,15 @@
                 x:Name="CompactModeButton"
                 x:Uid="MainWindow_CompactModeButton"
                 Grid.Column="1"
-                Margin="0,0,4,0"
-                VerticalAlignment="Center"
+                VerticalAlignment="Top"
                 AutomationProperties.AutomationId="CompactModeButton"
                 AutomationProperties.Name="Compact mode"
                 Click="OnCompactModeClick"
-                Style="{StaticResource AppIconButtonStyle}"
+                Style="{StaticResource TitleBarCaptionButtonStyle}"
                 ToolTipService.ToolTip="Compact mode">
                 <FontIcon
                     AutomationProperties.AccessibilityView="Raw"
-                    FontSize="14"
+                    FontSize="13"
                     Glyph="&#xE73F;" />
             </Button>
         </Grid>

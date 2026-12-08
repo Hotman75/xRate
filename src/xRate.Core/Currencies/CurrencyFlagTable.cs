@@ -40,6 +40,9 @@ internal static class CurrencyFlagTable
         ["ZAR"] = "za", ["ZMW"] = "zm", ["ZWG"] = "zw",
     };
 
+    /// <summary>Every code that has a flag, in uppercase (keys of the table, unordered).</summary>
+    public static IEnumerable<string> Codes => Flags.Keys;
+
     /// <summary>Flag file name for <paramref name="code"/>, or null when the asset has no country flag.</summary>
     public static string? Get(string? code) =>
         code is not null && Flags.TryGetValue(code.Trim(), out var flag) ? flag : null;

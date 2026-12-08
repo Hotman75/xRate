@@ -1,6 +1,8 @@
 using System.Xml.Linq;
 using xRate.Core.Currencies;
 using xRate.Core.Helpers;
+using xRate.Core.Parsing;
+using xRate.Presentation.Palette.Dock;
 using xRate.Presentation.Tests.Localization;
 
 namespace xRate.Presentation.Tests.Store;
@@ -88,6 +90,13 @@ public class StoreClaimsTests
         Assert.Equal(StoreClaimFacts.BuiltInCryptos, kinds[CurrencyKind.Crypto]);
         Assert.True(StoreClaimFacts.BuiltInFiat > StoreClaimFacts.PublishedFiatFloor);
         Assert.True(CurrencyMapper.SupportedCurrencies.Count > StoreClaimFacts.PublishedTotalFloor);
+    }
+
+    [Fact]
+    public void Facts_PaletteLimits_MatchCode()
+    {
+        Assert.Equal(StoreClaimFacts.MaxTargets, ConversionQuery.MaxTargets);
+        Assert.Equal(StoreClaimFacts.DockMaxEntries, DockTicker.MaxEntries);
     }
 
     [Fact]

@@ -14,7 +14,12 @@ namespace xRate.Core.Parsing;
 /// <see cref="QueryCurrencyResolver"/> (names, codes, connectors: see <see cref="CurrencyAliases"/>) →
 /// target → <see cref="QuerySegmenter"/> (terms) → <see cref="QueryTermBuilder"/> (amounts via <c>ExpressionEvaluator</c>).</para>
 /// <para>Target: the currency after the connector ("to", "en", "→"…, at most one connector), or, without connector,
-/// a last currency that follows another one ("100 usd eur", the historical format). Absent otherwise (null).</para>
+/// the currencies ending the query after the source one ("100 usd eur", the historical format; "15€$¥£" or
+/// "100 usd eur gbp" for several targets). Absent otherwise (null).
+/// Several currencies after the connector ("to eur, gbp, jpy", "in eur gbp", "→ eur/gbp", see <see cref="QueryTargetList"/>):
+/// the first one is the target, the others go to <see cref="ConversionQuery.ExtraTargets"/>.</para>
+/// <para>Percentages: "49.99 usd +20%" and "200 eur -15%" apply to the preceding amount; a leading "15% of"
+/// scales the whole query (<see cref="QueryPercentOf"/>).</para>
 /// <para>A currency without amount means 1 when it is the only term ("btc", "usd eur"). A query without any
 /// currency gives a single term whose currency is null ("100", "100 to eur").</para>
 /// <para><c>InputParser.TryParse</c> is unchanged and keeps its own historical rules.</para>
@@ -58,15 +63,29 @@ public static class QueryParser
         QueryParseStatus status = QueryLexer.Tokenize(dated.Text, culture, lexed, out string? detail);
         if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
 
-        var tokens = new List<QueryToken>(lexed.Count);
-        status = QueryCurrencyResolver.Resolve(lexed, tokens, out detail);
+        status = QueryTargetList.CheckSeparators(lexed, out detail);
         if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
 
-        status = SplitTarget(tokens, out List<QueryToken> body, out CurrencyCode? target, out detail);
+        // Leading "15% of …": removed here, applied to the terms at the end.
+        status = QueryPercentOf.TryExtract(lexed, culture, out double? percentOf, out detail);
         if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
+
+        var tokens = new List<QueryToken>(lexed.Count);
+        var corrections = new List<QueryCorrection>();
+        status = QueryCurrencyResolver.Resolve(lexed, tokens, culture, corrections, out detail);
+        if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
+
+        status = SplitTarget(tokens, out List<QueryToken> body, out List<CurrencyCode> targets, out detail);
+        if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
+        CurrencyCode? target = targets.Count > 0 ? targets[0] : null;
 
         List<List<QueryToken>> segments = QuerySegmenter.Split(body);
-        if (target is null) target = TakeImplicitTarget(segments);
+        if (target is null)
+        {
+            status = TakeImplicitTargets(segments, targets, out detail);
+            if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status, detail);
+            target = targets.Count > 0 ? targets[0] : null;
+        }
 
         var terms = new List<ConversionTerm>(segments.Count);
         for (int s = 0; s < segments.Count; s++)
@@ -82,17 +101,32 @@ public static class QueryParser
             terms.Add(term!);
         }
 
-        return new QueryParseResult(QueryParseStatus.Success, new ConversionQuery(terms, target, text) { AsOf = dated.AsOf });
+        if (percentOf is { } factor)
+        {
+            status = QueryPercentOf.Apply(terms, factor);
+            if (status != QueryParseStatus.Success) return QueryParseResult.Failure(status);
+        }
+
+        var query = new ConversionQuery(terms, target, text)
+        {
+            AsOf = dated.AsOf,
+            ExtraTargets = targets.Count > 1 ? targets.GetRange(1, targets.Count - 1) : [],
+            Corrections = corrections.Count > 0 ? corrections : Array.Empty<QueryCorrection>(),
+        };
+        return new QueryParseResult(QueryParseStatus.Success, QueryNumberAmbiguity.WithAlternative(query, dated.Text, culture, today));
     }
 
     private static DateOnly LocalToday() => DateOnly.FromDateTime(DateTime.Now);
 
-    /// <summary>Explicit target: "… to eur". At most one connector, followed by exactly one currency.</summary>
+    /// <summary>
+    /// Explicit targets: "… to eur", "… to eur, gbp, jpy" (<see cref="QueryTargetList"/>). At most one connector,
+    /// followed by one or more currencies. <paramref name="targets"/> is empty without connector.
+    /// </summary>
     private static QueryParseStatus SplitTarget(
-        List<QueryToken> tokens, out List<QueryToken> body, out CurrencyCode? target, out string? detail)
+        List<QueryToken> tokens, out List<QueryToken> body, out List<CurrencyCode> targets, out string? detail)
     {
         body = tokens;
-        target = null;
+        targets = [];
         detail = null;
 
         int connector = -1;
@@ -111,27 +145,44 @@ public static class QueryParser
 
         int after = tokens.Count - connector - 1;
         if (after == 0) return QueryParseStatus.MissingTarget;
-        if (after > 1 || tokens[connector + 1].Kind != QueryTokenKind.Currency)
-        {
-            detail = tokens[connector + 1].Text;
-            return QueryParseStatus.SyntaxError;
-        }
+        QueryParseStatus status = QueryTargetList.TryRead(
+            tokens.GetRange(connector + 1, after), out List<CurrencyCode> read, out detail);
+        if (status != QueryParseStatus.Success) return status;
         if (connector == 0) return QueryParseStatus.SyntaxError; // "to eur": nothing to convert
 
-        target = tokens[connector + 1].Currency;
+        targets = read;
         body = tokens.GetRange(0, connector);
         return QueryParseStatus.Success;
     }
 
-    /// <summary>Implicit target: the last token is a currency and the last term already has one ("100 usd eur").</summary>
-    private static CurrencyCode? TakeImplicitTarget(List<List<QueryToken>> segments)
+    /// <summary>
+    /// Implicit targets, without connector: the currencies ending the last term after its own currency
+    /// ("100 usd eur", "15€$¥£" = 15 eur to usd, jpy, gbp, "100 usd eur gbp"). The first currency of the term is
+    /// always its source. Duplicates are dropped; more than <see cref="ConversionQuery.MaxTargets"/> is a syntax error.
+    /// </summary>
+    private static QueryParseStatus TakeImplicitTargets(List<List<QueryToken>> segments, List<CurrencyCode> targets, out string? detail)
     {
+        detail = null;
         List<QueryToken> last = segments[^1];
-        if (last.Count == 0 || last[^1].Kind != QueryTokenKind.Currency) return null;
-        if (last.Count(t => t.Kind == QueryTokenKind.Currency) < 2) return null;
+        if (last.Count == 0 || last[^1].Kind != QueryTokenKind.Currency) return QueryParseStatus.Success;
+        int firstCurrency = last.FindIndex(t => t.Kind == QueryTokenKind.Currency);
+        if (firstCurrency == last.Count - 1) return QueryParseStatus.Success; // a single currency: the source
 
-        CurrencyCode target = last[^1].Currency;
-        last.RemoveAt(last.Count - 1);
-        return target;
+        int start = last.Count;
+        while (start > 0 && last[start - 1].Kind == QueryTokenKind.Currency) start--;
+        if (start == firstCurrency) start++;
+
+        for (int k = start; k < last.Count; k++)
+        {
+            if (targets.Contains(last[k].Currency)) continue;
+            if (targets.Count == ConversionQuery.MaxTargets)
+            {
+                detail = last[k].Text;
+                return QueryParseStatus.SyntaxError;
+            }
+            targets.Add(last[k].Currency);
+        }
+        last.RemoveRange(start, last.Count - start);
+        return QueryParseStatus.Success;
     }
 }

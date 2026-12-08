@@ -42,7 +42,9 @@ public static class FavoritesAdjustment
         // Today's rates only (dated queries are refused by the page): ForDate(null) keeps the custom rates.
         RateAdjustment today = adjustment.ForDate(null);
         PaletteRateLookup adjusted = PaletteAdjustments.Decorate(rates, today);
-        return FavoritesRowComposer.Build(intent, favorites, context, rates, catalog, adjusted, (from, to) => TagsOf(from, to, today, context));
+        return FavoritesRowComposer.Build(
+            intent, favorites, context, rates, catalog, adjusted, (from, to) => TagsOf(from, to, today, context),
+            feeOf: (from, to) => FeeOf(from, to, today));
     }
 
     /// <summary>
@@ -71,8 +73,15 @@ public static class FavoritesAdjustment
         return FavoritesRowComposer.Build(
             intent, favorites, context, dated.Lookup, catalog, values,
             (from, to) => PaletteAdjustments.Tags([new PaletteRatePair(from, to)], forDate, asOf, EffectiveOf(dated, from, to, asOf), context),
-            acceptDated: true);
+            acceptDated: true,
+            feeOf: (from, to) => FeeOf(from, to, forDate));
     }
+
+    /// <summary>Fee percent applied to <paramref name="from"/> → <paramref name="to"/> (no custom rate there); null otherwise.</summary>
+    private static double? FeeOf(CurrencyCode from, CurrencyCode to, RateAdjustment? adjustment) =>
+        adjustment is { IsNone: false } a && RateAdjuster.KindOf(from.Value, to.Value, a) == RateAdjustmentKind.Fee
+            ? a.FeePercent
+            : null;
 
     /// <summary>Effective date of the dated pair when earlier than <paramref name="asOf"/>; null otherwise.</summary>
     private static DateOnly? EffectiveOf(PaletteRateSet dated, CurrencyCode from, CurrencyCode to, DateOnly asOf) =>

@@ -6,12 +6,15 @@ namespace xRate.Presentation.Launch;
 /// Reads and writes the pair carried by an activation:
 /// <list type="bullet">
 /// <item>protocol: <c>xrate://pair?base=EUR&amp;quote=USD</c> (widget, links);</item>
+/// <item>protocol: <c>xrate://alert?from=EUR&amp;to=USD&amp;rate=1.08</c> (alert editor; see ActivationParser.Alert.cs);</item>
+/// <item>launch arguments only, never a protocol activation: <c>xrate://compact</c>, <c>xrate://quick</c>,
+/// <c>xrate://clipboard</c> (Jump List tasks; see ActivationParser.Commands.cs);</item>
 /// <item>notification arguments: <c>action=openPair</c>, <c>base</c>, <c>quote</c> (rate alert click).</item>
 /// </list>
 /// Tolerant: keys and values are case-insensitive, codes are normalized (upper case); anything unexpected
 /// (other scheme, other target, missing or invalid code, same currency twice) gives <see cref="ActivationRequest.None"/>.
 /// </summary>
-public static class ActivationParser
+public static partial class ActivationParser
 {
     /// <summary>URI scheme of xRate.</summary>
     public const string Scheme = "xrate";
@@ -37,25 +40,50 @@ public static class ActivationParser
     /// <summary>Pair of <c>xrate://pair?base=EUR&amp;quote=USD</c>; <see cref="ActivationRequest.None"/> otherwise.</summary>
     public static ActivationRequest FromProtocol(Uri? uri)
     {
-        if (uri is null || !uri.IsAbsoluteUri) return ActivationRequest.None;
-        if (!string.Equals(uri.Scheme, Scheme, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
-
-        // "xrate://pair?…" puts the target in the host; "xrate:pair?…" in the path.
-        string target = !string.IsNullOrEmpty(uri.Host) ? uri.Host : uri.AbsolutePath.Trim('/');
+        if (ProtocolTargetOf(uri) is not { } target) return ActivationRequest.None;
+        if (string.Equals(target, AlertTarget, StringComparison.OrdinalIgnoreCase)) return FromAlertQuery(RawQueryOf(uri!));
+        // No command here (xrate://compact, quick, clipboard): any web page can launch a protocol URI, so commands
+        // come only from the launch arguments of a Jump List task (FromLaunchArguments).
         if (!string.Equals(target, PairTarget, StringComparison.OrdinalIgnoreCase)) return ActivationRequest.None;
 
         string? @base = null, quote = null;
+        foreach (var (key, value) in QueryOf(uri!))
+        {
+            if (string.Equals(key, BaseKey, StringComparison.OrdinalIgnoreCase)) @base ??= value;
+            else if (string.Equals(key, QuoteKey, StringComparison.OrdinalIgnoreCase)) quote ??= value;
+        }
+        return Create(@base, quote);
+    }
+
+    /// <summary>
+    /// Target of an xRate URI: "xrate://pair?…" puts it in the host, "xrate:pair?…" in the path. Null for a relative
+    /// URI or another scheme.
+    /// </summary>
+    private static string? ProtocolTargetOf(Uri? uri)
+    {
+        if (uri is null || !uri.IsAbsoluteUri) return null;
+        if (!string.Equals(uri.Scheme, Scheme, StringComparison.OrdinalIgnoreCase)) return null;
+        return !string.IsNullOrEmpty(uri.Host) ? uri.Host : uri.AbsolutePath.Trim('/');
+    }
+
+    /// <summary>Unescaped key / value pairs of the query string, in order; parts without a key are skipped.</summary>
+    private static IEnumerable<(string Key, string Value)> QueryOf(Uri uri) =>
+        RawQueryOf(uri).Select(entry => (entry.Key, entry.Value));
+
+    /// <summary>
+    /// Same as <see cref="QueryOf"/>, with the value as written in the link (<paramref name="uri"/> query, not
+    /// unescaped): lets a route reject what unescaping hides (a raw '+' read as a space).
+    /// </summary>
+    private static IEnumerable<(string Key, string Value, string RawValue)> RawQueryOf(Uri uri)
+    {
         string query = uri.Query.TrimStart('?');
         foreach (var part in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             int equals = part.IndexOf('=');
             if (equals <= 0) continue;
-            string key = Unescape(part[..equals]);
-            string value = Unescape(part[(equals + 1)..]);
-            if (string.Equals(key, BaseKey, StringComparison.OrdinalIgnoreCase)) @base ??= value;
-            else if (string.Equals(key, QuoteKey, StringComparison.OrdinalIgnoreCase)) quote ??= value;
+            string raw = part[(equals + 1)..];
+            yield return (Unescape(part[..equals]), Unescape(raw), raw);
         }
-        return Create(@base, quote);
     }
 
     /// <summary>Pair of the arguments of a clicked alert notification; <see cref="ActivationRequest.None"/> otherwise.</summary>

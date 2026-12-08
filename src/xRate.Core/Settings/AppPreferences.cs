@@ -30,6 +30,13 @@ public sealed class AppPreferences
 
     public bool ShowSparklines { get; set; } = true;
 
+    /// <summary>
+    /// Period of the favorites' sparkline and change percentage (1 week by default); an unknown name reads as
+    /// <see cref="TrendPeriod.Week"/>. App only: the Command Palette extension keeps one week.
+    /// </summary>
+    [JsonConverter(typeof(TrendPeriodJsonConverter))]
+    public TrendPeriod TrendPeriod { get; set; } = TrendPeriod.Week;
+
     public bool ShowHistoryChart { get; set; } = true;
 
     /// <summary>
@@ -78,6 +85,9 @@ public sealed class AppPreferences
     /// <summary>"Convert clipboard shortcut" (off by default, Ctrl+Alt+C).</summary>
     public ClipboardHotkeyPreferences ClipboardHotkey { get; set; } = new();
 
+    /// <summary>"Quick convert shortcut" (off by default, Ctrl+Alt+K).</summary>
+    public QuickConvertHotkeyPreferences QuickConvertHotkey { get; set; } = new();
+
     /// <summary>"Keep conversion history".</summary>
     public bool KeepConversionHistory { get; set; } = true;
 
@@ -94,4 +104,13 @@ public sealed class AppPreferences
     /// <c>ComparedFavorites</c> key (never published), now ignored on read.
     /// </summary>
     public List<string>? CompareSelection { get; set; }
+
+    // ---------- Copies (schema 2 unchanged: a missing field keeps this default) ----------
+
+    /// <summary>
+    /// Decimal separator of the formatted copies (app and extension); an unknown name reads as
+    /// <see cref="CopyDecimalSeparator.Automatic"/>. Display, editing and raw copies are not affected.
+    /// </summary>
+    [JsonConverter(typeof(CopyDecimalSeparatorJsonConverter))]
+    public CopyDecimalSeparator CopyDecimalSeparator { get; set; } = CopyDecimalSeparator.Automatic;
 }

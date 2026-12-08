@@ -18,6 +18,10 @@
   <data name="Settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>Devise « De » par défaut</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>Devise « Vers » par défaut</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>Séparateur décimal des copies</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>Automatique (selon la langue)</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>Point (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>Virgule (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Enregistrer les paramètres</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>Application de bureau</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>Actualiser les taux</value></data>
@@ -135,4 +139,66 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer les frais</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>Saisissez des frais entre {0} % et {1} %</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Frais indisponibles — ouvrez d'abord xRate</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>En cache {0} · mise à jour…</value></data>
+  <!-- Wave 2: sections, examples, readings, Details pane, extra root results -->
+  <data name="SectionFavorites" xml:space="preserve"><value>Favoris</value></data>
+  <data name="SectionExamples" xml:space="preserve"><value>Exemples</value></data>
+  <data name="SectionTools" xml:space="preserve"><value>Outils</value></data>
+  <data name="SectionConversions" xml:space="preserve"><value>Conversions</value></data>
+  <data name="SectionOtherReading" xml:space="preserve"><value>Autre lecture</value></data>
+  <data name="ExampleSeveralTargets" xml:space="preserve"><value>Convertir vers plusieurs devises</value></data>
+  <data name="ExampleAddAmounts" xml:space="preserve"><value>Additionner des montants en devises différentes</value></data>
+  <data name="ExamplePastDate" xml:space="preserve"><value>Utiliser le taux d'une date passée</value></data>
+  <data name="OtherReading" xml:space="preserve"><value>Autre lecture : {0}</value></data>
+  <data name="TagCorrection" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="DetailsRate" xml:space="preserve"><value>Taux</value></data>
+  <data name="DetailsInverse" xml:space="preserve"><value>Taux inverse</value></data>
+  <data name="DetailsSource" xml:space="preserve"><value>Source</value></data>
+  <data name="DetailsUpdated" xml:space="preserve"><value>Mis à jour</value></data>
+  <data name="DetailsOutOfDate" xml:space="preserve"><value>Pas à jour</value></data>
+  <data name="DetailsLastDays" xml:space="preserve"><value>{0} derniers jours</value></data>
+  <data name="DetailsLow" xml:space="preserve"><value>Bas {0}</value></data>
+  <data name="DetailsHigh" xml:space="preserve"><value>Haut {0}</value></data>
+  <data name="DetailsAmounts" xml:space="preserve"><value>Montants</value></data>
+  <data name="DetailsBeforeFees" xml:space="preserve"><value>Avant frais</value></data>
+  <data name="DetailsAfterFees" xml:space="preserve"><value>Après frais</value></data>
+  <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0} (frais de {1} %)</value></data>
+  <data name="FallbackExtraTarget" xml:space="preserve"><value>Conversion vers la devise cible {0}</value></data>
+  <data name="CopySentence" xml:space="preserve"><value>Copier la phrase</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Copier le reçu</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>Créer une alerte</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>Copié dans le presse-papiers</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Tout</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>Ajoutez des devises depuis le catalogue ou un résultat</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>Soyez averti quand un taux franchit un seuil</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>Vos conversions dans xRate et dans la palette apparaissent ici</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>Convertir un montant</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>Vérifiez votre connexion, puis actualisez les taux</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur en usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur en gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd en eur le 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>Cours des devises</value></data>
+  <data name="BankMarkupTitle" xml:space="preserve"><value>Taux de la banque {0} · {1}</value></data>
+  <data name="BankMarkupBelowMarket" xml:space="preserve"><value>{0}&#160;% sous le marché</value></data>
+  <data name="BankMarkupAboveMarket" xml:space="preserve"><value>{0}&#160;% au-dessus du marché</value></data>
+  <data name="BankMarkupAtMarket" xml:space="preserve"><value>identique au marché</value></data>
+  <data name="BankMarkupMarket" xml:space="preserve"><value>Marché {0}</value></data>
+  <data name="BankMarkupCost" xml:space="preserve"><value>vous coûte {0}</value></data>
+  <data name="BankMarkupSaving" xml:space="preserve"><value>vous fait gagner {0}</value></data>
+  <data name="Undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>{0} restauré</value></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>Actualisation des taux…</value></data>
+  <data name="PairNames" xml:space="preserve"><value>{0} en {1}</value></data>
+  <data name="CopyRawRate" xml:space="preserve"><value>Copier le taux brut</value></data>
+  <data name="ToolFavoritesSubtitle" xml:space="preserve"><value>Choisir et réordonner vos devises</value></data>
+  <data name="ToolClipboardSubtitle" xml:space="preserve"><value>Convertir le montant copié</value></data>
+  <data name="ToolRecentConversionsSubtitle" xml:space="preserve"><value>Vos dernières conversions</value></data>
+  <data name="ToolRateAlertsSubtitle" xml:space="preserve"><value>Être prévenu quand un taux bouge</value></data>
+  <data name="ToolFeesSubtitle" xml:space="preserve"><value>Frais de carte et de banque</value></data>
+  <data name="DetailsConvertedTo" xml:space="preserve"><value>{0} convertis en {1}</value></data>
+  <data name="DetailsLowHeader" xml:space="preserve"><value>Bas</value></data>
+  <data name="DetailsHighHeader" xml:space="preserve"><value>Haut</value></data>
+  <data name="DetailsChangeHeader" xml:space="preserve"><value>Variation</value></data>
+  <data name="DetailsWindowShort" xml:space="preserve"><value>{0} j</value></data>
+  <data name="DetailsHeroPeriod" xml:space="preserve"><value>{0} · {1} jours</value></data>
 </root>

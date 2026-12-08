@@ -20,7 +20,8 @@ namespace xRate.App.Views;
 /// Rate context bar (fee / past date pills), <see cref="AttachConversionTools"/> (history, fees, custom
 /// rates, backup); see MainView.ConversionTools.cs.
 /// Code-behind: wiring of the views, flyouts, F5 / Ctrl+R, and the vertical layout (<see cref="MainLayout"/>).
-/// Natural heights for the window fitted to its content, see MainView.ContentFit.cs.
+/// Natural heights for the window fitted to its content, see MainView.ContentFit.cs; settings flyout height, see
+/// MainView.SettingsFlyout.cs.
 /// </summary>
 public sealed partial class MainView : UserControl
 {
@@ -152,6 +153,7 @@ public sealed partial class MainView : UserControl
     {
         if (_favorites is not null) _favorites.CreateAlertRequested -= OnCreateAlertRequested;
         DetachConversionTools();
+        DetachSettingsRoot();
         // The window is closing (the view is never reparented): stop following the ViewModels.
         if (_picker is not null) _picker.Closed -= OnPickerSessionClosed;
         if (_favorites is not null) _favorites.PropertyChanged -= OnFavoritesPropertyChanged;

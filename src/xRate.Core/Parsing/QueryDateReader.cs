@@ -24,7 +24,7 @@ internal enum QueryDateReadOutcome
 /// </summary>
 internal static class QueryDateReader
 {
-    private static readonly string[] Yesterday = ["yesterday", "hier"];
+    internal static readonly string[] Yesterday = ["yesterday", "hier"];
     private static readonly string[] OrdinalSuffixes = ["st", "nd", "rd", "th", "er", "re", "e"];
     private static readonly char[] TextSeparators = [' ', '\t', ',', ' ', ' '];
     private static readonly GregorianCalendar Gregorian = new();

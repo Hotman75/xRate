@@ -28,7 +28,7 @@ public static class ShellViewModelsFactory
         return new HotkeyController(hotkey, host.Core.Preferences, host.Dispatcher);
     }
 
-    /// <summary>Shortcut controller of <paramref name="slot"/> (<see cref="HotkeySlot.Clipboard"/>: id 2, Ctrl+Alt+C). Not started.</summary>
+    /// <summary>Shortcut controller of <paramref name="slot"/> (<see cref="HotkeySlot.Clipboard"/>: id 2, Ctrl+Alt+C; <see cref="HotkeySlot.QuickConvert"/>: id 3, Ctrl+Alt+K). Not started.</summary>
     public static HotkeyController CreateHotkeys(AppHost host, IGlobalHotkey hotkey, HotkeySlot slot)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -49,12 +49,23 @@ public static class ShellViewModelsFactory
     /// "Start with Windows" over <see cref="StartupTaskRegistration"/> (none in demo nor without package
     /// identity: the setting is hidden).
     /// </summary>
-    public static SettingsViewModel CreateSettings(AppHost host, HotkeyController? hotkeys, HotkeyController? clipboardHotkeys)
+    public static SettingsViewModel CreateSettings(AppHost host, HotkeyController? hotkeys, HotkeyController? clipboardHotkeys) =>
+        CreateSettings(host, hotkeys, clipboardHotkeys, quickConvertHotkeys: null);
+
+    /// <summary>
+    /// Same, with the "Quick convert shortcut" tried through <paramref name="quickConvertHotkeys"/>
+    /// (null: demo, written without trial).
+    /// </summary>
+    public static SettingsViewModel CreateSettings(
+        AppHost host,
+        HotkeyController? hotkeys,
+        HotkeyController? clipboardHotkeys,
+        HotkeyController? quickConvertHotkeys)
     {
         ArgumentNullException.ThrowIfNull(host);
         IStartupRegistration? startup = host.Core.IsDemo ? null : StartupTaskRegistration.TryCreate();
         return new SettingsViewModel(
-            host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys, clipboardHotkeys, startup);
+            host.Core.Preferences, Update(host), host.Dispatcher, host.Texts, hotkeys, clipboardHotkeys, quickConvertHotkeys, startup);
     }
 
     /// <summary>
@@ -75,7 +86,7 @@ public static class ShellViewModelsFactory
     public static CopyFeedbackViewModel CreateCopyFeedback(AppHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return new CopyFeedbackViewModel(host.Clipboard, host.Texts, host.Announcer, host.Dispatcher, host.Core.Time);
+        return new CopyFeedbackViewModel(host.Clipboard, host.Texts, host.Announcer, host.Dispatcher, host.Core.Time, host.Core.Preferences);
     }
 
     /// <summary>Compact window ViewModel, sharing the board of the main window; Expand and X go through <paramref name="shell"/>.</summary>

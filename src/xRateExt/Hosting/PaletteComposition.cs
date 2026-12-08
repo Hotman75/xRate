@@ -2,7 +2,10 @@ using System;
 using System.Threading;
 using Microsoft.CommandPalette.Extensions;
 using xRate.Core.Currencies;
+using xRate.Presentation.Palette.Details;
 using xRateExt.Commands;
+using xRateExt.Dock;
+using xRateExt.DetailsPane;
 using xRateExt.Fallback;
 using xRateExt.Helpers;
 using xRateExt.Items;
@@ -21,11 +24,15 @@ internal sealed class PaletteComposition
     private readonly Lazy<ListCurrenciesPage> _catalog;
     private readonly Lazy<FavoritesPage> _favorites;
     private readonly Lazy<xRateExtPage> _main;
+    private readonly Lazy<FallbackQuerySession> _fallbackSession;
     private readonly Lazy<ConversionFallbackItem> _fallback;
+    private readonly Lazy<ConversionFallbackItem> _secondTarget;
+    private readonly Lazy<ConversionFallbackItem> _thirdTarget;
     private readonly Lazy<RecentConversionsPage> _recentConversions;
     private readonly Lazy<AlertsPage> _alerts;
     private readonly Lazy<ClipboardPage> _clipboard;
     private readonly Lazy<FeesPage> _fees;
+    private readonly Lazy<FavoritesDockBand> _dock;
 
     public PaletteComposition()
     {
@@ -34,11 +41,22 @@ internal sealed class PaletteComposition
         _catalog = new(() => new ListCurrenciesPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _favorites = new(() => new FavoritesPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _main = new(() => new xRateExtPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
-        _fallback = new(() => new ConversionFallbackItem(Host), LazyThreadSafetyMode.ExecutionAndPublication);
+        // One evaluation of the root search per keystroke, shared by the three fallback items.
+        _fallbackSession = new(() => new FallbackQuerySession(Host), LazyThreadSafetyMode.ExecutionAndPublication);
+        _fallback = new(
+            () => new ConversionFallbackItem(Host, _fallbackSession.Value, 0, ExtensionIdentity.FallbackCommandId),
+            LazyThreadSafetyMode.ExecutionAndPublication);
+        _secondTarget = new(
+            () => new ConversionFallbackItem(Host, _fallbackSession.Value, 1, ExtensionIdentity.FallbackSecondTargetCommandId),
+            LazyThreadSafetyMode.ExecutionAndPublication);
+        _thirdTarget = new(
+            () => new ConversionFallbackItem(Host, _fallbackSession.Value, 2, ExtensionIdentity.FallbackThirdTargetCommandId),
+            LazyThreadSafetyMode.ExecutionAndPublication);
         _recentConversions = new(() => new RecentConversionsPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _alerts = new(() => new AlertsPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _clipboard = new(() => new ClipboardPage(Host, this), LazyThreadSafetyMode.ExecutionAndPublication);
         _fees = new(() => new FeesPage(Host), LazyThreadSafetyMode.ExecutionAndPublication);
+        _dock = new(() => new FavoritesDockBand(Host), LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     public PaletteHost Host { get; }
@@ -58,6 +76,12 @@ internal sealed class PaletteComposition
     /// <summary>Conversion shown outside the page.</summary>
     public ConversionFallbackItem Fallback => _fallback.Value;
 
+    /// <summary>2nd target of a conversion shown outside the page ("100 usd to eur, gbp": GBP); hidden otherwise.</summary>
+    public ConversionFallbackItem FallbackSecondTarget => _secondTarget.Value;
+
+    /// <summary>3rd target of a conversion shown outside the page; hidden otherwise.</summary>
+    public ConversionFallbackItem FallbackThirdTarget => _thirdTarget.Value;
+
     /// <summary>"Recent conversions" page (conversions.json, read only).</summary>
     public RecentConversionsPage RecentConversions => _recentConversions.Value;
 
@@ -69,6 +93,9 @@ internal sealed class PaletteComposition
 
     /// <summary>"Fees" form (Fees node of preferences.json).</summary>
     public FeesPage Fees => _fees.Value;
+
+    /// <summary>Dock band of the favorites and pinned pairs (PowerToys 0.97+).</summary>
+    public FavoritesDockBand Dock => _dock.Value;
 
     /// <summary>History page of a pair (one per opening, loaded on first display).</summary>
     public HistoryPage CreateHistory(CurrencyCode @base, CurrencyCode quote) => new(Host, this, @base, quote);
@@ -92,8 +119,16 @@ internal sealed class PaletteComposition
     /// </summary>
     public ListItemFactory CreateItemFactory(Action redraw, Action<string>? replaceQuery, Action? onRefreshSucceeded)
     {
-        var refresh = new RefreshRatesCommand(Host.Rates, redraw, Host.Texts, onRefreshSucceeded);
-        var commands = new PaletteCommandFactory(
+        // Details pane of the conversion and favorite rows; its 30-day series are fetched again after a refresh.
+        // Its buttons come from the command factory of this page (assigned below), so that Swap reaches replaceQuery.
+        PaletteCommandFactory? commands = null;
+        var details = new PaletteDetailsProvider(Host, redraw, Heroes, action => commands!.Create(action));
+        var refresh = new RefreshRatesCommand(Host.Rates, redraw, Host.Texts, () =>
+        {
+            details.Invalidate();
+            onRefreshSucceeded?.Invoke();
+        });
+        commands = new PaletteCommandFactory(
             Host.Texts,
             Host.SharedFavorites,
             () => Favorites,
@@ -106,11 +141,21 @@ internal sealed class PaletteComposition
                 () => RecentConversions,
                 () => Alerts,
                 () => Clipboard,
-                () => Fees),
-            replaceQuery);
+                () => Fees,
+                () => Main),
+            replaceQuery,
+            // "Undo" toast of Remove from favorites: checked from memory, placed from the file.
+            new FavoritesReader(Host.PeekFavorites));
 
         // "Refresh rates" comes from the rows themselves (PaletteActionKind.RefreshRates, v1 menu order):
         // no extra refresh command appended by the item factory.
-        return new ListItemFactory(commands, Host.Texts.Sync, refreshCommand: null);
+        return new ListItemFactory(
+            commands, Host.Texts.Sync, refreshCommand: null, (seed, sync, rowMenu) => details.Create(seed, sync, rowMenu));
     }
+
+    /// <summary>
+    /// Hero images of the Details pane (single seam). Null: the built-in renderer of the 30-day chart (banner while
+    /// the series is not loaded), one per item factory (<see cref="PairHeroCache"/>).
+    /// </summary>
+    public IPairHeroProvider? Heroes { get; init; }
 }

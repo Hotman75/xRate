@@ -63,7 +63,7 @@ public sealed class SettingsViewModelClipboardTests : IDisposable
         });
 
         Assert.Equal(HotkeyRegistration.Conflict, vm.ClipboardHotkeyStatus);
-        Assert.Equal("Same shortcut as the other xRate shortcut", vm.ClipboardHotkeyStatusText);
+        Assert.Equal("Same shortcut as another xRate shortcut", vm.ClipboardHotkeyStatusText);
         Assert.True(vm.HasClipboardHotkeyProblem);
     }
 

@@ -2,7 +2,8 @@
 <!--
     Mini-curve of a favorite row (56×20, stroke 1.5, color by trend).
     Three paths to keep theme-reactive {ThemeResource}s (up / down / flat); only one receives the geometry.
-    Decorative: the change is read in the row.
+    Decorative for assistive technologies (the change is read in the row); hit-testable on its whole box (transparent
+    background) so that the row can give it the change tooltip.
 -->
 <UserControl
     x:Class="xRate.App.Controls.Sparkline"
@@ -12,9 +13,8 @@
     Height="20"
     AutomationProperties.AccessibilityView="Raw"
     AutomationProperties.AutomationId="Sparkline"
-    IsHitTestVisible="False"
     IsTabStop="False">
-    <Grid x:Name="Root">
+    <Grid x:Name="Root" Background="Transparent">
         <Path
             x:Name="UpPath"
             Stroke="{ThemeResource UpBrush}"

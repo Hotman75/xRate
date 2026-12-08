@@ -30,7 +30,7 @@ internal static class StoreScenes
         new(11, "compare", Required: false),
     ];
 
-    /// <summary>Extension scenes (aliases e1 to e6), all manual, hence optional.</summary>
+    /// <summary>Extension scenes (aliases e1 to e7), all manual, hence optional.</summary>
     public static readonly IReadOnlyList<StoreScene> Ext =
     [
         new(1, "convert", Required: false),
@@ -39,6 +39,7 @@ internal static class StoreScenes
         new(4, "catalog", Required: false),
         new(5, "actions", Required: false),
         new(6, "fallback", Required: false),
+        new(7, "bank", Required: false),
     ];
 
     public static IReadOnlyList<StoreScene> Of(StoreProduct product) => product == StoreProduct.App ? App : Ext;

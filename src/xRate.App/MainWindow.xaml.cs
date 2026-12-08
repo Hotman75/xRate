@@ -25,6 +25,9 @@ namespace xRate.App;
 /// </summary>
 public sealed partial class MainWindow : Window, IModalHeightHost
 {
+    // System caption buttons of the main window: minimize, maximize, close.
+    private const int CaptionButtonCount = 3;
+
     private readonly AppHost _host;
     private readonly MainViewModel _viewModel;
     private readonly SyncRefreshTimer _syncTimer;
@@ -60,6 +63,8 @@ public sealed partial class MainWindow : Window, IModalHeightHost
         MainScreen.Initialize(_viewModel, _host.Texts, _host.Announcer, Settings, ratingPrompt);
         // Window height fitted to the content (rows, chart state), from the first layout on.
         if (_windowSizer is not null) _contentFitter = new ContentHeightFitter(this, MainScreen, AppTitleBar, _windowSizer);
+        // The settings flyout grows a window shorter than its minimum room (see MainView.SettingsFlyout.cs).
+        MainScreen.HeightHost = this;
         // No saved placement (fresh install): the hidden window takes an estimated fitted height before it is first shown,
         // so it does not appear at the 744 px default and then shrink. A saved placement keeps its (previously fitted)
         // height; demo --size (ResizeTo, after this constructor) still wins.
@@ -190,8 +195,11 @@ public sealed partial class MainWindow : Window, IModalHeightHost
         double scale = xamlRoot.RasterizationScale;
         if (scale <= 0) scale = 1.0;
 
-        var inset = new GridLength(Math.Max(0, AppWindow.TitleBar.RightInset / scale));
-        if (CaptionButtonsColumn.Width != inset) CaptionButtonsColumn.Width = inset;
+        // Tolerance: XAML keeps the width as a float, a fractional inset would be written again on every call.
+        double inset = Math.Max(0, AppWindow.TitleBar.RightInset / scale);
+        var current = CaptionButtonsColumn.Width;
+        if (!current.IsAbsolute || Math.Abs(current.Value - inset) > 0.01) CaptionButtonsColumn.Width = new GridLength(inset);
+        MatchCaptionButtonSize(scale);
 
         if (CompactModeButton.ActualWidth <= 0 || CompactModeButton.ActualHeight <= 0) return;
         var bounds = CompactModeButton.TransformToVisual(null)
@@ -202,6 +210,25 @@ public sealed partial class MainWindow : Window, IModalHeightHost
             (int)Math.Round(bounds.Width * scale),
             (int)Math.Round(bounds.Height * scale));
         InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, [rect]);
+    }
+
+    /// <summary>
+    /// The "Compact mode" button takes the size of one system caption button (height of the caption buttons, a third of
+    /// their width: minimize, maximize, close), so it lines up with them; the style keeps 46×32 until they are known.
+    /// </summary>
+    private void MatchCaptionButtonSize(double scale)
+    {
+        var titleBar = AppWindow.TitleBar;
+        if (titleBar.Height > 0)
+        {
+            double height = Math.Round(titleBar.Height / scale);
+            if (CompactModeButton.Height != height) CompactModeButton.Height = height;
+        }
+        if (titleBar.RightInset > 0)
+        {
+            double width = Math.Round(titleBar.RightInset / scale / CaptionButtonCount);
+            if (CompactModeButton.Width != width) CompactModeButton.Width = width;
+        }
     }
 
     private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)

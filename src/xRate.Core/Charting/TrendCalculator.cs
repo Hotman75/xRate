@@ -1,4 +1,5 @@
 using xRate.Core.History;
+using xRate.Core.Settings;
 
 namespace xRate.Core.Charting;
 
@@ -8,7 +9,7 @@ public static class TrendCalculator
     /// <summary>Changes smaller than 0.01 % (in absolute value) are shown as flat.</summary>
     public const double DefaultFlatTolerancePercent = 0.01;
 
-    /// <summary>Days covered by the sparklines.</summary>
+    /// <summary>Days covered by the one-week sparklines (default trend period; always used by the extension).</summary>
     public const int SparklineDays = 7;
 
     /// <summary>Change between the first and the last valid point; null with fewer than 2 valid points.</summary>
@@ -29,9 +30,29 @@ public static class TrendCalculator
         ArgumentOutOfRangeException.ThrowIfNegative(flatTolerancePercent);
         var data = SeriesSanitizer.CleanPoints(points);
         if (data.Count < 2) return null;
+        return FromLimit(data, data[^1].Date.AddDays(-days), flatTolerancePercent);
+    }
 
+    /// <summary>
+    /// Change over <paramref name="period"/>, as shown next to each favorite: <see cref="ComputeWeek"/> for one week;
+    /// otherwise from the latest point on or before (last date - period, in calendar months or years) — or the first
+    /// point when the series is shorter — to the last point. Null with fewer than 2 valid points.
+    /// </summary>
+    public static Trend? ComputeOver(IReadOnlyList<RatePoint> points, TrendPeriod period, double flatTolerancePercent = DefaultFlatTolerancePercent)
+    {
+        period = period.OrDefault();
+        if (period == TrendPeriod.Week) return ComputeWeek(points, flatTolerancePercent);
+
+        ArgumentOutOfRangeException.ThrowIfNegative(flatTolerancePercent);
+        var data = SeriesSanitizer.CleanPoints(points);
+        if (data.Count < 2) return null;
+        return FromLimit(data, period.ToHistoryRange().From(data[^1].Date), flatTolerancePercent);
+    }
+
+    /// <summary>From the latest point on or before <paramref name="limit"/> (else the first) to the last; ≥ 2 points.</summary>
+    private static Trend FromLimit(List<RatePoint> data, DateOnly limit, double flatTolerancePercent)
+    {
         var last = data[^1];
-        var limit = last.Date.AddDays(-days);
         var from = data[0];
         for (int i = data.Count - 2; i >= 0; i--)
         {
@@ -44,7 +65,7 @@ public static class TrendCalculator
         return Between(from, last, flatTolerancePercent);
     }
 
-    /// <summary>7-day change, as shown next to each favorite.</summary>
+    /// <summary>7-day change, as shown next to each favorite with the default trend period (and in the extension).</summary>
     public static Trend? ComputeWeek(IReadOnlyList<RatePoint> points, double flatTolerancePercent = DefaultFlatTolerancePercent) =>
         ComputeOverDays(points, SparklineDays, flatTolerancePercent);
 

@@ -6,6 +6,7 @@ using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Core.Currencies;
 using xRate.Presentation.Palette;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 
@@ -14,7 +15,7 @@ namespace xRateExt.Pages;
 /// <summary>
 /// "Supported Currencies" page on the currency catalog (v1 N9 kept: "Code" / "Name · Symbol" header, one row per
 /// currency with "Copy ISO Code"; Fiat / Metals / Crypto sections, Favorite / Source tags, Copy name,
-/// Add/Remove favorite, Open in xRate). The catalog is refreshed in the background when the page opens.
+/// Add/Remove favorite, Open in xRate). All / Fiat / Crypto / Metals / Favorites filters (<see cref="CatalogFilters"/>). The catalog is refreshed in the background when the page opens.
 /// </summary>
 internal sealed partial class ListCurrenciesPage : ListPage
 {
@@ -23,6 +24,7 @@ internal sealed partial class ListCurrenciesPage : ListPage
 
     private readonly PaletteHost _host;
     private readonly PaletteComposition _composition;
+    private readonly CatalogFilters _filters;
     private readonly object _gate = new();
     private ListItemFactory? _factory;
     private IListItem[]? _items;
@@ -39,6 +41,9 @@ internal sealed partial class ListCurrenciesPage : ListPage
         this.Id = ExtensionIdentity.CurrenciesCommandId;
         this.Name = host.Texts.SupportedCurrencies;
         this.Icon = new IconInfo("\uE825");
+        this.AccentColor = BrandAccent.Color;
+        _filters = new CatalogFilters(host.Texts, Invalidate);
+        this.Filters = _filters;
     }
 
     public override IListItem[] GetItems()
@@ -78,10 +83,10 @@ internal sealed partial class ListCurrenciesPage : ListPage
     {
         // "Open in xRate" opens the pair from the source of the app, as the favorites do.
         PaletteFavoritesState favorites = _host.ReadFavorites();
-        IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build(currencies, favorites, _host.CreateContext(), favorites.Source);
-        var items = new IListItem[rows.Count];
-        for (int i = 0; i < rows.Count; i++) items[i] = _factory!.Create(rows[i]);
-        return items;
+        IReadOnlyList<PaletteRow> rows = CatalogRowComposer.Build(CatalogFilter.Apply(currencies, _filters.CurrentFilterId, favorites), favorites, _host.CreateContext(), favorites.Source);
+        // One header per kind of currency (fiat, crypto, metals).
+        ListItemFactory factory = _factory!;
+        return SectionHeaders.Build(rows, row => factory.Create(row));
     }
 
     private void OnPreferencesChanged(object? sender, EventArgs e) => Invalidate();

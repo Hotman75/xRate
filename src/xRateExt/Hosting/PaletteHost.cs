@@ -10,6 +10,7 @@ using xRate.Core.Hosting;
 using xRate.Core.Rates.Adjustments;
 using xRate.Core.Services;
 using xRate.Core.Settings;
+using xRate.Presentation.Formatting;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Search;
 using xRateExt.Text;
@@ -28,8 +29,9 @@ internal sealed class PaletteHost
     private static readonly CurrencyCode DefaultSource = CurrencyCode.Parse("EUR");
 
     private readonly Lazy<CoreServices> _services = new(
-        // Never writes preferences.json.bak, which belongs to the app.
-        () => CoreServicesFactory.Create(new CoreServicesOptions { BackUpCorruptPreferences = false }),
+        // Never writes preferences.json.bak, which belongs to the app. Standalone (app not installed or never run): the
+        // first favorites or fee edit creates the missing preferences.json from the app's initial preferences.
+        () => CoreServicesFactory.Create(CoreServicesOptions.CommandPaletteExtension),
         LazyThreadSafetyMode.ExecutionAndPublication);
 
     private readonly Lazy<PaletteRateAcquirer> _acquirer;
@@ -46,6 +48,9 @@ internal sealed class PaletteHost
 
     // FavoritesChanged: Preferences.Changed filtered to the fields the pages show.
     private readonly FavoritesChangeFilter _favoritesFilter = new();
+
+    // Last favorites state read (ReadFavorites, favorites change): PeekFavorites serves it without touching the file.
+    private volatile PaletteFavoritesState? _lastFavorites;
     private readonly object _favoritesLock = new();
     private EventHandler? _favoritesChanged;
     private bool _favoritesHooked;
@@ -81,8 +86,21 @@ internal sealed class PaletteHost
     /// <summary>preferences.json (watched: <see cref="IPreferencesService.Changed"/> on external writes).</summary>
     public IPreferencesService Preferences => Services.Preferences;
 
-    /// <summary>Targeted favorites edit (never creates preferences.json).</summary>
+    /// <summary>
+    /// Targeted favorites edit; a missing preferences.json is created by the first edit that changes something, from
+    /// the initial preferences the palette already shows (never settings.json, never a .bak).
+    /// </summary>
     public ISharedFavoritesEditor SharedFavorites => Services.SharedFavorites;
+
+    /// <summary>
+    /// Targeted edit of the decimal separator of copies (settings form); same creation rule as the favorites. Demo mode:
+    /// always unavailable, nothing written.
+    /// </summary>
+    public ISharedCopyFormatEditor SharedCopyFormat => Services.SharedCopyFormat;
+
+    /// <summary>Decimal separator of copies saved in preferences.json (demo: the demo preferences); Automatic when missing or invalid.</summary>
+    public CopyDecimalSeparator ReadCopyDecimalSeparator() =>
+        Services.Preferences.ReadLatestStored()?.CopyDecimalSeparator ?? CopyDecimalSeparator.Automatic;
 
     /// <summary>
     /// Rates of a query (v1 path, mixed currencies, cache only). A dated query takes the rates of
@@ -162,12 +180,19 @@ internal sealed class PaletteHost
     /// <summary>
     /// Context of one query: Windows culture, default pair of <see cref="ResolveDefaultPair"/> (the app's source and first
     /// favorite). Files are re-read only when their date changed, so a change made in the app, in Settings or by hand is
-    /// still seen on the next query.
+    /// still seen on the next query. Formatted copies use the decimal separator of preferences.json
+    /// (<see cref="PaletteContext.CopyCulture"/>; missing or invalid file: the Windows culture's separator).
     /// </summary>
     public PaletteContext CreateContext()
     {
-        ResolvedDefaultPair pair = ResolveDefaultPair();
-        return new PaletteContext(CultureInfo.CurrentCulture, pair.Source, pair.Target, Texts);
+        // Null when preferences.json is missing or invalid; the demo preferences otherwise count as saved.
+        AppPreferences? stored = Services.Preferences.ReadLatestStored();
+        ResolvedDefaultPair pair = ResolveDefaultPair(stored);
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        return new PaletteContext(culture, pair.Source, pair.Target, Texts)
+        {
+            CopyCulture = CopyCulture.Resolve(culture, stored?.CopyDecimalSeparator ?? CopyDecimalSeparator.Automatic),
+        };
     }
 
     /// <summary>
@@ -175,12 +200,12 @@ internal sealed class PaletteHost
     /// preferences.json source → first favorite when the file is valid (demo: the demo preferences), otherwise
     /// settings.json v1, otherwise the Windows region (<see cref="DefaultPairResolver"/>). Never writes.
     /// </summary>
-    public ResolvedDefaultPair ResolveDefaultPair()
-    {
+    public ResolvedDefaultPair ResolveDefaultPair() =>
         // Null when preferences.json is missing or invalid; the demo preferences otherwise count as saved.
-        AppPreferences? stored = Services.Preferences.ReadLatestStored();
-        return DefaultPairResolver.Resolve(stored, ReadStoredSettings(), DefaultPairResolver.CurrentRegionSuggestion());
-    }
+        ResolveDefaultPair(Services.Preferences.ReadLatestStored());
+
+    private ResolvedDefaultPair ResolveDefaultPair(AppPreferences? stored) =>
+        DefaultPairResolver.Resolve(stored, ReadStoredSettings(), DefaultPairResolver.CurrentRegionSuggestion());
 
     /// <summary>
     /// settings.json v1 as read from the file (codes validated by <see cref="SettingsService.GetSettings(bool)"/>), null
@@ -252,13 +277,26 @@ internal sealed class PaletteHost
     }
 
     /// <summary>
-    /// Shared favorites as of now. preferences.json absent (or demo): initial preferences in memory, not editable
-    /// (the composers then show "Open xRate to manage favorites"). Never creates the file.
+    /// Shared favorites as of now. preferences.json absent: initial preferences in memory, editable (the first edit
+    /// creates the file with them). Demo: not editable (the composers then show "Open xRate to manage favorites").
+    /// Never writes.
     /// </summary>
     public PaletteFavoritesState ReadFavorites()
     {
-        var services = Services;
-        AppPreferences preferences = services.Preferences.ReadLatest();
+        PaletteFavoritesState state = ToFavoritesState(Services.Preferences.ReadLatest());
+        _lastFavorites = state;
+        return state;
+    }
+
+    /// <summary>
+    /// Last state returned by <see cref="ReadFavorites"/> (or seen by a favorites change), from memory only: no file
+    /// check, so no <see cref="IPreferencesService.Changed"/> raised on the calling thread (safe on the COM thread during
+    /// an Invoke: optimistic favorite removal, search suggestions). Null until the favorites were read once.
+    /// </summary>
+    public PaletteFavoritesState? PeekFavorites() => _lastFavorites;
+
+    private PaletteFavoritesState ToFavoritesState(AppPreferences preferences)
+    {
         bool available = IsFavoritesEditable();
 
         var favorites = new List<CurrencyCode>(preferences.Favorites.Count);
@@ -271,15 +309,28 @@ internal sealed class PaletteHost
             available, ParseOr(preferences.SourceCurrency, DefaultSource), favorites, AppPreferences.MaxFavorites);
     }
 
-    /// <summary>Favorites can be edited: not in demo mode and preferences.json exists (never created here).</summary>
-    public bool IsFavoritesEditable() => !Services.IsDemo && PreferencesFileExists();
+    /// <summary>
+    /// Favorites (and fees) can be edited: not in demo mode. preferences.json missing is no longer a reason: the editors
+    /// create it on the first edit (<see cref="CoreServicesOptions.CreatePreferencesOnFirstEdit"/>); an unreadable file
+    /// still makes the edit report "unavailable".
+    /// </summary>
+    public bool IsFavoritesEditable() => !Services.IsDemo;
+
+    /// <summary>
+    /// preferences.json exists and may be edited in place (not in demo mode). The default pair of the settings form is
+    /// written to preferences.json only then: otherwise settings.json v1 carries it, and the initial preferences derive
+    /// from it when the file is created later.
+    /// </summary>
+    public bool HasStoredPreferencesFile() => !Services.IsDemo && PreferencesFileExists();
 
     private void OnPreferencesChanged(object? sender, EventArgs e)
     {
         EventHandler? handlers;
         lock (_favoritesLock) handlers = _favoritesChanged;
         if (handlers is null) return;
-        if (_favoritesFilter.Update(Preferences.ReadLatest(), IsFavoritesEditable())) handlers(this, EventArgs.Empty);
+        AppPreferences latest = Preferences.ReadLatest();
+        _lastFavorites = ToFavoritesState(latest);
+        if (_favoritesFilter.Update(latest, IsFavoritesEditable())) handlers(this, EventArgs.Empty);
     }
 
     private static bool PreferencesFileExists()

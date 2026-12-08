@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 
@@ -28,6 +29,9 @@ internal sealed partial class RecentConversionsPage : ListPage
         this.Name = host.Texts.RecentConversions;
         this.Title = host.Texts.RecentConversions;
         this.Icon = new IconInfo("\uE81C");
+        this.AccentColor = BrandAccent.Color;
+        // Empty list or no search match: sentence, hint and "Convert an amount" (main page).
+        this.EmptyContent = EmptyContentFactory.Create(PaletteEmptyStates.Conversions(host.Texts), composition.Main);
     }
 
     public override IListItem[] GetItems()
@@ -40,9 +44,9 @@ internal sealed partial class RecentConversionsPage : ListPage
                 PaletteContext context = _host.CreateContext();
                 IReadOnlyList<PaletteRow> rows = RecentConversionsRowComposer.Build(_host.Services.ConversionHistoryReader.Read(), context);
 
-                var items = new IListItem[rows.Count];
-                for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i]);
-                return items;
+                // One header per day (section of the rows).
+                ListItemFactory factory = _factory;
+                return SectionHeaders.Build(rows, row => factory.Create(row));
             }
         }
 #pragma warning disable CA1031 // Never let an exception reach the Command Palette host.

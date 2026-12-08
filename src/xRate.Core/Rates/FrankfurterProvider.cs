@@ -198,7 +198,8 @@ public sealed partial class FrankfurterProvider : IDetailedRateProvider, IMultiS
         }
         if (includeIdentity) rates[@base.Value] = 1.0;
 
-        return new RateSnapshot(@base, rates, latest, _timeProvider.GetUtcNow().UtcDateTime, Name);
+        // Some sources date a rate published in advance by the day it takes effect (tomorrow).
+        return new RateSnapshot(@base, rates, RatesDateGuard.ClampToToday(latest, _timeProvider), _timeProvider.GetUtcNow().UtcDateTime, Name);
     }
 
     /// <summary>

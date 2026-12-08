@@ -66,6 +66,50 @@ internal static class AtomicFile
     }
 
     /// <summary>
+    /// Creates <paramref name="path"/> with <paramref name="content"/> only when it does not exist yet: temporary file in
+    /// the same folder (folder created if needed), then a rename that never overwrites. A file created meanwhile by another
+    /// process is left untouched (<see cref="AtomicCreateOutcome.AlreadyExists"/>). Never throws an I/O exception.
+    /// </summary>
+    public static async Task<AtomicCreateOutcome> CreateNewAsync(string path, string content)
+    {
+        string tempPath = string.Empty;
+        try
+        {
+            string directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+            Directory.CreateDirectory(directory);
+            if (File.Exists(path)) return AtomicCreateOutcome.AlreadyExists;
+
+            tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
+            await File.WriteAllTextAsync(tempPath, content, Utf8NoBom).ConfigureAwait(false);
+
+            for (int attempt = 1; ; attempt++)
+            {
+                if (File.Exists(path)) return AtomicCreateOutcome.AlreadyExists;
+                try
+                {
+                    // overwrite: false, so a file created by the other process since the check is never replaced.
+                    File.Move(tempPath, path, overwrite: false);
+                    return AtomicCreateOutcome.Created;
+                }
+                catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException) && attempt < MaxAttempts)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayMs * attempt)).ConfigureAwait(false);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            if (File.Exists(path)) return AtomicCreateOutcome.AlreadyExists;
+            System.Diagnostics.Debug.WriteLine($"AtomicFile: unable to create '{path}': {ex.Message}");
+            return AtomicCreateOutcome.Failed;
+        }
+        finally
+        {
+            if (tempPath.Length > 0) TryDelete(tempPath);
+        }
+    }
+
+    /// <summary>
     /// Reads the whole text of the file, tolerating a concurrent replacement by the other process.
     /// Returns false if the file does not exist or remains unreadable after several attempts.
     /// </summary>

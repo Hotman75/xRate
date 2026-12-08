@@ -30,6 +30,12 @@ internal sealed class UnavailableSharedFavoritesEditor : ISharedFavoritesEditor
         return Task.FromResult(SharedFavoriteEditResult.Unavailable);
     }
 
+    public Task<SharedFavoriteEditResult> RestoreAsync(string? code, IReadOnlyList<string> before, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        return Task.FromResult(SharedFavoriteEditResult.Unavailable);
+    }
+
     public Task<SharedFavoriteEditResult> SetDefaultPairAsync(string? source, string? target, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();

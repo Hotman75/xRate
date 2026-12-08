@@ -21,4 +21,10 @@ public sealed record WidgetTexts(string EqualsText, string EmptyText, string Ref
     /// null = catalog names (English). Read time only: currencies.json and the caches are unchanged.
     /// </summary>
     public string? CurrencyNamesLanguage { get; init; }
+
+    /// <summary>Tooltip of the "Swap" button of the small card ("Swap").</summary>
+    public string SwapText { get; init; } = "Swap";
+
+    /// <summary>Tooltip of the "Next" button of the small card ("Next favorite").</summary>
+    public string NextText { get; init; } = "Next favorite";
 }

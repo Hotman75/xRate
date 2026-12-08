@@ -4,7 +4,8 @@ using System.Text.Json.Serialization;
 namespace xRate.Core.Settings;
 
 /// <summary>
-/// Tolerant JSON converter of <see cref="ClipboardHotkeyPreferences.Modifiers"/> (a [Flags] enum, written as the string
+/// Tolerant JSON converter of <see cref="ClipboardHotkeyPreferences.Modifiers"/> and
+/// <see cref="QuickConvertHotkeyPreferences.Modifiers"/> (a [Flags] enum, written as the string
 /// enum converter does: <c>"Alt, Control"</c>, <c>"None"</c>). Reading accepts a combination of defined names (any case,
 /// comma separated) or a number made of defined bits; anything else (name added by a later version, hand edit, null,
 /// object, array) reads as <see cref="Fallback"/> (Ctrl+Alt, the default) instead of failing the whole preferences.json.

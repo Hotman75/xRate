@@ -186,7 +186,7 @@
                     AutomationProperties.AutomationId="SwapButton"
                     AutomationProperties.Name="Swap currencies"
                     Command="{x:Bind ViewModel.SwapCommand, Mode=OneWay}"
-                    Style="{StaticResource AppSubtleIconButtonStyle}"
+                    Style="{StaticResource AppIconButtonStyle}"
                     ToolTipService.ToolTip="Swap currencies">
                     <FontIcon
                         AutomationProperties.AccessibilityView="Raw"
@@ -208,8 +208,10 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
+                <!-- Tooltip (x:Uid): short examples of the input syntax ("2k eur", "15% of 200", "100 usd to eur"). -->
                 <TextBox
                     x:Name="AmountBox"
+                    x:Uid="SourceCard_AmountBox"
                     Grid.Column="0"
                     MinWidth="48"
                     Height="52"
@@ -227,7 +229,8 @@
                     IsTextPredictionEnabled="False"
                     Style="{StaticResource AmountTextBoxStyle}"
                     Text="{x:Bind ViewModel.Text, Mode=OneWay}"
-                    TextChanged="OnAmountTextChanged">
+                    TextChanged="OnAmountTextChanged"
+                    ToolTipService.ToolTip="Examples: 2k eur · 15% of 200 · 100 usd to eur, gbp">
                     <!-- Frameless field in all states: the card and the underline act as the outline. -->
                     <TextBox.Resources>
                         <StaticResource x:Key="TextControlBackground" ResourceKey="SubtleFillColorTransparentBrush" />

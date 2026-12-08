@@ -15,7 +15,7 @@
 	<DefineConstants>DISABLE_XAML_GENERATED_MAIN</DefineConstants>
 	<AppxPackageIdentityName>OthmanAMOR.55979B0A02F44</AppxPackageIdentityName>
 	<AppxPackagePublisher>CN=CA938298-1CC2-4C29-B546-D8367F20D6A1</AppxPackagePublisher>
-	<AppxPackageVersion>2.0.0.0</AppxPackageVersion>
+	<AppxPackageVersion>2.1.0.0</AppxPackageVersion>
 	<!-- Windows App SDK background task (UniversalBGTask; in C# the manifest inProcessServer is needed IN ADDITION) -->
 	<WindowsAppSDKBackgroundTask>true</WindowsAppSDKBackgroundTask>
 	<!-- CsWinRT vtables generated at compile time (widget and task COM servers, trimming compatible) -->
@@ -32,6 +32,9 @@
     <Content Include="Public\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Licenses shipped in the package (required by the third-party licenses) -->
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

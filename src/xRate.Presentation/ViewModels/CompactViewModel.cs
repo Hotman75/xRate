@@ -213,7 +213,7 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
     internal IAppTexts Texts => _texts;
 
     /// <summary>Copy of a row amount (rows and main line).</summary>
-    internal void CopyAmount(double? amount) => _copy.Copy(CopyTextBuilder.Amount(amount, UserCulture.Current));
+    internal void CopyAmount(double? amount) => _copy.Copy(CopyTextBuilder.Amount(amount, _copy.Culture));
 
     private async Task WriteAsync(Action<AppPreferences> mutate)
     {

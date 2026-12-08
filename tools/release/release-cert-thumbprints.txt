@@ -1,0 +1,12 @@
+# Thumbprints (SHA-1, 40 hexadecimal characters) of the certificates allowed to sign the xRate GitHub releases.
+#
+# Trust anchor of the GitHub releases:
+#   - Build-GitHubRelease.ps1 refuses to sign with a certificate that is not listed here;
+#   - it copies this list into the Install-xRate.ps1 attached to the release, which refuses any other certificate
+#     (the .cer downloaded next to it is only accepted when its thumbprint is listed).
+# The list lives in the repository (reviewed history), independent of the certificate stored in the CI secrets.
+#
+# Adding a certificate: run tools/release/New-ReleaseCertificate.ps1, which prints the thumbprint, add it below in its
+# own commit, and keep the previous thumbprints while their releases are still in use (renewal).
+# One thumbprint per line; blank lines and lines starting with '#' are ignored.
+F817E9CFED3EEAB35127D9A22DFF39D3AB035D9B

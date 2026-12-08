@@ -3,14 +3,15 @@ using System.Diagnostics;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Search;
 
 namespace xRateExt.Pages;
 
 /// <summary>
-/// "Convert clipboard" page. With an empty search box, the clipboard text (<see cref="ClipboardHelper"/>,
-/// first line, <see cref="ClipboardQuery"/>) is read by the shared parser and converted like a typed query (same
+/// "Convert clipboard" page. With an empty search box, the clipboard text (<see cref="ClipboardHelper"/>, noise
+/// tolerated: first line, label, amount found in a sentence, <see cref="ClipboardQuery"/>) is read by the shared parser and converted like a typed query (same
 /// pipeline as the main page, <see cref="ConversionSearchController"/>); re-read when the page shows its items (at most
 /// once a second). A typed search replaces it. Nothing in the clipboard: "Nothing to convert".
 /// </summary>
@@ -18,6 +19,7 @@ internal sealed partial class ClipboardPage : DynamicListPage
 {
     private static readonly TimeSpan ClipboardThrottle = TimeSpan.FromSeconds(1);
 
+    private readonly PaletteHost _host;
     private readonly Lazy<ConversionSearchController> _controller;
     private readonly object _gate = new();
     private readonly Stopwatch _sinceRead = new();
@@ -28,10 +30,12 @@ internal sealed partial class ClipboardPage : DynamicListPage
 
     public ClipboardPage(PaletteHost host, PaletteComposition composition)
     {
+        _host = host;
         this.Id = ExtensionIdentity.ClipboardCommandId;
         this.Name = host.Texts.ConvertClipboard;
         this.Title = host.Texts.ConvertClipboard;
         this.Icon = new IconInfo("\uE77F");
+        this.AccentColor = BrandAccent.Color;
         this.PlaceholderText = host.Texts.Placeholder;
 
         _controller = new Lazy<ConversionSearchController>(() => new ConversionSearchController(
@@ -88,7 +92,7 @@ internal sealed partial class ClipboardPage : DynamicListPage
             else
             {
                 if (!forceClipboard && _searched is not null && _sinceRead.IsRunning && _sinceRead.Elapsed < ClipboardThrottle) return;
-                query = ClipboardQuery.Normalize(ReadClipboard()) ?? string.Empty;
+                query = ClipboardQuery.Resolve(ReadClipboard(), _host.CreateContext(), _host.Today) ?? string.Empty;
                 _sinceRead.Restart();
             }
 

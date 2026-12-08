@@ -6,7 +6,7 @@ namespace xRate.Core.Backup;
 
 /// <summary>
 /// Export / import of xrate-backup.json: favorites, source, appearance (theme, accent, sparklines,
-/// chart shown), fees, custom rates and alerts. Never the window placement, the shortcuts nor settings.json.
+/// chart shown), fees, custom rates, decimal separator of copies and alerts. Never the window placement, the shortcuts nor settings.json.
 /// Source-generated JSON (<see cref="BackupJsonContext"/>), no reflection. Stateless: works the same in demo mode.
 /// </summary>
 public sealed class SettingsBackup : ISettingsBackup
@@ -34,6 +34,7 @@ public sealed class SettingsBackup : ISettingsBackup
                 CustomRates = p.CustomRates is null
                     ? []
                     : [.. p.CustomRates.Where(r => r is not null).Select(r => new CustomRatePreference { Base = r.Base, Quote = r.Quote, Rate = r.Rate })],
+                CopyDecimalSeparator = (Enum.IsDefined(p.CopyDecimalSeparator) ? p.CopyDecimalSeparator : CopyDecimalSeparator.Automatic).ToString(),
             },
             Alerts = SanitizeAlerts(alerts),
         };
@@ -62,6 +63,7 @@ public sealed class SettingsBackup : ISettingsBackup
                 if (b.ShowHistoryChart is { } chart) preferences.ShowHistoryChart = chart;
                 if (b.Fees is not null) preferences.Fees = b.Fees;
                 if (b.CustomRates is not null) preferences.CustomRates = b.CustomRates;
+                if (b.CopyDecimalSeparator is not null) preferences.CopyDecimalSeparator = ParseSeparator(b.CopyDecimalSeparator);
             }
 
             return new BackupDocument(PreferencesSanitizer.Sanitize(preferences), SanitizeAlerts(file.Alerts));
@@ -71,6 +73,16 @@ public sealed class SettingsBackup : ISettingsBackup
             System.Diagnostics.Debug.WriteLine($"SettingsBackup: invalid backup: {ex.Message}");
             return null;
         }
+    }
+
+    /// <summary>A defined name (any case); anything else (later version, hand edit) reads as Automatic.</summary>
+    private static CopyDecimalSeparator ParseSeparator(string name)
+    {
+        string trimmed = name.Trim();
+        return trimmed.Length > 0 && char.IsLetter(trimmed[0]) && !trimmed.Contains(',')
+            && Enum.TryParse(trimmed, ignoreCase: true, out CopyDecimalSeparator parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : CopyDecimalSeparator.Automatic;
     }
 
     /// <summary>Valid alerts only, normalized, without duplicate ids, at most <see cref="AlertValidator.MaxAlerts"/>.</summary>

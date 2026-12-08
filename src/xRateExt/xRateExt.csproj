@@ -21,7 +21,7 @@
 		<WindowsPackageType>MSIX</WindowsPackageType>
 		<AppxPackageIdentityName>OthmanAMOR.xRate-CommandPaletteExtension</AppxPackageIdentityName>
 		<AppxPackagePublisher>CN=CA938298-1CC2-4C29-B546-D8367F20D6A1</AppxPackagePublisher>
-		<AppxPackageVersion>2.0.0.0</AppxPackageVersion>
+		<AppxPackageVersion>2.1.0.0</AppxPackageVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -55,6 +55,9 @@
 	<ItemGroup>
 		<!-- Also copied to the build output, so a Debug layout registered by hand has its icons. -->
 		<Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+		<!-- Licenses shipped in the package (required by the third-party licenses) -->
+		<Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<Target Name="PrepareAssets" BeforeTargets="BeforeBuild">
@@ -72,6 +75,8 @@
 
 	<PropertyGroup>
 		<IsAotCompatible>true</IsAotCompatible>
+		<!-- [LibraryImport] stubs (GDI text of the Details hero, Imaging/GdiNative.cs) are generated as unsafe code. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<CsWinRTAotOptimizerEnabled>true</CsWinRTAotOptimizerEnabled>
 		<CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
 		<WarningsNotAsErrors>IL2081;$(WarningsNotAsErrors)</WarningsNotAsErrors>

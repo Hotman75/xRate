@@ -20,7 +20,7 @@ public static class QueryDateParser
     public static readonly DateOnly MinDate = new(1999, 1, 4);
 
     /// <summary>Connectors written as whole words (compared case- and accent-insensitively). "as of" is handled apart.</summary>
-    private static readonly string[] WordConnectors = ["on", "at", "le", "au", "du"];
+    internal static readonly string[] WordConnectors = ["on", "at", "le", "au", "du"];
 
     /// <summary>
     /// Reads and removes the final date clause of <paramref name="text"/>.

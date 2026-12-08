@@ -34,6 +34,7 @@ public sealed class ContentHeightFitter : IDisposable
     private readonly MainView _view;
     private readonly FrameworkElement _titleBar;
     private readonly WindowSizer _sizer;
+    private bool _enabled = true;
     private bool _queued;
     private bool _pending;
     private bool _disposed;
@@ -69,7 +70,16 @@ public sealed class ContentHeightFitter : IDisposable
     }
 
     /// <summary>False: the window keeps its size (demo <c>--size</c>).</summary>
-    public bool IsEnabled { get; set; } = true;
+    public bool IsEnabled
+    {
+        get => _enabled;
+        set
+        {
+            _enabled = value;
+            // Fixed size: the spec minimum applies again, not one left by an earlier fit or estimate.
+            if (!value) _sizer.ContentMinimumHeight = null;
+        }
+    }
 
     /// <summary>Fits the window on the next dispatcher turn (several requests in a row give one fit).</summary>
     public void Schedule()
@@ -90,6 +100,8 @@ public sealed class ContentHeightFitter : IDisposable
         if (_disposed || !IsEnabled || !double.IsFinite(clientHeight) || clientHeight <= 0) return;
         if (_heldClientHeight <= 0) StartHoldTracking();
         _heldClientHeight = clientHeight;
+        // While a dialog holds the window, manual resizing keeps the spec minimum (the dialog would be cut further).
+        _sizer.ContentMinimumHeight = null;
 
         var appWindow = _window.AppWindow;
         if (!CanResize(appWindow))
@@ -249,7 +261,13 @@ public sealed class ContentHeightFitter : IDisposable
             start = DialogFitCalculator.RestoreAfterHold(_restoreBeforeHold, _restoreLastApplied, current);
         }
 
-        var result = ContentFitCalculator.Compute(content, start, workArea, scale, frameHeight, minimumHeight);
+        // The spec minimum only pads a window when the content is taller than it: a short content (one currency) gets
+        // a window just as tall, and manual resizing stops there (WindowSizer.ContentMinimumHeight).
+        var fitted = ContentFitCalculator.Compute(content, start, workArea, scale, frameHeight, minimumHeight: 0);
+        bool holding = _heldClientHeight > 0;
+        int contentMinimum = holding ? minimumHeight : ContentFitCalculator.ContentMinimum(minimumHeight, fitted.Window.Height);
+        _sizer.ContentMinimumHeight = holding ? null : contentMinimum / scale;
+        var result = ContentFitCalculator.Compute(content, start, workArea, scale, frameHeight, contentMinimum);
         // A held minimum (modal dialog open) wins over a shorter fitted height.
         var target = DialogFitCalculator.EnsureClientHeight(result.Window, workArea, scale, frameHeight, _heldClientHeight);
         if (!ContentFitCalculator.IsSignificantChange(current, target)) return;

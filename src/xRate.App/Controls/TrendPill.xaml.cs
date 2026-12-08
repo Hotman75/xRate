@@ -16,6 +16,14 @@ public sealed partial class TrendPill : UserControl
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
         nameof(Text), typeof(string), typeof(TrendPill), new PropertyMetadata(string.Empty));
 
+    /// <summary>Identifies the <see cref="AlwaysShowArrow"/> dependency property.</summary>
+    public static readonly DependencyProperty AlwaysShowArrowProperty = DependencyProperty.Register(
+        nameof(AlwaysShowArrow), typeof(bool), typeof(TrendPill),
+        new PropertyMetadata(false, (d, _) => ((TrendPill)d).UpdateState()));
+
+    /// <summary>Neutral arrow of a flat change when <see cref="AlwaysShowArrow"/> is set.</summary>
+    private const string FlatArrow = "▶";
+
     public TrendPill()
     {
         InitializeComponent();
@@ -28,11 +36,31 @@ public sealed partial class TrendPill : UserControl
     /// <summary>Formatted change ("+0.40 %"), shown as is.</summary>
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
-    private void UpdateState() =>
+    /// <summary>
+    /// Arrow shown even for a flat change (neutral "▶", compact pills of the legend where the text has no sign);
+    /// false by default: flat without arrow.
+    /// </summary>
+    public bool AlwaysShowArrow { get => (bool)GetValue(AlwaysShowArrowProperty); set => SetValue(AlwaysShowArrowProperty, value); }
+
+    private void UpdateState()
+    {
+        // Local values of the glyph = the Flat look; the Up / Down state setters take precedence over them.
+        if (AlwaysShowArrow)
+        {
+            GlyphText.Text = FlatArrow;
+            GlyphText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            GlyphText.ClearValue(TextBlock.TextProperty);
+            GlyphText.Visibility = Visibility.Collapsed;
+        }
+
         VisualStateManager.GoToState(this, Direction switch
         {
             TrendDirection.Up => "Up",
             TrendDirection.Down => "Down",
             _ => "Flat",
         }, useTransitions: false);
+    }
 }

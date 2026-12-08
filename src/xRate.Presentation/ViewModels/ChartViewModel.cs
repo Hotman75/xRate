@@ -244,6 +244,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
         _cache.Clear();
         _loadedKey = null;
         Comparison.Invalidate();
+        InvalidateChangeWindows();
         return EnsureLoadedAsync();
     }
 
@@ -255,6 +256,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     {
         _cache.Clear();
         Comparison.Invalidate();
+        InvalidateChangeWindows();
     }
 
     /// <summary>New size of the drawing surface (single chart and Compare chart): recomputes the geometry, the reading keeps its index.</summary>

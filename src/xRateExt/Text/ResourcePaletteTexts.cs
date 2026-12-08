@@ -43,6 +43,14 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
 
     public string SettingsDefaultTo => Loc.Get("SettingsDefaultTo", English.SettingsDefaultTo);
 
+    public string SettingsCopySeparator => Loc.Get("SettingsCopySeparator", English.SettingsCopySeparator);
+
+    public string SettingsCopySeparatorAutomatic => Loc.Get("SettingsCopySeparatorAutomatic", English.SettingsCopySeparatorAutomatic);
+
+    public string SettingsCopySeparatorPeriod => Loc.Get("SettingsCopySeparatorPeriod", English.SettingsCopySeparatorPeriod);
+
+    public string SettingsCopySeparatorComma => Loc.Get("SettingsCopySeparatorComma", English.SettingsCopySeparatorComma);
+
     public string SaveSettings => Loc.Get("SaveSettings", English.SaveSettings);
 
     public string DesktopApp => Loc.Get("DesktopApp", English.DesktopApp);
@@ -255,4 +263,138 @@ internal sealed class ResourcePaletteTexts : IPaletteTexts
     public string FeeInvalid(string min, string max) => ResourceFormat.Get("FeeInvalid", () => English.FeeInvalid(min, max), min, max);
 
     public string FeeUnavailable => Loc.Get("FeeUnavailable", English.FeeUnavailable);
+
+    public string StaleRatesRefreshing(string age) =>
+        ResourceFormat.Get("StaleRatesRefreshing", () => English.StaleRatesRefreshing(age), age);
+
+    public string SectionFavorites => Loc.Get("SectionFavorites", English.SectionFavorites);
+
+    public string SectionExamples => Loc.Get("SectionExamples", English.SectionExamples);
+
+    public string SectionTools => Loc.Get("SectionTools", English.SectionTools);
+
+    public string SectionConversions => Loc.Get("SectionConversions", English.SectionConversions);
+
+    public string SectionOtherReading => Loc.Get("SectionOtherReading", English.SectionOtherReading);
+
+    public string ExampleSeveralTargets => Loc.Get("ExampleSeveralTargets", English.ExampleSeveralTargets);
+
+    public string ExampleAddAmounts => Loc.Get("ExampleAddAmounts", English.ExampleAddAmounts);
+
+    public string ExamplePastDate => Loc.Get("ExamplePastDate", English.ExamplePastDate);
+
+    public string OtherReading(string reading) => ResourceFormat.Get("OtherReading", () => English.OtherReading(reading), reading);
+
+    public string TagCorrection(string typed, string code) => ResourceFormat.Get("TagCorrection", () => English.TagCorrection(typed, code), typed, code);
+
+    public string DetailsRate => Loc.Get("DetailsRate", English.DetailsRate);
+
+    public string DetailsInverse => Loc.Get("DetailsInverse", English.DetailsInverse);
+
+    public string DetailsSource => Loc.Get("DetailsSource", English.DetailsSource);
+
+    public string DetailsUpdated => Loc.Get("DetailsUpdated", English.DetailsUpdated);
+
+    public string DetailsOutOfDate => Loc.Get("DetailsOutOfDate", English.DetailsOutOfDate);
+
+    public string DetailsLastDays(int days) => ResourceFormat.Get("DetailsLastDays", () => English.DetailsLastDays(days), days.ToString(System.Globalization.CultureInfo.CurrentCulture));
+
+    public string DetailsLow(string rate) => ResourceFormat.Get("DetailsLow", () => English.DetailsLow(rate), rate);
+
+    public string DetailsHigh(string rate) => ResourceFormat.Get("DetailsHigh", () => English.DetailsHigh(rate), rate);
+
+    public string DetailsAmounts => Loc.Get("DetailsAmounts", English.DetailsAmounts);
+
+    public string DetailsBeforeFees => Loc.Get("DetailsBeforeFees", English.DetailsBeforeFees);
+
+    public string DetailsAfterFees => Loc.Get("DetailsAfterFees", English.DetailsAfterFees);
+
+    public string DetailsAfterFeesValue(string amount, string percent) => ResourceFormat.Get("DetailsAfterFeesValue", () => English.DetailsAfterFeesValue(amount, percent), amount, percent);
+
+    public string FallbackExtraTarget(int position) => ResourceFormat.Get("FallbackExtraTarget", () => English.FallbackExtraTarget(position), position.ToString(System.Globalization.CultureInfo.CurrentCulture));
+
+    public string CopySentence => Loc.Get("CopySentence", English.CopySentence);
+
+    public string CopyReceipt => Loc.Get("CopyReceipt", English.CopyReceipt);
+
+    public string CreateAlert => Loc.Get("CreateAlert", English.CreateAlert);
+
+    public string CopiedToClipboard => Loc.Get("CopiedToClipboard", English.CopiedToClipboard);
+
+    public string FilterAll => Loc.Get("FilterAll", English.FilterAll);
+
+    public string FavoritesEmptyHint => Loc.Get("FavoritesEmptyHint", English.FavoritesEmptyHint);
+
+    public string AlertsEmptyHint => Loc.Get("AlertsEmptyHint", English.AlertsEmptyHint);
+
+    public string ConversionsEmptyHint => Loc.Get("ConversionsEmptyHint", English.ConversionsEmptyHint);
+
+    public string StartConverting => Loc.Get("StartConverting", English.StartConverting);
+
+    public string HistoryEmptyHint => Loc.Get("HistoryEmptyHint", English.HistoryEmptyHint);
+
+    public string ExampleQuerySeveralTargets => Loc.Get("ExampleQuerySeveralTargets", English.ExampleQuerySeveralTargets);
+
+    public string ExampleQueryAddAmounts => Loc.Get("ExampleQueryAddAmounts", English.ExampleQueryAddAmounts);
+
+    public string ExampleQueryPastDate => Loc.Get("ExampleQueryPastDate", English.ExampleQueryPastDate);
+
+    public string DockBandTitle => Loc.Get("DockBandTitle", English.DockBandTitle);
+
+    public string BankMarkupTitle(string rate, string gap) =>
+        ResourceFormat.Get("BankMarkupTitle", () => English.BankMarkupTitle(rate, gap), rate, gap);
+
+    public string BankMarkupBelowMarket(string percent) =>
+        ResourceFormat.Get("BankMarkupBelowMarket", () => English.BankMarkupBelowMarket(percent), percent);
+
+    public string BankMarkupAboveMarket(string percent) =>
+        ResourceFormat.Get("BankMarkupAboveMarket", () => English.BankMarkupAboveMarket(percent), percent);
+
+    public string BankMarkupAtMarket => Loc.Get("BankMarkupAtMarket", English.BankMarkupAtMarket);
+
+    public string BankMarkupMarket(string rate) =>
+        ResourceFormat.Get("BankMarkupMarket", () => English.BankMarkupMarket(rate), rate);
+
+    public string BankMarkupCost(string amount) =>
+        ResourceFormat.Get("BankMarkupCost", () => English.BankMarkupCost(amount), amount);
+
+    public string BankMarkupSaving(string amount) =>
+        ResourceFormat.Get("BankMarkupSaving", () => English.BankMarkupSaving(amount), amount);
+
+    public string Undo => Loc.Get("Undo", English.Undo);
+
+    public string FavoriteRestored(string code) =>
+        ResourceFormat.Get("FavoriteRestored", () => English.FavoriteRestored(code), code);
+
+    public string RefreshingRates => Loc.Get("RefreshingRates", English.RefreshingRates);
+
+    public string PairNames(string source, string target) =>
+        ResourceFormat.Get("PairNames", () => English.PairNames(source, target), source, target);
+
+    public string CopyRawRate => Loc.Get("CopyRawRate", English.CopyRawRate);
+
+    public string ToolFavoritesSubtitle => Loc.Get("ToolFavoritesSubtitle", English.ToolFavoritesSubtitle);
+
+    public string ToolClipboardSubtitle => Loc.Get("ToolClipboardSubtitle", English.ToolClipboardSubtitle);
+
+    public string ToolRecentConversionsSubtitle => Loc.Get("ToolRecentConversionsSubtitle", English.ToolRecentConversionsSubtitle);
+
+    public string ToolRateAlertsSubtitle => Loc.Get("ToolRateAlertsSubtitle", English.ToolRateAlertsSubtitle);
+
+    public string ToolFeesSubtitle => Loc.Get("ToolFeesSubtitle", English.ToolFeesSubtitle);
+
+    public string DetailsConvertedTo(string amount, string currency) =>
+        ResourceFormat.Get("DetailsConvertedTo", () => English.DetailsConvertedTo(amount, currency), amount, currency);
+
+    public string DetailsLowHeader => Loc.Get("DetailsLowHeader", English.DetailsLowHeader);
+
+    public string DetailsHighHeader => Loc.Get("DetailsHighHeader", English.DetailsHighHeader);
+
+    public string DetailsChangeHeader => Loc.Get("DetailsChangeHeader", English.DetailsChangeHeader);
+
+    public string DetailsWindowShort(int days) =>
+        ResourceFormat.Get("DetailsWindowShort", () => English.DetailsWindowShort(days), days.ToString(System.Globalization.CultureInfo.CurrentCulture));
+
+    public string DetailsHeroPeriod(string pair, int days) =>
+        ResourceFormat.Get("DetailsHeroPeriod", () => English.DetailsHeroPeriod(pair, days), pair, days.ToString(System.Globalization.CultureInfo.CurrentCulture));
 }

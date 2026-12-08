@@ -14,7 +14,7 @@ namespace xRate.Presentation.Palette;
 /// </remarks>
 public static class PaletteAmbiguityCandidates
 {
-    private static readonly Dictionary<string, string[]> Table = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string[]> RawTable = new(StringComparer.Ordinal)
     {
         ["argent"] = ["XAG"],
         ["franc"] = ["CHF", "XOF", "XAF", "XPF"],
@@ -27,7 +27,31 @@ public static class PaletteAmbiguityCandidates
         ["krona"] = ["SEK", "ISK"],
         ["rial"] = ["IRR", "OMR", "YER"],
         ["riyal"] = ["SAR", "QAR"],
+        // Words added with the names in German, Spanish, Portuguese, Japanese and Chinese.
+        ["plata"] = ["XAG"],
+        ["franco"] = ["CHF", "XOF", "XAF", "XPF"],
+        ["corona"] = ["SEK", "NOK", "DKK", "CZK", "ISK"],
+        ["coroa"] = ["SEK", "NOK", "DKK", "CZK", "ISK"],
+        ["kronen"] = ["SEK", "NOK", "DKK", "CZK", "ISK"],
+        ["ペソ"] = ["MXN", "ARS", "CLP", "COP", "PHP", "UYU"],
+        ["フラン"] = ["CHF", "XOF", "XAF", "XPF"],
+        ["クローナ"] = ["SEK", "ISK"],
+        ["クローネ"] = ["NOK", "DKK"],
+        ["ディナール"] = ["KWD", "BHD", "JOD", "TND", "DZD", "RSD"],
+        ["ディルハム"] = ["AED", "MAD"],
+        ["リヤル"] = ["SAR", "QAR"],
+        ["リアル"] = ["IRR", "OMR", "YER"],
+        ["比索"] = ["MXN", "ARS", "CLP", "COP", "PHP", "UYU"],
+        ["法郎"] = ["CHF", "XOF", "XAF", "XPF"],
+        ["克朗"] = ["SEK", "NOK", "DKK", "CZK", "ISK"],
+        ["第纳尔"] = ["KWD", "BHD", "JOD", "TND", "DZD", "RSD"],
+        ["迪拉姆"] = ["AED", "MAD"],
+        ["里亚尔"] = ["IRR", "OMR", "YER", "SAR", "QAR"],
     };
+
+    /// <summary><see cref="RawTable"/> with keys normalized by <see cref="Key"/> (kana voicing marks included).</summary>
+    private static readonly Dictionary<string, string[]> Table =
+        RawTable.ToDictionary(pair => Key(pair.Key), pair => pair.Value, StringComparer.Ordinal);
 
     /// <summary>Candidates of <paramref name="word"/>; empty when the word is not ambiguous or unknown here.</summary>
     public static IReadOnlyList<CurrencyCode> For(string? word)

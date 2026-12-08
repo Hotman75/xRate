@@ -25,8 +25,10 @@
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         </Style>
 
+        <!-- Picker: no open / close animation (the list shows at once, ~250 ms of slide-in otherwise). -->
         <Flyout
             x:Name="PickerFlyout"
+            AreOpenCloseAnimationsEnabled="False"
             Closed="OnPickerFlyoutClosed"
             FlyoutPresenterStyle="{StaticResource MainFlyoutPresenterStyle}"
             Opened="OnPickerFlyoutOpened"
@@ -47,11 +49,25 @@
             </StackPanel>
         </Flyout>
 
+        <!-- Settings: no fixed cap, the height follows the window (MainView.SettingsFlyout.cs). -->
+        <Style
+            x:Key="SettingsFlyoutPresenterStyle"
+            BasedOn="{StaticResource MainFlyoutPresenterStyle}"
+            TargetType="FlyoutPresenter">
+            <Setter Property="MaxHeight" Value="Infinity" />
+        </Style>
+
+        <!--
+            Settings: kept inside the window (constrained to its bounds), between the title bar and the Settings button,
+            scrolling inside; the window grows first when it is shorter than with one currency and the chart collapsed.
+        -->
         <Flyout
             x:Name="SettingsFlyout"
-            FlyoutPresenterStyle="{StaticResource MainFlyoutPresenterStyle}"
+            Closed="OnSettingsFlyoutClosed"
+            FlyoutPresenterStyle="{StaticResource SettingsFlyoutPresenterStyle}"
+            Opening="OnSettingsFlyoutOpening"
             Placement="TopEdgeAlignedLeft"
-            ShouldConstrainToRootBounds="False">
+            ShouldConstrainToRootBounds="True">
             <local:SettingsPanel x:Name="SettingsPanelView" />
         </Flyout>
 
@@ -83,7 +99,8 @@
         </Flyout>
     </UserControl.Resources>
 
-    <Grid x:Name="RootGrid">
+    <!-- KeyboardAcceleratorPlacementMode Hidden: WinUI would otherwise show an "F5" tooltip over the whole view. -->
+    <Grid x:Name="RootGrid" KeyboardAcceleratorPlacementMode="Hidden">
         <!-- Refresh: F5 and Ctrl+R (Ctrl+C is handled by the favorites list, not here). -->
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="F5" Invoked="OnRefreshAcceleratorInvoked" />

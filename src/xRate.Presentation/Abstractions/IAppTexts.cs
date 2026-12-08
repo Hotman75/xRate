@@ -82,6 +82,9 @@ public interface IAppTexts
     /// <summary>"{code} added to favorites" (announced when a temporary currency becomes a favorite).</summary>
     string FavoriteAdded(string code);
 
+    /// <summary>"Quick table, {from} to {to}" (accessible name of the 1 / 10 / 100 / 1000 table of a favorite row).</summary>
+    string QuickTableName(string fromCode, string toCode);
+
     /// <summary>"from {code}" (source card, when its amount is driven by an edited row).</summary>
     string FromCode(string code);
 
@@ -90,6 +93,12 @@ public interface IAppTexts
 
     /// <summary>"up {percent}" / "down {percent}" / "unchanged" (spoken change; percent without sign, e.g. "0.4 %").</summary>
     string ChangeAccessible(TrendDirection direction, string percent);
+
+    /// <summary>
+    /// "{change} over 1 week" / "1 month" / "3 months" / "1 year" (tooltip and accessible name of a favorite's change;
+    /// change = <see cref="ChangeAccessible"/>, period = Settings "Trend period").
+    /// </summary>
+    string TrendChangeOver(string change, TrendPeriod period);
 
     /// <summary>"Copy amount in {code}" (accessible name of a row copy button).</summary>
     string CopyAmountIn(string code);
@@ -171,7 +180,7 @@ public interface IAppTexts
     /// <summary>"Shortcut in use by another app" (hotkey status: conflict).</summary>
     string HotkeyStatusConflict { get; }
 
-    /// <summary>"Same shortcut as the other xRate shortcut" (hotkey status: both shortcuts of the app share a combination).</summary>
+    /// <summary>"Same shortcut as another xRate shortcut" (hotkey status: two xRate shortcuts share a combination).</summary>
     string HotkeyStatusSiblingConflict { get; }
 
     /// <summary>"Couldn't register shortcut" (hotkey status: failure).</summary>
@@ -298,6 +307,23 @@ public interface IAppTexts
     /// <summary>"Refresh" (widget refresh button).</summary>
     string WidgetRefresh { get; }
 
+    /// <summary>"Swap" (tooltip of the small widget button that shows the pair the other way).</summary>
+    string WidgetSwap { get; }
+
+    /// <summary>"Next favorite" (tooltip of the small widget button that shows the next favorite).</summary>
+    string WidgetNext { get; }
+
+    // ---------- Jump List (right click on the taskbar icon) ----------
+
+    /// <summary>"Compact window" (Jump List task).</summary>
+    string JumpListCompactWindow { get; }
+
+    /// <summary>"Quick convert" (Jump List task).</summary>
+    string JumpListQuickConvert { get; }
+
+    /// <summary>"Convert clipboard" (Jump List task).</summary>
+    string JumpListConvertClipboard { get; }
+
     // ---------- Fees, dated rates, history, backup (dates and percents already formatted by the caller) ----------
 
     /// <summary>"Fees and custom rates…" (settings entry).</summary>
@@ -317,6 +343,45 @@ public interface IAppTexts
 
     /// <summary>"Typical values. Check your bank's terms." (hint under the presets).</summary>
     string FeeHint { get; }
+
+    /// <summary>"Check your bank's fee" (heading of the bank markup check, fees section).</summary>
+    string BankCheckHeader { get; }
+
+    /// <summary>"You paid" (bank check: amount and currency paid).</summary>
+    string BankCheckPaid { get; }
+
+    /// <summary>"You received" (bank check: amount and currency received).</summary>
+    string BankCheckReceived { get; }
+
+    /// <summary>Hint of the bank check before both amounts are entered.</summary>
+    string BankCheckHint { get; }
+
+    /// <summary>"No market rate for this pair yet." (bank check without a cached rate).</summary>
+    string BankCheckNoRate { get; }
+
+    /// <summary>"Use as my fee" (bank check: applies the markup as a custom fee).</summary>
+    string BankCheckApply { get; }
+
+    /// <summary>"Bank rate {0} · {1}"; {0} = "1 EUR = 1.0714 USD", {1} = gap ("1.1% below market").</summary>
+    string BankCheckRate(string rate, string gap);
+
+    /// <summary>"{0}% below market" ({0} = percent number without sign).</summary>
+    string BankCheckBelowMarket(string percent);
+
+    /// <summary>"{0}% above market" ({0} = percent number without sign).</summary>
+    string BankCheckAboveMarket(string percent);
+
+    /// <summary>"same as market" (markup under 0.05%).</summary>
+    string BankCheckAtMarket { get; }
+
+    /// <summary>"Market {0}" ({0} = market rate, "1.0834").</summary>
+    string BankCheckMarket(string rate);
+
+    /// <summary>"costs you {0}" ({0} = amount in the paid currency, "1.24 EUR").</summary>
+    string BankCheckCost(string amount);
+
+    /// <summary>"saves you {0}" ({0} = amount in the paid currency, "0.40 EUR").</summary>
+    string BankCheckSaving(string amount);
 
     /// <summary>"Fee {0}%" (rate context bar pill).</summary>
     string FeePill(string percent);
@@ -363,6 +428,12 @@ public interface IAppTexts
     /// <summary>"Convert the selected text" (clipboard shortcut option).</summary>
     string ClipboardUseSelection { get; }
 
+    /// <summary>"Quick convert shortcut" (settings section).</summary>
+    string QuickConvertShortcut { get; }
+
+    /// <summary>"Open the quick converter from any app." (one-line description in the quick convert shortcut section).</summary>
+    string QuickConvertShortcutDescription { get; }
+
     /// <summary>"Nothing to convert" (notification title).</summary>
     string NothingToConvert { get; }
 
@@ -389,6 +460,9 @@ public interface IAppTexts
 
     /// <summary>"Copy result" (history item menu).</summary>
     string CopyResult { get; }
+
+    /// <summary>"Copy receipt" (history item menu): dated receipt of the conversion.</summary>
+    string CopyReceipt { get; }
 
     /// <summary>"Clear history".</summary>
     string ClearHistory { get; }
@@ -419,6 +493,12 @@ public interface IAppTexts
 
     /// <summary>"Export CSV" (chart menu).</summary>
     string ExportCsv { get; }
+
+    /// <summary>"0.42 % 7d" (compact change pill of the chart legend; percent without sign, the arrow carries it).</summary>
+    string ChartWindowChange(string percent, int days);
+
+    /// <summary>"{change} over the last {days} days" (accessible name of a change pill; change = <see cref="ChangeAccessible"/>).</summary>
+    string ChartWindowChangeAccessible(string change, int days);
 
     /// <summary>"Saved" (toast after an export).</summary>
     string Saved { get; }

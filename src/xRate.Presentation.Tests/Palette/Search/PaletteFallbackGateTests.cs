@@ -14,6 +14,8 @@ public class PaletteFallbackGateTests
     [InlineData("1 234,50 € en $")]
     [InlineData("usdeur 10")]
     [InlineData("(10+5%) usd")]
+    [InlineData("112 eur = 120 usd")]
+    [InlineData("112€＝120$")]
     public void MayBeConversion_True(string query) => Assert.True(PaletteFallbackGate.MayBeConversion(query));
 
     [Theory]
@@ -28,6 +30,8 @@ public class PaletteFallbackGateTests
     [InlineData("https://example.com/1")]
     [InlineData("user@example.com 2")]
     [InlineData("win 11?")]
+    [InlineData("a == 1 b")]
+    [InlineData("1 eur = 2 usd = 3 gbp")]
     public void MayBeConversion_False(string? query) => Assert.False(PaletteFallbackGate.MayBeConversion(query));
 
     [Fact]

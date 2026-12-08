@@ -143,6 +143,13 @@ public sealed class CoreServices
     public ISharedFeeEditor SharedFees { get; internal init; } = UnavailableSharedFeeEditor.Instance;
 
     /// <summary>
+    /// Targeted edit of the copy format (decimal separator of copies) in preferences.json (Command Palette extension
+    /// settings page): same creation rule as the fee, keeps every other field. Demo mode: always
+    /// <see cref="SharedCopyFormatEditResult.Unavailable"/>, nothing written.
+    /// </summary>
+    public ISharedCopyFormatEditor SharedCopyFormat { get; internal init; } = UnavailableSharedCopyFormatEditor.Instance;
+
+    /// <summary>
     /// Conversion history read again on each call (Command Palette extension, E3): conversions.json, never written;
     /// demo mode: the in-memory entries of <see cref="ConversionHistory"/>.
     /// </summary>
@@ -153,4 +160,11 @@ public sealed class CoreServices
     /// demo <c>--samples</c>: the in-memory alerts of <see cref="Alerts"/>.
     /// </summary>
     public IAlertListReader AlertsReader { get; internal init; } = EmptyAlertListReader.Instance;
+
+    /// <summary>
+    /// True when the targeted favorites and fee editors create a missing preferences.json
+    /// (<see cref="CoreServicesOptions.CreatePreferencesOnFirstEdit"/> honored: the preferences service can provide
+    /// the initial preferences). Lets the tests detect a silent loss of the creation.
+    /// </summary>
+    internal bool CreatesPreferencesOnFirstEdit { get; init; }
 }

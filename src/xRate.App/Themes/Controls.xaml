@@ -76,6 +76,18 @@
         <Setter Property="Background" Value="{ThemeResource AppHoverBrush}" />
     </Style>
 
+    <!--
+        Title bar button shaped like the system caption buttons (minimize / maximize / close): 46×32 at 100 %
+        (MainWindow sets the real size of the caption buttons), square corners, 10 px glyph, same hover / press layers.
+    -->
+    <Style x:Key="TitleBarCaptionButtonStyle" TargetType="Button" BasedOn="{StaticResource AppIconButtonStyle}">
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+    </Style>
+
     <!-- Copy button of a row (28×28, glyph 13, t2). -->
     <Style x:Key="RowCopyButtonStyle" TargetType="Button" BasedOn="{StaticResource AppIconButtonStyle}">
         <Setter Property="Width" Value="{StaticResource AppRowCopyButtonSize}" />

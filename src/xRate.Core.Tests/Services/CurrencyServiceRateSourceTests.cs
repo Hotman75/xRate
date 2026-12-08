@@ -122,7 +122,8 @@ public class CurrencyServiceRateSourceTests
         string path = temp.File("rates_all.json");
         var handler = new RoutingHttpHandler().On(RateTestHelpers.IsAllRates,
             _ => RoutingHttpHandler.Response(HttpStatusCode.OK, RateTestHelpers.Fixture("frankfurter-rates-latest.json")));
-        var service = new CurrencyService(path, handler.CreateClient(), () => true, new ManualTimeProvider(Start));
+        // The fixture is dated 30/11: the clock is on that day (a rates date is never later than today).
+        var service = new CurrencyService(path, handler.CreateClient(), () => true, new ManualTimeProvider(Start.AddDays(1)));
 
         Assert.Equal(SyncStatus.Ok, await service.ForceRefreshAsync(Ct));
 

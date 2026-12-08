@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.Json.Nodes;
+using xRate.Core.Settings;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Settings;
 
@@ -7,13 +8,22 @@ namespace xRateExt.Pages.Settings;
 
 /// <summary>
 /// Adaptive Card 1.5 of the Settings form (v1 layout kept: title, "Default 'From' Currency" list, "Default 'To' Currency"
-/// list, "Save Settings" button; ids <see cref="SettingsSubmission.FromInputId"/> / <see cref="SettingsSubmission.ToInputId"/>).
+/// list, "Save Settings" button; ids <see cref="SettingsSubmission.FromInputId"/> / <see cref="SettingsSubmission.ToInputId"/>),
+/// plus the "Decimal separator in copies" list (<see cref="SettingsSubmission.CopySeparatorInputId"/>) before the button.
 /// Built with <see cref="JsonObject"/> (escaping handled by the serializer, no reflection, AOT-compatible).
 /// </summary>
 internal static class SettingsCardBuilder
 {
-    /// <summary>JSON template of the card, with <paramref name="choices"/> in both lists.</summary>
-    public static string Build(IPaletteTexts texts, IReadOnlyList<SettingsChoice> choices, string defaultFrom, string defaultTo)
+    /// <summary>JSON template of the card, with <paramref name="choices"/> in both lists (no separator list: v1 layout).</summary>
+    public static string Build(IPaletteTexts texts, IReadOnlyList<SettingsChoice> choices, string defaultFrom, string defaultTo) =>
+        Build(texts, choices, defaultFrom, defaultTo, copySeparator: null);
+
+    /// <summary>
+    /// JSON template of the card, with <paramref name="choices"/> in both lists, then the "Decimal separator in copies" list
+    /// (id <see cref="SettingsSubmission.CopySeparatorInputId"/>) set to <paramref name="copySeparator"/>; null: no such list.
+    /// </summary>
+    public static string Build(IPaletteTexts texts, IReadOnlyList<SettingsChoice> choices, string defaultFrom, string defaultTo,
+        CopyDecimalSeparator? copySeparator)
     {
         var body = new JsonArray();
         body.Add((JsonNode)new JsonObject
@@ -27,6 +37,12 @@ internal static class SettingsCardBuilder
         body.Add((JsonNode)ChoiceSet(SettingsSubmission.FromInputId, defaultFrom, choices));
         body.Add((JsonNode)Label(texts.SettingsDefaultTo));
         body.Add((JsonNode)ChoiceSet(SettingsSubmission.ToInputId, defaultTo, choices));
+        if (copySeparator is { } separator)
+        {
+            body.Add((JsonNode)Label(texts.SettingsCopySeparator));
+            body.Add((JsonNode)ChoiceSet(SettingsSubmission.CopySeparatorInputId, SettingsSubmission.SeparatorValue(separator),
+                CopySeparatorSettings.Choices(texts)));
+        }
 
         var actions = new JsonArray();
         actions.Add((JsonNode)new JsonObject
@@ -56,13 +72,20 @@ internal static class SettingsCardBuilder
 
     private static JsonObject ChoiceSet(string id, string value, IReadOnlyList<SettingsChoice> choices)
     {
+        var items = new List<(string Title, string Value)>(choices.Count);
+        foreach (SettingsChoice choice in choices) items.Add((choice.Title, choice.Value));
+        return ChoiceSet(id, value, items);
+    }
+
+    private static JsonObject ChoiceSet(string id, string value, IReadOnlyList<(string Title, string Value)> choices)
+    {
         var items = new JsonArray();
-        foreach (SettingsChoice choice in choices)
+        foreach ((string title, string choiceValue) in choices)
         {
             items.Add((JsonNode)new JsonObject
             {
-                ["title"] = choice.Title,
-                ["value"] = choice.Value,
+                ["title"] = title,
+                ["value"] = choiceValue,
             });
         }
 

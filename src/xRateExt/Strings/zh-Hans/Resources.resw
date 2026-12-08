@@ -16,6 +16,10 @@
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>默认“源”货币</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>默认“目标”货币</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>复制时的小数分隔符</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>自动（跟随语言）</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>句点 (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>逗号 (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>保存设置</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>桌面应用</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>刷新汇率</value></data>
@@ -130,4 +134,66 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>无法保存手续费</value></data>
   <data name="FeeInvalid" xml:space="preserve"><value>请输入 {0}% 到 {1}% 之间的手续费</value></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>手续费不可用，请先打开 xRate。</value></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>缓存：{0} · 正在更新…</value></data>
+  <!-- Wave 2: sections, examples, readings, Details pane, extra root results -->
+  <data name="SectionFavorites" xml:space="preserve"><value>收藏</value></data>
+  <data name="SectionExamples" xml:space="preserve"><value>示例</value></data>
+  <data name="SectionTools" xml:space="preserve"><value>工具</value></data>
+  <data name="SectionConversions" xml:space="preserve"><value>换算结果</value></data>
+  <data name="SectionOtherReading" xml:space="preserve"><value>其他解读</value></data>
+  <data name="ExampleSeveralTargets" xml:space="preserve"><value>换算为多种货币</value></data>
+  <data name="ExampleAddAmounts" xml:space="preserve"><value>将不同货币的金额相加</value></data>
+  <data name="ExamplePastDate" xml:space="preserve"><value>使用过去某日的汇率</value></data>
+  <data name="OtherReading" xml:space="preserve"><value>其他解读：{0}</value></data>
+  <data name="TagCorrection" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="DetailsRate" xml:space="preserve"><value>汇率</value></data>
+  <data name="DetailsInverse" xml:space="preserve"><value>反向汇率</value></data>
+  <data name="DetailsSource" xml:space="preserve"><value>来源</value></data>
+  <data name="DetailsUpdated" xml:space="preserve"><value>更新时间</value></data>
+  <data name="DetailsOutOfDate" xml:space="preserve"><value>已过时</value></data>
+  <data name="DetailsLastDays" xml:space="preserve"><value>最近 {0} 天</value></data>
+  <data name="DetailsLow" xml:space="preserve"><value>最低 {0}</value></data>
+  <data name="DetailsHigh" xml:space="preserve"><value>最高 {0}</value></data>
+  <data name="DetailsAmounts" xml:space="preserve"><value>金额</value></data>
+  <data name="DetailsBeforeFees" xml:space="preserve"><value>扣费前</value></data>
+  <data name="DetailsAfterFees" xml:space="preserve"><value>扣费后</value></data>
+  <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0}（手续费 {1}%）</value></data>
+  <data name="FallbackExtraTarget" xml:space="preserve"><value>换算到目标货币 {0}</value></data>
+  <data name="CopySentence" xml:space="preserve"><value>复制句子</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>复制换算凭证</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>创建警报</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>已复制到剪贴板</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>全部</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>可从货币列表或任一结果中添加货币</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>汇率越过阈值时收到通知</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>你在 xRate 和命令面板中的换算会显示在这里</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>换算金额</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>请检查网络连接，然后刷新汇率</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur 换成 usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur 换成 gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd 换成 eur on 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>汇率行情</value></data>
+  <data name="BankMarkupTitle" xml:space="preserve"><value>银行汇率 {0} · {1}</value></data>
+  <data name="BankMarkupBelowMarket" xml:space="preserve"><value>比市场低 {0}%</value></data>
+  <data name="BankMarkupAboveMarket" xml:space="preserve"><value>比市场高 {0}%</value></data>
+  <data name="BankMarkupAtMarket" xml:space="preserve"><value>与市场持平</value></data>
+  <data name="BankMarkupMarket" xml:space="preserve"><value>市场汇率 {0}</value></data>
+  <data name="BankMarkupCost" xml:space="preserve"><value>损失 {0}</value></data>
+  <data name="BankMarkupSaving" xml:space="preserve"><value>节省 {0}</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤消</value></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>已恢复 {0}</value></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>正在刷新汇率…</value></data>
+  <data name="PairNames" xml:space="preserve"><value>{0}兑{1}</value></data>
+  <data name="CopyRawRate" xml:space="preserve"><value>复制原始汇率</value></data>
+  <data name="ToolFavoritesSubtitle" xml:space="preserve"><value>选择并排序货币</value></data>
+  <data name="ToolClipboardSubtitle" xml:space="preserve"><value>换算已复制的金额</value></data>
+  <data name="ToolRecentConversionsSubtitle" xml:space="preserve"><value>最近的换算记录</value></data>
+  <data name="ToolRateAlertsSubtitle" xml:space="preserve"><value>汇率变动时获得通知</value></data>
+  <data name="ToolFeesSubtitle" xml:space="preserve"><value>银行卡和银行手续费</value></data>
+  <data name="DetailsConvertedTo" xml:space="preserve"><value>{0} 换算为 {1}</value></data>
+  <data name="DetailsLowHeader" xml:space="preserve"><value>最低</value></data>
+  <data name="DetailsHighHeader" xml:space="preserve"><value>最高</value></data>
+  <data name="DetailsChangeHeader" xml:space="preserve"><value>涨跌</value></data>
+  <data name="DetailsWindowShort" xml:space="preserve"><value>{0}天</value></data>
+  <data name="DetailsHeroPeriod" xml:space="preserve"><value>{0} · {1} 天</value></data>
 </root>

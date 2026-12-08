@@ -1,6 +1,7 @@
 using System;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Search;
 
@@ -26,7 +27,9 @@ internal sealed partial class xRateExtPage : DynamicListPage
         this.Name = "xRate";
         this.Id = ExtensionIdentity.MainCommandId;
         this.Icon = IconHelpers.FromRelativePath("Assets\\icon.png");
+        this.AccentColor = BrandAccent.Color;
         this.PlaceholderText = host.Texts.Placeholder;
+        this.ShowDetails = true; // Details pane of the conversion rows (rate, inverse, 7 / 30 days, amounts table)
 
         _controller = new Lazy<ConversionSearchController>(() => new ConversionSearchController(
             host,

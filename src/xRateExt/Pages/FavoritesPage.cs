@@ -6,6 +6,8 @@ using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 using xRate.Presentation.Palette;
 using xRate.Presentation.Palette.Search;
+using xRateExt.Dock;
+using xRateExt.Helpers;
 using xRateExt.Hosting;
 using xRateExt.Items;
 using xRateExt.Pages.Favorites;
@@ -16,7 +18,8 @@ namespace xRateExt.Pages;
 /// "Favorites" page: source amount, then the shared favorites of preferences.json,
 /// computed from the shared rates cache (no network per keystroke; the cache is refreshed in the background when
 /// stale). Redrawn when preferences.json changes (app or this extension) and when the sync state changes.
-/// preferences.json absent: initial preferences in memory and "Open xRate to manage favorites"; never created here.
+/// preferences.json absent: initial preferences in memory, editable (the first edit creates the file with them);
+/// demo mode: "Open xRate to manage favorites".
 /// </summary>
 internal sealed partial class FavoritesPage : DynamicListPage
 {
@@ -38,15 +41,28 @@ internal sealed partial class FavoritesPage : DynamicListPage
         this.Title = host.Texts.Favorites;
         this.Id = ExtensionIdentity.FavoritesCommandId;
         this.Icon = new IconInfo("\uE734");
+        this.AccentColor = BrandAccent.Color;
+        // Empty list or no search match: sentence, hint and "Supported Currencies".
+        this.EmptyContent = EmptyContentFactory.Create(PaletteEmptyStates.Favorites(host.Texts), composition.Catalog);
         this.PlaceholderText = host.Texts.FavoritesPlaceholder;
+        this.ShowDetails = true; // Details pane of the favorite rows
     }
 
     public override void UpdateSearchText(string oldSearch, string newSearch)
     {
-        _search = newSearch ?? string.Empty;
-        if (!EnsureStarted()) return;
-        Redraw();
-        RefreshIfStale();
+        try
+        {
+            _search = newSearch ?? string.Empty;
+            if (!EnsureStarted()) return;
+            Redraw();
+            RefreshIfStale();
+        }
+#pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorites search failed: {ex.Message}");
+        }
     }
 
     public override IListItem[] GetItems()
@@ -76,10 +92,12 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 _host.FavoritesChanged += OnExternalChange; // favorites, source, selection only (not every app write)
                 _host.Rates.SyncStateChanged += OnExternalChange;
                 _host.AdjustmentChanged += OnExternalChange; // fee or custom rates changed in the app
+
+                // First rows before the page counts as started: a concurrent GetItems never returns an empty list.
+                Rebuild();
                 Volatile.Write(ref _started, 1);
             }
 
-            Rebuild();
             RefreshIfStale();
             return true;
         }
@@ -97,9 +115,18 @@ internal sealed partial class FavoritesPage : DynamicListPage
     /// <summary>Recomputes the rows from the current query, favorites and cache, then notifies the host (events and commands only).</summary>
     private void Redraw()
     {
-        if (Rebuild() is not { } count) return;
-        RaiseItemsChanged(count);
-        UpdateLoading();
+        try
+        {
+            if (Rebuild() is not { } count) return;
+            RaiseItemsChanged(count);
+            UpdateLoading();
+        }
+#pragma warning disable CA1031 // Called from host calls, file watcher and sync events on any thread.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Favorites redraw notification failed: {ex.Message}");
+        }
     }
 
     /// <summary>Recomputes the rows from the current query, favorites and cache, without notifying; their count, null on failure.</summary>
@@ -112,15 +139,19 @@ internal sealed partial class FavoritesPage : DynamicListPage
                 if (_factory is null || _rows is null) return null;
 
                 PaletteContext context = _host.CreateContext();
-                PaletteIntent intent = PaletteInterpreter.Interpret(_search, context, _host.Today);
+                string search = _search;
+                PaletteIntent intent = PaletteInterpreter.Interpret(search, context, _host.Today);
                 PaletteFavoritesState favorites = _host.ReadFavorites();
                 // Fee and custom rates of the app, as in the main page and the app itself.
                 // Past dates, 7-day tag, History and Move up / Move down.
                 IReadOnlyList<PaletteRow> rows = _rows.Build(intent, favorites, context, CachedRate);
+                // Search box suggestion: the last currency code of the query completed (favorites first).
+                rows = QueryCompletion.Apply(rows, search, favorites.Favorites, _host.Catalog.All);
                 var sync = PaletteCacheSync.From(_host.Rates);
 
-                var items = new IListItem[rows.Count];
-                for (int i = 0; i < rows.Count; i++) items[i] = _factory.Create(rows[i], sync);
+                // Favorite rows carry the stable id of their pair: they can be pinned to the Dock.
+                ListItemFactory factory = _factory;
+                IListItem[] items = SectionHeaders.Build(rows, row => DockPinning.Apply(factory.Create(row, sync), row));
                 _items = items;
                 return items.Length;
             }

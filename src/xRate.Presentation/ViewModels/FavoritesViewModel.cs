@@ -7,6 +7,7 @@ using xRate.Core.Helpers;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
+using xRate.Presentation.Conversions;
 using xRate.Presentation.Formatting;
 
 namespace xRate.Presentation.ViewModels;
@@ -397,7 +398,23 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
     public bool Copy(FavoriteRowViewModel row, CopyKind kind)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return _copy.Copy(CopyTextBuilder.Build(kind, row.Amount, row.Rate, row.Code, UserCulture.Current));
+        return _copy.Copy(CopyTextBuilder.Build(kind, row.Amount, row.Rate, row.Code, _copy.Culture));
+    }
+
+    /// <summary>
+    /// Rates information of the receipts (<see cref="CopyReceipt"/>): date of the current rates, provider name, local
+    /// time. Set by the owner (<see cref="MainViewModel"/>); by default no rates date, no source, no time.
+    /// </summary>
+    public Func<ReceiptRatesInfo>? ReceiptInfo { get; set; }
+
+    /// <summary>Row menu "Copy receipt": dated receipt of the row's conversion, then "Copied". False when the row has no amount.</summary>
+    public bool CopyReceipt(FavoriteRowViewModel row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        ReceiptRatesInfo info = ReceiptInfo?.Invoke() ?? ReceiptRatesInfo.None;
+        ConversionReceipt? receipt = ConversionReceipts.FromBoardRow(_board.State, row.Code, info.RatesDate, info.RatesSource, info.Now);
+        if (receipt is null) return false;
+        return _copy.Copy(ConversionReceiptFormatter.Format(receipt, new AppConversionReceiptTexts(_texts), UserCulture.Current));
     }
 
     /// <summary>

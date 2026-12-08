@@ -4,6 +4,18 @@ namespace xRate.Core.Hosting;
 public sealed record CoreServicesOptions
 {
     /// <summary>
+    /// Options of the Command Palette extension process: never writes the .bak files of the app
+    /// (<see cref="BackUpCorruptPreferences"/> false) and, standalone, creates a missing preferences.json on the first
+    /// favorites or fee edit (<see cref="CreatePreferencesOnFirstEdit"/> true). Shared here so that tests cover the
+    /// exact options of the extension.
+    /// </summary>
+    public static CoreServicesOptions CommandPaletteExtension { get; } = new()
+    {
+        BackUpCorruptPreferences = false,
+        CreatePreferencesOnFirstEdit = true,
+    };
+
+    /// <summary>
     /// Demo mode (reproducible Store screenshots): frozen rates and clock (<see cref="Rates.DemoRateProvider"/>),
     /// no network for rates, history or the catalog (frozen built-in list), the shared rates cache is never written.
     /// Preferences are seeded by <see cref="DemoPreferencesSeed"/> and kept in memory only; history and alerts go
@@ -45,4 +57,14 @@ public sealed record CoreServicesOptions
     /// extension leaves it in place.
     /// </summary>
     public bool BackUpCorruptPreferences { get; init; } = true;
+
+    /// <summary>
+    /// Standalone Command Palette extension (app possibly not installed): the first favorites or fee edit that changes
+    /// something creates a <i>missing</i> preferences.json from the initial preferences the app would create
+    /// (<see cref="Settings.PreferencesMigrator.FromLegacy"/>: settings.json v1 read only, then the region), plus the
+    /// edit, through <c>AtomicFile</c>. An existing file is never replaced (unreadable: left alone, as before);
+    /// settings.json and the .bak files are never written. False (default): the targeted editors never create the
+    /// file. Ignored in demo mode (nothing is written).
+    /// </summary>
+    public bool CreatePreferencesOnFirstEdit { get; init; }
 }

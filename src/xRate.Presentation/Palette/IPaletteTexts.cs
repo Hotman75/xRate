@@ -41,6 +41,15 @@ public interface IPaletteTexts
 
     string SettingsDefaultTo { get; }
 
+    /// <summary>Label of the "decimal separator in copies" list of the settings form.</summary>
+    string SettingsCopySeparator { get; }
+
+    string SettingsCopySeparatorAutomatic { get; }
+
+    string SettingsCopySeparatorPeriod { get; }
+
+    string SettingsCopySeparatorComma { get; }
+
     string SaveSettings { get; }
 
     string DesktopApp { get; }
@@ -296,4 +305,200 @@ public interface IPaletteTexts
 
     /// <summary>Toast when preferences.json cannot be edited (fee form).</summary>
     string FeeUnavailable => "Fees unavailable — open xRate first";
+
+    /// <summary>
+    /// "Cached {0} · updating…": tag of a result shown from a stale cache while it is refreshed;
+    /// <paramref name="age"/> already formatted ("3 h ago").
+    /// </summary>
+    string StaleRatesRefreshing(string age) => $"Cached {age} · updating…";
+
+    // ---------- Sections, examples, readings (wave 2) ----------
+
+    /// <summary>"Favorites": home section of the default pair rate.</summary>
+    string SectionFavorites => "Favorites";
+
+    /// <summary>"Examples": home section of the example queries.</summary>
+    string SectionExamples => "Examples";
+
+    /// <summary>"Tools": home section of the links to the other pages.</summary>
+    string SectionTools => "Tools";
+
+    /// <summary>"Conversions": section of the result rows.</summary>
+    string SectionConversions => "Conversions";
+
+    /// <summary>"Other reading": section of the result of the other reading of an ambiguous number.</summary>
+    string SectionOtherReading => "Other reading";
+
+    /// <summary>Subtitle of the example "250 eur to usd, gbp, jpy".</summary>
+    string ExampleSeveralTargets => "Convert to several currencies";
+
+    /// <summary>Subtitle of the example "100 usd + 50 eur in gbp".</summary>
+    string ExampleAddAmounts => "Add amounts in different currencies";
+
+    /// <summary>Subtitle of the example "100 usd to eur on 2024-03-01".</summary>
+    string ExamplePastDate => "Use the rate of a past date";
+
+    /// <summary>"Other reading: {0}": subtitle of the other reading; <paramref name="reading"/> is the amount read the other way ("1.234 EUR").</summary>
+    string OtherReading(string reading) => $"Other reading: {reading}";
+
+    /// <summary>"{0} → {1}": tag of a corrected currency word ("uds → USD").</summary>
+    string TagCorrection(string typed, string code) => $"{typed} → {code}";
+
+    /// <summary>"Rate": Details pane key.</summary>
+    string DetailsRate => "Rate";
+
+    /// <summary>"Inverse rate": Details pane key.</summary>
+    string DetailsInverse => "Inverse rate";
+
+    /// <summary>"Source": Details pane key (rates provider, or date of a dated rate).</summary>
+    string DetailsSource => "Source";
+
+    /// <summary>"Updated": Details pane key of the freshness ("Rates from 27/11 · 12 min ago").</summary>
+    string DetailsUpdated => "Updated";
+
+    /// <summary>"Out of date": warning tag of stale rates in the Details pane.</summary>
+    string DetailsOutOfDate => "Out of date";
+
+    /// <summary>"Last {0} days": Details pane key of the 7 and 30-day statistics.</summary>
+    string DetailsLastDays(int days) => $"Last {days} days";
+
+    /// <summary>"Low {0}": lowest rate of a window; <paramref name="rate"/> already formatted.</summary>
+    string DetailsLow(string rate) => $"Low {rate}";
+
+    /// <summary>"High {0}": highest rate of a window; <paramref name="rate"/> already formatted.</summary>
+    string DetailsHigh(string rate) => $"High {rate}";
+
+    /// <summary>"Amounts": title of the 1 / 10 / 100 / 1000 table of the Details pane.</summary>
+    string DetailsAmounts => "Amounts";
+
+    /// <summary>"Before fees": Details pane key of the amount at the market rate.</summary>
+    string DetailsBeforeFees => "Before fees";
+
+    /// <summary>"After fees": Details pane key of the amount with the fee.</summary>
+    string DetailsAfterFees => "After fees";
+
+    /// <summary>"{0} ({1}% fee)": amount after fees with the fee percentage, both already formatted.</summary>
+    string DetailsAfterFeesValue(string amount, string percent) => $"{amount} ({percent}% fee)";
+
+    /// <summary>"Conversion to target {0}": settings name of the extra root result of the 2nd / 3rd target.</summary>
+    string FallbackExtraTarget(int position) => $"Conversion to target {position}";
+
+    /// <summary>"Copy sentence": copies "100.00 EUR = 108.34 USD".</summary>
+    string CopySentence => "Copy sentence";
+
+    /// <summary>"Copy receipt": copies the dated receipt of a conversion.</summary>
+    string CopyReceipt => "Copy receipt";
+
+    /// <summary>"Create alert": opens the alert form of xRate on the pair of a result.</summary>
+    string CreateAlert => "Create alert";
+
+    /// <summary>"Copied to clipboard": toast after a copy.</summary>
+    string CopiedToClipboard => "Copied to clipboard";
+
+    /// <summary>"All": catalog filter showing every currency.</summary>
+    string FilterAll => "All";
+
+    /// <summary>Second line of the empty favorites page.</summary>
+    string FavoritesEmptyHint => "Add currencies from the catalog or from any result";
+
+    /// <summary>Second line of the empty alerts page.</summary>
+    string AlertsEmptyHint => "Get notified when a rate crosses a threshold";
+
+    /// <summary>Second line of the empty recent conversions page.</summary>
+    string ConversionsEmptyHint => "Your conversions in xRate and in the palette appear here";
+
+    /// <summary>"Convert an amount": action of the empty recent conversions page (opens the main page).</summary>
+    string StartConverting => "Convert an amount";
+
+    /// <summary>Second line of the history page when the history is unavailable.</summary>
+    string HistoryEmptyHint => "Check your connection, then refresh the rates";
+
+    /// <summary>Home example query of several targets, in the words of the language (read by the parser).</summary>
+    string ExampleQuerySeveralTargets => "250 eur to usd, gbp, jpy";
+
+    /// <summary>Home example query adding amounts in different currencies.</summary>
+    string ExampleQueryAddAmounts => "100 usd + 50 eur in gbp";
+
+    /// <summary>Home example query at the rate of a past date.</summary>
+    string ExampleQueryPastDate => "100 usd to eur on 2024-03-01";
+
+    /// <summary>"Currency ticker": title of the Dock band of the favorite pairs.</summary>
+    string DockBandTitle => "Currency ticker";
+
+    // ---------- Bank markup ("112 eur = 120 usd"): rate applied by the bank against the market rate ----------
+
+    /// <summary>"Bank rate {0} · {1}": title; {0} = "1 EUR = 1.0714 USD", {1} = gap ("1.1% below market").</summary>
+    string BankMarkupTitle(string rate, string gap) => $"Bank rate {rate} · {gap}";
+
+    /// <summary>"{0}% below market": the bank rate is worse than the market rate by {0} percent.</summary>
+    string BankMarkupBelowMarket(string percent) => $"{percent}% below market";
+
+    /// <summary>"{0}% above market": the bank rate is better than the market rate by {0} percent.</summary>
+    string BankMarkupAboveMarket(string percent) => $"{percent}% above market";
+
+    /// <summary>"same as market": the bank rate matches the market rate (to 0.1%).</summary>
+    string BankMarkupAtMarket => "same as market";
+
+    /// <summary>"Market {0}": subtitle part, {0} = market rate ("1.0834").</summary>
+    string BankMarkupMarket(string rate) => $"Market {rate}";
+
+    /// <summary>"costs you {0}": subtitle part, {0} = amount lost in the paid currency ("1.24 EUR").</summary>
+    string BankMarkupCost(string amount) => $"costs you {amount}";
+
+    /// <summary>"saves you {0}": subtitle part, {0} = amount gained in the paid currency ("0.40 EUR").</summary>
+    string BankMarkupSaving(string amount) => $"saves you {amount}";
+
+    // ---------- Command Palette SDK (toast button, status message) ----------
+
+    /// <summary>"Undo": button of the toast shown after removing a favorite.</summary>
+    string Undo => "Undo";
+
+    /// <summary>"Restored {0}": toast after the removal of <paramref name="code"/> was undone.</summary>
+    string FavoriteRestored(string code) => $"Restored {code}";
+
+    /// <summary>"Refreshing rates…": status message while a manual "Refresh rates" runs.</summary>
+    string RefreshingRates => "Refreshing rates…";
+
+    // ---------- Home favorites and tools (list redesign) ----------
+
+    /// <summary>"{0} to {1}": subtitle of a home favorite pair ("Euro to US dollar"); names or codes of the currencies.</summary>
+    string PairNames(string source, string target) => $"{source} to {target}";
+
+    /// <summary>"Copy raw rate": copies the unformatted rate of a result ("1.0834").</summary>
+    string CopyRawRate => "Copy raw rate";
+
+    /// <summary>Subtitle of the home "Favorites" link.</summary>
+    string ToolFavoritesSubtitle => "Choose and reorder your currencies";
+
+    /// <summary>Subtitle of the home "Convert clipboard" link.</summary>
+    string ToolClipboardSubtitle => "Convert the amount you copied";
+
+    /// <summary>Subtitle of the home "Recent conversions" link.</summary>
+    string ToolRecentConversionsSubtitle => "Your last conversions";
+
+    /// <summary>Subtitle of the home "Rate alerts" link.</summary>
+    string ToolRateAlertsSubtitle => "Get notified when a rate moves";
+
+    /// <summary>Subtitle of the home "Fees" link.</summary>
+    string ToolFeesSubtitle => "Card and bank fees";
+
+    // ---------- Details pane (redesign): Markdown body and hero caption ----------
+
+    /// <summary>"{0} converted to {1}": line under the converted amount; {0} = "250.00 EUR", {1} = target currency name.</summary>
+    string DetailsConvertedTo(string amount, string currency) => $"{amount} converted to {currency}";
+
+    /// <summary>"Low": header of the low column of the trend table.</summary>
+    string DetailsLowHeader => "Low";
+
+    /// <summary>"High": header of the high column of the trend table.</summary>
+    string DetailsHighHeader => "High";
+
+    /// <summary>"Change": header of the change column of the trend table.</summary>
+    string DetailsChangeHeader => "Change";
+
+    /// <summary>"{0}d": short label of a window of the trend table ("7d", "30d").</summary>
+    string DetailsWindowShort(int days) => $"{days}d";
+
+    /// <summary>"{0} · {1} days": label of the hero card; {0} = "EUR → USD", {1} = days of the chart.</summary>
+    string DetailsHeroPeriod(string pair, int days) => $"{pair} · {days} days";
 }

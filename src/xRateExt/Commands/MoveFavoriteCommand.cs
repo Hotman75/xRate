@@ -9,7 +9,7 @@ using xRate.Presentation.Palette;
 namespace xRateExt.Commands;
 
 /// <summary>
-/// Moves a favorite up or down in preferences.json (targeted edit, never creates the file), then redraws the
+/// Moves a favorite up or down in preferences.json (targeted edit; a missing file is created from the initial preferences), then redraws the
 /// page. Silent when the move is done or the favorite already at the edge; a refusal is explained by a toast.
 /// </summary>
 internal sealed partial class MoveFavoriteCommand : InvokableCommand

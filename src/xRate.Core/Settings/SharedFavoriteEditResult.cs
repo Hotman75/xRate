@@ -24,7 +24,9 @@ public enum SharedFavoriteEditResult
     /// <summary>The code is not a valid, known currency code (file untouched).</summary>
     InvalidCode,
 
-    /// <summary>preferences.json missing, unreadable, or written by a newer schema (&gt; 2): never created nor modified.</summary>
+    /// <summary>
+    /// preferences.json missing (and not creatable), unreadable, or written by a newer schema (&gt; 2): not modified.
+    /// </summary>
     Unavailable,
 
     /// <summary>Move: the favorite was moved.</summary>

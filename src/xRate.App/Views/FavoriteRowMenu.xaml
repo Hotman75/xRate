@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Context menu of a favorite row: Edit amount (F2), Copy amount / and code / rate,
+    Context menu of a favorite row: Edit amount (F2), Copy amount / and code / rate / receipt, Quick table…,
     Move up / Move down, Create alert…, Remove (Del). Set by FavoriteRow as the ContextFlyout of the ListViewItem
     (right click and Shift+F10 / Menu key on the row). FavoriteRowViewModel commands, wired
     in the code-behind (MenuFlyout root, not a FrameworkElement: no x:Bind here).
@@ -58,6 +58,22 @@
         x:Uid="FavoriteRowMenu_CopyRate"
         AutomationProperties.AutomationId="RowMenuCopyRate"
         Text="Copy rate" />
+    <MenuFlyoutItem
+        x:Name="CopyReceiptItem"
+        x:Uid="FavoriteRowMenu_CopyReceipt"
+        AutomationProperties.AutomationId="RowMenuCopyReceipt"
+        Text="Copy receipt" />
+    <!-- 1 / 10 / 100 / 1000 of the pair, both ways (read-only flyout anchored to the row; needs a rate) -->
+    <MenuFlyoutItem
+        x:Name="QuickTableItem"
+        x:Uid="FavoriteRowMenu_QuickTable"
+        AutomationProperties.AutomationId="RowMenuQuickTable"
+        Click="OnQuickTableClick"
+        Text="Quick table…">
+        <MenuFlyoutItem.Icon>
+            <FontIcon Glyph="&#xE8EF;" />
+        </MenuFlyoutItem.Icon>
+    </MenuFlyoutItem>
 
     <MenuFlyoutSeparator x:Name="MoveSeparator" />
 

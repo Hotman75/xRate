@@ -18,6 +18,9 @@ internal enum QueryTokenKind
 
     /// <summary>Connector introducing the target ("to", "en", "→").</summary>
     Connector,
+
+    /// <summary>List separator (',' ';' '、'…), only valid between the targets after the connector ("to eur, gbp").</summary>
+    Separator,
 }
 
 /// <summary>Token of a natural-language query.</summary>
@@ -36,6 +39,14 @@ internal readonly record struct QueryToken(QueryTokenKind Kind, string Text, cha
     public static QueryToken CurrencyOf(CurrencyCode code, string text) => new(QueryTokenKind.Currency, text, Currency: code);
 
     public static QueryToken Connector(string text) => new(QueryTokenKind.Connector, text);
+
+    public static QueryToken Separator(string text) => new(QueryTokenKind.Separator, text);
+
+    /// <summary>
+    /// True for a word typed right after a number, without space ("100k", "5mxn", "100万円"): lets
+    /// <see cref="QueryMagnitudeResolver"/> split a magnitude prefix from a currency.
+    /// </summary>
+    public bool Glued { get; init; }
 
     public bool IsAdditive => Kind == QueryTokenKind.Operator && Operator is '+' or '-';
 

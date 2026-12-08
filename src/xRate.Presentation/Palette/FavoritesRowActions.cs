@@ -34,9 +34,10 @@ public static class FavoritesRowActions
             if (favorites.Available)
             {
                 int index = IndexOf(favorites.Favorites, code);
-                if (index > 0) more.Add(new PaletteAction(PaletteActionKind.MoveFavoriteUp, texts.MoveUp, Base: code));
+                if (index > 0)
+                    more.Add(new PaletteAction(PaletteActionKind.MoveFavoriteUp, texts.MoveUp, Base: code) { Shortcut = PaletteShortcuts.MoveUp });
                 if (index >= 0 && index < favorites.Favorites.Count - 1)
-                    more.Add(new PaletteAction(PaletteActionKind.MoveFavoriteDown, texts.MoveDown, Base: code));
+                    more.Add(new PaletteAction(PaletteActionKind.MoveFavoriteDown, texts.MoveDown, Base: code) { Shortcut = PaletteShortcuts.MoveDown });
             }
             result.Add(row with { More = more });
         }
@@ -47,7 +48,7 @@ public static class FavoritesRowActions
     internal static PaletteAction? OpenHistory(IPaletteTexts texts, CurrencyCode from, CurrencyCode to) =>
         from.IsEmpty || to.IsEmpty || from == to
             ? null
-            : new PaletteAction(PaletteActionKind.OpenHistory, texts.History, Base: from, Quote: to);
+            : new PaletteAction(PaletteActionKind.OpenHistory, texts.History, Base: from, Quote: to) { Shortcut = PaletteShortcuts.History };
 
     private static int IndexOf(IReadOnlyList<CurrencyCode> favorites, CurrencyCode code)
     {

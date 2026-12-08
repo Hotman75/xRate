@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using xRate.Core.Services;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
+using xRate.Presentation.Conversions;
 using xRate.Presentation.Sync;
 
 namespace xRate.Presentation.ViewModels;
@@ -58,7 +59,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(rates);
         _time = time ?? throw new ArgumentNullException(nameof(time));
 
-        CopyFeedback = new CopyFeedbackViewModel(clipboard, texts, announcer, dispatcher, time);
+        CopyFeedback = new CopyFeedbackViewModel(clipboard, texts, announcer, dispatcher, time, services?.Preferences);
         Sync = new SyncStatusViewModel(
             rates, texts, announcer, dispatcher, time, board.RefreshAsync,
             () => HasCrossRates(board.State) || rates.RatesDate is not null || rates.LastSyncUtc is not null);
@@ -87,6 +88,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Settings = settings ?? new SettingsViewModel(services.Preferences, services.UpdatePreferences, dispatcher);
             DefaultPair = new DefaultPairViewModel(board, services.DefaultPairs, announcer, texts);
         }
+
+        // "Copy receipt" of a row: date and provider of the current rates, local time of the copy.
+        Favorites.ReceiptInfo = () => new ReceiptRatesInfo(rates.RatesDate, rates.RatesSource, _time.GetLocalNow());
 
         _resultAnnouncer = new SourceResultAnnouncer(board.State, () => _board.State, announcer, dispatcher, texts, time);
 

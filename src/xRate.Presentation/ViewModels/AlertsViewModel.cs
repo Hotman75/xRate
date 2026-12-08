@@ -190,10 +190,11 @@ public sealed partial class AlertsViewModel : ObservableObject, IDisposable
     /// <remarks>Favorite menu origin: <see cref="InlineEditor"/> stays null (the caller shows it in a Flyout).</remarks>
     public AlertEditorViewModel? BeginCreate(CurrencyCode quote) => BeginCreate(quote, inline: false);
 
-    private AlertEditorViewModel? BeginCreate(CurrencyCode quote, bool inline)
+    private AlertEditorViewModel? BeginCreate(CurrencyCode quote, bool inline) => BeginCreate(_board.State.Source, quote, inline);
+
+    private AlertEditorViewModel? BeginCreate(CurrencyCode source, CurrencyCode quote, bool inline)
     {
         if (_disposed || quote.IsEmpty) return null;
-        var source = _board.State.Source;
         if (quote == source) return null;
         if (!AlertValidator.CanAdd(Items.Count))
         {

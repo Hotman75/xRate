@@ -15,6 +15,8 @@ internal static class PreferencesSanitizer
 
         if (!Enum.IsDefined(p.ChartRange)) p.ChartRange = defaults.ChartRange;
         if (!Enum.IsDefined(p.Theme)) p.Theme = defaults.Theme;
+        if (!Enum.IsDefined(p.CopyDecimalSeparator)) p.CopyDecimalSeparator = defaults.CopyDecimalSeparator;
+        if (!Enum.IsDefined(p.TrendPeriod)) p.TrendPeriod = defaults.TrendPeriod;
 
         p.Compact ??= new CompactPreferences();
         p.Compact.RowCount = Math.Clamp(p.Compact.RowCount, 1, AppPreferences.MaxFavorites); // obsolete, still kept sane for older versions
@@ -38,6 +40,10 @@ internal static class PreferencesSanitizer
         p.ClipboardHotkey ??= new ClipboardHotkeyPreferences();
         p.ClipboardHotkey.Modifiers &= allModifiers;
         if (p.ClipboardHotkey.Key is <= 0 or > 0xFF) p.ClipboardHotkey.Key = ClipboardHotkeyPreferences.DefaultKey;
+
+        p.QuickConvertHotkey ??= new QuickConvertHotkeyPreferences();
+        p.QuickConvertHotkey.Modifiers &= allModifiers;
+        if (p.QuickConvertHotkey.Key is <= 0 or > 0xFF) p.QuickConvertHotkey.Key = QuickConvertHotkeyPreferences.DefaultKey;
 
         // Chart range, theme, compare (after the favorites are normalized). Null (no explicit choice) is kept.
         p.CompareSelection = SanitizeCompareSelection(p.CompareSelection, p.Favorites);

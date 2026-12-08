@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Settings: Show sparklines, Show history chart, Theme, Accent. Bound to SettingsViewModel by compiled x:Bind.
+    Settings: Show sparklines, Trend period, Show history chart, Theme, Accent. Bound to SettingsViewModel by compiled x:Bind.
     Global shortcut (activation, HotkeyRecorder, Reset, status) and Keep xRate in the notification area.
     Rate alerts section (AlertsSection), scrolling panel.
-    Convert clipboard shortcut, Keep conversion history, Fees, Backup.
+    Convert clipboard shortcut, Quick convert shortcut, Keep conversion history, Fees, Backup.
     Language (LanguageSection), after Theme and Accent.
 -->
 <UserControl
@@ -12,10 +12,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:xRate.App.Views"
     IsTabStop="False">
-    <!-- Vertical scrolling (the alerts section can exceed the Flyout height, 640 max) -->
+    <!-- Vertical scrolling: the host (MainView.SettingsFlyout.cs) caps the panel height to the room the window gives. -->
     <ScrollViewer
         x:Name="PanelScroller"
-        MaxHeight="640"
         HorizontalScrollBarVisibility="Disabled"
         HorizontalScrollMode="Disabled"
         IsTabStop="False"
@@ -31,6 +30,32 @@
             IsOn="{x:Bind ViewModel.ShowSparklines, Mode=TwoWay}"
             OffContent=""
             OnContent="" />
+        <!-- Period of the favorites' sparkline and change (static items, index bound: no .NET object handed to XAML) -->
+        <ComboBox
+            x:Name="TrendPeriodBox"
+            x:Uid="SettingsPanel_TrendPeriodBox"
+            MinWidth="200"
+            AutomationProperties.AutomationId="TrendPeriodBox"
+            AutomationProperties.Name="Trend period"
+            Header="Trend period"
+            SelectedIndex="{x:Bind ViewModel.TrendPeriodIndex, Mode=TwoWay}">
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodWeek"
+                AutomationProperties.AutomationId="TrendPeriodWeek"
+                Content="1 week" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodMonth"
+                AutomationProperties.AutomationId="TrendPeriodMonth"
+                Content="1 month" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodThreeMonths"
+                AutomationProperties.AutomationId="TrendPeriodThreeMonths"
+                Content="3 months" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_TrendPeriodYear"
+                AutomationProperties.AutomationId="TrendPeriodYear"
+                Content="1 year" />
+        </ComboBox>
         <ToggleSwitch
             x:Name="ShowHistoryChartToggle"
             x:Uid="SettingsPanel_ShowHistoryChart"
@@ -129,6 +154,29 @@
         <!-- Language: LanguageViewModel set by MainView.AttachLanguage (hidden without ViewModel) -->
         <local:LanguageSection x:Name="LanguageSectionView" Visibility="Collapsed" />
 
+        <!-- Decimal separator of the formatted copies (static items, index bound: no .NET object handed to XAML) -->
+        <ComboBox
+            x:Name="CopySeparatorBox"
+            x:Uid="SettingsPanel_CopySeparatorBox"
+            MinWidth="200"
+            AutomationProperties.AutomationId="CopySeparatorBox"
+            AutomationProperties.Name="Decimal separator in copies"
+            Header="Decimal separator in copies"
+            SelectedIndex="{x:Bind ViewModel.CopyDecimalSeparatorIndex, Mode=TwoWay}">
+            <ComboBoxItem
+                x:Uid="SettingsPanel_CopySeparatorAutomatic"
+                AutomationProperties.AutomationId="CopySeparatorAutomatic"
+                Content="Automatic (from language)" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_CopySeparatorPeriod"
+                AutomationProperties.AutomationId="CopySeparatorPeriod"
+                Content="Period (1234.56)" />
+            <ComboBoxItem
+                x:Uid="SettingsPanel_CopySeparatorComma"
+                AutomationProperties.AutomationId="CopySeparatorComma"
+                Content="Comma (1234,56)" />
+        </ComboBox>
+
         <!-- Global shortcut: activation, recorder, Reset, status (conflict, failure) -->
         <StackPanel Spacing="6">
             <TextBlock
@@ -190,6 +238,9 @@
 
         <!-- Clipboard shortcut (id 2: Ctrl+Alt+C, off by default): SettingsViewModel and texts set by code -->
         <local:ClipboardShortcutSection x:Name="ClipboardShortcutView" />
+
+        <!-- Quick convert shortcut (id 3: Ctrl+Alt+K, off by default): SettingsViewModel and texts set by code -->
+        <local:QuickConvertShortcutSection x:Name="QuickConvertShortcutView" />
 
         <!-- Notification area -->
         <ToggleSwitch

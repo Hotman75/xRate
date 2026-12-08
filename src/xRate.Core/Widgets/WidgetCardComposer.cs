@@ -85,7 +85,15 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
         _culture = culture ?? (static () => CultureInfo.CurrentCulture);
     }
 
-    public async Task<string> ComposeJsonAsync(WidgetSize size, bool refreshIfStale, CancellationToken ct)
+    public Task<string> ComposeJsonAsync(WidgetSize size, bool refreshIfStale, CancellationToken ct) =>
+        ComposeJsonAsync(size, WidgetViewState.Default, refreshIfStale, ct);
+
+    /// <summary>
+    /// Card of a widget in <paramref name="state"/>: the small card shows the favorite at
+    /// <see cref="WidgetViewState.PairIndex"/> (wrapped by the favorites count), the other way when
+    /// <see cref="WidgetViewState.Inverted"/>; medium and large ignore the state.
+    /// </summary>
+    public async Task<string> ComposeJsonAsync(WidgetSize size, WidgetViewState state, bool refreshIfStale, CancellationToken ct)
     {
         int maxRows = WidgetDataBuilder.MaxRows(size);   // throws for an unknown size
         ct.ThrowIfCancellationRequested();
@@ -94,7 +102,22 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
 
         var prefs = _preferences.Current;
         var source = CurrencyCode.TryParse(prefs.SourceCurrency, out var parsed) ? parsed : DefaultSource;
-        var favorites = FavoritesOf(prefs, maxRows);
+        List<CurrencyInfo> favorites;
+        int favoriteCount;
+        if (size == WidgetSize.Small)
+        {
+            // Every favorite known to the catalog, then the one of the state (the first by default).
+            var all = FavoritesOf(prefs, int.MaxValue);
+            favoriteCount = all.Count;
+            state = state with { PairIndex = state.EffectiveIndex(favoriteCount) };
+            favorites = favoriteCount == 0 ? all : [all[state.PairIndex]];
+        }
+        else
+        {
+            favorites = FavoritesOf(prefs, maxRows);
+            favoriteCount = favorites.Count;
+            state = WidgetViewState.Default;
+        }
         var codes = favorites.ConvertAll(f => f.Code);
 
         var cached = CachedRates(source, codes);
@@ -110,6 +133,10 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
             EqualsText = _texts.EqualsText,
             EmptyText = _texts.EmptyText,
             RefreshText = _texts.RefreshText,
+            SwapText = _texts.SwapText,
+            NextText = _texts.NextText,
+            State = state,
+            FavoriteCount = favoriteCount,
         };
 
         return WidgetDataBuilder.ToJson(WidgetDataBuilder.Build(input, _culture(), _texts.Sync, _zone));
@@ -139,7 +166,7 @@ public sealed class WidgetCardComposer : IWidgetCardComposer
     /// <summary>First favorites known to the catalog, at most <paramref name="max"/>, duplicates skipped.</summary>
     private List<CurrencyInfo> FavoritesOf(AppPreferences prefs, int max)
     {
-        var result = new List<CurrencyInfo>(max);
+        var result = new List<CurrencyInfo>(Math.Min(max, prefs.Favorites?.Count ?? 0));
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var code in prefs.Favorites ?? [])
         {

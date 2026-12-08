@@ -63,6 +63,8 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string FavoriteAdded(string code) => $"{code} added to favorites";
 
+    public string QuickTableName(string fromCode, string toCode) => $"Quick table, {fromCode} to {toCode}";
+
     public string FromCode(string code) => $"from {code}";
 
     public string FavoriteRowAccessibleName(string code, string name, string amount, string? change) =>
@@ -73,6 +75,14 @@ public sealed class EnglishAppTexts : IAppTexts
         TrendDirection.Up => $"up {percent}",
         TrendDirection.Down => $"down {percent}",
         _ => "unchanged"
+    };
+
+    public string TrendChangeOver(string change, TrendPeriod period) => period switch
+    {
+        TrendPeriod.Month => $"{change} over 1 month",
+        TrendPeriod.ThreeMonths => $"{change} over 3 months",
+        TrendPeriod.Year => $"{change} over 1 year",
+        _ => $"{change} over 1 week"
     };
 
     public string CopyAmountIn(string code) => $"Copy amount in {code}";
@@ -145,7 +155,7 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string HotkeyStatusConflict => "Shortcut in use by another app";
 
-    public string HotkeyStatusSiblingConflict => "Same shortcut as the other xRate shortcut";
+    public string HotkeyStatusSiblingConflict => "Same shortcut as another xRate shortcut";
 
     public string HotkeyStatusFailed => "Couldn't register shortcut";
 
@@ -239,6 +249,16 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string WidgetRefresh => "Refresh";
 
+    public string WidgetSwap => "Swap";
+
+    public string WidgetNext => "Next favorite";
+
+    public string JumpListCompactWindow => "Compact window";
+
+    public string JumpListQuickConvert => "Quick convert";
+
+    public string JumpListConvertClipboard => "Convert clipboard";
+
     // ---------- Fees, dated rates, history, backup ----------
 
     public string FeesAndCustomRates => "Fees and custom rates…";
@@ -259,6 +279,32 @@ public sealed class EnglishAppTexts : IAppTexts
     };
 
     public string FeeHint => "Typical values. Check your bank's terms.";
+
+    public string BankCheckHeader => "Check your bank's fee";
+
+    public string BankCheckPaid => "You paid";
+
+    public string BankCheckReceived => "You received";
+
+    public string BankCheckHint => "Enter what you paid and what you received to compare with the market rate.";
+
+    public string BankCheckNoRate => "No market rate for this pair yet.";
+
+    public string BankCheckApply => "Use as my fee";
+
+    public string BankCheckRate(string rate, string gap) => $"Bank rate {rate} · {gap}";
+
+    public string BankCheckBelowMarket(string percent) => $"{percent}% below market";
+
+    public string BankCheckAboveMarket(string percent) => $"{percent}% above market";
+
+    public string BankCheckAtMarket => "same as market";
+
+    public string BankCheckMarket(string rate) => $"Market {rate}";
+
+    public string BankCheckCost(string amount) => $"costs you {amount}";
+
+    public string BankCheckSaving(string amount) => $"saves you {amount}";
 
     public string FeePill(string percent) => $"Fee {percent}%";
 
@@ -290,6 +336,10 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string ClipboardUseSelection => "Convert the selected text";
 
+    public string QuickConvertShortcut => "Quick convert shortcut";
+
+    public string QuickConvertShortcutDescription => "Open the quick converter from any app.";
+
     public string NothingToConvert => "Nothing to convert";
 
     public string ClipboardNoAmount => "The clipboard doesn't contain an amount.";
@@ -307,6 +357,8 @@ public sealed class EnglishAppTexts : IAppTexts
     public string NoConversionsYet => "No conversions yet";
 
     public string CopyResult => "Copy result";
+
+    public string CopyReceipt => "Copy receipt";
 
     public string ClearHistory => "Clear history";
 
@@ -327,6 +379,10 @@ public sealed class EnglishAppTexts : IAppTexts
     public string ChartAverage => "Avg";
 
     public string ExportCsv => "Export CSV";
+
+    public string ChartWindowChange(string percent, int days) => $"{percent} {days}d";
+
+    public string ChartWindowChangeAccessible(string change, int days) => $"{change} over the last {days} days";
 
     public string Saved => "Saved";
 

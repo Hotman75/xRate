@@ -16,6 +16,9 @@ namespace xRate.Presentation.Onboarding;
 /// applied only on <see cref="CompleteCommand"/>: the source through the board (immediate display), then source,
 /// favorites, StayInTray and Onboarding.Completed in a single write. <see cref="SkipCommand"/> only writes
 /// Onboarding.Completed. The picker reuses <see cref="CurrencyPickerViewModel"/> (source / favorite add).
+/// Source and favorites left as prefilled are not written back: a preferences.json created by the Command Palette
+/// extension before the first launch (favorites, fees) is adopted as is, and an edit the extension makes while the
+/// dialog is open is never overwritten by the prefilled copy.
 /// </summary>
 public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
 {
@@ -23,6 +26,9 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
     private readonly Func<Action<AppPreferences>, Task> _updatePreferences;
     private readonly IBoardController _board;
     private readonly ICurrencyCatalog _catalog;
+    private readonly CurrencyCode _prefilledSource;
+    private readonly CurrencyCode[] _prefilledFavorites;
+    private readonly string[] _storedFavorites;
     private bool _disposed;
 
     /// <param name="preferences">Reads the initial choices.</param>
@@ -49,6 +55,7 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         Texts = texts;
 
         var p = preferences.Current;
+        _storedFavorites = [.. p.Favorites ?? []];
         Source = Resolve(p.SourceCurrency) ?? Resolve(board.State.Source.Value) ?? CreateUnknown(board.State.Source);
         Favorites = [];
         foreach (var code in p.Favorites ?? [])
@@ -60,6 +67,8 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         }
         Favorites.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddFavorite));
         StayInTray = p.StayInTray;
+        _prefilledSource = Source.Code;
+        _prefilledFavorites = [.. Favorites.Select(f => f.Code)];
 
         Picker = new CurrencyPickerViewModel(catalog);
         Picker.CurrencyChosen += OnCurrencyChosen;
@@ -170,22 +179,42 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         string source = Source.Code.Value;
         var favorites = Favorites.Select(f => f.Code.Value).ToList();
         bool stayInTray = StayInTray;
+        bool choicesChanged = HasChangedChoices();
+        string[] storedFavorites = _storedFavorites;
 
         // The board does not reread the source from the preferences: we give it to the board (which also writes it).
-        SourceChange.Apply(_board, Source.Code);
+        // Only a source the user actually changed: a prefilled source left as is is never written back.
+        if (Source.Code != _prefilledSource) SourceChange.Apply(_board, Source.Code);
 
         await WriteAndFinishAsync(p =>
         {
-            p.SourceCurrency = source;
-            p.Favorites = favorites;
-            if (p.SelectedFavorite is not { } selected || !favorites.Contains(selected, StringComparer.OrdinalIgnoreCase))
+            // Unchanged choices: the stored source and favorites (possibly written by the extension) stay as they are,
+            // except a stored list that needed cleaning (duplicates, unknown codes, the source among the favorites),
+            // and only while nobody rewrote it since the dialog opened.
+            if (choicesChanged)
             {
-                p.SelectedFavorite = favorites.FirstOrDefault();
+                p.SourceCurrency = source;
+                WriteFavorites(p, favorites);
+            }
+            else if (!favorites.SequenceEqual(storedFavorites, StringComparer.Ordinal)
+                && (p.Favorites ?? []).SequenceEqual(storedFavorites, StringComparer.Ordinal))
+            {
+                WriteFavorites(p, favorites);
             }
             p.StayInTray = stayInTray;
             p.Onboarding ??= new OnboardingState();
             p.Onboarding.Completed = true;
         });
+    }
+
+    /// <summary>Stores <paramref name="favorites"/>; the selected favorite stays when still present, else the first one.</summary>
+    private static void WriteFavorites(AppPreferences p, List<string> favorites)
+    {
+        p.Favorites = favorites;
+        if (p.SelectedFavorite is not { } selected || !favorites.Contains(selected, StringComparer.OrdinalIgnoreCase))
+        {
+            p.SelectedFavorite = favorites.FirstOrDefault();
+        }
     }
 
     /// <summary>"Skip": changes nothing other than Onboarding.Completed.</summary>
@@ -237,6 +266,10 @@ public sealed partial class OnboardingViewModel : ObservableObject, IDisposable
         else AddFavorite(currency);
         IsPickerOpen = false;
     }
+
+    /// <summary>True when the source or the favorites (content or order) differ from what the dialog was prefilled with.</summary>
+    private bool HasChangedChoices() =>
+        Source.Code != _prefilledSource || !Favorites.Select(f => f.Code).SequenceEqual(_prefilledFavorites);
 
     private CurrencyInfo? Resolve(string? code) =>
         code is not null && _catalog.TryGet(code, out var info) ? info : null;

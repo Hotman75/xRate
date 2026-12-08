@@ -275,6 +275,13 @@ public sealed class PreferencesService : IPreferencesService, IDisposable
         _current = PreferencesSanitizer.Sanitize(loaded);
     }
 
+    /// <summary>
+    /// A fresh copy of the initial preferences of a missing file, as <see cref="Current"/> serves them (settings.json v1
+    /// read only, Windows region, sanitized): what the app writes on its first save, and what the standalone extension
+    /// writes when its first edit creates preferences.json. Reads no service state, never writes.
+    /// </summary>
+    internal AppPreferences BuildInitialPreferences() => PreferencesSanitizer.Sanitize(CreateInitialPreferences());
+
     private AppPreferences CreateInitialPreferences()
     {
         // Read only. An unreadable settings.json (empty, truncated, null, mistyped: often a non-atomic write

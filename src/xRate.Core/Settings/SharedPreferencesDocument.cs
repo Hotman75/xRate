@@ -11,7 +11,10 @@ namespace xRate.Core.Settings;
 /// <item>Read: <see cref="AtomicFile.TryReadAllText"/>, then the same check as the app (typed deserialization with
 /// <see cref="PreferencesJsonContext"/>, <c>SchemaVersion</c> &lt;= <see cref="AppPreferences.CurrentSchemaVersion"/>),
 /// then the document as a <see cref="JsonObject"/> whose unknown fields are kept as is.</item>
-/// <item>Write: only when the file still exists (<b>never created</b>), through <see cref="AtomicFile"/>.</item>
+/// <item>Write: only when the file still exists (<see cref="TryWriteAsync"/> never creates it), through <see cref="AtomicFile"/>.</item>
+/// <item>Seed (opt-in, standalone extension): when the file is missing (not merely unreadable),
+/// <see cref="TryReadOrSeed"/> starts from the initial preferences the app would create, and <see cref="TryCreateAsync"/>
+/// creates the file without ever replacing one created meanwhile (<see cref="AtomicFile.CreateNewAsync"/>).</item>
 /// <item><see cref="EditLock"/>: one edit at a time in the process, every editor included (each rewrites the whole
 /// document).</item>
 /// <item><see cref="AcquireCrossProcessLockAsync"/>, taken after <see cref="EditLock"/> around the
@@ -62,6 +65,64 @@ internal static class SharedPreferencesDocument
         {
             System.Diagnostics.Debug.WriteLine($"{owner}: preferences.json unavailable: {ex.Message}");
             return false;
+        }
+    }
+
+    /// <summary>
+    /// <see cref="TryRead"/>, or, when <paramref name="path"/> does not exist and <paramref name="initialPreferences"/> is
+    /// given, the document of the initial preferences (<paramref name="seeded"/> true: write it with
+    /// <see cref="TryCreateAsync"/>). An existing file that cannot be read is never seeded over (false).
+    /// </summary>
+    public static bool TryReadOrSeed(string path, string owner, Func<AppPreferences>? initialPreferences,
+        out JsonObject root, out AppPreferences typed, out bool seeded)
+    {
+        seeded = false;
+        if (TryRead(path, owner, out root, out typed)) return true;
+        if (initialPreferences is null || Exists(path)) return false;
+
+        try
+        {
+            // Serialized then parsed again: the edit works on its own copy, never on the caller's instance.
+            string json = JsonSerializer.Serialize(initialPreferences(), PreferencesJsonContext.Default.AppPreferences);
+            if (JsonNode.Parse(json) is not JsonObject obj
+                || JsonSerializer.Deserialize(json, PreferencesJsonContext.Default.AppPreferences) is not { } parsed)
+                return false;
+
+            root = obj;
+            typed = parsed;
+            seeded = true;
+            return true;
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException or ArgumentException
+                                       or InvalidOperationException or FormatException or IOException
+                                       or UnauthorizedAccessException)
+        {
+            System.Diagnostics.Debug.WriteLine($"{owner}: initial preferences unavailable: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Creates <paramref name="path"/> with <paramref name="root"/> (indented, as the app does), only when it still does
+    /// not exist: a file created meanwhile (the app) is left untouched (<see cref="AtomicCreateOutcome.AlreadyExists"/>,
+    /// the caller edits that file instead).
+    /// </summary>
+    public static async Task<AtomicCreateOutcome> TryCreateAsync(string path, JsonObject root, string owner)
+    {
+        AtomicCreateOutcome outcome = await AtomicFile.CreateNewAsync(path, root.ToJsonString(WriteOptions)).ConfigureAwait(false);
+        if (outcome == AtomicCreateOutcome.Failed) System.Diagnostics.Debug.WriteLine($"{owner}: unable to create preferences.json");
+        return outcome;
+    }
+
+    private static bool Exists(string path)
+    {
+        try
+        {
+            return File.Exists(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return true; // unknown: treated as present, so nothing is ever created over it
         }
     }
 

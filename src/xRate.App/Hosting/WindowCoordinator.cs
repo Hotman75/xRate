@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 using xRate.App.Interop;
 using xRate.App.Services;
 using xRate.App.Views;
+using xRate.Core.Currencies;
 using xRate.Core.Settings;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Conversions;
@@ -27,7 +28,7 @@ namespace xRate.App.Hosting;
 /// notification area icon (not in demo), X of the windows intercepted (hide), welcome dialog on the first display,
 /// rating prompt on activation, single exit <see cref="ExitAsync"/>. Preferences flushed on every hide.
 /// Rate alerts (<see cref="AppAlertServices"/>, <see cref="AlertsViewModel"/>) and <see cref="OpenPair"/>.
-/// Clipboard shortcut, "Quick convert" popup, conversion tools.
+/// Clipboard shortcut, "Quick convert" popup, conversion tools; Jump List tasks (<see cref="RunCommand"/>).
 /// UI thread only.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -59,6 +60,7 @@ public sealed partial class WindowCoordinator : IShellWindows
     private AlertsViewModel? _alerts;
     private ConversionHistoryRecorder? _recorder;
     private ClipboardShortcutHost? _clipboardShortcut;
+    private QuickConvertShortcutHost? _quickConvertShortcut;
     private QuickConvertHost? _quickConvert;
     private ConversionTools? _tools;
     private LanguageViewModel? _language;
@@ -100,7 +102,14 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// Started by "start with Windows" (<see cref="StartupWindowPolicy"/>): no window, icon only; main
     /// window shown anyway when the icon could not be added.
     /// </summary>
-    public void Start()
+    public void Start() => Start(ActivationCommand.None);
+
+    /// <summary>
+    /// Same as <see cref="Start()"/>; with <paramref name="startCommand"/> = <see cref="ActivationCommand.CompactWindow"/>
+    /// (Jump List task "Compact window" launching xRate; never in demo), the compact window is the start window, unless
+    /// the welcome dialog is pending (main window then, the welcome needs it).
+    /// </summary>
+    public void Start(ActivationCommand startCommand)
     {
         if (_main is not null) throw new InvalidOperationException("WindowCoordinator.Start must be called once.");
 
@@ -125,11 +134,11 @@ public sealed partial class WindowCoordinator : IShellWindows
             }
         }
 
-        // 1b. conversion history recorder and engine; clipboard shortcut (id 2) when the shell is native.
+        // 1b. conversion history recorder and engine; clipboard (id 2) and quick convert (id 3) shortcuts when the shell is native.
         StartConversionServices();
 
         // 2. ViewModels shared with the main window.
-        _settings = ShellViewModelsFactory.CreateSettings(_host, _hotkeys, _clipboardShortcut?.Hotkeys);
+        _settings = ShellViewModelsFactory.CreateSettings(_host, _hotkeys, _clipboardShortcut?.Hotkeys, _quickConvertShortcut?.Hotkeys);
         _settings.PropertyChanged += OnSettingsPropertyChanged;
         _rating = ShellViewModelsFactory.CreateRatingPrompt(_host, new StoreReviewService(() => _mainHwnd), _isDemo);
 
@@ -190,7 +199,9 @@ public sealed partial class WindowCoordinator : IShellWindows
         var startPrefs = _host.Core.Preferences.Current;
         bool startHidden = _native is not null && StartupWindowPolicy.ShouldStartHidden(
             _startedByStartupTask, startPrefs.StayInTray, startPrefs.Onboarding is { Completed: true }, _isDemo);
+        bool startCompact = !_isDemo && !_welcomePending && startCommand == ActivationCommand.CompactWindow;
         if (_isDemo && _launch.Screen == DemoScreen.Compact) _shell.ShowCompactMode();
+        else if (startCompact) _shell.ShowCompactMode();
         else if (!startHidden) _shell.ActivateMain();
 
         // 5b. Alert checks and background task sync, off the UI thread; alerts list loaded.
@@ -205,7 +216,7 @@ public sealed partial class WindowCoordinator : IShellWindows
                 _native.CreateTray(_mainHwnd);
                 _native.TrayMenu!.ItemInvoked += OnTrayItemInvoked;
                 // Live tooltip and "Quick convert" (id 4) when its window could be created.
-                _tray = ShellViewModelsFactory.CreateTray(_host, _native.TrayIcon!, _native.TrayMenu, _shell, CreateQuickConvert());
+                _tray = ShellViewModelsFactory.CreateTray(_host, _native.TrayIcon!, _native.TrayMenu, _shell, EnsureQuickConvert());
             }
             catch (Exception ex)
             {
@@ -236,6 +247,9 @@ public sealed partial class WindowCoordinator : IShellWindows
     /// <c>xrate://pair</c>, widget or notification click: main window shown and activated, then the pair opened
     /// (<see cref="PairNavigator"/>: source = base, quote added when absent and selected). Favorites full: source only,
     /// with the limit announced. No pair: main window only.
+    /// <c>xrate://alert</c>: once both codes are found in the catalog (<see cref="AlertLinkNavigator.TryGetPair"/>),
+    /// the alert creation editor for that pair (threshold prefilled with <c>rate</c> when given), without changing the
+    /// source nor the favorites.
     /// </summary>
     public void OpenPair(ActivationRequest request)
     {
@@ -247,6 +261,15 @@ public sealed partial class WindowCoordinator : IShellWindows
 
         try
         {
+            if (request.CreateAlert)
+            {
+                // xrate://alert: codes checked against the catalog, then the editor for the pair itself; the board
+                // (source, favorites, selection) is left as it is.
+                if (AlertLinkNavigator.TryGetPair(_host.Core.Catalog, request, out var @base, out var quote))
+                    _main?.Screen.OpenAlertEditor(@base, quote, request.AlertRate);
+                return;
+            }
+
             if (PairNavigator.Open(board, request) == PairNavigationResult.OpenedWithoutFavorite)
                 _host.Announcer.Announce(_host.Texts.FavoritesLimitReached(AppPreferences.MaxFavorites));
         }
@@ -313,6 +336,7 @@ public sealed partial class WindowCoordinator : IShellWindows
             if (_hotkeys is not null) _hotkeys.Pressed -= OnHotkeyPressed;
             Try(() => _hotkeys?.Dispose());
             Try(() => _clipboardShortcut?.Dispose());
+            Try(() => _quickConvertShortcut?.Dispose());
             Try(() => _conversions?.Dispose());
             if (_settings is not null) _settings.PropertyChanged -= OnSettingsPropertyChanged;
 
@@ -483,9 +507,11 @@ public sealed partial class WindowCoordinator : IShellWindows
         }
 
         _welcomeOpen = true;
-        var onboarding = ShellViewModelsFactory.CreateOnboarding(_host);
+        OnboardingViewModel? onboarding = null;
         try
         {
+            // Created inside the try: a failure while reading the preferences never escapes the async void handler.
+            onboarding = ShellViewModelsFactory.CreateOnboarding(_host);
             await WelcomeDialog.ShowAsync(xamlRoot, onboarding, _main);
         }
         catch (Exception ex)
@@ -494,7 +520,7 @@ public sealed partial class WindowCoordinator : IShellWindows
         }
         finally
         {
-            onboarding.Dispose();
+            onboarding?.Dispose();
             _welcomeOpen = false;
             _welcomePending = false;
         }

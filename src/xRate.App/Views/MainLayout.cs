@@ -117,6 +117,31 @@ internal static class MainLayout
         SectionHeaderHeight + ListCardChrome + (rowCount <= 0 ? EmptyStateHeight : rowCount * RowHeight)
         + Math.Max(0, noticeHeight);
 
+    /// <summary>Gap kept between the settings flyout and the title bar above it.</summary>
+    public const double SettingsFlyoutTopMargin = 8;
+
+    /// <summary>Gap between the settings flyout and the Settings button under it (the flyout's own offset).</summary>
+    public const double SettingsFlyoutAnchorGap = 4;
+
+    /// <summary>Settings flyout outline (1 px top and bottom border of the presenter).</summary>
+    public const double SettingsFlyoutChrome = 2;
+
+    /// <summary>
+    /// Client height (title bar included) of the window showing one currency with the chart collapsed: the settings
+    /// flyout never gets less room than in that window.
+    /// </summary>
+    /// <param name="fixedHeight">View height taken by everything but the list and the chart (title bar excluded).</param>
+    /// <param name="chartCompactHeight">Chart card reduced to its header, gap above included.</param>
+    public static double SettingsMinimumClientHeight(double fixedHeight, double chartCompactHeight) =>
+        TitleBarHeight + Math.Max(0, fixedHeight) + NaturalFavoritesHeight(1) + Math.Max(0, chartCompactHeight);
+
+    /// <summary>
+    /// Height of the settings panel between the title bar and the Settings button whose top edge is at
+    /// <paramref name="anchorTop"/> (logical pixels from the top of the window client area).
+    /// </summary>
+    public static double SettingsPanelMaxHeight(double anchorTop) =>
+        Math.Max(0, anchorTop - SettingsFlyoutAnchorGap - TitleBarHeight - SettingsFlyoutTopMargin - SettingsFlyoutChrome);
+
     /// <summary>Minimum height of an expanded chart card (gap above included).</summary>
     public static double ChartMinimumHeight(bool compare) => compare ? CompareChartMinHeight : ExpandedChartMinHeight;
 

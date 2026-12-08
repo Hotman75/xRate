@@ -7,6 +7,7 @@ using xRate.Core.Currencies;
 using xRate.Core.Helpers;
 using xRate.Presentation.Abstractions;
 using xRate.Presentation.Board;
+using xRate.Presentation.Conversions;
 
 namespace xRate.Presentation.ViewModels;
 
@@ -82,6 +83,9 @@ public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisp
     /// <summary>"Copy result".</summary>
     public string CopyResultText => _texts.CopyResult;
 
+    /// <summary>"Copy receipt".</summary>
+    public string CopyReceiptText => _texts.CopyReceipt;
+
     /// <summary>"Remove".</summary>
     public string RemoveText => _texts.Remove;
 
@@ -119,6 +123,15 @@ public sealed partial class ConversionHistoryViewModel : ObservableObject, IDisp
     {
         if (_disposed || item is null) return;
         _copy.Copy(item.ResultText);
+    }
+
+    /// <summary>"Copy receipt": dated receipt of the entry (amounts, rate, fee, date of dated rates).</summary>
+    [RelayCommand]
+    private void CopyReceipt(ConversionHistoryItemViewModel? item)
+    {
+        if (_disposed || item is null) return;
+        ConversionReceipt receipt = ConversionReceipts.FromRecord(item.Record, _zone);
+        _copy.Copy(ConversionReceiptFormatter.Format(receipt, new AppConversionReceiptTexts(_texts), _culture()));
     }
 
     /// <summary>"Remove".</summary>

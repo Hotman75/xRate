@@ -88,10 +88,16 @@ public static class CoreServicesFactory
             : catalog;
         var widgetComposer = new WidgetCardComposer(preferences, rates, history, widgetCatalog, time, options.WidgetTexts);
 
-        // 5. Targeted favorites edit of preferences.json (never creates it). Demo: nothing is written.
+        // 5. Targeted favorites edit of preferences.json (creates a missing file only with CreatePreferencesOnFirstEdit,
+        //    from the initial preferences served above). Demo: nothing is written. The initial preferences come from
+        //    PreferencesService itself: a wrapped service would disable the creation, which
+        //    CoreServices.CreatesPreferencesOnFirstEdit exposes to the tests (CoreServicesFactoryExtensionOptionsTests).
+        Func<AppPreferences>? initialPreferences = options.CreatePreferencesOnFirstEdit && preferences is PreferencesService seedSource
+            ? seedSource.BuildInitialPreferences
+            : null;
         ISharedFavoritesEditor sharedFavorites = demo
             ? UnavailableSharedFavoritesEditor.Instance
-            : new SharedFavoritesEditor(paths.Preferences);
+            : new SharedFavoritesEditor(paths.Preferences, initialPreferences);
 
         // 6. Dated rates and free ranges on the shared rate source (in memory only; the demo provider serves
         //    its frozen series), stateless backup. Conversion history in conversions.json next to preferences.json;
@@ -103,9 +109,14 @@ public static class CoreServicesFactory
             : new ConversionHistoryStore(ConversionsPath(paths), () => preferences.Current.KeepConversionHistory);
         ISettingsBackup backup = new SettingsBackup();
 
-        // 7. Targeted fee edit of preferences.json (never creates it) and conversion history and alerts re-read
-        //    on each call (never written). Demo: nothing read from nor written to the user's files.
-        ISharedFeeEditor sharedFees = demo ? UnavailableSharedFeeEditor.Instance : new SharedFeeEditor(paths.Preferences);
+        // 7. Targeted fee edit of preferences.json (same creation rule as the favorites) and conversion history and
+        //    alerts re-read on each call (never written). Demo: nothing read from nor written to the user's files.
+        ISharedFeeEditor sharedFees = demo
+            ? UnavailableSharedFeeEditor.Instance
+            : new SharedFeeEditor(paths.Preferences, initialPreferences);
+        ISharedCopyFormatEditor sharedCopyFormat = demo
+            ? UnavailableSharedCopyFormatEditor.Instance
+            : new SharedCopyFormatEditor(paths.Preferences, initialPreferences);
         IConversionHistoryReader conversionHistoryReader = demo
             ? new SnapshotConversionHistoryReader(conversionHistory)
             : new ConversionHistoryReader(ConversionsPath(paths));
@@ -117,8 +128,10 @@ public static class CoreServicesFactory
             historicalRates, historyRange, conversionHistory, backup)
         {
             SharedFees = sharedFees,
+            SharedCopyFormat = sharedCopyFormat,
             ConversionHistoryReader = conversionHistoryReader,
             AlertsReader = alertsReader,
+            CreatesPreferencesOnFirstEdit = !demo && initialPreferences is not null,
         };
     }
 

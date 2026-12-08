@@ -8,4 +8,10 @@ public static class WidgetVerbs
 
     /// <summary>Click on the card or on a row: opens xRate (row data: <c>pair</c> = "EURUSD").</summary>
     public const string Open = "open";
+
+    /// <summary>"Swap" button of the small card: other direction (data: <c>state</c> = target <see cref="WidgetViewState"/>).</summary>
+    public const string Swap = "swap";
+
+    /// <summary>"Next" button of the small card: next favorite (data: <c>state</c> = target <see cref="WidgetViewState"/>).</summary>
+    public const string Next = "next";
 }

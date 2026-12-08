@@ -6,8 +6,8 @@ namespace xRate.Presentation.Palette.Search;
 /// Cheap pre-check of the Command Palette root search before the conversion fallback looks at it (called on every
 /// keystroke, for every query typed in the palette): no disk access, no allocation. A query passes only if it may be a
 /// conversion with an amount: at least one digit or currency symbol, a currency hint (letter or symbol), a reasonable
-/// length, and none of the characters the query grammar never uses (paths, URLs, commands). The interpreter then
-/// decides (explicit currency required).
+/// length, at most one "=" (bank markup) and none of the characters the query grammar never uses (paths, URLs,
+/// commands). The interpreter then decides (explicit currency required).
 /// </summary>
 public static class PaletteFallbackGate
 {
@@ -21,6 +21,7 @@ public static class PaletteFallbackGate
 
         bool hasAmountHint = false;
         bool hasCurrencyHint = false;
+        bool hasEquals = false;
         foreach (char c in query)
         {
             if (char.IsDigit(c))
@@ -36,6 +37,12 @@ public static class PaletteFallbackGate
             {
                 hasCurrencyHint = true;
             }
+            else if (c == '=')
+            {
+                // Bank markup "112 eur = 120 usd": one "=" only, as BankMarkupReader requires.
+                if (hasEquals) return false;
+                hasEquals = true;
+            }
             else if (IsNeverInQuery(c))
             {
                 return false;
@@ -47,5 +54,5 @@ public static class PaletteFallbackGate
 
     /// <summary>Characters of paths, URLs and commands that no conversion query contains.</summary>
     private static bool IsNeverInQuery(char c) => c is '\\' or ':' or '@' or '#' or '"' or '<' or '>' or '|' or '?' or '!'
-        or '&' or '{' or '}' or '[' or ']' or '~' or '`' or '=';
+        or '&' or '{' or '}' or '[' or ']' or '~' or '`';
 }

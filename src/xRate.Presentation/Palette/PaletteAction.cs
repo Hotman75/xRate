@@ -12,4 +12,11 @@ public sealed record PaletteAction(
     string Name,
     string? Text = null,
     CurrencyCode? Base = null,
-    CurrencyCode? Quote = null);
+    CurrencyCode? Quote = null)
+{
+    /// <summary>Keyboard shortcut of the action in a row menu (<see cref="PaletteShortcuts"/>); null = none.</summary>
+    public PaletteShortcut? Shortcut { get; init; }
+
+    /// <summary>Destructive action, shown as such by the host (e.g. "Remove from favorites").</summary>
+    public bool IsCritical { get; init; }
+}

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Chart change pill (12 px, margins 1/6, radius 4): green ▲ (UpBrush on UpPillBrush),
-    red ▼ (DownBrush on DownPillBrush), flat without arrow (FlatBrush, no background).
+    red ▼ (DownBrush on DownPillBrush), flat without arrow (FlatBrush, no background), or with a neutral ▶ when
+    AlwaysShowArrow is set (compact 7d / 30d pills of the chart legend).
     The glyph is hidden from screen readers: the text (or AutomationProperties.Name set by the view) carries the meaning.
 -->
 <UserControl

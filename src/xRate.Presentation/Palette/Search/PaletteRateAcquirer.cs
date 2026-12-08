@@ -53,23 +53,31 @@ public sealed class PaletteRateAcquirer
         return intent.Kind == PaletteIntentKind.Convert ? intent.Query?.AsOf : null;
     }
 
-    /// <summary>Distinct pairs (term currency → target, defaults applied) of a convert intent, in term order.</summary>
+    /// <summary>
+    /// Distinct pairs (term currency → target, defaults applied) of a convert intent, in term order, for every target
+    /// ("100 usd to eur, gbp": USD → EUR then USD → GBP) and the other reading of an ambiguous number
+    /// (<see cref="PaletteReadings.All"/>).
+    /// </summary>
     public static IReadOnlyList<PaletteRatePair> PairsOf(PaletteIntent intent, PaletteContext context)
     {
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(context);
-        if (intent.Kind != PaletteIntentKind.Convert || intent.Query is not { Terms.Count: > 0 } query) return [];
+        if (intent.Kind != PaletteIntentKind.Convert || intent.Query is not { Terms.Count: > 0 }) return [];
 
-        CurrencyCode target = PaletteDefaults.TargetOf(query, context);
-        if (target.IsEmpty) return [];
-
-        var pairs = new List<PaletteRatePair>(query.Terms.Count);
-        foreach (var term in query.Terms)
+        var pairs = new List<PaletteRatePair>();
+        foreach (PaletteIntent reading in PaletteReadings.All(intent))
         {
-            CurrencyCode source = PaletteDefaults.SourceOf(term, context);
-            if (source.IsEmpty) continue;
-            var pair = new PaletteRatePair(source, target);
-            if (!pairs.Contains(pair)) pairs.Add(pair);
+            if (reading.Query is not { Terms.Count: > 0 } query) continue;
+            CurrencyCode target = PaletteDefaults.TargetOf(query, context);
+            if (target.IsEmpty) continue;
+
+            foreach (var term in query.Terms)
+            {
+                CurrencyCode source = PaletteDefaults.SourceOf(term, context);
+                if (source.IsEmpty) continue;
+                var pair = new PaletteRatePair(source, target);
+                if (!pairs.Contains(pair)) pairs.Add(pair);
+            }
         }
         return pairs;
     }
@@ -90,6 +98,25 @@ public sealed class PaletteRateAcquirer
             var cached = _rates.GetCachedConversion(pair.From.Value, pair.To.Value);
             if (PaletteRateSet.RateOf(cached) is null || cached!.IsStaleAt(now)) return null;
             results[pair] = cached;
+        }
+        return new PaletteRateSet(pairs, results);
+    }
+
+    /// <summary>
+    /// Current rates from the shared cache when every pair is there, stale or not (shown at once while a refresh
+    /// runs); null when a pair is missing, for a dated query or when there is no pair. No network.
+    /// </summary>
+    public PaletteRateSet? TryCached(PaletteIntent intent, PaletteContext context)
+    {
+        var pairs = PairsOf(intent, context);
+        if (pairs.Count == 0 || AsOfOf(intent) is not null) return null;
+
+        var results = new Dictionary<PaletteRatePair, ConversionResult>(pairs.Count);
+        foreach (var pair in pairs)
+        {
+            var cached = _rates.GetCachedConversion(pair.From.Value, pair.To.Value);
+            if (PaletteRateSet.RateOf(cached) is null) return null;
+            results[pair] = cached!;
         }
         return new PaletteRateSet(pairs, results);
     }

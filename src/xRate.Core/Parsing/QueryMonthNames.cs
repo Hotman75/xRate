@@ -34,6 +34,24 @@ internal static class QueryMonthNames
             || TryFind(format.AbbreviatedMonthGenitiveNames, key, out month);
     }
 
+    /// <summary>
+    /// Normalized keys of every month name <see cref="TryGet"/> accepts with <paramref name="culture"/> (fixed English
+    /// and French names, then the culture's full, genitive and abbreviated names).
+    /// </summary>
+    internal static IEnumerable<string> Keys(CultureInfo culture)
+    {
+        foreach (string key in Fixed.Keys) yield return key;
+
+        DateTimeFormatInfo format = culture.DateTimeFormat;
+        foreach (string[] names in new[] { format.MonthNames, format.MonthGenitiveNames, format.AbbreviatedMonthNames, format.AbbreviatedMonthGenitiveNames })
+        {
+            for (int i = 0; i < names.Length && i < 12; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(names[i])) yield return Key(names[i]);
+            }
+        }
+    }
+
     private static bool TryFind(string[] names, string key, out int month)
     {
         month = 0;

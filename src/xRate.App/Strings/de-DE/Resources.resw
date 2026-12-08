@@ -8,6 +8,9 @@
   <data name="ClipboardShortcutSection_ResetButton.Content" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + C zurücksetzen</value></data>
   <data name="ClipboardShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + C zurücksetzen</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.Content" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + K zurücksetzen</value></data>
+  <data name="QuickConvertShortcutSection_ResetButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Tastenkombination auf Strg + Alt + K zurücksetzen</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Weitere Optionen</value></data>
   <data name="HistoryPanel_MoreButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Weitere Optionen</value></data>
   <data name="QuickConvertView_CopyButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kopieren</value></data>
@@ -15,11 +18,24 @@
   <data name="SourceCard_FeesItem.Text" xml:space="preserve"><value>Gebühren und eigene Kurse…</value></data>
   <data name="SourceCard_PastDateItem.Text" xml:space="preserve"><value>Zu einem früheren Datum umrechnen…</value></data>
   <data name="FavoriteRowMenu_SetCustomRate.Text" xml:space="preserve"><value>Eigenen Kurs festlegen…</value></data>
+  <data name="FavoriteRowMenu_QuickTable.Text" xml:space="preserve"><value>Schnelltabelle…</value></data>
+  <data name="QuickTableName" xml:space="preserve"><value>Schnelltabelle, {0} in {1}</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Verlauf</value></data>
   <data name="SyncFooter_HistoryButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Verlauf</value></data>
   <data name="SettingsPanel_KeepHistory.Header" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>
   <data name="SettingsPanel_KeepHistory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>
   <data name="LanguageSection_LanguageBox.Header" xml:space="preserve"><value>Sprache</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.Header" xml:space="preserve"><value>Dezimaltrennzeichen beim Kopieren</value></data>
+  <data name="SettingsPanel_CopySeparatorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dezimaltrennzeichen beim Kopieren</value></data>
+  <data name="SettingsPanel_CopySeparatorAutomatic.Content" xml:space="preserve"><value>Automatisch (nach Sprache)</value></data>
+  <data name="SettingsPanel_CopySeparatorPeriod.Content" xml:space="preserve"><value>Punkt (1234.56)</value></data>
+  <data name="SettingsPanel_CopySeparatorComma.Content" xml:space="preserve"><value>Komma (1234,56)</value></data>
+  <data name="SettingsPanel_TrendPeriodBox.Header" xml:space="preserve"><value>Trendzeitraum</value></data>
+  <data name="SettingsPanel_TrendPeriodBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Trendzeitraum</value></data>
+  <data name="SettingsPanel_TrendPeriodWeek.Content" xml:space="preserve"><value>1 Woche</value></data>
+  <data name="SettingsPanel_TrendPeriodMonth.Content" xml:space="preserve"><value>1 Monat</value></data>
+  <data name="SettingsPanel_TrendPeriodThreeMonths.Content" xml:space="preserve"><value>3 Monate</value></data>
+  <data name="SettingsPanel_TrendPeriodYear.Content" xml:space="preserve"><value>1 Jahr</value></data>
   <data name="HistoryRate" xml:space="preserve"><value>Kurs {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>Kopiert</value></data>
   <data name="AmountIn" xml:space="preserve"><value>Betrag in {0}</value></data>
@@ -50,6 +66,10 @@
   <data name="ChangeAccessible_Up" xml:space="preserve"><value>plus {0}</value></data>
   <data name="ChangeAccessible_Down" xml:space="preserve"><value>minus {0}</value></data>
   <data name="ChangeAccessible_Flat" xml:space="preserve"><value>unverändert</value></data>
+  <data name="TrendChangeOver_Week" xml:space="preserve"><value>{0} in 1 Woche</value></data>
+  <data name="TrendChangeOver_Month" xml:space="preserve"><value>{0} in 1 Monat</value></data>
+  <data name="TrendChangeOver_ThreeMonths" xml:space="preserve"><value>{0} in 3 Monaten</value></data>
+  <data name="TrendChangeOver_Year" xml:space="preserve"><value>{0} in 1 Jahr</value></data>
   <data name="CopyAmountIn" xml:space="preserve"><value>Betrag in {0} kopieren</value></data>
   <data name="MoveUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Nach unten</value></data>
@@ -78,6 +98,8 @@
   <data name="ChartHigh" xml:space="preserve"><value>Hoch</value></data>
   <data name="ChartAverage" xml:space="preserve"><value>Ø</value></data>
   <data name="ExportCsv" xml:space="preserve"><value>CSV exportieren</value></data>
+  <data name="ChartWindowChange" xml:space="preserve"><value>{0} {1} T</value></data>
+  <data name="ChartWindowChangeAccessible" xml:space="preserve"><value>{0} in den letzten {1} Tagen</value></data>
   <data name="Saved" xml:space="preserve"><value>Gespeichert</value></data>
   <data name="ChartResetZoom" xml:space="preserve"><value>Zoom zurücksetzen</value></data>
   <data name="ChartZoomShowing" xml:space="preserve"><value>Anzeige: {0} bis {1}</value></data>
@@ -101,7 +123,7 @@
   <data name="TrayQuit" xml:space="preserve"><value>xRate beenden</value></data>
   <data name="HotkeyStatusRegistered" xml:space="preserve"><value>Tastenkombination aktiv</value></data>
   <data name="HotkeyStatusConflict" xml:space="preserve"><value>Tastenkombination wird von einer anderen App verwendet</value></data>
-  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Gleiche Tastenkombination wie die andere xRate-Tastenkombination</value></data>
+  <data name="HotkeyStatusSiblingConflict" xml:space="preserve"><value>Gleiche Tastenkombination wie eine andere xRate-Tastenkombination</value></data>
   <data name="HotkeyStatusFailed" xml:space="preserve"><value>Tastenkombination konnte nicht registriert werden</value></data>
   <data name="HotkeyStatusOff" xml:space="preserve"><value>Aus</value></data>
   <data name="ModifierKeyName_Control" xml:space="preserve"><value>Strg</value></data>
@@ -120,6 +142,11 @@
   <data name="WidgetEquals" xml:space="preserve"><value>entspricht</value></data>
   <data name="WidgetEmpty" xml:space="preserve"><value>Favoriten in xRate hinzufügen</value></data>
   <data name="WidgetRefresh" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="WidgetSwap" xml:space="preserve"><value>Tauschen</value></data>
+  <data name="WidgetNext" xml:space="preserve"><value>Nächster Favorit</value></data>
+  <data name="JumpListCompactWindow" xml:space="preserve"><value>Kompaktfenster</value></data>
+  <data name="JumpListQuickConvert" xml:space="preserve"><value>Schnellumrechnung</value></data>
+  <data name="JumpListConvertClipboard" xml:space="preserve"><value>Zwischenablage umrechnen</value></data>
   <data name="QuickConvert" xml:space="preserve"><value>Schnellumrechnung</value></data>
   <data name="TrayOfflineRatesFrom" xml:space="preserve"><value>Offline · Kurse vom {0}</value></data>
   <data name="BackupHeader" xml:space="preserve"><value>Sicherung</value></data>
@@ -185,12 +212,15 @@
   <data name="ClipboardShortcut" xml:space="preserve"><value>Zwischenablage umrechnen</value></data>
   <data name="ClipboardCopyResult" xml:space="preserve"><value>Ergebnis in die Zwischenablage kopieren</value></data>
   <data name="ClipboardUseSelection" xml:space="preserve"><value>Markierten Text umrechnen</value></data>
+  <data name="QuickConvertShortcut" xml:space="preserve"><value>Tastenkombination für Schnellumrechnung</value></data>
+  <data name="QuickConvertShortcutDescription" xml:space="preserve"><value>Öffnet die Schnellumrechnung aus jeder App.</value></data>
   <data name="NothingToConvert" xml:space="preserve"><value>Nichts umzurechnen</value></data>
   <data name="ClipboardNoAmount" xml:space="preserve"><value>Die Zwischenablage enthält keinen Betrag.</value></data>
   <data name="RateOnDate" xml:space="preserve"><value>Kurs {0} · {1}</value></data>
   <data name="HistoryHeader" xml:space="preserve"><value>Verlauf</value></data>
   <data name="NoConversionsYet" xml:space="preserve"><value>Noch keine Umrechnungen</value></data>
   <data name="CopyResult" xml:space="preserve"><value>Ergebnis kopieren</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Beleg kopieren</value></data>
   <data name="ClearHistory" xml:space="preserve"><value>Verlauf löschen</value></data>
   <data name="KeepConversionHistory" xml:space="preserve"><value>Umrechnungsverlauf speichern</value></data>
   <data name="SyncJustNow" xml:space="preserve"><value>gerade eben</value></data>
@@ -208,7 +238,7 @@
   <data name="SyncOffline" xml:space="preserve"><value>Offline</value></data>
   <data name="SyncUpdateFailed" xml:space="preserve"><value>Aktualisierung fehlgeschlagen</value></data>
   <data name="SyncSeparator" xml:space="preserve"><value> · </value></data>
-  <data name="Manifest_AppDescription" xml:space="preserve"><value>Schneller Währungsrechner</value></data>
+  <data name="Manifest_AppDescription" xml:space="preserve"><value>Währungsrechner</value></data>
   <data name="Manifest_WidgetDisplayName" xml:space="preserve"><value>xRate-Kurse</value></data>
   <data name="Manifest_WidgetDescription" xml:space="preserve"><value>Ihre bevorzugten Wechselkurse mit 7-Tage-Trend</value></data>
   <data name="Manifest_WidgetDisplayAltText" xml:space="preserve"><value>xRate-Kurse-Widget</value></data>
@@ -271,6 +301,8 @@
   <data name="FavoriteRowMenu_CopyAmount.Text" xml:space="preserve"><value>Betrag kopieren</value></data>
   <data name="FavoriteRowMenu_CopyAmountWithCode.Text" xml:space="preserve"><value>Betrag und Code kopieren</value></data>
   <data name="FavoriteRowMenu_CopyRate.Text" xml:space="preserve"><value>Kurs kopieren</value></data>
+  <data name="FavoriteRowMenu_CopyReceipt.Text" xml:space="preserve"><value>Beleg kopieren</value></data>
+  <data name="SourceCard_AmountBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Beispiele: 2k eur · 15% von 200 · 100 usd nach eur, gbp</value></data>
   <data name="FavoriteRowMenu_MoveUp.Text" xml:space="preserve"><value>Nach oben</value></data>
   <data name="FavoriteRowMenu_MoveDown.Text" xml:space="preserve"><value>Nach unten</value></data>
   <data name="FavoriteRowMenu_CreateAlert.Text" xml:space="preserve"><value>Kursalarm erstellen…</value></data>
@@ -287,6 +319,7 @@
   <data name="FavoritesSection_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Währungen</value></data>
   <data name="SettingsPanel_HotkeyRecorder.AccessibleName" xml:space="preserve"><value>Globale Tastenkombination</value></data>
   <data name="ClipboardShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Zwischenablage umrechnen</value></data>
+  <data name="QuickConvertShortcutSection_Recorder.AccessibleName" xml:space="preserve"><value>Tastenkombination für Schnellumrechnung</value></data>
   <data name="HotkeyRecorder_Button.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Klicken und dann eine neue Tastenkombination drücken</value></data>
   <data name="HotkeyRecorder_Prompt.Text" xml:space="preserve"><value>Tastenkombination drücken…</value></data>
   <data name="SettingsPanel_ShowSparklines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Minidiagramme anzeigen</value></data>
@@ -329,6 +362,7 @@
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Aktualisieren (F5)</value></data>
+  <data name="SyncFooter_StatusRefreshHint.Text" xml:space="preserve"><value>F5 drücken, um die Kurse zu aktualisieren</value></data>
   <data name="WelcomeView_SourceHeader.Text" xml:space="preserve"><value>Ausgangswährung</value></data>
   <data name="WelcomeView_ChangeSourceButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ausgangswährung ändern</value></data>
   <data name="WelcomeView_ChangeSourceButton.Content" xml:space="preserve"><value>Ändern</value></data>
@@ -338,4 +372,17 @@
   <data name="WelcomeView_FavoritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favoriten</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favorit entfernen</value></data>
   <data name="WelcomeView_RemoveFavoriteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="BankCheckHeader" xml:space="preserve"><value>Bankgebühr prüfen</value></data>
+  <data name="BankCheckPaid" xml:space="preserve"><value>Bezahlt</value></data>
+  <data name="BankCheckReceived" xml:space="preserve"><value>Erhalten</value></data>
+  <data name="BankCheckHint" xml:space="preserve"><value>Geben Sie ein, was Sie bezahlt und erhalten haben, um es mit dem Marktkurs zu vergleichen.</value></data>
+  <data name="BankCheckNoRate" xml:space="preserve"><value>Noch kein Marktkurs für dieses Paar.</value></data>
+  <data name="BankCheckApply" xml:space="preserve"><value>Als meine Gebühr verwenden</value></data>
+  <data name="BankCheckRate" xml:space="preserve"><value>Bankkurs {0} · {1}</value></data>
+  <data name="BankCheckBelowMarket" xml:space="preserve"><value>{0}&#160;% unter Marktkurs</value></data>
+  <data name="BankCheckAboveMarket" xml:space="preserve"><value>{0}&#160;% über Marktkurs</value></data>
+  <data name="BankCheckAtMarket" xml:space="preserve"><value>wie Marktkurs</value></data>
+  <data name="BankCheckMarket" xml:space="preserve"><value>Marktkurs {0}</value></data>
+  <data name="BankCheckCost" xml:space="preserve"><value>kostet Sie {0}</value></data>
+  <data name="BankCheckSaving" xml:space="preserve"><value>spart Ihnen {0}</value></data>
 </root>

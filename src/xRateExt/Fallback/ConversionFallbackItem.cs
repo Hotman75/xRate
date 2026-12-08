@@ -18,26 +18,50 @@ namespace xRateExt.Fallback;
 /// Fee and custom rates of preferences.json applied (named in the subtitle); a dated query is shown only
 /// when its dated rates are already in memory, never with today's rate. Those dated rates are fetched in the
 /// background once typing pauses (<see cref="FallbackDatedPrefetch"/>), then the item shows the conversion.
+/// An empty cache (just installed) triggers one silent background preload (<see cref="PaletteCacheWarmup"/>),
+/// after which the current query is shown; the keystrokes themselves stay cache only.
+/// Several targets ("100 usd to eur, gbp, jpy"): this item shows the first one, two extra items (slots 1 and 2,
+/// stable ids) the 2nd and 3rd ones. The items share one <see cref="FallbackQuerySession"/>: the query is computed
+/// once per keystroke, and the warm-up and dated prefetch refresh every slot.
 /// </summary>
 internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 {
-    private static readonly PaletteFavoritesState NoFavorites = new(false, default, [], 0);
-    private const long CacheCheckIntervalMs = 2000;
-
-    private readonly PaletteHost _host;
-    private readonly object _gate = new();
-    private long? _lastCacheCheck; // Environment.TickCount64 of the last cache-file check (null: never); guarded by _gate
-    private FallbackDatedPrefetch? _prefetch; // created on the first dated query; guarded by _gate
+    private readonly FallbackQuerySession _session;
+    private readonly int _slot; // 0: first target (v1 item); 1, 2: extra targets
+    private readonly string _id; // stable id, carried by every command of the item (pinning, history of the host)
+    private readonly object _gate = new(); // taken before the session's lock, never after
     private string _query = string.Empty; // current root search; guarded by _gate
-    private bool _prefetchScheduled; // set by TryShow; guarded by _gate
 
     public ConversionFallbackItem(PaletteHost host)
-        : base(new NoOpCommand(), host.Texts.FallbackSubtitle, ExtensionIdentity.FallbackCommandId)
+        : this(host, 0, ExtensionIdentity.FallbackCommandId)
     {
-        _host = host;
+    }
+
+    /// <summary>
+    /// Item of the target at <paramref name="slot"/> (0: first target, the v1 item; 1 and 2: 2nd and 3rd targets of
+    /// "100 usd to eur, gbp, jpy"), with its own evaluation of the root search.
+    /// </summary>
+    public ConversionFallbackItem(PaletteHost host, int slot, string id)
+        : this(host, new FallbackQuerySession(host), slot, id)
+    {
+    }
+
+    /// <summary>
+    /// Item of the target at <paramref name="slot"/> over the evaluation shared with the other slots. An extra slot is
+    /// hidden when its target does not convert, whatever the other targets do.
+    /// </summary>
+    public ConversionFallbackItem(PaletteHost host, FallbackQuerySession session, int slot, string id)
+        : base(new NoOpCommand { Id = id }, slot == 0 ? host.Texts.FallbackSubtitle : host.Texts.FallbackExtraTarget(slot + 1), id)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(slot);
+        ArgumentNullException.ThrowIfNull(session);
+        _session = session;
+        _slot = slot;
+        _id = id;
         Title = string.Empty;
         Subtitle = string.Empty;
         Icon = IconHelpers.FromRelativePath("Assets\\icon.png");
+        _session.Updated += OnSessionUpdated;
     }
 
     public override void UpdateQuery(string query)
@@ -47,9 +71,7 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
             lock (_gate)
             {
                 _query = query ?? string.Empty;
-                _prefetchScheduled = false;
-                if (!TryShow(query)) Hide();
-                if (!_prefetchScheduled) _prefetch?.Cancel();
+                Refresh();
             }
         }
 #pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
@@ -57,54 +79,50 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 #pragma warning restore CA1031
         {
             System.Diagnostics.Debug.WriteLine($"Fallback conversion failed: {ex.Message}");
-            Hide();
+            SafeHide();
         }
     }
 
-    private bool TryShow(string? query)
+    /// <summary>Shows the current query, or hides the item. Caller holds <see cref="_gate"/>.</summary>
+    private void Refresh()
     {
-        // Most root searches are app or file names: rejected before any disk access.
-        if (!PaletteFallbackGate.MayBeConversion(query)) return false;
+        if (!TryShow(_session.Evaluate(_query))) Hide();
+    }
 
-        PaletteContext context = _host.CreateContext();
-        PaletteIntent intent = PaletteInterpreter.Interpret(query, context, _host.Today);
-        if (intent.Kind != PaletteIntentKind.Convert || !PaletteInterpreter.HasExplicitCurrency(intent)) return false;
+    private bool TryShow(FallbackEvaluation? evaluation)
+    {
+        if (evaluation is null) return false;
+        if (RowOf(evaluation.Result) is not { Kind: PaletteRowKind.Result, Primary.Text: { } copy } row) return false;
 
-        // The app or the extension page may have refreshed rates_all.json since: re-read it (cache only, no network),
-        // at most every CacheCheckIntervalMs to keep typing cheap.
-        long now = Environment.TickCount64;
-        if (_lastCacheCheck is not { } last || now - last >= CacheCheckIntervalMs)
+        Show(row, copy, evaluation.Rates, evaluation.Context);
+        return true;
+    }
+
+    /// <summary>
+    /// Row of this slot: the first row of a successful result for slot 0 (as before); for an extra slot, its target's
+    /// row by index, shown even when an earlier target failed (missing rate).
+    /// </summary>
+    private PaletteRow? RowOf(AdjustedResult result)
+    {
+        if (_slot == 0)
         {
-            _lastCacheCheck = now;
-            _host.Rates.ReloadCacheIfFileChanged();
+            return result.Computation.Status == QueryEvaluationStatus.Success && result.Rows.Count > 0 ? result.Rows[0] : null;
         }
 
-        // Dated query: rates already in memory only (fetched by the page), never today's rate; otherwise hidden.
-        var rates = _host.Acquirer.FromCache(intent, context);
-        if (rates.AsOf is not null && !rates.IsComplete)
-        {
-            // Fetched once typing pauses, then shown by OnDatedRatesLoaded.
-            _prefetch ??= new FallbackDatedPrefetch(_host.Acquirer, OnDatedRatesLoaded);
-            _prefetch.Schedule(query ?? string.Empty, intent, context);
-            _prefetchScheduled = true;
-            return false;
-        }
+        return result.TargetSlots.Count > _slot ? result.TargetSlots[_slot] : null;
+    }
 
-        var result = AdjustedResult.Compute(intent, context, rates, _host.ReadAdjustment(), NoFavorites);
-        if (result.Computation.Status != QueryEvaluationStatus.Success) return false;
-
-        var rows = result.Rows;
-        if (rows.Count == 0 || rows[0].Kind != PaletteRowKind.Result || rows[0].Primary.Text is not { } copy) return false;
-
-        PaletteRow row = rows[0];
-        var (icon, title) = CurrencyIconProvider.Resolve(row.Icon?.Value, row.Title, "\uE94E");
+    /// <summary>Shows <paramref name="row"/>: Enter copies <paramref name="copy"/>.</summary>
+    private void Show(PaletteRow row, string copy, PaletteRateSet rates, PaletteContext context)
+    {
+        var (icon, title) = CurrencyIconProvider.Resolve(row.Icon?.Value, row.Title, "");
         string separator = context.Texts.Sync.Separator;
 
         Title = title;
         // Still stale after the reload: tell when the rates date from, as the extension page does.
         string subtitle = row.Subtitle;
         // A fallback item has no tags: fee, custom rate and rate date go to the subtitle.
-        foreach (string tag in row.Tags) subtitle = string.IsNullOrEmpty(subtitle) ? tag : $"{subtitle}{separator}{tag}";
+        foreach (PaletteTag tag in row.Tags) subtitle = string.IsNullOrEmpty(subtitle) ? tag.Text : $"{subtitle}{separator}{tag.Text}";
         if (rates.Sync is { } sync && sync.IsStaleAt(DateTime.UtcNow))
         {
             subtitle = SyncInfoPresenter.AppendSuffix(subtitle, SyncInfoPresenter.BuildSuffix(sync, context.Texts.Sync), separator);
@@ -112,26 +130,48 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
 
         Subtitle = string.IsNullOrEmpty(subtitle) ? context.Texts.FallbackSubtitle : $"{subtitle}{separator}{context.Texts.FallbackSubtitle}";
         Icon = icon;
-        Command = new CopyTextCommand(copy) { Name = row.Primary.Name };
-        return true;
+        // Same stable id as the item: the host keys pinning and its recent commands on Command.Id.
+        Command = new CopyTextCommand(copy)
+        {
+            Id = _id,
+            Name = row.Primary.Name,
+            Result = CommandResult.ShowToast(new ToastArgs { Message = context.Texts.CopiedToClipboard, Result = CommandResult.Dismiss() }),
+        };
     }
 
-    /// <summary>Dated rates of <paramref name="query"/> now in memory; shown if it is still the root search.</summary>
-    private void OnDatedRatesLoaded(string query)
+    /// <summary>
+    /// New rates in memory (empty cache preloaded, or the dated rates of <paramref name="query"/> fetched): the current
+    /// root search is shown again if it is still <paramref name="query"/> (null: any query).
+    /// </summary>
+    private void OnSessionUpdated(string? query)
     {
         try
         {
             lock (_gate)
             {
-                if (!string.Equals(_query, query, StringComparison.Ordinal)) return;
-                if (!TryShow(query)) Hide();
+                if (query is not null && !string.Equals(_query, query, StringComparison.Ordinal)) return;
+                Refresh();
             }
         }
 #pragma warning disable CA1031 // Background callback.
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            System.Diagnostics.Debug.WriteLine($"Fallback dated conversion failed: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Fallback conversion after new rates failed: {ex.Message}");
+        }
+    }
+
+    private void SafeHide()
+    {
+        try
+        {
+            Hide();
+        }
+#pragma warning disable CA1031 // Never let an exception reach the Command Palette host.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            System.Diagnostics.Debug.WriteLine($"Fallback hide failed: {ex.Message}");
         }
     }
 
@@ -141,6 +181,6 @@ internal sealed partial class ConversionFallbackItem : FallbackCommandItem
         if (Title.Length == 0) return;
         Title = string.Empty;
         Subtitle = string.Empty;
-        Command = new NoOpCommand();
+        Command = new NoOpCommand { Id = _id };
     }
 }

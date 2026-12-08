@@ -10,12 +10,18 @@ namespace xRate.Core.Currencies;
 /// Case- and accent-insensitive; plurals accepted (a trailing 's' is ignored on words of 4+ letters).
 /// </summary>
 /// <remarks>
-/// <para>Names are provided in English and French. Connectors cover the 7 UI languages.</para>
+/// <para>Names cover the 7 UI languages: English and French here, German, Spanish, Portuguese, Japanese and
+/// Chinese in <see cref="CurrencyNamesGerman"/>, <see cref="CurrencyNamesSpanish"/>, <see cref="CurrencyNamesPortuguese"/>,
+/// <see cref="CurrencyNamesJapanese"/> and <see cref="CurrencyNamesChinese"/> (on a shared key, English and French win).
+/// Spanish and Portuguese "-es" plurals are accepted ("dólares", "yenes"). Connectors cover the 7 UI languages.</para>
 /// <para>Documented ambiguities:</para>
 /// <list type="bullet">
 /// <item>"dollar" alone and "$" mean USD (as <see cref="CurrencyMapper"/> does today); other dollars need
-/// their qualifier ("canadian dollar", "dollar canadien") or their code.</item>
-/// <item>"pound" / "livre" alone mean GBP.</item>
+/// their qualifier ("canadian dollar", "dollar canadien") or their code. Same for "Dollar", "dólar", "ドル", "美元".</item>
+/// <item>"pound" / "livre" alone mean GBP; so do "Pfund", "libra" and "ポンド".</item>
+/// <item>"plata" (es: silver, and money in Latin America), "franco", "corona", "coroa", "Kronen" and the Japanese and
+/// Chinese words for peso, franc, krona, dinar, dirham and rial are ambiguous too. "prata" (pt) only means silver: XAG.
+/// "Franken" (de) means CHF.</item>
 /// <item>"argent" alone is ambiguous in French (money / silver): it is NOT mapped; silver is "silver",
 /// "once d'argent" or XAG. Same for "franc", "peso", "dirham", "dinar", "couronne", "krone", "crown", "rial", "riyal":
 /// see <see cref="IsAmbiguous"/>.</item>
@@ -42,6 +48,13 @@ public static class CurrencyAliases
         ("RUB", new[] { "ruble", "rouble", "russian ruble", "rouble russe" }),
         ("KRW", new[] { "won", "korean won", "won coréen" }),
         ("MXN", new[] { "mexican peso", "peso mexicain" }),
+        ("ARS", new[] { "argentine peso", "peso argentin" }),
+        ("CLP", new[] { "chilean peso", "peso chilien" }),
+        ("COP", new[] { "colombian peso", "peso colombien" }),
+        ("PHP", new[] { "philippine peso", "peso philippin" }),
+        ("UYU", new[] { "uruguayan peso", "peso uruguayen" }),
+        ("IDR", new[] { "rupiah", "indonesian rupiah", "roupie indonésienne" }),
+        ("ISK", new[] { "icelandic krona", "couronne islandaise" }),
         ("BRL", new[] { "real", "reais", "brazilian real", "réal", "réal brésilien", "real brésilien" }),
         ("TRY", new[] { "lira", "turkish lira", "livre turque" }),
         ("ZAR", new[] { "rand" }),
@@ -49,7 +62,7 @@ public static class CurrencyAliases
         ("NOK", new[] { "norwegian krone", "couronne norvégienne" }),
         ("DKK", new[] { "danish krone", "couronne danoise" }),
         ("CZK", new[] { "czech koruna", "couronne tchèque" }),
-        ("PLN", new[] { "zloty" }),
+        ("PLN", new[] { "zloty", "złoty", "polish zloty", "zloty polonais" }),
         ("HUF", new[] { "forint" }),
         ("ILS", new[] { "shekel", "sheqel" }),
         ("THB", new[] { "baht" }),
@@ -80,17 +93,21 @@ public static class CurrencyAliases
     {
         "to", "in", "into",     // en (and de "in")
         "en", "vers",           // fr (and es "en")
-        "nach",                 // de
+        "nach", "zu", "auf",    // de
         "a",                    // es (and fr "à")
         "para", "em",           // es, pt-BR
+        "pra",                  // pt-BR (colloquial "para")
     };
 
     /// <summary>Connectors matched anywhere, even glued to other text ("100usd→eur", "100美元换成欧元"). Longest first.</summary>
     private static readonly string[] GluedConnectorTable =
     {
-        "->", "=>", "→", "=", "＝",
-        "换成", "到",            // zh-Hans
-        "に",                   // ja
+        "兑换成", "换算成", "转换成", // zh-Hans
+        "->", "=>",
+        "兑换", "换算", "换成", "转成", // zh-Hans
+        "→", "=", "＝",
+        "兑", "到",              // zh-Hans
+        "に", "へ",              // ja
     };
 
     /// <summary>Symbols not listed by <see cref="CurrencyMapper"/>.</summary>
@@ -108,21 +125,48 @@ public static class CurrencyAliases
     {
         Names = new Dictionary<string, CurrencyCode>(StringComparer.Ordinal);
         int maxWords = 1;
-        foreach (var (code, names) in NameTable)
+        // English and French first: on a shared key, the first table wins.
+        (string Code, string[] Names)[][] tables =
         {
-            var parsed = CurrencyCode.Parse(code);
-            foreach (string name in names)
+            NameTable, CurrencyNamesGerman.Names, CurrencyNamesSpanish.Names, CurrencyNamesPortuguese.Names,
+            CurrencyNamesJapanese.Names, CurrencyNamesChinese.Names,
+        };
+        foreach (var table in tables)
+        {
+            foreach (var (code, names) in table)
             {
-                string key = NameKey(name);
-                Names.TryAdd(key, parsed);
-                maxWords = Math.Max(maxWords, key.Split(' ').Length);
+                var parsed = CurrencyCode.Parse(code);
+                foreach (string name in names)
+                {
+                    string key = NameKey(name);
+                    Names.TryAdd(key, parsed);
+                    maxWords = Math.Max(maxWords, key.Split(' ').Length);
+                }
             }
         }
         MaxWords = maxWords;
 
-        Ambiguous = new HashSet<string>(AmbiguousTable.Select(NameKey), StringComparer.Ordinal);
+        Ambiguous = new HashSet<string>(
+            AmbiguousTable
+                .Concat(CurrencyNamesGerman.Ambiguous)
+                .Concat(CurrencyNamesSpanish.Ambiguous)
+                .Concat(CurrencyNamesPortuguese.Ambiguous)
+                .Concat(CurrencyNamesJapanese.Ambiguous)
+                .Concat(CurrencyNamesChinese.Ambiguous)
+                .Select(NameKey),
+            StringComparer.Ordinal);
         WordConnectors = new HashSet<string>(WordConnectorTable.Select(NormalizeWord), StringComparer.Ordinal);
     }
+
+    /// <summary>Single-word name keys and their code (typo tolerance, see <see cref="CurrencyTypoMatcher"/>).</summary>
+    internal static IEnumerable<KeyValuePair<string, CurrencyCode>> SingleWordNames =>
+        Names.Where(pair => !pair.Key.Contains(' ', StringComparison.Ordinal));
+
+    /// <summary>Normalized ambiguous words (typo tolerance: a word close to one of them is never corrected).</summary>
+    internal static IReadOnlyCollection<string> AmbiguousKeys => Ambiguous;
+
+    /// <summary>Normalized word connectors (typo tolerance: a word close to one of them is never corrected).</summary>
+    internal static IReadOnlyCollection<string> ConnectorKeys => WordConnectors;
 
     /// <summary>Largest number of words in a name ("dollar de hong kong" = 4).</summary>
     public static int MaxWords { get; }
@@ -135,12 +179,56 @@ public static class CurrencyAliases
     {
         code = default;
         if (string.IsNullOrWhiteSpace(name)) return false;
-        return Names.TryGetValue(NameKey(name), out code);
+        if (Names.TryGetValue(NameKey(name), out code)) return true;
+        foreach (string key in SpanishPluralKeys(name))
+        {
+            if (Names.TryGetValue(key, out code)) return true;
+        }
+        return false;
     }
 
     /// <summary>True for a word that names several currencies ("argent", "franc", "peso"): not mapped on purpose.</summary>
     public static bool IsAmbiguous(string? name) =>
-        !string.IsNullOrWhiteSpace(name) && Ambiguous.Contains(NameKey(name));
+        !string.IsNullOrWhiteSpace(name)
+        && (Ambiguous.Contains(NameKey(name)) || SpanishPluralKeys(name).Any(Ambiguous.Contains));
+
+    /// <summary>
+    /// Typo tolerance (one edit) on a currency code or a single-word name that is not known as typed:
+    /// "uds" → USD, "gpb" → GBP, "dollr" → USD, "bitcoim" → BTC. See <see cref="CurrencyTypoMatcher"/> for the rules
+    /// (codes: one swap of adjacent letters; names of 5+ letters: any single edit; unique result only).
+    /// </summary>
+    /// <param name="word">Typed word.</param>
+    /// <param name="code">Corrected currency.</param>
+    /// <param name="suggestion">What the word was read as ("USD", "dollar"), for display.</param>
+    /// <returns>False for a known word, an ambiguous match, or no match.</returns>
+    public static bool TryCorrectTypo(string? word, out CurrencyCode code, out string suggestion) =>
+        CurrencyTypoMatcher.TryCorrect(word, out code, out suggestion);
+
+    /// <summary>
+    /// True when <paramref name="word"/> starts a known currency name (any language) that does not lead to
+    /// <paramref name="code"/>, or starts an ambiguous name ("pe" → "peso", "kr" → "krone"): the word may be the start of
+    /// that name rather than of <paramref name="code"/> ("ye" → "yen", not YER). Names of a currency whose code also
+    /// starts with <paramref name="word"/> are ignored ("us" → "us dollar" or "usd coin": the word is the start of their
+    /// codes too, USD and USDC). Case- and accent-insensitive.
+    /// </summary>
+    public static bool StartsNameOfOtherCurrency(string? word, CurrencyCode code)
+    {
+        if (string.IsNullOrWhiteSpace(word)) return false;
+        string trimmed = word.Trim();
+        string prefix = NormalizeWord(trimmed);
+
+        foreach (var (key, target) in Names)
+        {
+            if (target == code || !key.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            if (target.Value.StartsWith(trimmed, StringComparison.OrdinalIgnoreCase)) continue;
+            return true;
+        }
+        foreach (string key in Ambiguous)
+        {
+            if (key.StartsWith(prefix, StringComparison.Ordinal)) return true;
+        }
+        return false;
+    }
 
     /// <summary>True for a connector written as a word ("to", "en", "nach", "para"…), case- and accent-insensitive.</summary>
     public static bool IsConnector(string? word) =>
@@ -197,8 +285,38 @@ public static class CurrencyAliases
         return builder.ToString().Normalize(NormalizationForm.FormC);
     }
 
+    /// <summary>
+    /// Other keys of a name whose words may carry a Spanish or Portuguese "-es" plural ("dólares" → "dolar",
+    /// "dólares canadienses" → "dolar canadiense", "yenes" → "yen"): every combination of "-es" or "-s" removal on
+    /// the words ending in "es". Empty when no word ends in "es".
+    /// </summary>
+    private static IEnumerable<string> SpanishPluralKeys(string name)
+    {
+        string[] words = name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length > MaxWords) yield break;
+        for (int i = 0; i < words.Length; i++) words[i] = NormalizeWord(words[i]);
+
+        int[] plural = Enumerable.Range(0, words.Length).Where(i => words[i].Length > 4 && words[i].EndsWith("es", StringComparison.Ordinal)).ToArray();
+        if (plural.Length == 0) yield break;
+
+        // Mask bit set: "-es" removed; clear: the usual key ("-s" removed). Mask 0 is the usual key, already tried.
+        var key = new string[words.Length];
+        for (int mask = 1; mask < 1 << plural.Length; mask++)
+        {
+            for (int i = 0; i < words.Length; i++) key[i] = WordKey(words[i]);
+            for (int bit = 0; bit < plural.Length; bit++)
+            {
+                if ((mask & (1 << bit)) != 0) key[plural[bit]] = words[plural[bit]][..^2];
+            }
+            yield return string.Join(' ', key);
+        }
+    }
+
+    /// <summary>Key of one normalized word: trailing plural 's' dropped on words of 4+ letters.</summary>
+    private static string WordKey(string word) => word.Length > 3 && word[^1] == 's' ? word[..^1] : word;
+
     /// <summary>Lookup key of a name: normalized words, trailing plural 's' dropped on words of 4+ letters, single spaces.</summary>
-    private static string NameKey(string name)
+    internal static string NameKey(string name)
     {
         string[] words = name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         for (int i = 0; i < words.Length; i++)

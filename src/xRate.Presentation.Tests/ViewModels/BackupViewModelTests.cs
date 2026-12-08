@@ -55,6 +55,7 @@ public class BackupViewModelTests
             SourceCurrency = "GBP",
             Favorites = ["USD", "CHF"],
             Theme = AppTheme.Dark,
+            CopyDecimalSeparator = CopyDecimalSeparator.Comma,
             Fees = new FeePreferences { Enabled = true, Percent = 2.5, Preset = FeePreset.Bank },
             CustomRates = [new CustomRatePreference { Base = "GBP", Quote = "USD", Rate = 1.3 }],
         };
@@ -62,6 +63,8 @@ public class BackupViewModelTests
         _store.Alerts.Add(Alert("USD", 1.2)); // already there
         _preferences.Current.StayInTray = true;
         _preferences.Current.Compact.HotkeyKey = 'Z';
+        _preferences.Current.QuickConvertHotkey.Enabled = true;
+        _preferences.Current.QuickConvertHotkey.Key = 'Q';
         var vm = Create();
 
         await vm.ImportCommand.ExecuteAsync(null);
@@ -70,10 +73,13 @@ public class BackupViewModelTests
         Assert.Equal("GBP", p.SourceCurrency);
         Assert.Equal(["USD", "CHF"], p.Favorites);
         Assert.Equal(AppTheme.Dark, p.Theme);
+        Assert.Equal(CopyDecimalSeparator.Comma, p.CopyDecimalSeparator);
         Assert.Equal(2.5, p.Fees.Percent);
         Assert.Single(p.CustomRates);
         Assert.True(p.StayInTray);              // outside the backup
         Assert.Equal('Z', p.Compact.HotkeyKey); // shortcuts never imported
+        Assert.True(p.QuickConvertHotkey.Enabled);
+        Assert.Equal('Q', p.QuickConvertHotkey.Key);
         Assert.Equal(2, _store.Alerts.Count);
         var chf = Assert.Single(_store.Alerts, a => a.Quote == "CHF");
         Assert.False(chf.IsEnabled);

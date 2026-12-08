@@ -25,6 +25,9 @@ namespace xRate.App.Views;
 /// </summary>
 public sealed partial class FavoriteRow : UserControl
 {
+    // Gap between the baseline of the amount digits and the dotted edit underline.
+    private const double AffordanceBaselineGap = 2;
+
     private readonly FavoriteRowMenu _menu = new();
     private FavoriteRowViewModel? _viewModel;
     private FavoriteRowViewModel? _observed; // PropertyChanged followed while loaded (Loaded / Unloaded)
@@ -159,6 +162,7 @@ public sealed partial class FavoriteRow : UserControl
                 break;
             case nameof(FavoriteRowViewModel.AmountText):
             case nameof(FavoriteRowViewModel.ChangeText):
+            case nameof(FavoriteRowViewModel.ChangePeriod):
             case nameof(FavoriteRowViewModel.Currency):
                 UpdateAutomation();
                 break;
@@ -288,8 +292,13 @@ public sealed partial class FavoriteRow : UserControl
         AutomationProperties.SetAutomationId(CopyButton, "RowCopyButton_" + code);
         AutomationProperties.SetName(CopyButton, _texts.CopyAmountIn(code));
         UpdateTemporaryAutomation();
+        // Change with its period ("up 0.4 % over 1 month", Settings "Trend period"): accessible name and tooltip.
+        string? change = string.IsNullOrEmpty(row.ChangeText)
+            ? null
+            : _texts.TrendChangeOver(_texts.ChangeAccessible(row.Trend, row.ChangeText), row.ChangePeriod);
+        ToolTipService.SetToolTip(ChangeText, change);
+        ToolTipService.SetToolTip(SparklineControl, change);
         if (_container is null) return;
-        string? change = string.IsNullOrEmpty(row.ChangeText) ? null : _texts.ChangeAccessible(row.Trend, row.ChangeText);
         AutomationProperties.SetAutomationId(_container, "FavoriteRow_" + code);
         string name = _texts.FavoriteRowAccessibleName(code, row.Currency.Name, row.AmountText, change);
         AutomationProperties.SetName(_container, row.IsTemporary ? name + ", " + row.NotInFavoritesText : name);
@@ -345,8 +354,18 @@ public sealed partial class FavoriteRow : UserControl
         e.Handled = true;
     }
 
-    private void OnAmountTextSizeChanged(object sender, SizeChangedEventArgs e) =>
+    /// <summary>
+    /// Dotted underline as wide as the amount and <see cref="AffordanceBaselineGap"/> under the baseline of its digits
+    /// (inside the text line box: nothing in the gap above the change).
+    /// </summary>
+    private void OnAmountTextSizeChanged(object sender, SizeChangedEventArgs e)
+    {
         EditAffordance.X2 = e.NewSize.Width;
+        double baseline = AmountText.BaselineOffset;
+        double bottom = baseline > 0 ? e.NewSize.Height - baseline - AffordanceBaselineGap - EditAffordance.StrokeThickness : 0;
+        // Negative left margin: the line (up to one pixel wider than its X2) never widens the amount area.
+        EditAffordance.Margin = new Thickness(-2, 0, 0, Math.Max(0, bottom));
+    }
 
     // ---------- Edit field ----------
 

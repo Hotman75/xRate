@@ -81,11 +81,15 @@ public class WidgetTemplatesTests
             .Where(a => a.GetProperty("verb").GetString() == WidgetVerbs.Open)
             .ToList();
 
-        // Card: no data (WidgetActionParser falls back to the current source); row: source and favorite.
+        // Card: no data (WidgetActionParser falls back to the current source); row: source and favorite, as shown on
+        // the small card (inverted there when the card is inverted).
+        (string expectedBase, string expectedQuote) = size == WidgetSize.Small
+            ? ("${openBase}", "${openQuote}")
+            : ("${$root.baseCode}", "${code}");
         Assert.Contains(opens, a => !a.TryGetProperty("data", out _));
         Assert.Contains(opens, a => a.TryGetProperty("data", out var d)
-                                    && d.GetProperty("base").GetString() == "${$root.baseCode}"
-                                    && d.GetProperty("quote").GetString() == "${code}");
+                                    && d.GetProperty("base").GetString() == expectedBase
+                                    && d.GetProperty("quote").GetString() == expectedQuote);
     }
 
     [Fact]

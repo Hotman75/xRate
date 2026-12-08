@@ -13,9 +13,11 @@ namespace xRateExt.Commands;
 /// <param name="Alerts">Rate alerts page (OpenAlerts).</param>
 /// <param name="Clipboard">Convert clipboard page (OpenClipboard).</param>
 /// <param name="Fees">Fees page (OpenFees).</param>
+/// <param name="Main">Main "xRate" page (OpenMain); null: that action is a no-op.</param>
 internal sealed record PaletteLinkedPages(
     Func<CurrencyCode, CurrencyCode, ICommand> History,
     Func<ICommand> RecentConversions,
     Func<ICommand> Alerts,
     Func<ICommand> Clipboard,
-    Func<ICommand> Fees);
+    Func<ICommand> Fees,
+    Func<ICommand>? Main = null);

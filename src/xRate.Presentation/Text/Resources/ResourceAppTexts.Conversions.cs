@@ -26,6 +26,38 @@ public sealed partial class ResourceAppTexts
 
     public string FeeHint => Text.Get(nameof(FeeHint), _english.FeeHint);
 
+    public string BankCheckHeader => Text.Get(nameof(BankCheckHeader), _english.BankCheckHeader);
+
+    public string BankCheckPaid => Text.Get(nameof(BankCheckPaid), _english.BankCheckPaid);
+
+    public string BankCheckReceived => Text.Get(nameof(BankCheckReceived), _english.BankCheckReceived);
+
+    public string BankCheckHint => Text.Get(nameof(BankCheckHint), _english.BankCheckHint);
+
+    public string BankCheckNoRate => Text.Get(nameof(BankCheckNoRate), _english.BankCheckNoRate);
+
+    public string BankCheckApply => Text.Get(nameof(BankCheckApply), _english.BankCheckApply);
+
+    public string BankCheckRate(string rate, string gap) =>
+        Text.Format(nameof(BankCheckRate), () => _english.BankCheckRate(rate, gap), rate, gap);
+
+    public string BankCheckBelowMarket(string percent) =>
+        Text.Format(nameof(BankCheckBelowMarket), () => _english.BankCheckBelowMarket(percent), percent);
+
+    public string BankCheckAboveMarket(string percent) =>
+        Text.Format(nameof(BankCheckAboveMarket), () => _english.BankCheckAboveMarket(percent), percent);
+
+    public string BankCheckAtMarket => Text.Get(nameof(BankCheckAtMarket), _english.BankCheckAtMarket);
+
+    public string BankCheckMarket(string rate) =>
+        Text.Format(nameof(BankCheckMarket), () => _english.BankCheckMarket(rate), rate);
+
+    public string BankCheckCost(string amount) =>
+        Text.Format(nameof(BankCheckCost), () => _english.BankCheckCost(amount), amount);
+
+    public string BankCheckSaving(string amount) =>
+        Text.Format(nameof(BankCheckSaving), () => _english.BankCheckSaving(amount), amount);
+
     public string FeePill(string percent) => Text.Format(nameof(FeePill), () => _english.FeePill(percent), percent);
 
     public string IncludingFee(string percent) =>
@@ -60,6 +92,11 @@ public sealed partial class ResourceAppTexts
 
     public string ClipboardUseSelection => Text.Get(nameof(ClipboardUseSelection), _english.ClipboardUseSelection);
 
+    public string QuickConvertShortcut => Text.Get(nameof(QuickConvertShortcut), _english.QuickConvertShortcut);
+
+    public string QuickConvertShortcutDescription =>
+        Text.Get(nameof(QuickConvertShortcutDescription), _english.QuickConvertShortcutDescription);
+
     public string NothingToConvert => Text.Get(nameof(NothingToConvert), _english.NothingToConvert);
 
     public string ClipboardNoAmount => Text.Get(nameof(ClipboardNoAmount), _english.ClipboardNoAmount);
@@ -74,6 +111,8 @@ public sealed partial class ResourceAppTexts
     public string NoConversionsYet => Text.Get(nameof(NoConversionsYet), _english.NoConversionsYet);
 
     public string CopyResult => Text.Get(nameof(CopyResult), _english.CopyResult);
+
+    public string CopyReceipt => Text.Get(nameof(CopyReceipt), _english.CopyReceipt);
 
     public string ClearHistory => Text.Get(nameof(ClearHistory), _english.ClearHistory);
 

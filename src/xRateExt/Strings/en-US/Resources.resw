@@ -18,6 +18,10 @@
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="SettingsDefaultFrom" xml:space="preserve"><value>Default 'From' Currency</value></data>
   <data name="SettingsDefaultTo" xml:space="preserve"><value>Default 'To' Currency</value></data>
+  <data name="SettingsCopySeparator" xml:space="preserve"><value>Decimal separator in copies</value></data>
+  <data name="SettingsCopySeparatorAutomatic" xml:space="preserve"><value>Automatic (from language)</value></data>
+  <data name="SettingsCopySeparatorPeriod" xml:space="preserve"><value>Period (1234.56)</value></data>
+  <data name="SettingsCopySeparatorComma" xml:space="preserve"><value>Comma (1234,56)</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Save Settings</value></data>
   <data name="DesktopApp" xml:space="preserve"><value>Desktop App</value></data>
   <data name="RefreshRates" xml:space="preserve"><value>Refresh rates</value></data>
@@ -91,7 +95,7 @@
   <data name="DidYouMean" xml:space="preserve"><value>Did you mean {0}?</value><comment>Subtitle of the error shown for an ambiguous currency word (e.g. "peso"). {0} = currency codes, already joined (e.g. MXN, ARS, CLP)</comment></data>
   <data name="CommandFailed" xml:space="preserve"><value>Something went wrong. Please try again.</value><comment>Toast when a palette command failed unexpectedly</comment></data>
   <!-- Lot E: 7-day trend, history, swap, move, recent conversions, alerts, clipboard, fees -->
-  <data name="TagWeekChange" xml:space="preserve"><value>{0}% 7d</value><comment>Tag of a favorite: change over 7 days. {0} = signed change, already formatted (e.g. +1.24)</comment></data>
+  <data name="TagWeekChange" xml:space="preserve"><value>{0}% 7d</value><comment>Tag of a favorite: change over 7 days. {0} = change already formatted, with its direction arrow (e.g. ▲ 1.24, ▼ 0.37) or signed (e.g. +1.24)</comment></data>
   <data name="ChangePercent" xml:space="preserve"><value>{0}%</value><comment>Tag of a history row: change over the range. {0} = signed change, already formatted</comment></data>
   <data name="History" xml:space="preserve"><value>History</value><comment>Action and page title: rate history of a pair</comment></data>
   <data name="RangeWeek" xml:space="preserve"><value>1 week</value><comment>History range</comment></data>
@@ -135,4 +139,66 @@
   <data name="FeeSaveFailed" xml:space="preserve"><value>Couldn't save the fee</value><comment>Toast when the fee could not be saved</comment></data>
   <data name="FeeInvalid" xml:space="preserve"><value>Enter a fee between {0}% and {1}%</value><comment>Toast when the custom fee is out of range. {0} = lowest, {1} = highest, already formatted</comment></data>
   <data name="FeeUnavailable" xml:space="preserve"><value>Fees unavailable — open xRate first</value><comment>Toast when preferences.json cannot be edited. Keep "xRate"</comment></data>
+  <data name="StaleRatesRefreshing" xml:space="preserve"><value>Cached {0} · updating…</value><comment>Tag of a result shown at once from rates older than 1 hour while they are refreshed. {0} = age, already formatted ("3 h ago", "on 27/11 at 14:05")</comment></data>
+  <!-- Wave 2: sections, examples, readings, Details pane, extra root results -->
+  <data name="SectionFavorites" xml:space="preserve"><value>Favorites</value><comment>Home section title: rate of the default pair</comment></data>
+  <data name="SectionExamples" xml:space="preserve"><value>Examples</value><comment>Home section title: example queries</comment></data>
+  <data name="SectionTools" xml:space="preserve"><value>Tools</value><comment>Home section title: links to the other pages</comment></data>
+  <data name="SectionConversions" xml:space="preserve"><value>Conversions</value><comment>Section title of the result rows</comment></data>
+  <data name="SectionOtherReading" xml:space="preserve"><value>Other reading</value><comment>Section title: result of the other reading of an ambiguous number (1,234 read as 1.234)</comment></data>
+  <data name="ExampleSeveralTargets" xml:space="preserve"><value>Convert to several currencies</value><comment>Subtitle of the example query "250 eur to usd, gbp, jpy"</comment></data>
+  <data name="ExampleAddAmounts" xml:space="preserve"><value>Add amounts in different currencies</value><comment>Subtitle of the example query "100 usd + 50 eur in gbp"</comment></data>
+  <data name="ExamplePastDate" xml:space="preserve"><value>Use the rate of a past date</value><comment>Subtitle of the example query "100 usd to eur on 2024-03-01"</comment></data>
+  <data name="OtherReading" xml:space="preserve"><value>Other reading: {0}</value><comment>Subtitle of the other reading of an ambiguous number. {0} = amount read the other way, with its code (e.g. 1.234 EUR)</comment></data>
+  <data name="TagCorrection" xml:space="preserve"><value>{0} → {1}</value><comment>Tag of a corrected currency word. {0} = word as typed, {1} = currency code it was read as (e.g. uds → USD)</comment></data>
+  <data name="DetailsRate" xml:space="preserve"><value>Rate</value><comment>Details pane key: conversion rate</comment></data>
+  <data name="DetailsInverse" xml:space="preserve"><value>Inverse rate</value><comment>Details pane key: rate of the reverse pair</comment></data>
+  <data name="DetailsSource" xml:space="preserve"><value>Source</value><comment>Details pane key: rates provider, or date of a dated rate</comment></data>
+  <data name="DetailsUpdated" xml:space="preserve"><value>Updated</value><comment>Details pane key: freshness of the rates (e.g. Rates from 27/11 · 12 min ago)</comment></data>
+  <data name="DetailsOutOfDate" xml:space="preserve"><value>Out of date</value><comment>Details pane warning tag: rates older than 1 hour</comment></data>
+  <data name="DetailsLastDays" xml:space="preserve"><value>Last {0} days</value><comment>Details pane key of the statistics of a window. {0} = number of days (7 or 30)</comment></data>
+  <data name="DetailsLow" xml:space="preserve"><value>Low {0}</value><comment>Details pane tag: lowest rate of the window. {0} = rate, already formatted</comment></data>
+  <data name="DetailsHigh" xml:space="preserve"><value>High {0}</value><comment>Details pane tag: highest rate of the window. {0} = rate, already formatted</comment></data>
+  <data name="DetailsAmounts" xml:space="preserve"><value>Amounts</value><comment>Details pane title of the 1 / 10 / 100 / 1000 conversion table</comment></data>
+  <data name="DetailsBeforeFees" xml:space="preserve"><value>Before fees</value><comment>Details pane key: amount at the market rate, without the fee</comment></data>
+  <data name="DetailsAfterFees" xml:space="preserve"><value>After fees</value><comment>Details pane key: amount with the fee</comment></data>
+  <data name="DetailsAfterFeesValue" xml:space="preserve"><value>{0} ({1}% fee)</value><comment>Details pane value of the amount after fees. {0} = amount with code, {1} = fee percentage, both already formatted</comment></data>
+  <data name="FallbackExtraTarget" xml:space="preserve"><value>Conversion to target {0}</value><comment>Name, in the Command Palette settings, of the extra root result of a query with several targets. {0} = position of the target (2 or 3)</comment></data>
+  <data name="CopySentence" xml:space="preserve"><value>Copy sentence</value></data>
+  <data name="CopyReceipt" xml:space="preserve"><value>Copy receipt</value></data>
+  <data name="CreateAlert" xml:space="preserve"><value>Create alert</value></data>
+  <data name="CopiedToClipboard" xml:space="preserve"><value>Copied to clipboard</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FavoritesEmptyHint" xml:space="preserve"><value>Add currencies from the catalog or from any result</value></data>
+  <data name="AlertsEmptyHint" xml:space="preserve"><value>Get notified when a rate crosses a threshold</value></data>
+  <data name="ConversionsEmptyHint" xml:space="preserve"><value>Your conversions in xRate and in the palette appear here</value></data>
+  <data name="StartConverting" xml:space="preserve"><value>Convert an amount</value></data>
+  <data name="HistoryEmptyHint" xml:space="preserve"><value>Check your connection, then refresh the rates</value></data>
+  <data name="ExampleQuerySeveralTargets" xml:space="preserve"><value>250 eur to usd, gbp, jpy</value></data>
+  <data name="ExampleQueryAddAmounts" xml:space="preserve"><value>100 usd + 50 eur in gbp</value></data>
+  <data name="ExampleQueryPastDate" xml:space="preserve"><value>100 usd to eur on 2024-03-01</value></data>
+  <data name="DockBandTitle" xml:space="preserve"><value>Currency ticker</value></data>
+  <data name="BankMarkupTitle" xml:space="preserve"><value>Bank rate {0} · {1}</value><comment>Title of a "112 EUR = 120 USD" query (what the user paid = what they received); {0} = rate the bank applied ("1 EUR = 1.0714 USD"), {1} = gap with the market ("1.1% below market")</comment></data>
+  <data name="BankMarkupBelowMarket" xml:space="preserve"><value>{0}% below market</value><comment>Bank rate worse than the market rate; {0} = percent number without sign ("1.1"); put "%" and spaces as the language requires</comment></data>
+  <data name="BankMarkupAboveMarket" xml:space="preserve"><value>{0}% above market</value><comment>Bank rate better than the market rate; {0} = percent number without sign ("0.3"); put "%" and spaces as the language requires</comment></data>
+  <data name="BankMarkupAtMarket" xml:space="preserve"><value>same as market</value><comment>Bank rate equal to the market rate (to 0.1%)</comment></data>
+  <data name="BankMarkupMarket" xml:space="preserve"><value>Market {0}</value><comment>Market rate of the pair; {0} = rate ("1.0834")</comment></data>
+  <data name="BankMarkupCost" xml:space="preserve"><value>costs you {0}</value><comment>What the bank markup cost; {0} = amount with currency code ("1.24 EUR")</comment></data>
+  <data name="BankMarkupSaving" xml:space="preserve"><value>saves you {0}</value><comment>What a rate better than the market gained; {0} = amount with currency code ("0.40 EUR")</comment></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value><comment>Button of the toast shown after removing a favorite</comment></data>
+  <data name="FavoriteRestored" xml:space="preserve"><value>Restored {0}</value><comment>Toast after undoing the removal of a favorite; {0} = currency code</comment></data>
+  <data name="RefreshingRates" xml:space="preserve"><value>Refreshing rates…</value><comment>Status message while a manual "Refresh rates" runs</comment></data>
+  <data name="PairNames" xml:space="preserve"><value>{0} to {1}</value><comment>Subtitle of a home favorite pair (e.g. Euro to US dollar); {0} = source currency name, {1} = target currency name</comment></data>
+  <data name="CopyRawRate" xml:space="preserve"><value>Copy raw rate</value><comment>Menu action: copies the unformatted exchange rate (e.g. 1.0834)</comment></data>
+  <data name="ToolFavoritesSubtitle" xml:space="preserve"><value>Choose and reorder your currencies</value><comment>Subtitle of the home Favorites link</comment></data>
+  <data name="ToolClipboardSubtitle" xml:space="preserve"><value>Convert the amount you copied</value><comment>Subtitle of the home Convert clipboard link</comment></data>
+  <data name="ToolRecentConversionsSubtitle" xml:space="preserve"><value>Your last conversions</value><comment>Subtitle of the home Recent conversions link</comment></data>
+  <data name="ToolRateAlertsSubtitle" xml:space="preserve"><value>Get notified when a rate moves</value><comment>Subtitle of the home Rate alerts link</comment></data>
+  <data name="ToolFeesSubtitle" xml:space="preserve"><value>Card and bank fees</value><comment>Subtitle of the home Fees link</comment></data>
+  <data name="DetailsConvertedTo" xml:space="preserve"><value>{0} converted to {1}</value><comment>Details pane line under the converted amount. {0} = source amount with code (e.g. 250.00 EUR), {1} = target currency name (e.g. US dollar)</comment></data>
+  <data name="DetailsLowHeader" xml:space="preserve"><value>Low</value><comment>Details pane: header of the lowest-rate column of the 7 / 30-day table</comment></data>
+  <data name="DetailsHighHeader" xml:space="preserve"><value>High</value><comment>Details pane: header of the highest-rate column of the 7 / 30-day table</comment></data>
+  <data name="DetailsChangeHeader" xml:space="preserve"><value>Change</value><comment>Details pane: header of the change column of the 7 / 30-day table</comment></data>
+  <data name="DetailsWindowShort" xml:space="preserve"><value>{0}d</value><comment>Details pane: short label of a window of the trend table. {0} = number of days (7 or 30); keep it as short as the 7d of TagWeekChange</comment></data>
+  <data name="DetailsHeroPeriod" xml:space="preserve"><value>{0} · {1} days</value><comment>Label drawn on the chart card of the Details pane. {0} = pair (e.g. EUR → USD), {1} = number of days of the chart (30)</comment></data>
 </root>

@@ -109,7 +109,7 @@ public static class HistoryRowComposer
             null,
             PaletteActions.Copy(texts.CopyAsCsv, SeriesCsvWriter.Write(series)),
             Menu(from, to, texts),
-            tags);
+            PaletteTag.From(tags));
     }
 
     private static PaletteRow InfoRow(string label, string subtitle, CurrencyCode from, CurrencyCode to, PaletteContext context) =>

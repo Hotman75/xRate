@@ -19,7 +19,10 @@ namespace xRate.App.Widgets;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item>No state per widget beyond its id and size (content comes from preferences.json and the shared cache).</item>
+/// <item>Content comes from preferences.json and the shared cache; per widget, only its id, size and the
+/// <see cref="WidgetViewState"/> of the small card (favorite and direction), kept by the host as <c>CustomState</c>.</item>
+/// <item><c>swap</c> / <c>next</c> (small card) → applied to the current state of the widget (<see cref="WidgetStateTracker"/>),
+/// new state stored and the card pushed again.</item>
 /// <item>Updates: <see cref="CreateWidget"/>, <see cref="Activate"/> (refreshes the cache when stale), size change,
 /// and every <see cref="RefreshInterval"/> while at least one widget is active.</item>
 /// <item><c>refresh</c> → <see cref="IRatesService.ForceRefreshAsync"/> then all widgets; <c>open</c> →
@@ -46,6 +49,7 @@ public sealed partial class RateWidgetProvider : IWidgetProvider, IDisposable
 
     private readonly ConcurrentDictionary<string, WidgetSize> _widgets = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte> _active = new(StringComparer.Ordinal);
+    private readonly WidgetStateTracker _states = new();
     private readonly CancellationTokenSource _lifetime = new();
     private readonly Lock _timerLock = new();
     private Timer? _timer;
@@ -92,6 +96,7 @@ public sealed partial class RateWidgetProvider : IWidgetProvider, IDisposable
         {
             removed = _widgets.TryRemove(widgetId, out _);
             _active.TryRemove(widgetId, out _);
+            _states.Forget(widgetId);
         }
         UpdateTimer();
 
@@ -119,8 +124,40 @@ public sealed partial class RateWidgetProvider : IWidgetProvider, IDisposable
                 var request = new ActivationRequest(action.Base, action.Quote);
                 RunInBackground(_ => _launcher.OpenAsync(request));
                 break;
+
+            case WidgetActionKind.Swap:
+            case WidgetActionKind.Next:
+                ChangeState(actionInvokedArgs, action);
+                break;
         }
     }
+
+    /// <summary>
+    /// "Swap" / "Next" of the small card: the action applied to the widget's CURRENT state (<see cref="_states"/>,
+    /// starting from the state kept by the host), not to the target state frozen in the button: a second tap before the
+    /// card is pushed again would otherwise repeat the first one. Stored with the new card (<c>CustomState</c>).
+    /// <see cref="WidgetAction.TargetState"/> is therefore not used here.
+    /// </summary>
+    private void ChangeState(WidgetActionInvokedArgs args, WidgetAction action)
+    {
+        var context = args.WidgetContext;
+        if (context is null || string.IsNullOrEmpty(context.Id)) return;
+
+        string id = context.Id;
+        var size = WidgetSizeMapper.ToCard(context.Size);
+        // Size refreshed only for a known widget: an action arriving after DeleteWidget must not bring it back.
+        if (_widgets.TryGetValue(id, out var known)) _widgets.TryUpdate(id, size, known);
+
+        string? customState = args.CustomState;
+        _states.Apply(id, action.Kind, () => CurrentState(id, customState));
+        // The state is read when the update runs: of two quick taps, the update that runs last shows the latest state.
+        RunInBackground(ct => _updater.UpdateAsync(
+            id, size, () => _states.Latest(id) ?? CurrentState(id, customState), refreshIfStale: false, ct));
+    }
+
+    /// <summary>State of the action's arguments, otherwise the one kept by the host.</summary>
+    private static WidgetViewState CurrentState(string widgetId, string? customState) =>
+        WidgetViewState.TryParse(customState, out var state) ? state : WidgetUpdater.ReadState(widgetId);
 
     public void OnWidgetContextChanged(WidgetContextChangedArgs contextChangedArgs)
     {

@@ -6,9 +6,10 @@ using xRate.Presentation.ViewModels;
 namespace xRate.Presentation.Hotkeys;
 
 /// <summary>
-/// Global hotkey of a <see cref="HotkeySlot"/> (compact mode by default, clipboard): registers
+/// Global hotkey of a <see cref="HotkeySlot"/> (compact mode by default, clipboard, quick convert): registers
 /// via <see cref="IGlobalHotkey"/> the hotkey from the preferences
-/// (<see cref="CompactPreferences"/>, <see cref="ClipboardHotkeyPreferences"/>) and follows their changes. Never writes the preferences
+/// (<see cref="CompactPreferences"/>, <see cref="ClipboardHotkeyPreferences"/>,
+/// <see cref="QuickConvertHotkeyPreferences"/>) and follows their changes. Never writes the preferences
 /// (only <see cref="SettingsViewModel"/> writes them): a new hotkey is first tried here;
 /// on conflict, the old one is restored and nothing must be written.
 /// Call on the thread of the window that receives WM_HOTKEY.
@@ -23,7 +24,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     private readonly IUiDispatcher _dispatcher;
     private readonly HotkeySlot _slot;
     private readonly HotkeyBinding _default;
-    private HotkeyController? _sibling;
+    private readonly List<HotkeyController> _siblings = [];
     private bool _started;
     private bool _registered;
     private bool _suspended;
@@ -37,7 +38,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     {
     }
 
-    /// <summary>Hotkey of a slot (<see cref="HotkeySlot.Compact"/> id 1, <see cref="HotkeySlot.Clipboard"/> id 2).</summary>
+    /// <summary>Hotkey of a slot (<see cref="HotkeySlot.Compact"/> id 1, <see cref="HotkeySlot.Clipboard"/> id 2, <see cref="HotkeySlot.QuickConvert"/> id 3).</summary>
     /// <param name="hotkey">System registration of the hotkey.</param>
     /// <param name="preferences">Preferences read (hotkey, enabled) and followed.</param>
     /// <param name="dispatcher">Window thread (preference changes may arrive from elsewhere).</param>
@@ -80,9 +81,9 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     public partial int Key { get; private set; }
 
     /// <summary>
-    /// True when the last attempt was refused because the app's other hotkey (<see cref="Link"/>) already uses
-    /// the combination, or when the preferences give both the same combination (the clipboard one yields);
-    /// <see cref="Status"/> is then <see cref="HotkeyRegistration.Conflict"/>.
+    /// True when the last attempt was refused because another linked app hotkey (<see cref="Link(HotkeyController[])"/>)
+    /// already uses the combination, or when the preferences give more than one enabled hotkey the same combination
+    /// (the lowest slot id keeps it, higher ids yield); <see cref="Status"/> is then <see cref="HotkeyRegistration.Conflict"/>.
     /// </summary>
     [ObservableProperty]
     public partial bool IsSiblingConflict { get; private set; }
@@ -93,28 +94,55 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     /// <summary>Default modifiers of the slot (Ctrl+Alt).</summary>
     public HotkeyModifiers DefaultModifiers => _default.Modifiers;
 
-    /// <summary>Default key of the slot (X for compact mode, C for the clipboard).</summary>
+    /// <summary>Default key of the slot (X for compact mode, C for clipboard, K for quick convert).</summary>
     public int DefaultKey => _default.Key;
 
     /// <summary>True when the hotkey is registered with the system.</summary>
     public bool IsActive => _registered;
 
     /// <summary>
-    /// Links the app's two hotkeys: each refuses the combination held by the other (even disabled), with
-    /// <see cref="IsSiblingConflict"/>. One link per controller; linking again replaces the old one.
+    /// Links two app hotkeys (and any hotkeys already linked to either): each refuses a combination held by any
+    /// other (even disabled), with <see cref="IsSiblingConflict"/>.
     /// </summary>
     public static void Link(HotkeyController first, HotkeyController second)
     {
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
         if (ReferenceEquals(first, second)) throw new ArgumentException("A shortcut cannot be linked to itself.", nameof(second));
-        first._sibling = second;
-        second._sibling = first;
+        LinkGroup([first, second]);
     }
 
-    /// <summary>True when the other linked hotkey already holds <paramref name="modifiers"/> + <paramref name="key"/>.</summary>
-    public bool IsUsedBySibling(HotkeyModifiers modifiers, int key) =>
-        _sibling is { _disposed: false } sibling && sibling.Modifiers == modifiers && sibling.Key == key;
+    /// <summary>
+    /// Links all given app hotkeys (and any hotkeys already linked to them) into one sibling group: each refuses a
+    /// combination held by any other (even disabled), with <see cref="IsSiblingConflict"/>.
+    /// </summary>
+    public static void Link(params HotkeyController[] controllers)
+    {
+        ArgumentNullException.ThrowIfNull(controllers);
+        for (int i = 0; i < controllers.Length; i++)
+        {
+            if (controllers[i] is null)
+                throw new ArgumentNullException(nameof(controllers), "A linked shortcut cannot be null.");
+            for (int j = i + 1; j < controllers.Length; j++)
+            {
+                if (ReferenceEquals(controllers[i], controllers[j]))
+                    throw new ArgumentException("A shortcut cannot be linked to itself.", nameof(controllers));
+            }
+        }
+        if (controllers.Length < 2) return;
+        LinkGroup(controllers);
+    }
+
+    /// <summary>True when another linked hotkey already holds <paramref name="modifiers"/> + <paramref name="key"/>.</summary>
+    public bool IsUsedBySibling(HotkeyModifiers modifiers, int key)
+    {
+        foreach (var sibling in _siblings)
+        {
+            if (!sibling._disposed && sibling.Modifiers == modifiers && sibling.Key == key)
+                return true;
+        }
+        return false;
+    }
 
     /// <summary>True while a new hotkey is being registered (see <see cref="Suspend"/>).</summary>
     public bool IsSuspended => _suspended;
@@ -136,9 +164,10 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     public bool TrySetHotkey(HotkeyModifiers modifiers, int key)
     {
         if (_disposed || !SettingsViewModel.IsValidHotkey(modifiers, key)) return false;
-        if (IsUsedBySibling(modifiers, key) && !(modifiers == Modifiers && key == Key))
+        bool same = modifiers == Modifiers && key == Key;
+        if ((!same && IsUsedBySibling(modifiers, key)) || (same && YieldsToSibling()))
         {
-            // Combination held by the app's other hotkey: refused even if it is disabled.
+            // Combination held by another app hotkey: refused even if disabled when changing, or when retrying a yielded combination.
             IsSiblingConflict = true;
             Status = HotkeyRegistration.Conflict;
             return false;
@@ -150,7 +179,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
             Key = key;
             return true;
         }
-        if (_registered && modifiers == Modifiers && key == Key) return true;
+        if (_registered && same) return true;
 
         if (_suspended)
         {
@@ -161,8 +190,11 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
             _hotkey.Unregister(_slot.Id);
             Modifiers = modifiers;
             Key = key;
+            RefreshSiblings();
             return true;
         }
+
+        EvictYieldingSiblings();
 
         var result = _hotkey.Register(_slot.Id, modifiers, key);
         if (result == HotkeyRegistration.Registered)
@@ -171,7 +203,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
             Modifiers = modifiers;
             Key = key;
             Status = result;
-            RefreshSibling();
+            RefreshSiblings();
             return true;
         }
 
@@ -181,7 +213,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         return false;
     }
 
-    /// <summary>Restores the slot's default hotkey: Ctrl+Alt+X (compact mode), Ctrl+Alt+C (clipboard).</summary>
+    /// <summary>Restores the slot's default hotkey: Ctrl+Alt+X (compact mode), Ctrl+Alt+C (clipboard), Ctrl+Alt+K (quick convert).</summary>
     public bool ResetToDefault() =>
         TrySetHotkey(_default.Modifiers, _default.Key);
 
@@ -233,6 +265,7 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
         if (_registered) _hotkey.Unregister(_slot.Id);
         _registered = false;
         Status = null;
+        RefreshSiblings();
     }
 
     /// <summary>Registers or removes according to <see cref="IsEnabled"/>, <see cref="Modifiers"/> and <see cref="Key"/>.</summary>
@@ -244,44 +277,96 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
             _registered = false;
             Status = null;
             IsSiblingConflict = false;
-            RefreshSibling();
+            RefreshSiblings();
             return;
         }
         if (_suspended) return; // registered again by Resume
 
         if (YieldsToSibling())
         {
-            // Same combination as the app's other hotkey (preferences modified elsewhere):
+            // Same combination as a higher-priority app hotkey (preferences modified elsewhere):
             // explicit conflict, without letting Windows answer "Conflict" as for another application.
             if (_registered) _hotkey.Unregister(_slot.Id);
             _registered = false;
             IsSiblingConflict = true;
             Status = HotkeyRegistration.Conflict;
+            RefreshSiblings(); // the combination held before may be awaited by another sibling
             return;
         }
         IsSiblingConflict = false;
-        // The other hotkey holds this combination but must yield it (higher id): it releases it first.
-        if (_sibling is { _disposed: false, _registered: true } holder && holder.YieldsToSibling()) holder.Apply();
+        // Any sibling holding this combination that must yield it (higher id) releases it first.
+        EvictYieldingSiblings();
 
         var result = _hotkey.Register(_slot.Id, Modifiers, Key);
         _registered = result == HotkeyRegistration.Registered;
         Status = result;
-        RefreshSibling();
+        RefreshSiblings();
     }
 
     /// <summary>
-    /// True when the other linked hotkey, enabled, holds the same combination and goes first (lower id:
-    /// the compact mode hotkey keeps its combination, the clipboard one is in conflict).
+    /// True when any linked hotkey, enabled, holds the same combination and goes first (lower slot id wins,
+    /// deterministic and free of cycles).
     /// </summary>
-    private bool YieldsToSibling() =>
-        _sibling is { _disposed: false, IsEnabled: true } sibling
-        && sibling.Modifiers == Modifiers && sibling.Key == Key
-        && sibling._slot.Id < _slot.Id;
-
-    /// <summary>The other hotkey, in conflict with this one, is retried when the combination no longer opposes them.</summary>
-    private void RefreshSibling()
+    private bool YieldsToSibling()
     {
-        if (_sibling is { _disposed: false, _started: true, IsSiblingConflict: true } sibling && !sibling.YieldsToSibling()) sibling.Apply();
+        foreach (var sibling in _siblings)
+        {
+            if (sibling is { _disposed: false, IsEnabled: true }
+                && sibling.Modifiers == Modifiers && sibling.Key == Key
+                && sibling._slot.Id < _slot.Id)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Unregisters any linked hotkey that currently holds a combination it must now yield.</summary>
+    private void EvictYieldingSiblings()
+    {
+        foreach (var sibling in _siblings)
+        {
+            if (sibling is { _disposed: false, _registered: true } && sibling.YieldsToSibling())
+                sibling.Apply();
+        }
+    }
+
+    /// <summary>
+    /// Linked hotkeys in sibling conflict are retried in ascending slot id order once no lower-id enabled sibling
+    /// opposes them; the lowest waiting id registers and higher ids still sharing its combination keep yielding.
+    /// </summary>
+    private void RefreshSiblings()
+    {
+        foreach (var sibling in _siblings)
+        {
+            if (sibling is { _disposed: false, _started: true, IsEnabled: true, IsSiblingConflict: true }
+                && !sibling.YieldsToSibling())
+            {
+                sibling.Apply();
+            }
+        }
+    }
+
+    private static void LinkGroup(HotkeyController[] controllers)
+    {
+        var group = new List<HotkeyController>();
+        void Collect(HotkeyController c)
+        {
+            if (group.Contains(c)) return;
+            group.Add(c);
+            foreach (var s in c._siblings) Collect(s);
+        }
+        foreach (var c in controllers) Collect(c);
+
+        foreach (var a in group)
+        {
+            foreach (var b in group)
+            {
+                if (!ReferenceEquals(a, b) && !a._siblings.Contains(b))
+                    a._siblings.Add(b);
+            }
+            a._siblings.Sort((x, y) => x._slot.Id.CompareTo(y._slot.Id));
+        }
     }
 
     private void ReadPreferences(out bool enabled, out HotkeyModifiers modifiers, out int key)
@@ -303,11 +388,12 @@ public sealed partial class HotkeyController : ObservableObject, IDisposable
     /// <summary>Preferences without a null hotkey section (incomplete file): default sections instead.</summary>
     private static AppPreferences Guarded(AppPreferences? preferences)
     {
-        if (preferences is { Compact: not null, ClipboardHotkey: not null }) return preferences;
+        if (preferences is { Compact: not null, ClipboardHotkey: not null, QuickConvertHotkey: not null }) return preferences;
         return new AppPreferences
         {
             Compact = preferences?.Compact ?? new CompactPreferences(),
             ClipboardHotkey = preferences?.ClipboardHotkey ?? new ClipboardHotkeyPreferences(),
+            QuickConvertHotkey = preferences?.QuickConvertHotkey ?? new QuickConvertHotkeyPreferences(),
         };
     }
 
