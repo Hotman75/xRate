@@ -195,8 +195,10 @@ public sealed partial class MainWindow : Window, IModalHeightHost
         double scale = xamlRoot.RasterizationScale;
         if (scale <= 0) scale = 1.0;
 
-        var inset = new GridLength(Math.Max(0, AppWindow.TitleBar.RightInset / scale));
-        if (CaptionButtonsColumn.Width != inset) CaptionButtonsColumn.Width = inset;
+        // Tolerance: XAML keeps the width as a float, a fractional inset would be written again on every call.
+        double inset = Math.Max(0, AppWindow.TitleBar.RightInset / scale);
+        var current = CaptionButtonsColumn.Width;
+        if (!current.IsAbsolute || Math.Abs(current.Value - inset) > 0.01) CaptionButtonsColumn.Width = new GridLength(inset);
         MatchCaptionButtonSize(scale);
 
         if (CompactModeButton.ActualWidth <= 0 || CompactModeButton.ActualHeight <= 0) return;

@@ -72,8 +72,6 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="104" />
-            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <controls:RoundFlag
@@ -84,182 +82,183 @@
             Code="{x:Bind ViewModel.Code.Value}"
             Diameter="32" />
 
-        <!-- Right margin: the name (truncated by "…") never touches the sparkline ("Dólar estadounidense"). -->
-        <StackPanel
-            Grid.Column="1"
-            Margin="0,0,4,0"
-            VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock
-                    VerticalAlignment="Center"
-                    Style="{StaticResource RowCodeTextStyle}"
-                    Text="{x:Bind ViewModel.Code.Value}" />
-                <!-- Compare disc: visible only for an active curve (rank 1 to 4), outside the accessibility tree. -->
-                <Ellipse
-                    x:Name="DotEllipse"
-                    Width="8"
-                    Height="8"
-                    Margin="6,1,0,0"
-                    VerticalAlignment="Center"
-                    AutomationProperties.AccessibilityView="Raw"
-                    IsHitTestVisible="False"
-                    Visibility="Collapsed" />
-                <!--
-                    Temporary currency: star (add to favorites) then cross (close), to the right of the code. Always in place
-                    (no shift on hover); 24 px including 3 px of negative margin at the top and bottom: the row height does not change.
-                -->
-                <StackPanel
-                    x:Name="TemporaryActions"
-                    Margin="4,-3,0,-3"
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Visibility="{x:Bind ViewModel.IsTemporary, Mode=OneWay}">
-                    <Button
-                        x:Name="FavoriteButton"
-                        x:Uid="FavoriteRow_FavoriteButton"
-                        AutomationProperties.Name="Add to favorites"
-                        Command="{x:Bind ViewModel.AddToFavoritesCommand, Mode=OneWay}"
-                        Content="&#xE734;"
-                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                        Style="{StaticResource RowInlineActionButtonStyle}"
-                        ToolTipService.ToolTip="Add to favorites" />
-                    <Button
-                        x:Name="CloseButton"
-                        x:Uid="FavoriteRow_CloseButton"
-                        AutomationProperties.Name="Remove"
-                        Command="{x:Bind ViewModel.RemoveCommand, Mode=OneWay}"
-                        Content="&#xE711;"
-                        Style="{StaticResource RowInlineActionButtonStyle}"
-                        ToolTipService.ToolTip="Remove" />
-                </StackPanel>
-            </StackPanel>
-            <TextBlock
-                MaxLines="1"
-                Style="{StaticResource RowNameTextStyle}"
-                Text="{x:Bind ViewModel.Currency.Name, Mode=OneWay}"
-                TextTrimming="CharacterEllipsis" />
-        </StackPanel>
-
-        <controls:Sparkline
-            x:Name="SparklineControl"
-            Grid.Column="2"
-            Margin="0,0,6,0"
-            VerticalAlignment="Center"
-            Series="{x:Bind ViewModel.Sparkline, Mode=OneWay}"
-            Trend="{x:Bind ViewModel.Trend, Mode=OneWay}"
-            Visibility="{x:Bind ViewModel.ShowSparkline, Mode=OneWay}" />
-
-        <Grid Grid.Column="3" VerticalAlignment="Center">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <Grid
-                x:Name="AmountArea"
-                HorizontalAlignment="Right"
-                Background="Transparent"
-                PointerCanceled="OnAmountPointerExited"
-                PointerEntered="OnAmountPointerEntered"
-                PointerExited="OnAmountPointerExited"
-                PointerPressed="OnAmountPointerPressed"
-                Tapped="OnAmountTapped">
-                <ToolTipService.ToolTip>
-                    <ToolTip x:Name="EditTip">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock
-                                x:Name="EditTipText"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource TipTextStyle}" />
-                            <Border
-                                Padding="4,0,4,0"
-                                VerticalAlignment="Center"
-                                BorderBrush="{ThemeResource ToastBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="3">
-                                <TextBlock Style="{StaticResource KeyCapTextStyle}" Text="F2" />
-                            </Border>
-                        </StackPanel>
-                    </ToolTip>
-                </ToolTipService.ToolTip>
-                <!--
-                    Right aligned, never stretched: its width is the amount's own width. The dotted underline takes that
-                    width (X2, code-behind) and sits 2 px under the baseline of the digits, so it underlines the amount
-                    only and never runs across the gap above the change (a stretched text used to feed the line's width
-                    back into itself, up to the whole 104 px column).
-                -->
-                <TextBlock
-                    x:Name="AmountText"
-                    HorizontalAlignment="Right"
-                    SizeChanged="OnAmountTextSizeChanged"
-                    Style="{StaticResource RowValueTextStyle}"
-                    Text="{x:Bind ViewModel.AmountText, Mode=OneWay}" />
-                <Line
-                    x:Name="EditAffordance"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Bottom"
-                    AutomationProperties.AccessibilityView="Raw"
-                    IsHitTestVisible="False"
-                    Stroke="{ThemeResource EditAffordanceUnderlineBrush}"
-                    StrokeDashArray="1,2"
-                    StrokeThickness="1"
-                    Visibility="Collapsed"
-                    X1="0"
-                    Y1="0.5"
-                    Y2="0.5" />
-            </Grid>
-
-            <TextBox
-                x:Name="EditBox"
-                Grid.Row="0"
-                Margin="0,-3,-7,1"
-                AutomationProperties.AutomationId="RowAmountEdit"
-                AutomationProperties.Name="{x:Bind ViewModel.EditLabel}"
-                KeyDown="OnEditKeyDown"
-                LostFocus="OnEditLostFocus"
-                Style="{StaticResource RowEditTextBoxStyle}"
-                TextChanged="OnEditTextChanged"
-                Visibility="Collapsed" />
-            <Border
-                x:Name="EditErrorBorder"
-                Grid.Row="0"
-                Margin="0,-3,-7,1"
-                BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource AppControlCornerRadius}"
-                IsHitTestVisible="False"
-                Visibility="Collapsed" />
-
+        <!-- A long amount takes the blank space, then the place of the curve, then of the name, before any "…" (FavoriteRowLayout). -->
+        <controls:FavoriteRowPanel Grid.Column="1">
+            <!-- Right margin: the name (truncated by "…") never touches the sparkline ("Dólar estadounidense"). -->
             <StackPanel
-                Grid.Row="1"
-                HorizontalAlignment="Right"
-                Orientation="Horizontal"
-                Spacing="3">
-                <Path
-                    x:Name="UpGlyph"
-                    Width="8"
-                    Height="8"
-                    VerticalAlignment="Center"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Data="M4,1 L7.5,6.5 L0.5,6.5 Z"
-                    Fill="{ThemeResource UpBrush}"
-                    Visibility="Collapsed" />
-                <Path
-                    x:Name="DownGlyph"
-                    Width="8"
-                    Height="8"
-                    VerticalAlignment="Center"
-                    AutomationProperties.AccessibilityView="Raw"
-                    Data="M4,7 L7.5,1.5 L0.5,1.5 Z"
-                    Fill="{ThemeResource DownBrush}"
-                    Visibility="Collapsed" />
+                Margin="0,0,4,0"
+                VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource RowCodeTextStyle}"
+                        Text="{x:Bind ViewModel.Code.Value}" />
+                    <!-- Compare disc: visible only for an active curve (rank 1 to 4), outside the accessibility tree. -->
+                    <Ellipse
+                        x:Name="DotEllipse"
+                        Width="8"
+                        Height="8"
+                        Margin="6,1,0,0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        IsHitTestVisible="False"
+                        Visibility="Collapsed" />
+                    <!--
+                        Temporary currency: star (add to favorites) then cross (close), to the right of the code. Always in place
+                        (no shift on hover); 24 px including 3 px of negative margin at the top and bottom: the row height does not change.
+                    -->
+                    <StackPanel
+                        x:Name="TemporaryActions"
+                        Margin="4,-3,0,-3"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Visibility="{x:Bind ViewModel.IsTemporary, Mode=OneWay}">
+                        <Button
+                            x:Name="FavoriteButton"
+                            x:Uid="FavoriteRow_FavoriteButton"
+                            AutomationProperties.Name="Add to favorites"
+                            Command="{x:Bind ViewModel.AddToFavoritesCommand, Mode=OneWay}"
+                            Content="&#xE734;"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Style="{StaticResource RowInlineActionButtonStyle}"
+                            ToolTipService.ToolTip="Add to favorites" />
+                        <Button
+                            x:Name="CloseButton"
+                            x:Uid="FavoriteRow_CloseButton"
+                            AutomationProperties.Name="Remove"
+                            Command="{x:Bind ViewModel.RemoveCommand, Mode=OneWay}"
+                            Content="&#xE711;"
+                            Style="{StaticResource RowInlineActionButtonStyle}"
+                            ToolTipService.ToolTip="Remove" />
+                    </StackPanel>
+                </StackPanel>
                 <TextBlock
-                    x:Name="ChangeText"
-                    Foreground="{ThemeResource FlatBrush}"
-                    Style="{StaticResource ChangeTextStyle}"
-                    Text="{x:Bind ViewModel.ChangeText, Mode=OneWay}" />
+                    MaxLines="1"
+                    Style="{StaticResource RowNameTextStyle}"
+                    Text="{x:Bind ViewModel.Currency.Name, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
             </StackPanel>
-        </Grid>
+
+            <controls:Sparkline
+                x:Name="SparklineControl"
+                Margin="0,0,6,0"
+                VerticalAlignment="Center"
+                Series="{x:Bind ViewModel.Sparkline, Mode=OneWay}"
+                Trend="{x:Bind ViewModel.Trend, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.ShowSparkline, Mode=OneWay}" />
+
+            <Grid VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid
+                    x:Name="AmountArea"
+                    HorizontalAlignment="Right"
+                    Background="Transparent"
+                    PointerCanceled="OnAmountPointerExited"
+                    PointerEntered="OnAmountPointerEntered"
+                    PointerExited="OnAmountPointerExited"
+                    PointerPressed="OnAmountPointerPressed"
+                    Tapped="OnAmountTapped">
+                    <ToolTipService.ToolTip>
+                        <ToolTip x:Name="EditTip">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock
+                                    x:Name="EditTipText"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource TipTextStyle}" />
+                                <Border
+                                    Padding="4,0,4,0"
+                                    VerticalAlignment="Center"
+                                    BorderBrush="{ThemeResource ToastBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="3">
+                                    <TextBlock Style="{StaticResource KeyCapTextStyle}" Text="F2" />
+                                </Border>
+                            </StackPanel>
+                        </ToolTip>
+                    </ToolTipService.ToolTip>
+                    <!--
+                        Right aligned, never stretched: its width is the amount's own width. The dotted underline takes that
+                        width (X2, code-behind) and sits 2 px under the baseline of the digits, so it underlines the amount
+                        only and never runs across the gap above the change (a stretched text used to feed the line's width
+                        back into itself, up to the whole column: layout cycle, crash above 100 % scale).
+                    -->
+                    <TextBlock
+                        x:Name="AmountText"
+                        HorizontalAlignment="Right"
+                        SizeChanged="OnAmountTextSizeChanged"
+                        Style="{StaticResource RowValueTextStyle}"
+                        Text="{x:Bind ViewModel.AmountText, Mode=OneWay}" />
+                    <Line
+                        x:Name="EditAffordance"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        AutomationProperties.AccessibilityView="Raw"
+                        IsHitTestVisible="False"
+                        Stroke="{ThemeResource EditAffordanceUnderlineBrush}"
+                        StrokeDashArray="1,2"
+                        StrokeThickness="1"
+                        Visibility="Collapsed"
+                        X1="0"
+                        Y1="0.5"
+                        Y2="0.5" />
+                </Grid>
+
+                <TextBox
+                    x:Name="EditBox"
+                    Grid.Row="0"
+                    Margin="0,-3,-7,1"
+                    AutomationProperties.AutomationId="RowAmountEdit"
+                    AutomationProperties.Name="{x:Bind ViewModel.EditLabel}"
+                    KeyDown="OnEditKeyDown"
+                    LostFocus="OnEditLostFocus"
+                    Style="{StaticResource RowEditTextBoxStyle}"
+                    TextChanged="OnEditTextChanged"
+                    Visibility="Collapsed" />
+                <Border
+                    x:Name="EditErrorBorder"
+                    Grid.Row="0"
+                    Margin="0,-3,-7,1"
+                    BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource AppControlCornerRadius}"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed" />
+
+                <StackPanel
+                    Grid.Row="1"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal"
+                    Spacing="3">
+                    <Path
+                        x:Name="UpGlyph"
+                        Width="8"
+                        Height="8"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Data="M4,1 L7.5,6.5 L0.5,6.5 Z"
+                        Fill="{ThemeResource UpBrush}"
+                        Visibility="Collapsed" />
+                    <Path
+                        x:Name="DownGlyph"
+                        Width="8"
+                        Height="8"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Data="M4,7 L7.5,1.5 L0.5,1.5 Z"
+                        Fill="{ThemeResource DownBrush}"
+                        Visibility="Collapsed" />
+                    <TextBlock
+                        x:Name="ChangeText"
+                        Foreground="{ThemeResource FlatBrush}"
+                        Style="{StaticResource ChangeTextStyle}"
+                        Text="{x:Bind ViewModel.ChangeText, Mode=OneWay}" />
+                </StackPanel>
+            </Grid>
+        </controls:FavoriteRowPanel>
 
         <!--
             Copy button: last element of the row, against its right edge (6 px of the 12 px row padding taken back), after
@@ -269,7 +268,7 @@
         <Button
             x:Name="CopyButton"
             x:Uid="FavoriteRow_CopyButton"
-            Grid.Column="4"
+            Grid.Column="2"
             Margin="8,0,-6,0"
             VerticalAlignment="Center"
             AutomationProperties.AccessibilityView="Raw"

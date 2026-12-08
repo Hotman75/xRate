@@ -363,7 +363,8 @@ public sealed partial class FavoriteRow : UserControl
         EditAffordance.X2 = e.NewSize.Width;
         double baseline = AmountText.BaselineOffset;
         double bottom = baseline > 0 ? e.NewSize.Height - baseline - AffordanceBaselineGap - EditAffordance.StrokeThickness : 0;
-        EditAffordance.Margin = new Thickness(0, 0, 0, Math.Max(0, bottom));
+        // Negative left margin: the line (up to one pixel wider than its X2) never widens the amount area.
+        EditAffordance.Margin = new Thickness(-2, 0, 0, Math.Max(0, bottom));
     }
 
     // ---------- Edit field ----------
