@@ -53,7 +53,7 @@ public static class PaletteResultComposer
         IReadOnlyList<PaletteIntent> targets = PaletteReadings.PerTarget(intent);
         (PaletteComputation computation, List<PaletteRow> rows, List<PaletteRow?> slots) = targets.Count == 1
             ? Single(intent, scope)
-            : Several(targets, scope);
+            : Several(targets, intent.Query!.Targets, scope);
 
         if (computation.Status != QueryEvaluationStatus.Success) return Result(computation, rows, slots);
 
@@ -107,7 +107,8 @@ public static class PaletteResultComposer
     }
 
     /// <summary>Several targets: one row per target ("270.85 USD" / "1 EUR = 1.0834 USD"); a failed target shows its error row.</summary>
-    private static (PaletteComputation, List<PaletteRow>, List<PaletteRow?>) Several(IReadOnlyList<PaletteIntent> targets, Scope scope)
+    private static (PaletteComputation, List<PaletteRow>, List<PaletteRow?>) Several(
+        IReadOnlyList<PaletteIntent> targets, IReadOnlyList<CurrencyCode> allTargets, Scope scope)
     {
         PaletteContext context = scope.Context;
         var rows = new List<PaletteRow>(targets.Count);
@@ -129,7 +130,7 @@ public static class PaletteResultComposer
                 continue;
             }
 
-            if (scope.WithPairActions) rows1 = PairResultActions.Apply(rows1, target, computation, context);
+            if (scope.WithPairActions) rows1 = PairResultActions.Apply(rows1, target, computation, context, allTargets);
             PaletteRow row = rows1[0];
             if (computation.Lines is [{ Rate: { } rate } line] && computation.Target is { } to)
             {

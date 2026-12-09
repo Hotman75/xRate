@@ -68,13 +68,13 @@ public sealed partial class MainView
 
     /// <summary>
     /// Header-only height of the chart card, gap above included: measured on the card while it is sized by its content
-    /// (collapsed or header only), otherwise from its laid out header (follows the Windows text scale); the default
+    /// (collapsed), otherwise from its laid out header (follows the Windows text scale); the default
     /// stays until the card was laid out once.
     /// </summary>
     private void RefreshChartCompactHeight()
     {
         if (ChartView.Visibility != Visibility.Visible) return;
-        if (!_chartFills && ChartView.ActualHeight > 0)
+        if (!_chartFills && !_chartFixed && ChartView.ActualHeight > 0)
             _chartCompactHeight = ChartView.ActualHeight + ChartView.Margin.Top;
         else if (ChartView.HeaderOnlyHeight is var header and > 0)
             _chartCompactHeight = header + ChartView.Margin.Top;

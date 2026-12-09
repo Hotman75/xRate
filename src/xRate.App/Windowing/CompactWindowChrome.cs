@@ -4,17 +4,18 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Windows.Graphics;
+using xRate.Core.Settings;
 using xRate.Presentation.Windowing;
 
 namespace xRate.App.Windowing;
 
 /// <summary>
 /// Frame of the compact window: borderless
-/// <see cref="OverlappedPresenter"/> (not resizable by the user, no maximize/minimize, Windows 11 rounded corners and
-/// shadow kept), hidden from Alt+Tab and the taskbar, client size at the window DPI: width
-/// <see cref="WindowSizeSpec.Compact"/>, height <see cref="ContentHeight"/> (follows the number of rows,
-/// <see cref="SetContentHeight"/>), and the drag area (<see cref="NonClientRegionKind.Caption"/>) recomputed on size
-/// and DPI changes.
+/// <see cref="OverlappedPresenter"/> (resizable from its borders, no maximize/minimize, Windows 11 rounded corners and
+/// shadow kept), hidden from Alt+Tab and the taskbar, client size at the window DPI: width <see cref="ContentWidth"/>
+/// (<see cref="WindowSizeSpec.Compact"/> by default), height <see cref="ContentHeight"/> (follows the number of rows,
+/// <see cref="SetContentHeight"/>, until the user resizes the window: <see cref="IsUserSized"/>), and the drag area
+/// (<see cref="NonClientRegionKind.Caption"/>) recomputed on size and DPI changes.
 /// Pitfalls: SetBorderAndTitleBar AFTER SetPresenter; NO ExtendsContentIntoTitleBar (it brings
 /// back a ~31 px caption); the XAML content also covers the former caption, so the size is corrected after the first layout.
 /// UI thread only.
@@ -28,7 +29,10 @@ public sealed class CompactWindowChrome : IDisposable
     private FrameworkElement? _dragArea;
     private XamlRoot? _xamlRoot;
     private double _lastScale;
+    private int _contentWidth;
     private int _contentHeight;
+    // True while this class resizes the window itself: such size changes are not the user's.
+    private bool _resizing;
     // Outer window size minus XAML content size, physical pixels (borders, missing caption); measured on the content's
     // SizeChanged (layout consistent with the window size), reset on DPI change. Null until known.
     private (int Width, int Height)? _frame;
@@ -38,17 +42,31 @@ public sealed class CompactWindowChrome : IDisposable
     {
         _window = window ?? throw new ArgumentNullException(nameof(window));
         _spec = spec ?? throw new ArgumentNullException(nameof(spec));
+        _contentWidth = spec.DefaultWidth;
         _contentHeight = spec.DefaultHeight;
 
         _presenter = OverlappedPresenter.Create();
-        _presenter.IsResizable = false;
+        _presenter.IsResizable = true;
         _presenter.IsMaximizable = false;
         _presenter.IsMinimizable = false;
         window.AppWindow.SetPresenter(_presenter);
         // AFTER SetPresenter (ignored before). hasBorder keeps the rounded corners and the shadow.
         _presenter.SetBorderAndTitleBar(hasBorder: true, hasTitleBar: false);
         window.AppWindow.IsShownInSwitchers = false;
+        window.AppWindow.Changed += OnAppWindowChanged;
     }
+
+    /// <summary>Outer window size minus XAML content size (physical pixels), once measured; null before.</summary>
+    public (int Width, int Height)? Frame => _frame;
+
+    /// <summary>Raised when <see cref="Frame"/> changed (first layout, DPI change).</summary>
+    public event EventHandler? FrameChanged;
+
+    /// <summary>True once the user resized the window (or a saved size was applied): the rows no longer drive the height.</summary>
+    public bool IsUserSized { get; private set; }
+
+    /// <summary>Wanted width of the XAML content, logical pixels (<see cref="WindowSizeSpec.DefaultWidth"/> at first).</summary>
+    public int ContentWidth => _contentWidth;
 
     /// <summary>Window kept above the others.</summary>
     public bool IsAlwaysOnTop
@@ -71,27 +89,73 @@ public sealed class CompactWindowChrome : IDisposable
     public int ContentHeight => _contentHeight;
 
     /// <summary>
-    /// Client size from <see cref="WindowSizeSpec.DefaultWidth"/> and <see cref="ContentHeight"/> at the
+    /// Client size from <see cref="ContentWidth"/> and <see cref="ContentHeight"/> at the
     /// current DPI of the window (usable before the content is loaded; corrected after the first layout).
     /// </summary>
     public void ResizeClient()
     {
         uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(_window));
         double scale = dpi == 0 ? 1.0 : dpi / 96.0;
-        _window.AppWindow.ResizeClient(new SizeInt32(
-            (int)Math.Ceiling(_spec.DefaultWidth * scale),
-            (int)Math.Ceiling(_contentHeight * scale)));
+        _resizing = true;
+        try
+        {
+            _window.AppWindow.ResizeClient(new SizeInt32(
+                (int)Math.Ceiling(_contentWidth * scale),
+                (int)Math.Ceiling(_contentHeight * scale)));
+        }
+        finally
+        {
+            _resizing = false;
+        }
+    }
+
+    /// <summary>
+    /// Size chosen earlier by the user (logical pixels, kept within the spec minimum): applied now, and the rows no
+    /// longer drive the height (<see cref="IsUserSized"/>).
+    /// </summary>
+    public void SetUserSize(int logicalWidth, int logicalHeight)
+    {
+        if (_disposed) return;
+        IsUserSized = true;
+        _contentWidth = Math.Clamp(logicalWidth, _spec.MinWidth, CompactPreferences.MaxWidth);
+        // Saved on a larger monitor: never taller than the current work area.
+        _contentHeight = Math.Clamp(logicalHeight, _spec.MinHeight, Math.Max(_spec.MinHeight, WorkAreaLogicalHeight()));
+        if (_root?.XamlRoot is not null && _root.ActualHeight > 0) FitContentSize();
+        else ResizeClient();
+    }
+
+    /// <summary>
+    /// Back to the automatic size: default width, height given by <paramref name="automaticHeight"/> (rows),
+    /// and the rows drive the height again.
+    /// </summary>
+    public void ResetToAutomatic(int automaticHeight)
+    {
+        if (_disposed) return;
+        IsUserSized = false;
+        _contentWidth = _spec.DefaultWidth;
+        _contentHeight = Math.Max(_spec.MinHeight, automaticHeight);
+        if (_root?.XamlRoot is not null && _root.ActualHeight > 0) FitContentSize();
+        else ResizeClient();
+    }
+
+    /// <summary>Height of the work area of the window's monitor, logical pixels (large value when unknown).</summary>
+    private int WorkAreaLogicalHeight()
+    {
+        if (DisplayArea.GetFromWindowId(_window.AppWindow.Id, DisplayAreaFallback.Nearest) is not { } display) return int.MaxValue;
+        uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(_window));
+        double scale = dpi == 0 ? 1.0 : dpi / 96.0;
+        return (int)Math.Floor(display.WorkArea.Height / scale);
     }
 
     /// <summary>
     /// New content height (logical pixels, at least <see cref="WindowSizeSpec.MinHeight"/>), e.g. when the number of
     /// Rows changes. The top-left corner is kept, unless the bottom would leave the work area: the window then
-    /// moves up inside it.
+    /// moves up inside it. Ignored once the user has resized the window (<see cref="IsUserSized"/>).
     /// </summary>
     public void SetContentHeight(int logicalHeight)
     {
         int height = Math.Max(_spec.MinHeight, logicalHeight);
-        if (_disposed || height == _contentHeight) return;
+        if (_disposed || IsUserSized || height == _contentHeight) return;
         _contentHeight = height;
         if (_root?.XamlRoot is not null && _root.ActualHeight > 0) FitContentSize();
         else ResizeClient();
@@ -129,6 +193,7 @@ public sealed class CompactWindowChrome : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        _window.AppWindow.Changed -= OnAppWindowChanged;
         if (_root is not null)
         {
             _root.Loaded -= OnRootLoaded;
@@ -161,6 +226,29 @@ public sealed class CompactWindowChrome : IDisposable
 
     private void OnLayoutChanged(object sender, SizeChangedEventArgs e) => UpdateDragRegion();
 
+    /// <summary>
+    /// Size change not made by this class: the user dragged a border. The new content size (window size minus the
+    /// measured frame, at the current DPI) becomes the wanted one, so later fits keep it.
+    /// A DPI change resizes the window too (before the XAML root reports the new scale): ignored while the DPI of the
+    /// window differs from the last known scale, then the refit of <see cref="OnXamlRootChanged"/> keeps the logical size.
+    /// </summary>
+    private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        if (_disposed || _resizing || !args.DidSizeChange || _frame is not { } frame || _root?.XamlRoot is null) return;
+        uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(_window));
+        double scale = dpi == 0 ? 1.0 : dpi / 96.0;
+        if (_lastScale > 0 && Math.Abs(scale - _lastScale) >= 0.001) return;
+        // Snapped by Windows (half or quarter of the screen): not a size chosen by the user, never saved.
+        if (IsWindowArranged(WinRT.Interop.WindowNative.GetWindowHandle(_window))) return;
+        var size = sender.Size;
+        int width = Math.Clamp((int)Math.Round((size.Width - frame.Width) / scale), _spec.MinWidth, CompactPreferences.MaxWidth);
+        int height = Math.Clamp((int)Math.Round((size.Height - frame.Height) / scale), _spec.MinHeight, CompactPreferences.MaxHeight);
+        if (Math.Abs(width - _contentWidth) < 2 && Math.Abs(height - _contentHeight) < 2) return;
+        _contentWidth = width;
+        _contentHeight = height;
+        IsUserSized = true;
+    }
+
     private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
     {
         if (_disposed) return;
@@ -170,6 +258,7 @@ public sealed class CompactWindowChrome : IDisposable
         // New DPI (other monitor, scale changed): the frame changes too (measured again on the next SizeChanged);
         // logical size back to the wanted one, then the region in physical pixels.
         _frame = null;
+        FrameChanged?.Invoke(this, EventArgs.Empty);
         FitContentSize();
         UpdateDragRegion();
     }
@@ -181,9 +270,12 @@ public sealed class CompactWindowChrome : IDisposable
         double scale = _root.XamlRoot.RasterizationScale;
         if (Math.Abs(scale - _lastScale) >= 0.001 && _lastScale > 0) return; // DPI change pending: OnXamlRootChanged decides
         var size = _window.AppWindow.Size;
-        _frame = (
+        (int Width, int Height) frame = (
             size.Width - (int)Math.Round(_root.ActualWidth * scale),
             size.Height - (int)Math.Round(_root.ActualHeight * scale));
+        if (_frame == frame) return;
+        _frame = frame;
+        FrameChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -201,22 +293,30 @@ public sealed class CompactWindowChrome : IDisposable
         if (_frame is { } frame)
         {
             target = new SizeInt32(
-                (int)Math.Round(_spec.DefaultWidth * scale) + frame.Width,
-                (int)Math.Round(_contentHeight * scale) + frame.Height);
+                (int)Math.Round(_contentWidth * scale, MidpointRounding.AwayFromZero) + frame.Width,
+                (int)Math.Round(_contentHeight * scale, MidpointRounding.AwayFromZero) + frame.Height);
             // One physical pixel of tolerance: rounding of the layout, no resize loop.
             if (Math.Abs(target.Width - size.Width) <= 1 && Math.Abs(target.Height - size.Height) <= 1) return;
         }
         else
         {
-            double dw = _spec.DefaultWidth - _root.ActualWidth;
+            double dw = _contentWidth - _root.ActualWidth;
             double dh = _contentHeight - _root.ActualHeight;
             if (Math.Abs(dw) < 0.5 && Math.Abs(dh) < 0.5) return;
             target = new SizeInt32(
                 size.Width + (int)Math.Round(dw * scale),
                 size.Height + (int)Math.Round(dh * scale));
         }
-        _window.AppWindow.Resize(target);
-        KeepInsideWorkArea();
+        _resizing = true;
+        try
+        {
+            _window.AppWindow.Resize(target);
+            KeepInsideWorkArea();
+        }
+        finally
+        {
+            _resizing = false;
+        }
     }
 
     /// <summary>Moves the window up when its bottom left the work area of its monitor (after growing).</summary>
@@ -232,4 +332,8 @@ public sealed class CompactWindowChrome : IDisposable
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowArranged(IntPtr hwnd);
 }

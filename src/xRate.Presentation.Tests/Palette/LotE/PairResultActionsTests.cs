@@ -1,3 +1,4 @@
+using xRate.Core.Currencies;
 using xRate.Presentation.Palette;
 using static xRate.Presentation.Tests.Palette.PaletteFixtures;
 
@@ -48,6 +49,24 @@ public class PairResultActionsTests
     {
         DateOnly? date = asOf is null ? null : DateOnly.Parse(asOf, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(expected, PairResultActions.SwappedQuery(amount, Usd, Eur, date));
+    }
+
+    [Fact]
+    public void Apply_SeveralTargets_SwapKeepsTheOtherTargets()
+    {
+        PaletteContext context = Context();
+        PaletteIntent intent = PaletteInterpreter.Interpret("100 usd to eur, gbp, jpy", context, Today);
+        IReadOnlyList<CurrencyCode> all = intent.Query!.Targets;
+        PaletteIntent gbp = PaletteReadings.PerTarget(intent)[1];
+        PaletteComputation computation = PaletteCalculator.Compute(gbp, context, Rates);
+        IReadOnlyList<PaletteRow> rows = ConversionRowComposer.Result(gbp, computation, context, Favorites("USD"));
+
+        PaletteAction swap = PairResultActions.Apply(rows, gbp, computation, context, all)[0].More[^1];
+
+        Assert.Equal("100 GBP to USD, EUR, JPY", swap.Text);
+        PaletteIntent back = PaletteInterpreter.Interpret(swap.Text!, context, Today);
+        Assert.Equal([Usd, Eur, CurrencyCode.Parse("JPY")], back.Query!.Targets);
+        Assert.Equal(CurrencyCode.Parse("GBP"), Assert.Single(back.Query.Terms).Currency);
     }
 
     [Theory]

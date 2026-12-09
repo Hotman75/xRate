@@ -8,10 +8,10 @@ namespace xRate.Presentation.Windowing;
 /// context bar, rating prompt, paddings, footer).</param>
 /// <param name="ListNaturalHeight">Currencies section with every row visible (header, card chrome, rows, notice line).</param>
 /// <param name="Chart">Chart card state chosen by the user.</param>
-/// <param name="ChartCompactHeight">Chart card reduced to its header (collapsed or header only), gap above included.</param>
+/// <param name="ChartCompactHeight">Chart card reduced to its header (collapsed), gap above included.</param>
 /// <param name="ChartPreferredHeight">Expanded chart card at its preferred height, gap above included.</param>
 /// <param name="ChartMinimumHeight">Expanded chart card at its minimum height, gap above included.</param>
-/// <param name="ExpandedMinimumClientHeight">Client height under which an expanded chart shows its header only
+/// <param name="ExpandedMinimumClientHeight">Smallest client height given to a window with an expanded chart
 /// (0: no such limit).</param>
 public sealed record ContentFitInput(
     double FixedHeight,

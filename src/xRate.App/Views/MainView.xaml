@@ -123,10 +123,19 @@
             Margin="16,4,16,0"
             Visibility="Collapsed" />
 
-        <!-- Body (4/16/0) -->
+        <!-- Body (4/16/0). Scrolls when the whole list and the expanded chart minimum don't fit (MainLayoutResult.Overflow):
+             the chart is never hidden. BodyGrid.Height = viewport + overflow, set by UpdateLayoutRows. -->
+        <ScrollViewer
+            x:Name="BodyScroller"
+            Grid.Row="1"
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            SizeChanged="OnLayoutInputChanged"
+            VerticalScrollBarVisibility="Auto"
+            VerticalScrollMode="Auto">
         <Grid
             x:Name="BodyGrid"
-            Grid.Row="1"
+            VerticalAlignment="Top"
             Padding="16,4,16,0"
             SizeChanged="OnLayoutInputChanged">
             <Grid.RowDefinitions>
@@ -168,6 +177,7 @@
                 SizeChanged="OnChartSizeChanged"
                 Visibility="{x:Bind local:MainView.VisibleIf(ViewModel.Chart.IsVisible), Mode=OneWay}" />
         </Grid>
+        </ScrollViewer>
 
         <!-- Footer (48 px) -->
         <local:SyncFooter x:Name="FooterView" Grid.Row="2" />

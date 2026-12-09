@@ -16,7 +16,7 @@ namespace xRate.App.Hosting;
 
 /// <summary>
 /// Hosts the <see cref="CompactWindow"/>: creation, placement (saved <c>Compact.Placement</c>, otherwise top-right of
-/// the primary screen), placement saving, theme registration after the first Loaded (the window corrects its size
+/// the primary screen), size chosen by the user (<c>Compact.Width</c>/<c>Height</c>, saved with the placement), placement saving, theme registration after the first Loaded (the window corrects its size
 /// then), show/hide with focus on the amount, shortcut reminder. Never closes the window except <see cref="CloseForExit"/>.
 /// UI thread only.
 /// </summary>
@@ -39,6 +39,14 @@ public sealed class CompactWindowHost : IDisposable
 
         // Estimated size (before the first layout): placed now to avoid a flash at the system default position.
         Place();
+
+        // Size chosen earlier by resizing the window (otherwise automatic: default width, height from the rows).
+        // Applied once on the saved monitor (its work area caps the height), then placed again with that size.
+        if (_host.Core.Preferences.Current.Compact is { Width: int savedWidth, Height: int savedHeight })
+        {
+            _window.ApplyUserSize(savedWidth, savedHeight);
+            Place();
+        }
 
         _root = _window.Content as FrameworkElement;
         if (_root is not null) _root.Loaded += OnFirstLoaded;
@@ -89,7 +97,11 @@ public sealed class CompactWindowHost : IDisposable
     }
 
     /// <summary>Stops the placement tracker (after <see cref="CloseForExit"/>: Closed has saved the placement).</summary>
-    public void Dispose() => _placementTracker?.Dispose();
+    public void Dispose()
+    {
+        _window.AutomaticSizeRestored -= OnAutomaticSizeRestored;
+        _placementTracker?.Dispose();
+    }
 
     private void OnFirstLoaded(object sender, RoutedEventArgs e)
     {
@@ -102,15 +114,36 @@ public sealed class CompactWindowHost : IDisposable
         _host.Appearance.Register(_window);
 
         var updater = _host.PreferencesUpdater;
+        // The user size is saved with the placement (same debounce, flushed on hide and on exit).
         _placementTracker = new WindowPlacementTracker(
             _window,
-            placement => updater.UpdateAsync(p => (p.Compact ??= new CompactPreferences()).Placement = placement));
+            placement =>
+            {
+                var userSize = _window.UserSize;
+                return updater.UpdateAsync(p =>
+                {
+                    var compact = p.Compact ??= new CompactPreferences();
+                    compact.Placement = placement;
+                    compact.Width = userSize?.Width;
+                    compact.Height = userSize?.Height;
+                });
+            });
+        _window.AutomaticSizeRestored += OnAutomaticSizeRestored;
         var pos = _window.AppWindow.Position;
         var size = _window.AppWindow.Size;
         _placementTracker.SetKnownPlacement(new ScreenRect(pos.X, pos.Y, size.Width, size.Height).ToPlacement());
 
         if (_window.AppWindow.IsVisible) _window.FocusAmount();
     }
+
+    // Double-click on the top bar: saved size cleared now (the automatic size may equal the old one: no placement change).
+    private void OnAutomaticSizeRestored(object? sender, EventArgs e) =>
+        _ = _host.PreferencesUpdater.UpdateAsync(p =>
+        {
+            var compact = p.Compact ??= new CompactPreferences();
+            compact.Width = null;
+            compact.Height = null;
+        });
 
     /// <summary>Moves the window (size unchanged) to its saved placement, or top-right of the primary work area.</summary>
     private void Place()

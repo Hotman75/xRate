@@ -93,7 +93,8 @@ public sealed partial class ChartCard : UserControl
     }
 
     /// <summary>
-    /// Header only (short window): pair, rate, trend and ranges stay, the plot and the collapse toggle are hidden.
+    /// Header only: pair, rate, trend and ranges stay, the plot and the collapse toggle are hidden. No longer set by the
+    /// main view, which scrolls instead of hiding the plot (MainLayoutResult.Overflow); kept for a future short layout.
     /// Set by the host; does not change the remembered <see cref="ChartViewModel.IsExpanded"/>.
     /// </summary>
     public bool IsHeaderOnly

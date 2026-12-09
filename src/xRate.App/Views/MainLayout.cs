@@ -5,15 +5,16 @@ namespace xRate.App.Views;
 /// <summary>Heights decided by <see cref="MainLayout.Compute"/> for the main screen body.</summary>
 /// <param name="FavoritesHeight">Height of the favorites section (header + list card + notice line).</param>
 /// <param name="ChartFills">True: the chart row takes the remaining height (star); false: the chart keeps its own height and a filler takes the rest.</param>
-/// <param name="ChartHeaderOnly">True: the chart card is reduced to its header (short window).</param>
-internal readonly record struct MainLayoutResult(double FavoritesHeight, bool ChartFills, bool ChartHeaderOnly);
+/// <param name="ChartHeight">Fixed height of the expanded chart row (gap above included) when the body overflows; 0 otherwise.</param>
+/// <param name="Overflow">Height missing for the whole list and the expanded chart minimum: the body scrolls by that much (0 when it fits).</param>
+internal readonly record struct MainLayoutResult(double FavoritesHeight, bool ChartFills, double ChartHeight = 0, double Overflow = 0);
 
 /// <summary>
 /// Vertical layout of the main screen body: source card, favorites, chart.
 /// The favorites take their natural height (one 48 px row per displayed currency: temporaries + favorites) and always
-/// show at least 2 rows; an expanded chart takes the rest, with a minimum height. Every currency
-/// stays visible, so when the whole list and the expanded minimum don't fit (or below <see cref="ShortViewHeight"/>)
-/// the chart keeps its header only, and the list scrolls only when even that does not fit.
+/// show at least 2 rows; an expanded chart takes the rest, with a minimum height. The chart is never hidden: when the
+/// whole list and the expanded minimum don't fit, both keep those heights and the body scrolls (<see cref="MainLayoutResult.Overflow"/>).
+/// With the chart collapsed or hidden, the list scrolls inside its card as before.
 /// The window height itself follows the content (<see cref="xRate.Presentation.Windowing.ContentFitCalculator"/>,
 /// with the preferred heights below).
 /// Pure: the heights measured by the view come in, the decisions go out. Not unit-tested: it lives in the WinUI
@@ -37,14 +38,17 @@ internal static class MainLayout
     public const int MinVisibleRows = 2;
 
     /// <summary>Minimum height of an expanded chart card, gap above included (header + a readable plot).</summary>
-    /// <remarks>200 → 252, the range selector has its own row under the header.</remarks>
-    public const double ExpandedChartMinHeight = 252;
+    /// <remarks>
+    /// 200 → 252, the range selector has its own row under the header; 252 → 330, the Low / High / Avg legend and the
+    /// 7d / 30d pills under the plot left it only ~25 px at 252.
+    /// </remarks>
+    public const double ExpandedChartMinHeight = 330;
 
     /// <summary>
     /// Preferred height of an expanded chart card, gap above included, when the window is fitted
     /// to its content (about the chart of the default 744 px window with 3 favorites).
     /// </summary>
-    public const double ExpandedChartPreferredHeight = 300;
+    public const double ExpandedChartPreferredHeight = 340;
 
     /// <summary>
     /// Minimum height of an expanded chart card in Compare mode, gap above included (header, ranges, a readable
@@ -56,8 +60,8 @@ internal static class MainLayout
     public const double CompareChartPreferredHeight = 400;
 
     /// <summary>
-    /// Height of the main view (window minus the 40 px title bar) under which the chart shows its header only:
-    /// a window under ~600 px.
+    /// Minimum view height (window minus the 40 px title bar) used when the window is fitted with an expanded chart:
+    /// a window of ~600 px at least.
     /// </summary>
     public const double ShortViewHeight = 560;
 
@@ -71,10 +75,9 @@ internal static class MainLayout
     /// </summary>
     public const double EstimatedFixedHeight = 166;
 
-    /// <summary>Logical pixels of tolerance in the header-only test (DPI rounding of a fitted window).</summary>
+    /// <summary>Logical pixels of tolerance in the overflow test (DPI rounding of a fitted window).</summary>
     private const double RoundingTolerance = 0.5;
 
-    /// <param name="viewHeight">Height of the whole main view (title bar excluded).</param>
     /// <param name="availableHeight">Height left for favorites + chart (body minus source card and paddings).</param>
     /// <param name="rowCount">Number of displayed rows (temporaries + favorites).</param>
     /// <param name="chartVisible">Chart card shown (setting on and a selected currency).</param>
@@ -83,7 +86,6 @@ internal static class MainLayout
     /// <param name="chartCompare">chart in Compare mode (minimum <see cref="CompareChartMinHeight"/>).</param>
     /// <param name="noticeHeight">Height of the notice line under the list (limit message), margin included; 0 when hidden.</param>
     public static MainLayoutResult Compute(
-        double viewHeight,
         double availableHeight,
         int rowCount,
         bool chartVisible,
@@ -95,21 +97,26 @@ internal static class MainLayout
         double natural = NaturalFavoritesHeight(rowCount, noticeHeight);
         double minimum = Math.Min(natural, SectionHeaderHeight + ListCardChrome + MinVisibleRows * RowHeight + Math.Max(0, noticeHeight));
 
-        // Header only in a short window, or when the whole list would leave the expanded chart under its minimum
-        // (ExpandedChartMinHeight, CompareChartMinHeight in Compare mode): the plot is never squashed, and the
-        // Currencies stay visible before the chart.
+        // The whole list would leave the expanded chart under its minimum (ExpandedChartMinHeight,
+        // CompareChartMinHeight in Compare mode): the plot is never squashed nor hidden, the body scrolls instead.
+        // The chart header (pair, unit rate, toggles) stays fully visible without scrolling: the list gives up rows for
+        // it (down to its minimum, it then scrolls inside); only the plot under the header may need the body scroll.
         double chartMinimum = ChartMinimumHeight(chartCompare);
+        bool expanded = chartVisible && chartExpanded;
         // Half a pixel of tolerance: a window fitted to these heights (physical pixels, rounded) must not tip over.
-        bool tooShort = viewHeight + RoundingTolerance < ShortViewHeight
-            || availableHeight + RoundingTolerance < natural + chartMinimum;
-        bool headerOnly = chartVisible && chartExpanded && tooShort;
-        bool chartFills = chartVisible && chartExpanded && !headerOnly;
+        if (expanded && availableHeight + RoundingTolerance < natural + chartMinimum)
+        {
+            double favorites = Math.Max(minimum, Math.Min(natural, Math.Floor(availableHeight - Math.Max(0, chartCompactHeight))));
+            return new MainLayoutResult(favorites, ChartFills: false, ChartHeight: chartMinimum,
+                Overflow: Math.Max(0, Math.Ceiling(favorites + chartMinimum - availableHeight)));
+        }
+        bool chartFills = expanded;
 
         double chartReserve = !chartVisible ? 0 : chartFills ? chartMinimum : Math.Max(0, chartCompactHeight);
         double room = Math.Max(0, availableHeight - chartReserve);
 
         double height = Math.Max(minimum, Math.Min(natural, room));
-        return new MainLayoutResult(height, chartFills, headerOnly);
+        return new MainLayoutResult(height, chartFills);
     }
 
     /// <summary>Header + list card with every row (or the empty state), plus the notice line when shown.</summary>
