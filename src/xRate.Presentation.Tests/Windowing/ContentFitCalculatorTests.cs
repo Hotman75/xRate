@@ -95,23 +95,25 @@ public class ContentFitCalculatorTests
     }
 
     [Fact]
-    public void NotEnoughRoomForMinimum_ChartHeaderOnly()
+    public void NotEnoughRoomForMinimum_ChartKeptAtMinimum_WorkAreaHeight_Scrolls()
     {
+        // The chart is never reduced to its header: the window takes the work area and the view scrolls.
         var r = Fit(Content(), workArea: new ScreenRect(0, 0, 1920, 600));
 
-        Assert.Equal(418 + 92 + Frame, r.Window.Height);
-        Assert.Equal(ChartFitMode.HeaderOnly, r.ChartMode);
-        Assert.False(r.ListScrolls);
+        Assert.Equal(600, r.Window.Height);
+        Assert.Equal(ChartFitMode.Minimum, r.ChartMode);
+        Assert.True(r.ListScrolls);
     }
 
     [Fact]
-    public void ExpandedMinimumClientHeightTooTall_ChartHeaderOnly()
+    public void ExpandedMinimumClientHeightTooTall_WorkAreaHeight_Scrolls()
     {
         // The minimum chart fits (418 + 252 = 670) but an expanded chart needs a 700 px client.
         var r = Fit(Content(expandedMinimum: 700), workArea: new ScreenRect(0, 0, 1920, 690));
 
-        Assert.Equal(ChartFitMode.HeaderOnly, r.ChartMode);
-        Assert.Equal(418 + 92 + Frame, r.Window.Height);
+        Assert.Equal(ChartFitMode.Minimum, r.ChartMode);
+        Assert.Equal(690, r.Window.Height);
+        Assert.True(r.ListScrolls);
     }
 
     [Fact]
@@ -121,7 +123,7 @@ public class ContentFitCalculatorTests
         var r = Fit(Content(list: 54 + 17 * 48), workArea: workArea);
 
         Assert.True(r.ListScrolls);
-        Assert.Equal(ChartFitMode.HeaderOnly, r.ChartMode);
+        Assert.Equal(ChartFitMode.Minimum, r.ChartMode);
         Assert.Equal(500, r.Window.Height);
         Assert.Equal(40, r.Window.Y);
     }

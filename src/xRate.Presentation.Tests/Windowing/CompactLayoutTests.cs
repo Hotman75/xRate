@@ -60,4 +60,12 @@ public class CompactLayoutTests
     {
         Assert.Equal(900, CompactLayout.KeepBottomInside(900, 300, default));
     }
+
+    [Fact]
+    public void UserSizeMinimum_MatchesTheWindowMinimum()
+    {
+        // The saved size (Core) and the window (WindowSizeSpec.Compact) share the same minimum.
+        Assert.Equal(WindowSizeSpec.Compact.MinWidth, xRate.Core.Settings.CompactPreferences.MinWidth);
+        Assert.Equal(WindowSizeSpec.Compact.MinHeight, xRate.Core.Settings.CompactPreferences.MinHeight);
+    }
 }

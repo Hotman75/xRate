@@ -22,6 +22,8 @@ public sealed class WindowSizer : IDisposable
     private const int GWLP_WNDPROC = -4;
     private const uint WM_GETMINMAXINFO = 0x0024;
     private const uint WM_NCDESTROY = 0x0082;
+    private const uint WM_NCLBUTTONDBLCLK = 0x00A3;
+    private const int HTCAPTION = 2;
 
     // Keeps instances alive as long as their procedure is installed: the native delegate must not be collected
     // even if the caller keeps no reference.
@@ -53,6 +55,23 @@ public sealed class WindowSizer : IDisposable
     /// <see cref="WindowSizeSpec.MinHeight"/> (<see cref="ContentFitCalculator.ContentMinimum"/>); null: the spec minimum.
     /// </summary>
     public double? ContentMinimumHeight { get; set; }
+
+    /// <summary>
+    /// Physical pixels added to the minimum size: frame around a content that covers the whole window (compact window,
+    /// whose spec gives the content size). Zero by default.
+    /// </summary>
+    public (int Width, int Height) MinimumFrame { get; set; }
+
+    /// <summary>
+    /// Largest content size while the user drags a border, logical pixels (<see cref="MinimumFrame"/> added);
+    /// null: no maximum.
+    /// </summary>
+    public (int Width, int Height)? MaximumContent { get; set; }
+
+    /// <summary>
+    /// Double-click on the drag area (caption). With a subscriber, the click is consumed (no system maximize/restore).
+    /// </summary>
+    public event EventHandler? CaptionDoubleClicked;
 
     /// <summary>Current scale factor of the window (DPI / 96).</summary>
     public double Scale
@@ -116,9 +135,20 @@ public sealed class WindowSizer : IDisposable
             if (ContentMinimumHeight is { } content)
                 minHeight = ContentFitCalculator.ContentMinimum(minHeight, (int)Math.Ceiling(content * scale - 0.001));
             var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
-            mmi.ptMinTrackSize.x = minWidth;
-            mmi.ptMinTrackSize.y = minHeight;
+            mmi.ptMinTrackSize.x = minWidth + Math.Max(0, MinimumFrame.Width);
+            mmi.ptMinTrackSize.y = minHeight + Math.Max(0, MinimumFrame.Height);
+            if (MaximumContent is { } max)
+            {
+                mmi.ptMaxTrackSize.x = Math.Max(mmi.ptMinTrackSize.x, (int)Math.Floor(max.Width * scale) + Math.Max(0, MinimumFrame.Width));
+                mmi.ptMaxTrackSize.y = Math.Max(mmi.ptMinTrackSize.y, (int)Math.Floor(max.Height * scale) + Math.Max(0, MinimumFrame.Height));
+            }
             Marshal.StructureToPtr(mmi, lParam, false);
+        }
+
+        if (msg == WM_NCLBUTTONDBLCLK && wParam == HTCAPTION && CaptionDoubleClicked is { } doubleClicked)
+        {
+            doubleClicked(this, EventArgs.Empty);
+            return IntPtr.Zero;
         }
 
         var result = CallWindowProc(_previousWndProc, hWnd, msg, wParam, lParam);

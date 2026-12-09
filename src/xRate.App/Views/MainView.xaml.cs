@@ -39,6 +39,7 @@ public sealed partial class MainView : UserControl
     private AlertsViewModel? _alerts;
     private double _chartCompactHeight = DefaultChartCompactHeight;
     private bool _chartFills = true;
+    private bool _chartFixed;
 
     public MainView()
     {
@@ -46,6 +47,7 @@ public sealed partial class MainView : UserControl
         FooterView.SettingsFlyout = SettingsFlyout;
         InitializeRateContext();
         InitializeContentFit();
+        InitializeWheelChaining();
         // The body row follows the view height even while BodyGrid keeps a larger desired height (BodyRoomHeight).
         SizeChanged += OnLayoutInputChanged;
         Unloaded += OnUnloaded;
@@ -269,7 +271,7 @@ public sealed partial class MainView : UserControl
 
     private void OnChartSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        // Collapsed / header only: measured card; expanded: its laid out header (RefreshChartCompactHeight).
+        // Collapsed: measured card; expanded: its laid out header (RefreshChartCompactHeight).
         if (e.NewSize.Height > 0) RefreshChartCompactHeight();
         UpdateLayoutRows();
     }
@@ -303,10 +305,10 @@ public sealed partial class MainView : UserControl
     /// <summary>Applies <see cref="MainLayout.Compute"/> to the body rows; assignments only on change (no layout loop).</summary>
     private void UpdateLayoutRows()
     {
-        if (_viewModel is null || BodyGrid.ActualHeight <= 0) return;
+        // Not BodyGrid.ActualHeight: its height is set below, a 0 there would never come back.
+        if (_viewModel is null || ActualHeight <= 0 || BodyScroller.ActualHeight <= 0) return;
 
         var layout = MainLayout.Compute(
-            viewHeight: ActualHeight,
             availableHeight: AvailableBodyHeight(),
             rowCount: _viewModel.Favorites.RowCount,
             chartVisible: _chart?.IsVisible == true,
@@ -316,11 +318,21 @@ public sealed partial class MainView : UserControl
             noticeHeight: FavoritesView.NoticeHeight);
 
         _chartFills = layout.ChartFills;
-        if (ChartView.IsHeaderOnly != layout.ChartHeaderOnly) ChartView.IsHeaderOnly = layout.ChartHeaderOnly;
+        bool fixedChart = layout.ChartHeight > 0;
+        _chartFixed = fixedChart;
 
         SetRowHeight(FavoritesRow, new GridLength(Math.Round(layout.FavoritesHeight)));
-        SetRowHeight(ChartRow, layout.ChartFills ? new GridLength(1, GridUnitType.Star) : GridLength.Auto);
-        SetRowHeight(FillerRow, layout.ChartFills ? new GridLength(0) : new GridLength(1, GridUnitType.Star));
+        SetRowHeight(ChartRow, layout.ChartFills ? new GridLength(1, GridUnitType.Star)
+            : fixedChart ? new GridLength(Math.Ceiling(layout.ChartHeight)) : GridLength.Auto);
+        SetRowHeight(FillerRow, layout.ChartFills || fixedChart ? new GridLength(0) : new GridLength(1, GridUnitType.Star));
+
+        // Inside the scroller the body gets an unbounded height: it is sized to the viewport (star rows as before).
+        // When the list and the chart minimum don't fit, it is sized to its fixed rows (rounded up, nothing clipped)
+        // and scrolls.
+        double bodyHeight = layout.Overflow > 0
+            ? Math.Ceiling(BodyRoomHeight() - AvailableBodyHeight() + Math.Round(layout.FavoritesHeight) + Math.Ceiling(layout.ChartHeight))
+            : Math.Max(1, Math.Floor(BodyRoomHeight()));
+        if (double.IsNaN(BodyGrid.Height) || Math.Abs(BodyGrid.Height - bodyHeight) >= 0.5) BodyGrid.Height = bodyHeight;
     }
 
     /// <summary>Height left for favorites + chart: body minus its paddings, the source card and the context bar.</summary>

@@ -22,6 +22,17 @@ internal static class PreferencesSanitizer
         p.Compact.RowCount = Math.Clamp(p.Compact.RowCount, 1, AppPreferences.MaxFavorites); // obsolete, still kept sane for older versions
         const HotkeyModifiers allModifiers = HotkeyModifiers.Alt | HotkeyModifiers.Control | HotkeyModifiers.Shift | HotkeyModifiers.Win;
         p.Compact.HotkeyModifiers &= allModifiers;
+        // Resized compact window: both dimensions or none (automatic size), within bounds.
+        if (p.Compact.Width is not int width || p.Compact.Height is not int height || width <= 0 || height <= 0)
+        {
+            p.Compact.Width = null;
+            p.Compact.Height = null;
+        }
+        else
+        {
+            p.Compact.Width = Math.Clamp(width, CompactPreferences.MinWidth, CompactPreferences.MaxWidth);
+            p.Compact.Height = Math.Clamp(height, CompactPreferences.MinHeight, CompactPreferences.MaxHeight);
+        }
 
         p.Onboarding ??= new OnboardingState();
         p.Rating ??= new RatingState();

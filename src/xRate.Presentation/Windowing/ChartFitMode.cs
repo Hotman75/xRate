@@ -12,9 +12,6 @@ public enum ChartFitMode
     /// <summary>Expanded at its preferred height.</summary>
     Preferred,
 
-    /// <summary>Expanded at its minimum height (step 1).</summary>
+    /// <summary>Expanded at its minimum height (step 1; also the last resort, where the main view scrolls).</summary>
     Minimum,
-
-    /// <summary>Expanded but reduced to its header for lack of room (step 2).</summary>
-    HeaderOnly,
 }

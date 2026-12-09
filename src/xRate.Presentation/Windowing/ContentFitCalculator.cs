@@ -5,8 +5,8 @@ namespace xRate.Presentation.Windowing;
 /// Width and top edge stay; the window grows downwards and moves up when its bottom would leave the work
 /// area, never leaving it and never taller than it.
 /// The list always takes its natural height; an expanded chart takes its preferred height, and when the whole
-/// does not fit the work area the room is taken back in this order: chart at its minimum height, chart reduced to
-/// its header, then (last resort) the list scrolls.
+/// does not fit the work area the chart goes down to its minimum height, then (last resort) the window takes the whole
+/// work area and the main view scrolls: the chart is never reduced to its header.
 /// Heights come in logical pixels (<see cref="ContentFitInput"/>), the window and the work area in physical pixels.
 /// </summary>
 public static class ContentFitCalculator
@@ -44,7 +44,6 @@ public static class ContentFitCalculator
             [
                 new(Expanded(baseHeight, content.ChartPreferredHeight, content), ChartFitMode.Preferred),
                 new(Expanded(baseHeight, content.ChartMinimumHeight, content), ChartFitMode.Minimum),
-                new(compact, ChartFitMode.HeaderOnly),
             ],
         };
 

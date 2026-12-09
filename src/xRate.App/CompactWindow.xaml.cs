@@ -3,14 +3,17 @@ using System.ComponentModel;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using xRate.App.Windowing;
+using xRate.Core.Settings;
 using xRate.Presentation.ViewModels;
 using xRate.Presentation.Windowing;
 
 namespace xRate.App;
 
 /// <summary>
-/// Compact window (width 300, height following <see cref="CompactViewModel.VisibleRowCount"/> through
-/// <see cref="CompactLayout.HeightFor"/>, logical pixels at the window DPI): no system title bar, not resizable by the user, hidden from
+/// Compact window (default width 300, height following <see cref="CompactViewModel.VisibleRowCount"/> through
+/// <see cref="CompactLayout.HeightFor"/>, logical pixels at the window DPI): no system title bar, resizable from its
+/// borders (the chosen size then replaces the automatic one, <see cref="UserSize"/>; minimum 300 x input + 1 row; a double-click
+/// on the top bar goes back to the automatic size, <see cref="AutomaticSizeRestored"/>), hidden from
 /// Alt+Tab and the taskbar (<see cref="CompactWindowChrome"/>), acrylic kept when inactive
 /// (<see cref="AlwaysActiveAcrylicBackdrop"/>, solid background when unsupported), always on top while
 /// <see cref="CompactViewModel.IsPinned"/>. Content: <see cref="Views.CompactView"/>.
@@ -22,6 +25,7 @@ namespace xRate.App;
 public sealed partial class CompactWindow : Window
 {
     private readonly CompactWindowChrome _chrome;
+    private readonly WindowSizer _sizer;
     private CompactViewModel? _viewModel;
     private bool _allowClose;
     private bool _isClosed;
@@ -31,6 +35,11 @@ public sealed partial class CompactWindow : Window
         InitializeComponent();
 
         _chrome = new CompactWindowChrome(this, WindowSizeSpec.Compact);
+        // Minimum size while the user drags a border (WM_GETMINMAXINFO); placement stays with the host.
+        _sizer = new WindowSizer(this, WindowSizeSpec.Compact)
+        {
+            MaximumContent = (CompactPreferences.MaxWidth, CompactPreferences.MaxHeight),
+        };
         if (AlwaysActiveAcrylicBackdrop.IsSupported)
             SystemBackdrop = new AlwaysActiveAcrylicBackdrop();
         else
@@ -38,6 +47,8 @@ public sealed partial class CompactWindow : Window
 
         _chrome.ResizeClient();
         _chrome.Attach(WindowRoot, ContentView.DragRegion);
+        _chrome.FrameChanged += OnChromeFrameChanged;
+        _sizer.CaptionDoubleClicked += OnCaptionDoubleClicked;
 
         AppWindow.Closing += OnAppWindowClosing;
         Closed += OnClosed;
@@ -45,6 +56,15 @@ public sealed partial class CompactWindow : Window
 
     /// <summary>Close request (system close, Alt+F4) that was cancelled: the host hides the window.</summary>
     public event EventHandler? CloseRequested;
+
+    /// <summary>The user went back to the automatic size (double-click on the top bar): the saved size is to be cleared.</summary>
+    public event EventHandler? AutomaticSizeRestored;
+
+    /// <summary>Size chosen by the user (logical pixels of the content), or null while the size is automatic.</summary>
+    public (int Width, int Height)? UserSize => _chrome.IsUserSized ? (_chrome.ContentWidth, _chrome.ContentHeight) : null;
+
+    /// <summary>Applies a size saved earlier (logical pixels): the number of currencies no longer drives the height.</summary>
+    public void ApplyUserSize(int width, int height) => _chrome.SetUserSize(width, height);
 
     /// <summary>ViewModel (also reachable through <see cref="Initialize"/>).</summary>
     public CompactViewModel? ViewModel => _viewModel;
@@ -101,6 +121,16 @@ public sealed partial class CompactWindow : Window
             UpdateHeight();
     }
 
+    private void OnCaptionDoubleClicked(object? sender, EventArgs e)
+    {
+        if (_isClosed || !_chrome.IsUserSized) return;
+        _chrome.ResetToAutomatic(CompactLayout.HeightFor(_viewModel?.VisibleRowCount ?? CompactLayout.DefaultVisibleRows));
+        AutomaticSizeRestored?.Invoke(this, EventArgs.Empty);
+    }
+
+    // The spec minimum is a content size: the resize borders come on top of it.
+    private void OnChromeFrameChanged(object? sender, EventArgs e) => _sizer.MinimumFrame = _chrome.Frame ?? default;
+
     /// <summary>Window height from the number of visible rows (1 to 6, the list scrolls beyond).</summary>
     private void UpdateHeight()
     {
@@ -114,6 +144,9 @@ public sealed partial class CompactWindow : Window
         Closed -= OnClosed;
         if (_viewModel is not null) _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ContentView.ViewModel = null;
+        _chrome.FrameChanged -= OnChromeFrameChanged;
+        _sizer.CaptionDoubleClicked -= OnCaptionDoubleClicked;
         _chrome.Dispose();
+        _sizer.Dispose();
     }
 }
