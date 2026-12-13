@@ -33,7 +33,7 @@ internal static class StoreListingValidator
             }
         }
 
-        CheckTitle(listing, product, problems);
+        CheckTitle(listing, product, tag, problems);
         CheckLength(listing.Section(ShortDescription), ShortDescriptionProjectMax, problems);
         CheckLength(listing.Section(Description), DescriptionMax, problems);
         CheckLength(listing.Section(WhatsNew), WhatsNewMax, problems);
@@ -46,12 +46,12 @@ internal static class StoreListingValidator
         return problems;
     }
 
-    private static void CheckTitle(StoreListing listing, StoreProduct product, List<string> problems)
+    private static void CheckTitle(StoreListing listing, StoreProduct product, string tag, List<string> problems)
     {
         string? title = listing.Section(Title)?.Text;
-        if (title is not null && !string.Equals(title, product.ReservedName(), StringComparison.Ordinal))
+        if (title is not null && !string.Equals(title, product.ReservedName(tag), StringComparison.Ordinal))
         {
-            problems.Add($"title « {title} » instead of the reserved name « {product.ReservedName()} »");
+            problems.Add($"title « {title} » instead of the reserved name « {product.ReservedName(tag)} »");
         }
     }
 
