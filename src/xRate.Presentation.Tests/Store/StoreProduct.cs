@@ -32,8 +32,8 @@ internal static class StoreProducts
     };
 
     /// <summary>
-    /// Localized app names reserved on 2026-12-13, one per listing language. Languages missing here
-    /// (and every extension listing) use <see cref="ReservedName(StoreProduct)"/>.
+    /// Localized names reserved on 2026-12-13, one per listing language and product. Languages missing
+    /// here (en-US) use <see cref="ReservedName(StoreProduct)"/>.
     /// </summary>
     private static readonly Dictionary<string, string> LocalizedAppNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -45,7 +45,19 @@ internal static class StoreProducts
         ["zh-Hans"] = "xRate: \u6c47\u7387\u6362\u7b97",
     };
 
+    private static readonly Dictionary<string, string> LocalizedExtensionNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fr-FR"] = "xRate : Convertisseur de devises pour la Palette de commandes",
+        ["de-DE"] = "xRate: W\u00e4hrungsrechner f\u00fcr die Befehlspalette",
+        ["es-ES"] = "xRate: Conversor de divisas para la Paleta de comandos",
+        ["pt-BR"] = "xRate: Conversor de moedas para a Paleta de Comandos",
+        ["ja-JP"] = "xRate: \u30b3\u30de\u30f3\u30c9 \u30d1\u30ec\u30c3\u30c8\u7528\u901a\u8ca8\u63db\u7b97",
+        ["zh-Hans"] = "xRate: \u547d\u4ee4\u9762\u677f\u6c47\u7387\u6362\u7b97",
+    };
+
     /// <summary>Reserved name expected as the "Title" of the listing in language <paramref name="tag"/>.</summary>
     public static string ReservedName(this StoreProduct product, string tag) =>
-        product == StoreProduct.App && LocalizedAppNames.TryGetValue(tag, out string? name) ? name : product.ReservedName();
+        (product == StoreProduct.App ? LocalizedAppNames : LocalizedExtensionNames).TryGetValue(tag, out string? name)
+            ? name
+            : product.ReservedName();
 }
