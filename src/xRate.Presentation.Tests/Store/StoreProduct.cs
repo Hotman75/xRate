@@ -30,4 +30,22 @@ internal static class StoreProducts
         StoreProduct.Ext => "xRate: Currency Converter for Command Palette",
         _ => throw new ArgumentOutOfRangeException(nameof(product)),
     };
+
+    /// <summary>
+    /// Localized app names reserved on 2026-12-13, one per listing language. Languages missing here
+    /// (and every extension listing) use <see cref="ReservedName(StoreProduct)"/>.
+    /// </summary>
+    private static readonly Dictionary<string, string> LocalizedAppNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fr-FR"] = "xRate : Convertisseur de devises",
+        ["de-DE"] = "xRate: W\u00e4hrungsrechner",
+        ["es-ES"] = "xRate: Conversor de divisas",
+        ["pt-BR"] = "xRate: Conversor de moedas",
+        ["ja-JP"] = "xRate: \u901a\u8ca8\u63db\u7b97",
+        ["zh-Hans"] = "xRate: \u6c47\u7387\u6362\u7b97",
+    };
+
+    /// <summary>Reserved name expected as the "Title" of the listing in language <paramref name="tag"/>.</summary>
+    public static string ReservedName(this StoreProduct product, string tag) =>
+        product == StoreProduct.App && LocalizedAppNames.TryGetValue(tag, out string? name) ? name : product.ReservedName();
 }
