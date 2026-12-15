@@ -66,6 +66,23 @@ public sealed class CompactViewModelTests : IDisposable
     }
 
     [Fact]
+    public void ClearText_EmptiesTheInput_AndHidesTheCross()
+    {
+        using var vm = Create();
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.True(vm.HasText);
+
+        vm.ClearText();
+
+        Assert.Equal(string.Empty, vm.Text);
+        Assert.False(vm.HasText);
+        Assert.Contains(nameof(vm.HasText), changed);
+        Assert.Equal(["SetSourceText:"], _board.Calls);
+        Assert.Equal(Code("EUR"), vm.SourceCode);
+    }
+
+    [Fact]
     public void Target_IsSelectedFavorite_HighlightedInPlace()
     {
         using var vm = Create(Default("GBP"));

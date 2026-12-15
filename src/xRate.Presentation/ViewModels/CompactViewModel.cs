@@ -117,7 +117,11 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
 
     /// <summary>Text of the amount input.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasText))]
     public partial string Text { get; private set; } = string.Empty;
+
+    /// <summary>True when there is something to clear (✕ button shown).</summary>
+    public bool HasText => Text.Length > 0;
 
     /// <summary>Interpreted source amount; null when the input is invalid.</summary>
     [ObservableProperty]
@@ -176,6 +180,9 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
         Text = text;
         _board.SetSourceText(text);
     }
+
+    /// <summary>Empties the input in one go (✕ button), like the C key of a calculator; the currencies stay.</summary>
+    public void ClearText() => UpdateText(string.Empty);
 
     public void Dispose()
     {

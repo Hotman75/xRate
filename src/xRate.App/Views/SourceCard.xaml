@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Source card: flag, code, name,
-    "…" menu (copies, default pair), Swap, editable 40 px amount, symbol, error, "from USD"
+    "…" menu (copies, default pair), Swap, editable 40 px amount, ✕ (clears it), symbol, error, "from USD"
     and grayed amount when a row drives, accent underline (inactive while a row is edited).
     Bound to SourceCardViewModel (ViewModel) and DefaultPairViewModel (DefaultPair, optional) by compiled x:Bind.
 -->
@@ -205,6 +205,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="ClearColumn" Width="32" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
@@ -260,9 +261,50 @@
                     Background="Transparent"
                     Tapped="OnAmountAreaTapped" />
 
+                <!-- Clears the amount (also Escape in the field). Its column is always reserved: nothing moves when it shows. -->
+                <Button
+                    x:Name="ClearButton"
+                    x:Uid="SourceCard_ClearButton"
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ClearAmountButton"
+                    AutomationProperties.Name="Clear amount"
+                    Click="OnClearClick"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    IsTabStop="False"
+                    Style="{StaticResource AppIconButtonStyle}"
+                    Visibility="{x:Bind ViewModel.HasText, Mode=OneWay, FallbackValue=Collapsed}">
+                    <ToolTipService.ToolTip>
+                        <ToolTip>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock
+                                    x:Uid="SourceCard_ClearTip"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource TipTextStyle}"
+                                    Text="Clear" />
+                                <Border
+                                    Padding="4,0,4,0"
+                                    VerticalAlignment="Center"
+                                    BorderBrush="{ThemeResource ToastBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="3">
+                                    <TextBlock
+                                        x:Uid="SourceCard_ClearKey"
+                                        Style="{StaticResource KeyCapTextStyle}"
+                                        Text="Esc" />
+                                </Border>
+                            </StackPanel>
+                        </ToolTip>
+                    </ToolTipService.ToolTip>
+                    <FontIcon
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="12"
+                        Glyph="&#xE894;" />
+                </Button>
+
                 <TextBlock
                     x:Name="SymbolText"
-                    Grid.Column="3"
+                    Grid.Column="4"
                     Margin="8,0,0,0"
                     VerticalAlignment="Center"
                     AutomationProperties.AccessibilityView="Raw"

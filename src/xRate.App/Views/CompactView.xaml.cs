@@ -15,7 +15,7 @@ namespace xRate.App.Views;
 /// highlighted, click copies; scrolls beyond 6 lines), input error and empty state in place of the list.
 /// Set <see cref="ViewModel"/> after creation. Code-behind: input → <see cref="CompactViewModel.UpdateText"/>,
 /// focus, Escape → <see cref="CompactViewModel.CloseCommand"/>, key caps; rows keyboard (one tab stop, ↑↓) in
-/// CompactView.Keyboard.cs.
+/// CompactView.Keyboard.cs; ✕ and room of the key caps in CompactView.InputRow.cs.
 /// </summary>
 public sealed partial class CompactView : UserControl
 {
@@ -27,6 +27,7 @@ public sealed partial class CompactView : UserControl
         InitializeComponent();
         CaretToEndOnPointerFocus.Attach(AmountBox);
         InitializeRowsKeyboard();
+        InitializeInputRow();
         BuildKeyCaps();
     }
 
@@ -92,13 +93,8 @@ public sealed partial class CompactView : UserControl
     private void BuildKeyCaps()
     {
         KeyCaps.Children.Clear();
-        if (_hotkeyText.Length == 0)
-        {
-            KeyCaps.Margin = default;
-            return;
-        }
+        if (_hotkeyText.Length == 0) return;
 
-        KeyCaps.Margin = new Thickness(8, 0, 0, 0);
         var style = (Style)Resources["CompactKeyCapBorderStyle"];
         var textStyle = Application.Current.Resources.TryGetValue("KeyCapTextStyle", out var s) ? s as Style : null;
         foreach (string key in _hotkeyText.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -113,6 +109,7 @@ public sealed partial class CompactView : UserControl
             };
             KeyCaps.Children.Add(new Border { Style = style, Child = text });
         }
+        UpdateKeyCapsFit();
     }
 
     // ---------- x:Bind functions ----------

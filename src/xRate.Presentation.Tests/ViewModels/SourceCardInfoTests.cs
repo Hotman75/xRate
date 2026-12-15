@@ -130,6 +130,34 @@ public class SourceCardInfoTests
         Assert.Equal(string.Empty, c.Vm.DriverText);
     }
 
+    // ---------- Clear ----------
+
+    [Fact]
+    public void ClearText_RealController_EmptyWithoutError_SourceKept()
+    {
+        using var ctx = new BoardTestContext();
+        using var board = ctx.Create();
+        using var copy = new CopyFeedbackViewModel(
+            new FakeClipboard(), EnglishAppTexts.Instance, new FakeAnnouncer(), new ImmediateDispatcher(),
+            new TimerTimeProvider(new DateTimeOffset(2026, 6, 15, 12, 0, 0, TimeSpan.Zero)));
+        var source = new SourceCardViewModel(board, copy, EnglishAppTexts.Instance, ctx.Catalog);
+        board.StateChanged += (_, _) => source.Apply(board.State);
+        source.Apply(board.State);
+        var code = source.Code;
+        source.UpdateText("10/0");
+        Assert.True(source.HasText);
+        Assert.True(source.HasError);
+
+        source.ClearText();
+
+        Assert.Equal(string.Empty, source.Text);
+        Assert.False(source.HasText);
+        Assert.False(source.HasError);
+        Assert.Null(source.Amount);
+        Assert.Equal(code, source.Code);
+        Assert.False(source.IsDrivenByRow);
+    }
+
     // ---------- Source change ----------
 
     [Fact]
