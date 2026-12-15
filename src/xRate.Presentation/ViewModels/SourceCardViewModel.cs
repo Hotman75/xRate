@@ -55,7 +55,11 @@ public sealed partial class SourceCardViewModel : ObservableObject
 
     /// <summary>Text of the amount input.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasText))]
     public partial string Text { get; private set; } = string.Empty;
+
+    /// <summary>True when there is something to clear (✕ button shown).</summary>
+    public bool HasText => Text.Length > 0;
 
     /// <summary>Interpreted source amount; null when the input is invalid.</summary>
     [ObservableProperty]
@@ -105,6 +109,16 @@ public sealed partial class SourceCardViewModel : ObservableObject
         Text = text;
         _board.SetSourceText(text);
     }
+
+    /// <summary>Empties the input in one go (✕ button, Escape), like the C key of a calculator; the currencies stay.</summary>
+    public void ClearText()
+    {
+        Clearing?.Invoke(this, EventArgs.Empty);
+        UpdateText(string.Empty);
+    }
+
+    /// <summary>Raised just before <see cref="ClearText"/> empties the input: a row edit in progress must end first.</summary>
+    public event EventHandler? Clearing;
 
     /// <summary>
     /// Changes the source currency. Choosing the current source does nothing.

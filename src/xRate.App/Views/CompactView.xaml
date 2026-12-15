@@ -125,7 +125,7 @@
         </Grid>
 
 
-        <!-- Input row (44 px, margins 16/12): source amount, then the shortcut reminder on the right -->
+        <!-- Input row (44 px, margins 16/12): source amount, then the shortcut reminder and the ✕ on the right -->
         <Grid
             Grid.Row="1"
             Padding="16,0,12,0"
@@ -135,7 +135,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="28" />
             </Grid.ColumnDefinitions>
 
             <controls:RoundFlag
@@ -185,16 +185,39 @@
                 Style="{StaticResource AppTextBaseStyle}"
                 Text="{x:Bind local:CompactView.CodeText(ViewModel.SourceCode), Mode=OneWay}" />
 
-            <!-- Shortcut reminder: keys built in the code-behind from HotkeyText. -->
-            <StackPanel
-                x:Name="KeyCaps"
+            <!-- Shortcut reminder: keys built in the code-behind from HotkeyText; hidden when they do not fit. -->
+            <Grid x:Name="KeyCapsHost" Grid.Column="3">
+                <StackPanel
+                    x:Name="KeyCaps"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw"
+                    Orientation="Horizontal"
+                    Spacing="3"
+                    Visibility="{x:Bind local:CompactView.KeyCapsVisibility(ViewModel.IsEmpty, ViewModel.HasError), Mode=OneWay}" />
+            </Grid>
+
+            <!-- Clears the amount. Its column is always reserved: nothing moves when it shows. -->
+            <Button
+                x:Name="ClearButton"
+                x:Uid="CompactView_ClearButton"
                 Grid.Column="4"
-                Margin="8,0,0,0"
+                Width="28"
+                Height="28"
                 VerticalAlignment="Center"
-                AutomationProperties.AccessibilityView="Raw"
-                Orientation="Horizontal"
-                Spacing="3"
-                Visibility="{x:Bind local:CompactView.KeyCapsVisibility(ViewModel.IsEmpty, ViewModel.HasError), Mode=OneWay}" />
+                AutomationProperties.AutomationId="CompactClearButton"
+                AutomationProperties.Name="Clear amount"
+                Click="OnClearClick"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                IsTabStop="False"
+                Style="{StaticResource AppIconButtonStyle}"
+                ToolTipService.ToolTip="Clear"
+                Visibility="{x:Bind ViewModel.HasText, Mode=OneWay, FallbackValue=Collapsed}">
+                <FontIcon
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="10"
+                    Glyph="&#xE894;" />
+            </Button>
         </Grid>
 
         <!-- List (rule at the top; margins 2 at the top, 6 at the bottom: CompactLayout.ListPadding) -->

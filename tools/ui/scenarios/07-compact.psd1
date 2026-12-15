@@ -27,6 +27,19 @@
     @{ Do = 'value'; Id = 'CompactAmountBox'; Value = '50*2' }
     @{ Do = 'assert-ratio'; Num = @{ Id = 'TargetAmountText' }; Den = '{target100}'; Expected = 1; Tolerance = 0.002; Timeout = 8; Note = 'expression 50*2: converted = the one for 100' }
 
+    # clear: the cross empties the field, which takes the focus
+    @{ Do = 'assert-inside'; Id = 'CompactClearButton'; Note = 'cross inside the compact window' }
+    @{ Do = 'click'; Id = 'CompactClearButton' }
+    @{ Do = 'assert-text'; Id = 'CompactAmountBox'; Prop = 'Value'; Regex = '^$'; Note = 'cross: field empty' }
+    @{ Do = 'assert-absent'; Id = 'CompactClearButton'; Note = 'nothing left to clear: no cross' }
+    @{ Do = 'shot'; Name = 'compact-cleared' }
+    @{ Do = 'keys'; Keys = '123456789012345'; Ms = 600 }
+    @{ Do = 'assert-disjoint'; A = @{ Id = 'CompactAmountBox' }; B = @{ Id = 'CompactClearButton' }; Note = 'long input: field / cross disjoint' }
+    @{ Do = 'assert-inside'; Id = 'CompactClearButton'; Note = 'long input: cross still inside' }
+    @{ Do = 'shot'; Name = 'compact-long' }
+    @{ Do = 'value'; Id = 'CompactAmountBox'; Value = '50*2' }
+    @{ Do = 'assert-ratio'; Num = @{ Id = 'TargetAmountText' }; Den = '{target100}'; Expected = 1; Tolerance = 0.002; Timeout = 8; Note = 'input works after the cross' }
+
     # copy: the clipboard receives the displayed converted amount
     @{ Do = 'invoke'; Id = 'CompactCopyButton' }
     @{ Do = 'assert-ratio'; Num = @{ Clipboard = $true }; Den = @{ Id = 'TargetAmountText' }; Expected = 1; Tolerance = 0.002; Timeout = 5; Note = 'clipboard = converted amount' }

@@ -393,6 +393,27 @@ public class RowEditTests
         Assert.Empty(f.Announcer.Messages);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("200/")]
+    [InlineData("200")]
+    public void ClearSource_WhileEditing_DropsTheEdit_NothingRestored(string text)
+    {
+        using var f = SelectedUsd();
+        var usd = f.Row("USD");
+        f.Favorites.BeginEdit(usd);
+        usd.UpdateEditText("150");
+        f.Board.RowTextResult = !text.EndsWith('/');
+        usd.UpdateEditText(text);
+
+        f.Vm.Source.ClearText();
+        usd.LoseFocus();    // the field loses the focus afterwards
+
+        Assert.False(usd.IsEditing);
+        Assert.Equal("SetSourceText:", f.Board.Calls[^1]);
+        Assert.Empty(f.Announcer.Messages);
+    }
+
     [Fact]
     public void BeginEdit_OtherRowWhileEditing_FirstLosesFocus()
     {

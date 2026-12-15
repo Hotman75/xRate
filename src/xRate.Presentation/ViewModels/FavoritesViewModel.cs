@@ -349,6 +349,15 @@ public sealed partial class FavoritesViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Ends the edit in progress, if any, without validating, restoring nor announcing: the caller is about to replace
+    /// the amount (a later focus loss would otherwise bring the previous one back).
+    /// </summary>
+    public void DropEdit()
+    {
+        if (EditingRow is { } editing) EndEdit(editing, announce: false);
+    }
+
     private enum Validation { Unchanged, Applied, Invalid }
 
     private Validation TryValidate(FavoriteRowViewModel row)

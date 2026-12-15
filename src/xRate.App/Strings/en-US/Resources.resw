@@ -371,6 +371,11 @@
   <data name="SourceCard_ResetDefaultItem.Text" xml:space="preserve"><value>Reset to default pair</value></data>
   <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Swap currencies</value></data>
   <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Swap currencies</value></data>
+  <data name="SourceCard_ClearButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Clear amount</value></data>
+  <data name="SourceCard_ClearTip.Text" xml:space="preserve"><value>Clear</value></data>
+  <data name="SourceCard_ClearKey.Text" xml:space="preserve"><value>Esc</value></data>
+  <data name="CompactView_ClearButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Clear amount</value></data>
+  <data name="CompactView_ClearButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Clear</value></data>
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Settings</value></data>
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Settings</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh</value></data>

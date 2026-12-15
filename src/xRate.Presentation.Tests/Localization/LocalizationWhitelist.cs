@@ -14,7 +14,7 @@ internal static partial class LocalizationWhitelist
     /// <summary>Key names and international words identical in all languages.</summary>
     private static readonly HashSet<string> SharedIdentical = new(StringComparer.Ordinal)
     {
-        "Ctrl", "Alt", "Shift", "Win", "Fiat", "Total",
+        "Ctrl", "Alt", "Shift", "Win", "Esc", "Fiat", "Total",
     };
 
     /// <summary>Words identical to English in a given language (same word, same meaning).</summary>

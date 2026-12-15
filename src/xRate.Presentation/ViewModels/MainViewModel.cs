@@ -89,6 +89,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             DefaultPair = new DefaultPairViewModel(board, services.DefaultPairs, announcer, texts);
         }
 
+        Source.Clearing += (_, _) => Favorites.DropEdit();
+
         // "Copy receipt" of a row: date and provider of the current rates, local time of the copy.
         Favorites.ReceiptInfo = () => new ReceiptRatesInfo(rates.RatesDate, rates.RatesSource, _time.GetLocalNow());
 

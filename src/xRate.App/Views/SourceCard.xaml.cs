@@ -26,6 +26,7 @@ public sealed partial class SourceCard : UserControl
     {
         InitializeComponent();
         InitializeCaretBehavior();
+        InitializeClear();
         // Hidden hint: no SizeChanged, the room of the amount is recomputed here.
         DriverHint.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => UpdateAmountMaxWidth());
         Loaded += OnLoaded;
@@ -128,11 +129,11 @@ public sealed partial class SourceCard : UserControl
 
     /// <summary>
     /// The amount sits in an Auto column (so "from USD" follows it, as in the design): its width is capped to the room
-    /// left by the hint and the symbol, so a long amount scrolls inside the input instead of being cut.
+    /// left by the hint, the ✕ and the symbol, so a long amount scrolls inside the input instead of being cut.
     /// </summary>
     private void UpdateAmountMaxWidth()
     {
-        double room = AmountRow.ActualWidth - AmountRow.Padding.Left - AmountRow.Padding.Right;
+        double room = AmountRow.ActualWidth - AmountRow.Padding.Left - AmountRow.Padding.Right - ClearColumn.Width.Value;
         if (DriverHint.Visibility == Visibility.Visible) room -= DriverHint.ActualWidth + DriverHint.Margin.Left;
         if (SymbolText.ActualWidth > 0) room -= SymbolText.ActualWidth + SymbolText.Margin.Left;
         AmountBox.MaxWidth = Math.Max(AmountBox.MinWidth, room);

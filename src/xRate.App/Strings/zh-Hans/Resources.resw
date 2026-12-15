@@ -358,6 +358,11 @@
   <data name="SourceCard_ResetDefaultItem.Text" xml:space="preserve"><value>重置为默认货币对</value></data>
   <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>交换货币</value></data>
   <data name="SourceCard_SwapButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>交换货币</value></data>
+  <data name="SourceCard_ClearButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清除金额</value></data>
+  <data name="SourceCard_ClearTip.Text" xml:space="preserve"><value>清除</value></data>
+  <data name="SourceCard_ClearKey.Text" xml:space="preserve"><value>Esc</value></data>
+  <data name="CompactView_ClearButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清除金额</value></data>
+  <data name="CompactView_ClearButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>清除</value></data>
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>设置</value></data>
   <data name="SyncFooter_SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>设置</value></data>
   <data name="SyncFooter_RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新</value></data>

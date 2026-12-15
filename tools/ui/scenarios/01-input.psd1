@@ -63,6 +63,42 @@
     @{ Do = 'shot'; Name = 'toast' }
     @{ Do = 'assert-absent'; Id = 'CopiedToast'; Timeout = 8; Note = 'the toast disappears' }
 
+    # clear: the cross and Escape empty the field, the caret stays in it, the source currency does not change
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '100 usd + 50 gbp' }
+    @{ Do = 'assert-exists'; Id = 'ClearAmountButton'; Note = 'cross shown with text' }
+    @{ Do = 'assert-disjoint'; A = @{ Id = 'FromAmountTextBox' }; B = @{ Id = 'ClearAmountButton' }; Note = 'long input: field / cross disjoint' }
+    @{ Do = 'shot'; Name = 'clear-long' }
+    @{ Do = 'select'; Id = 'FavoriteRow_USD'; Note = 'the field loses focus' }
+    @{ Do = 'click'; Id = 'ClearAmountButton' }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Regex = '^$'; Note = 'cross: field empty' }
+    @{ Do = 'assert-absent'; Id = 'ClearAmountButton'; Note = 'nothing left to clear: no cross' }
+    @{ Do = 'assert-absent'; Id = 'ErrorTextBlock'; Timeout = 1; Note = 'empty is not an error' }
+    @{ Do = 'assert-text'; Id = 'SourceCurrencyButton'; Contains = 'EUR'; Note = 'source unchanged' }
+    @{ Do = 'shot'; Name = 'cleared' }
+    @{ Do = 'keys'; Keys = '1250'; Ms = 600 }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Equals = '1250'; Note = 'focus in the field after the cross' }
+    @{ Do = 'assert-ratio'; Num = @{ Within = 'FavoriteRow_USD'; Id = 'AmountText' }; Den = '{usd1250}'; Expected = 1; Tolerance = 0.0005 }
+    @{ Do = 'hover'; Id = 'ClearAmountButton' }
+    @{ Do = 'wait'; Ms = 1200 }
+    @{ Do = 'shot'; Name = 'clear-hover'; Popups = $true }
+    @{ Do = 'keys'; Keys = '{ESC}'; Ms = 600 }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Regex = '^$'; Note = 'Escape: field empty' }
+    @{ Do = 'keys'; Keys = '7'; Ms = 600 }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Equals = '7'; Note = 'focus kept after Escape' }
+
+    # clear while a row is edited (its field emptied): the previous amount must not come back
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '1250' }
+    @{ Do = 'select'; Id = 'FavoriteRow_USD' }
+    @{ Do = 'focus'; Id = 'FavoriteRow_USD' }
+    @{ Do = 'keys'; Keys = '50'; Ms = 600 }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Regex = '^(?!1250$).+'; Note = 'the edited row drives the amount' }
+    @{ Do = 'keys'; Keys = '{BACKSPACE}{BACKSPACE}'; Ms = 600 }
+    @{ Do = 'click'; Id = 'ClearAmountButton' }
+    @{ Do = 'wait'; Ms = 600 }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Regex = '^$'; Note = 'cross during a row edit: field still empty' }
+    @{ Do = 'keys'; Keys = '8'; Ms = 600 }
+    @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'Value'; Equals = '8'; Note = 'focus in the amount, not in the row' }
+
     # caret: a click in the unfocused field puts the caret at the end of the text
     @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '1250' }
     @{ Do = 'select'; Id = 'FavoriteRow_USD'; Note = 'the field loses focus' }
