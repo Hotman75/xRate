@@ -127,6 +127,14 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial double? Amount { get; private set; }
 
+    /// <summary>"= 190.00" when the amount is computed from the text (multi-currency total included); empty otherwise.</summary>
+    [ObservableProperty]
+    public partial string ComputedAmountText { get; private set; } = string.Empty;
+
+    /// <summary>Accessible name of <see cref="ComputedAmountText"/> ("Result: 190.00 EUR"); empty otherwise.</summary>
+    [ObservableProperty]
+    public partial string ComputedAmountLabel { get; private set; } = string.Empty;
+
     /// <summary>Error message ("Amount too high", "Can't divide by zero"); null when none.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError), nameof(VisibleRowCount))]
@@ -267,6 +275,8 @@ public sealed partial class CompactViewModel : ObservableObject, IDisposable
         AmountLabel = _texts.AmountIn(state.Source.Value);
         Amount = state.Amount;
         ErrorText = SourceInputErrors.MessageOf(state, _texts);
+        ComputedAmountText = state.IsComputed ? ComputedAmountFormatter.Text(state, culture) : string.Empty;
+        ComputedAmountLabel = state.IsComputed ? ComputedAmountFormatter.Label(state, culture, _texts) : string.Empty;
 
         string text = state.Driver.IsSource
             ? state.SourceText

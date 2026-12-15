@@ -39,6 +39,7 @@
   <data name="HistoryRate" xml:space="preserve"><value>taxa {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>Copiado</value></data>
   <data name="AmountIn" xml:space="preserve"><value>Valor em {0}</value></data>
+  <data name="ComputedAmount" xml:space="preserve"><value>Resultado: {0} {1}</value></data>
   <data name="AmountEquals" xml:space="preserve"><value>{0} {1} equivale a {2} {3}</value></data>
   <data name="InvalidAmount" xml:space="preserve"><value>Valor inválido</value></data>
   <data name="DivisionByZero" xml:space="preserve"><value>Não é possível dividir por zero</value></data>

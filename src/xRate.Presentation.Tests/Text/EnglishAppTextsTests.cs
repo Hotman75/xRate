@@ -15,6 +15,7 @@ public class EnglishAppTextsTests
     {
         Assert.Equal("Copied", _texts.Copied);
         Assert.Equal("Amount in USD", _texts.AmountIn("USD"));
+        Assert.Equal("Result: 190.00 EUR", _texts.ComputedAmount("190.00", "EUR"));
         Assert.Equal("100 USD equals 91.17 EUR", _texts.AmountEquals("100", "USD", "91.17", "EUR"));
         Assert.Equal("Edit amount", _texts.EditAmount);
         Assert.Equal("Copy amount", _texts.CopyAmount);

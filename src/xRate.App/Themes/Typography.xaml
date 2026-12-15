@@ -162,6 +162,14 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
+    <!-- "= 190.00" after a typed calculation (14, t2; 18 in the main window when it fits) -->
+    <Style x:Key="ComputedAmountTextStyle" TargetType="TextBlock" BasedOn="{StaticResource AppNumberBaseStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
     <!-- Selected period segment (12/600, t1) -->
     <Style x:Key="SegmentSelectedTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SegmentTextStyle}">
         <Setter Property="FontWeight" Value="SemiBold" />

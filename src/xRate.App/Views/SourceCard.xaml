@@ -257,9 +257,19 @@
 
                 <!-- Free space: a click gives focus to the amount -->
                 <Border
+                    x:Name="AmountArea"
                     Grid.Column="2"
                     Background="Transparent"
                     Tapped="OnAmountAreaTapped" />
+
+                <!-- "= 190.00" after a calculation: size and margin set by SourceCard.Computed.cs, hidden when it does not fit. -->
+                <TextBlock
+                    x:Name="ComputedText"
+                    Grid.Column="2"
+                    AutomationProperties.AutomationId="ComputedAmountText"
+                    AutomationProperties.Name="{x:Bind ViewModel.ComputedAmountLabel, Mode=OneWay}"
+                    Style="{StaticResource ComputedAmountTextStyle}"
+                    Text="{x:Bind ViewModel.ComputedAmountText, Mode=OneWay}" />
 
                 <!-- Clears the amount (also Escape in the field). Its column is always reserved: nothing moves when it shows. -->
                 <Button

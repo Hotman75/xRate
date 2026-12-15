@@ -195,6 +195,14 @@
                     Orientation="Horizontal"
                     Spacing="3"
                     Visibility="{x:Bind local:CompactView.KeyCapsVisibility(ViewModel.IsEmpty, ViewModel.HasError), Mode=OneWay}" />
+                <!-- "= 190.00" after a calculation: takes the place of the shortcut reminder. -->
+                <TextBlock
+                    x:Name="ComputedText"
+                    Margin="4,0,0,0"
+                    AutomationProperties.AutomationId="CompactComputedAmountText"
+                    AutomationProperties.Name="{x:Bind ViewModel.ComputedAmountLabel, Mode=OneWay}"
+                    Style="{StaticResource ComputedAmountTextStyle}"
+                    Text="{x:Bind ViewModel.ComputedAmountText, Mode=OneWay}" />
             </Grid>
 
             <!-- Clears the amount. Its column is always reserved: nothing moves when it shows. -->

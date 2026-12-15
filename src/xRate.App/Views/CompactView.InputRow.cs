@@ -6,15 +6,18 @@ namespace xRate.App.Views;
 
 /// <summary>
 /// Right side of the compact input row: the ✕ that clears the amount (Escape keeps closing the window) and the room
-/// left to the shortcut reminder, which gives way as a whole when a long amount needs the space.
+/// left to the result of a calculation or, without one, to the shortcut reminder; each gives way as a whole when a
+/// long amount needs the space.
 /// </summary>
 public sealed partial class CompactView
 {
-    /// <summary>Constructor: no built-in clear button next to ours, key caps shown only when they fit.</summary>
+    /// <summary>Constructor: no built-in clear button next to ours, result and key caps shown only when they fit.</summary>
     private void InitializeInputRow()
     {
         NativeClearButton.Hide(AmountBox);
-        KeyCapsHost.SizeChanged += (_, _) => UpdateKeyCapsFit();
+        KeyCapsHost.SizeChanged += (_, _) => UpdateInputRowFit();
+        ComputedText.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => UpdateInputRowFit());
+        UpdateInputRowFit();
     }
 
     private void OnClearClick(object sender, RoutedEventArgs e)
@@ -24,8 +27,16 @@ public sealed partial class CompactView
     }
 
     /// <summary>Opacity, not Visibility: the layout must not depend on the result.</summary>
-    private void UpdateKeyCapsFit()
+    private void UpdateInputRowFit()
     {
+        ComputedAmountFit.Collapse(ComputedText);
+        if (ComputedText.Text.Length > 0)
+        {
+            KeyCaps.Opacity = 0;
+            ComputedText.Opacity = ComputedAmountFit.Fits(ComputedText, KeyCapsHost.ActualWidth) ? 1 : 0;
+            return;
+        }
+
         double needed = KeyCaps.Spacing * (KeyCaps.Children.Count - 1);
         foreach (var cap in KeyCaps.Children)
         {

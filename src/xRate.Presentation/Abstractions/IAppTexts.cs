@@ -20,6 +20,9 @@ public interface IAppTexts
     /// <summary>"Amount in {code}" (accessible name of an amount field).</summary>
     string AmountIn(string code);
 
+    /// <summary>"Result: {amount} {code}" (accessible name of the computed amount shown next to the input).</summary>
+    string ComputedAmount(string amount, string code);
+
     /// <summary>"{fromAmount} {fromCode} equals {toAmount} {toCode}" (announced when a row edit is validated).</summary>
     string AmountEquals(string fromAmount, string fromCode, string toAmount, string toCode);
 

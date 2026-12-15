@@ -27,6 +27,19 @@
     @{ Do = 'value'; Id = 'CompactAmountBox'; Value = '50*2' }
     @{ Do = 'assert-ratio'; Num = @{ Id = 'TargetAmountText' }; Den = '{target100}'; Expected = 1; Tolerance = 0.002; Timeout = 8; Note = 'expression 50*2: converted = the one for 100' }
 
+    # result of a calculation, in place of the shortcut reminder
+    @{ Do = 'assert-text'; Id = 'CompactComputedAmountText'; Prop = 'Name'; Equals = 'Result: 100.00 EUR' }
+    @{ Do = 'value'; Id = 'CompactAmountBox'; Value = '120+35*2' }
+    @{ Do = 'assert-text'; Id = 'CompactComputedAmountText'; Prop = 'Name'; Equals = 'Result: 190.00 EUR' }
+    @{ Do = 'assert-disjoint'; A = @{ Id = 'CompactComputedAmountText' }; B = @{ Id = 'CompactClearButton' }; Note = 'result / cross disjoint' }
+    @{ Do = 'shot'; Name = 'compact-computed' }
+    @{ Do = 'value'; Id = 'CompactAmountBox'; Value = '120+35*2+18' }
+    @{ Do = 'wait'; Ms = 400 }
+    @{ Do = 'shot'; Name = 'compact-computed-long' }
+    @{ Do = 'value'; Id = 'CompactAmountBox'; Value = '1250' }
+    @{ Do = 'assert-absent'; Id = 'CompactComputedAmountText'; Note = 'plain number: no result' }
+    @{ Do = 'value'; Id = 'CompactAmountBox'; Value = '50*2' }
+
     # clear: the cross empties the field, which takes the focus
     @{ Do = 'assert-inside'; Id = 'CompactClearButton'; Note = 'cross inside the compact window' }
     @{ Do = 'click'; Id = 'CompactClearButton' }

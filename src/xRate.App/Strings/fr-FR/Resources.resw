@@ -45,6 +45,7 @@
   <!-- Board: source card, input errors, row edit, copy, default pair -->
   <data name="Copied" xml:space="preserve"><value>Copié</value><comment>Confirmation after a copy</comment></data>
   <data name="AmountIn" xml:space="preserve"><value>Montant en {0}</value><comment>Accessible name of an amount field; {0} = currency code ("USD")</comment></data>
+  <data name="ComputedAmount" xml:space="preserve"><value>Résultat : {0} {1}</value><comment>Accessible name of the computed amount shown next to the input; {0} = amount, {1} = currency code</comment></data>
   <data name="AmountEquals" xml:space="preserve"><value>{0} {1} égalent {2} {3}</value><comment>Announced when a row edit is validated; {0} = source amount, {1} = source code, {2} = target amount, {3} = target code</comment></data>
   <data name="InvalidAmount" xml:space="preserve"><value>Montant non valide</value><comment>Row edit rejected</comment></data>
   <data name="DivisionByZero" xml:space="preserve"><value>Division par zéro impossible</value><comment>Input error, e.g. "10/0"</comment></data>

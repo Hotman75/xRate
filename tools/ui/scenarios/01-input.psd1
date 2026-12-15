@@ -31,9 +31,30 @@
     @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '1000/8-25' }
     @{ Do = 'assert-ratio'; Num = @{ Within = 'FavoriteRow_USD'; Id = 'AmountText' }; Den = '{usd100}'; Expected = 1; Tolerance = 0.0005; Note = '1000/8-25 = 100' }
 
+    # result of a calculation, next to the input; nothing for a plain number
+    @{ Do = 'assert-text'; Id = 'ComputedAmountText'; Prop = 'Name'; Equals = 'Result: 100.00 EUR'; Note = 'result shown for 1000/8-25' }
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '120+35*2' }
+    @{ Do = 'assert-text'; Id = 'ComputedAmountText'; Prop = 'Name'; Equals = 'Result: 190.00 EUR' }
+    @{ Do = 'assert-disjoint'; A = @{ Id = 'FromAmountTextBox' }; B = @{ Id = 'ComputedAmountText' }; Note = 'input / result disjoint' }
+    @{ Do = 'assert-disjoint'; A = @{ Id = 'ComputedAmountText' }; B = @{ Id = 'ClearAmountButton' }; Note = 'result / cross disjoint' }
+    @{ Do = 'shot'; Name = 'computed' }
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '120+35*' }
+    @{ Do = 'assert-text'; Id = 'ComputedAmountText'; Prop = 'Name'; Equals = 'Result: 120.00 EUR'; Note = 'unfinished: amount really converted' }
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '2k' }
+    @{ Do = 'assert-text'; Id = 'ComputedAmountText'; Prop = 'Name'; Equals = 'Result: 2,000.00 EUR' }
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '120+35*2+18' }
+    @{ Do = 'wait'; Ms = 400 }
+    @{ Do = 'shot'; Name = 'computed-small' }
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '120+35*2+18+1250' }
+    @{ Do = 'wait'; Ms = 400 }
+    @{ Do = 'shot'; Name = 'computed-hidden' }
+    @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '1250' }
+    @{ Do = 'assert-absent'; Id = 'ComputedAmountText'; Note = 'plain number: no result' }
+
     # error: division by zero, reported, then back to a valid state
     @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '10/0' }
     @{ Do = 'assert-exists'; Id = 'ErrorTextBlock'; Note = '10/0 reported' }
+    @{ Do = 'assert-absent'; Id = 'ComputedAmountText'; Note = 'error: no result' }
     @{ Do = 'assert-text'; Id = 'FromAmountTextBox'; Prop = 'HelpText'; Regex = '\S'; Note = 'the field carries the error text' }
     @{ Do = 'shot'; Name = 'division-error' }
     @{ Do = 'value'; Id = 'FromAmountTextBox'; Value = '100' }

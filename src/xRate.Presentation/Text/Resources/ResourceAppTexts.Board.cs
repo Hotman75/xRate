@@ -7,6 +7,9 @@ public sealed partial class ResourceAppTexts
 
     public string AmountIn(string code) => Text.Format(nameof(AmountIn), () => _english.AmountIn(code), code);
 
+    public string ComputedAmount(string amount, string code) =>
+        Text.Format(nameof(ComputedAmount), () => _english.ComputedAmount(amount, code), amount, code);
+
     public string AmountEquals(string fromAmount, string fromCode, string toAmount, string toCode) =>
         Text.Format(nameof(AmountEquals), () => _english.AmountEquals(fromAmount, fromCode, toAmount, toCode),
             fromAmount, fromCode, toAmount, toCode);
