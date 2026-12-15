@@ -19,6 +19,8 @@ public sealed class EnglishAppTexts : IAppTexts
 
     public string AmountIn(string code) => $"Amount in {code}";
 
+    public string ComputedAmount(string amount, string code) => $"Result: {amount} {code}";
+
     public string AmountEquals(string fromAmount, string fromCode, string toAmount, string toCode) =>
         $"{fromAmount} {fromCode} equals {toAmount} {toCode}";
 

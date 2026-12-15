@@ -28,6 +28,9 @@ public sealed record BoardState(
     /// <summary>Multi-currency total typed in the source amount; null for a simple input.</summary>
     public BoardQuerySummary? Query { get; init; }
 
+    /// <summary>True when <see cref="Amount"/> was computed from the typed text ("120+35*2", "2k"), not just typed.</summary>
+    public bool IsComputed { get; init; }
+
     /// <summary>
     /// True when a target typed in the source text could not be shown: temporary currencies full
     /// Cleared when the typed target changes or a temporary currency leaves.

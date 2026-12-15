@@ -337,6 +337,7 @@ public sealed partial class BoardController : IBoardController, IDisposable
         {
             Context = ComputeContext(),
             Query = summary,
+            IsComputed = SourceComputation.IsComputed(_sourceText, _sourceAmount, UserCulture.Current, Today()),
             TemporaryLimitReached = _temporaryLimitReached,
         };
     }

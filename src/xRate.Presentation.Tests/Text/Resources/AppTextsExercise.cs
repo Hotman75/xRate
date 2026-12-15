@@ -26,6 +26,7 @@ public static class AppTextsExercise
         // Board
         Add(nameof(t.Copied), t.Copied);
         Add(nameof(t.AmountIn), t.AmountIn("USD"));
+        Add(nameof(t.ComputedAmount), t.ComputedAmount("190.00", "EUR"));
         Add(nameof(t.AmountEquals), t.AmountEquals("100", "USD", "91.17", "EUR"));
         Add(nameof(t.InvalidAmount), t.InvalidAmount);
         Add(nameof(t.DivisionByZero), t.DivisionByZero);

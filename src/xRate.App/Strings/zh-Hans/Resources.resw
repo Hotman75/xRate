@@ -39,6 +39,7 @@
   <data name="HistoryRate" xml:space="preserve"><value>汇率 {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>已复制</value></data>
   <data name="AmountIn" xml:space="preserve"><value>{0} 金额</value></data>
+  <data name="ComputedAmount" xml:space="preserve"><value>计算结果：{0} {1}</value></data>
   <data name="AmountEquals" xml:space="preserve"><value>{0} {1} 等于 {2} {3}</value></data>
   <data name="InvalidAmount" xml:space="preserve"><value>金额无效</value></data>
   <data name="DivisionByZero" xml:space="preserve"><value>除数不能为零</value></data>

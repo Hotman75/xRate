@@ -65,6 +65,14 @@ public sealed partial class SourceCardViewModel : ObservableObject
     [ObservableProperty]
     public partial double? Amount { get; private set; }
 
+    /// <summary>"= 190.00" when the amount is computed from the text (the multi-currency total has its own line); empty otherwise.</summary>
+    [ObservableProperty]
+    public partial string ComputedAmountText { get; private set; } = string.Empty;
+
+    /// <summary>Accessible name of <see cref="ComputedAmountText"/> ("Result: 190.00 EUR"); empty otherwise.</summary>
+    [ObservableProperty]
+    public partial string ComputedAmountLabel { get; private set; } = string.Empty;
+
     /// <summary>Error message ("Amount too high", "Can't divide by zero"); null when none.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -160,6 +168,10 @@ public sealed partial class SourceCardViewModel : ObservableObject
         AmountLabel = _texts.AmountIn(state.Source.Value);
         Amount = state.Amount;
         ErrorText = ErrorOf(state);
+        // Multi-currency total: already detailed under the amount (Query).
+        bool showsComputed = state.IsComputed && state.Query is null;
+        ComputedAmountText = showsComputed ? ComputedAmountFormatter.Text(state, UserCulture.Current) : string.Empty;
+        ComputedAmountLabel = showsComputed ? ComputedAmountFormatter.Label(state, UserCulture.Current, _texts) : string.Empty;
         IsDrivenByRow = !state.Driver.IsSource;
         DriverCode = state.Driver.PinnedRow;
         DriverText = state.Driver.PinnedRow is { } pinned ? _texts.FromCode(pinned.Value) : string.Empty;

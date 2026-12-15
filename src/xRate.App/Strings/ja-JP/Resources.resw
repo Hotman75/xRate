@@ -39,6 +39,7 @@
   <data name="HistoryRate" xml:space="preserve"><value>レート {0}</value></data>
   <data name="Copied" xml:space="preserve"><value>コピーしました</value></data>
   <data name="AmountIn" xml:space="preserve"><value>{0} の金額</value></data>
+  <data name="ComputedAmount" xml:space="preserve"><value>計算結果: {0} {1}</value></data>
   <data name="AmountEquals" xml:space="preserve"><value>{0} {1} は {2} {3} に相当します</value></data>
   <data name="InvalidAmount" xml:space="preserve"><value>金額が正しくありません</value></data>
   <data name="DivisionByZero" xml:space="preserve"><value>0 で割ることはできません</value></data>

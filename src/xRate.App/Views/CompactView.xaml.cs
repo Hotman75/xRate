@@ -109,7 +109,7 @@ public sealed partial class CompactView : UserControl
             };
             KeyCaps.Children.Add(new Border { Style = style, Child = text });
         }
-        UpdateKeyCapsFit();
+        UpdateInputRowFit();
     }
 
     // ---------- x:Bind functions ----------
