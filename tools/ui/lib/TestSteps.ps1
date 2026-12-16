@@ -99,6 +99,12 @@ function Invoke-UiTestStep {
       $gap = if ($Step.ContainsKey('Gap')) { [double]$Step.Gap } else { 0 }
       Assert-UiDisjoint -ProcessId $ProcessId -A $Step.A -B $Step.B -Gap $gap -TimeoutSeconds $timeout
     }
+    'assert-caption-hole' { Assert-UiCaptionHole -ProcessId $ProcessId -Target $target -TimeoutSeconds $timeout }
+    'minimize-restore' {
+      $h = Get-UiWindow -ProcessId $ProcessId
+      [void][XrUiWin]::ShowWindow($h, 6); Start-Sleep -Milliseconds 800   # SW_MINIMIZE
+      [void][XrUiWin]::ShowWindow($h, 9); Start-Sleep -Milliseconds 800   # SW_RESTORE
+    }
     'assert-luminance' {
       $fx = if ($Step.ContainsKey('X')) { [double]$Step.X } else { 0.02 }
       $fy = if ($Step.ContainsKey('Y')) { [double]$Step.Y } else { 0.5 }

@@ -36,6 +36,7 @@ public sealed partial class MainWindow : Window, IModalHeightHost
     private WindowPlacementTracker? _placementTracker;
     private ContentHeightFitter? _contentFitter;
     private XamlRoot? _titleBarXamlRoot;
+    private RectInt32? _compactButtonRegion;
     private bool _isClosed;
 
     /// <summary>Main window with the user's default pair store, the settings and no rating prompt of the main ViewModel.</summary>
@@ -170,11 +171,23 @@ public sealed partial class MainWindow : Window, IModalHeightHost
         AppTitleBar.Loaded += OnTitleBarLayoutChanged;
         AppTitleBar.SizeChanged += OnTitleBarLayoutChanged;
         CompactModeButton.SizeChanged += OnTitleBarLayoutChanged;
+        CompactModeButton.LayoutUpdated += OnCompactButtonLayoutUpdated;
     }
 
     private void OnCompactModeClick(object sender, RoutedEventArgs e) => CompactModeRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnTitleBarLayoutChanged(object sender, RoutedEventArgs e) => UpdateTitleBarRegions();
+
+    /// <summary>
+    /// The button can move without any size change: reserving the caption buttons width shifts it to the left on the next
+    /// layout pass. Without this, minimizing then restoring the window (the reserved width goes through 0) left the region
+    /// over the close button, which then ignored the mouse.
+    /// </summary>
+    private void OnCompactButtonLayoutUpdated(object? sender, object e)
+    {
+        if (_isClosed || CompactButtonBounds() is not { } rect || rect == _compactButtonRegion) return;
+        SetCompactButtonRegion(rect);
+    }
 
     private void OnTitleBarXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => UpdateTitleBarRegions();
 
@@ -201,14 +214,28 @@ public sealed partial class MainWindow : Window, IModalHeightHost
         if (!current.IsAbsolute || Math.Abs(current.Value - inset) > 0.01) CaptionButtonsColumn.Width = new GridLength(inset);
         MatchCaptionButtonSize(scale);
 
-        if (CompactModeButton.ActualWidth <= 0 || CompactModeButton.ActualHeight <= 0) return;
+        if (CompactButtonBounds() is { } rect) SetCompactButtonRegion(rect);
+    }
+
+    /// <summary>Current bounds of the "Compact mode" button in physical pixels; null before its first layout.</summary>
+    private RectInt32? CompactButtonBounds()
+    {
+        if (CompactModeButton.XamlRoot is not { } xamlRoot) return null;
+        if (CompactModeButton.ActualWidth <= 0 || CompactModeButton.ActualHeight <= 0) return null;
+        double scale = xamlRoot.RasterizationScale;
+        if (scale <= 0) scale = 1.0;
         var bounds = CompactModeButton.TransformToVisual(null)
             .TransformBounds(new Rect(0, 0, CompactModeButton.ActualWidth, CompactModeButton.ActualHeight));
-        var rect = new RectInt32(
+        return new RectInt32(
             (int)Math.Round(bounds.X * scale),
             (int)Math.Round(bounds.Y * scale),
             (int)Math.Round(bounds.Width * scale),
             (int)Math.Round(bounds.Height * scale));
+    }
+
+    private void SetCompactButtonRegion(RectInt32 rect)
+    {
+        _compactButtonRegion = rect;
         InputNonClientPointerSource.GetForWindowId(AppWindow.Id).SetRegionRects(NonClientRegionKind.Passthrough, [rect]);
     }
 
@@ -267,6 +294,7 @@ public sealed partial class MainWindow : Window, IModalHeightHost
         AppTitleBar.Loaded -= OnTitleBarLayoutChanged;
         AppTitleBar.SizeChanged -= OnTitleBarLayoutChanged;
         CompactModeButton.SizeChanged -= OnTitleBarLayoutChanged;
+        CompactModeButton.LayoutUpdated -= OnCompactButtonLayoutUpdated;
         if (_titleBarXamlRoot is not null) _titleBarXamlRoot.Changed -= OnTitleBarXamlRootChanged;
         _syncTimer.Dispose();
         _appearanceBinder?.Dispose();

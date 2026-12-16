@@ -63,6 +63,8 @@ One file `scenarios/NN-name.psd1` per scenario:
 | `assert-inside` | target + `Margin` (DIP) | rectangle entirely inside the visible frame of the window |
 | `assert-ratio` | `Num`, `Den`, `Expected`, `Tolerance` (relative, default 0.005) | `Num / Den ~ Expected`. `Num`/`Den`: target (table) or token text (`'{usd1250}'`); `Expected`: number or pair `@('{a}', '{b}')`. Numbers read whatever the regional format (`1 371,12`, `1,371.12`, `¥205,312`) |
 | `assert-disjoint` | `A`, `B` (targets: table `@{ Id; Within; Raw }`), `Gap` (px, default 0) | the two rectangles do not overlap |
+| `assert-caption-hole` | target | the title bar button receives the mouse (hole in the title bar input window) and minimize / close are not covered by that hole |
+| `minimize-restore` | - | minimizes the window, then restores it |
 | `assert-luminance` | `Mode` (`Light` > 0.6, `Dark` < 0.4, `System` = Windows app theme), `X`, `Y` (fractions of the window frame, default 0.02 / 0.5 = left margin) | background luminance read on screen (window in the foreground) |
 | `hover` | target + `X`, `Y` (fractions of the rectangle, default 0.5) | TOPMOST window in the foreground, cursor placed with a real movement |
 | `drag` | target + `FromX`, `FromY`, `ToX`, `ToY` (fractions of the rectangle, default 0.5) | left press at From, progressive move (12 steps of 15 ms) to To, release (always released, even on error) |
@@ -86,6 +88,7 @@ Every step accepts `Requires` (its own precondition, otherwise SKIP) and `Note` 
 - `lib/Mouse.ps1`: hover, drag (`drag`), wheel (`wheel`), double-click (`doubleclick`) through SendInput; single click (`click`).
 - `lib/Hotkey.ps1`: global hotkey (and skip reason in demo mode).
 - `lib/Layout.ps1`: overlap of two elements, luminance of a background point.
+- `lib/Caption.ps1`: title bar input regions (`assert-caption-hole`).
 - `lib/TestSteps.ps1`: verb dispatch, preconditions, screenshots.
 - `lib/Report.ps1`: statuses, `report.md`, `report.json`.
 - `scenarios/00-smoke.psd1`: engine reference scenario.

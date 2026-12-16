@@ -24,7 +24,7 @@ $engine = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $engine 'Uia.ps1')
 . (Join-Path $engine 'WindowShot.ps1')
 . (Join-Path $engine 'Steps.ps1')
-foreach ($lib in 'Read', 'Window', 'Mouse', 'Hotkey', 'Assert', 'Layout', 'Report', 'TestSteps') { . (Join-Path $PSScriptRoot "lib\$lib.ps1") }
+foreach ($lib in 'Read', 'Window', 'Mouse', 'Hotkey', 'Assert', 'Layout', 'Caption', 'Report', 'TestSteps') { . (Join-Path $PSScriptRoot "lib\$lib.ps1") }
 
 # "-Scenarios a,b" via pwsh -File arrives as a single string: we split it ourselves.
 function Split-List([string[]]$Values) { @($Values | ForEach-Object { $_ -split '[,;]' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
