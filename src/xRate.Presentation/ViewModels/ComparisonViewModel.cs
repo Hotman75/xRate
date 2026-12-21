@@ -82,7 +82,7 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
 
     /// <summary>Geometry at the current size: one entry per slot (empty when unused or without data).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasData))]
+    [NotifyPropertyChangedFor(nameof(HasData), nameof(IsRefreshing), nameof(IsSkeletonVisible))]
     public partial MultiChartLayout Layout { get; private set; }
 
     /// <summary>Point read (pointer or keyboard); null outside reading.</summary>
@@ -108,6 +108,7 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
 
     /// <summary>Loading ring: shown only when <see cref="IsLoading"/> lasts more than 150 ms.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRefreshing), nameof(IsSkeletonVisible))]
     public partial bool IsLoadingIndicatorVisible { get; private set; }
 
     /// <summary>At least one series shown comes from a stale cache.</summary>
@@ -127,6 +128,15 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
 
     /// <summary>There are strokes to draw.</summary>
     public bool HasData => !Layout.IsEmpty;
+
+    /// <summary>
+    /// A new series is loading (past 150 ms) while the previous curve is still drawn (range change):
+    /// the card dims that curve and shows a thin progress bar.
+    /// </summary>
+    public bool IsRefreshing => IsLoadingIndicatorVisible && HasData;
+
+    /// <summary>Loading (past 150 ms) with nothing drawn yet: the card shows a placeholder curve.</summary>
+    public bool IsSkeletonVisible => IsLoadingIndicatorVisible && !HasData;
 
     /// <summary>A reading is in progress.</summary>
     public bool HasHover => Hover is not null;
@@ -176,10 +186,11 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
         _loadCts?.Dispose();
         _loadCts = null;
         int version = ++_loadVersion;
+        bool sameCurves = _request is { } shown && shown.Base == request.Base
+            && shown.Codes.AsSpan().SequenceEqual(request.Codes, StringComparer.OrdinalIgnoreCase);
         _request = request;
-        _textRange = range;
-        _windowFrom = request.From ?? range.From(today);
-        Array.Clear(_series);
+        DateOnly windowFrom = request.From ?? range.From(today);
+        var next = new RateSeries?[ComparisonSlotCount];
 
         // Series already seen: shown at once; the others are fetched together.
         var missing = new List<CurrencyCode>(request.Codes.Length);
@@ -191,12 +202,18 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
                 unavailable[i] = true;
                 continue;
             }
-            if (_cache.TryGet(request.KeyOf(quote), out RateSeries? cached)) _series[i] = cached;
+            if (_cache.TryGet(request.KeyOf(quote), out RateSeries? cached)) next[i] = cached;
             else missing.Add(quote);
         }
 
-        ApplySlots(request, missing, unavailable);
-        Rebuild(keepHoverIndex: false);
+        // Same curves over another period: the shown ones stay (dimmed by the view) until the new ones arrive.
+        bool keepShown = sameCurves && missing.Count > 0 && HasData;
+        if (!keepShown)
+        {
+            Commit(next, windowFrom, range);
+            ApplySlots(request, missing, unavailable);
+            Rebuild(keepHoverIndex: false);
+        }
         if (missing.Count == 0)
         {
             IsLoading = false;
@@ -230,10 +247,10 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
         if (_disposed || version != _loadVersion) return;
         for (int i = 0; i < request.Codes.Length; i++)
         {
-            if (_series[i] is not null || unavailable[i] || !CurrencyCode.TryParse(request.Codes[i], out CurrencyCode quote)) continue;
+            if (next[i] is not null || unavailable[i] || !CurrencyCode.TryParse(request.Codes[i], out CurrencyCode quote)) continue;
             if (TryFind(fetched, quote.Value, out RateSeries? series) && series.Base == @base && series.Quote == quote)
             {
-                _series[i] = series;
+                next[i] = series;
                 _cache.Set(request.KeyOf(quote), series);
             }
             else
@@ -245,8 +262,16 @@ public sealed partial class ComparisonViewModel : ObservableObject, IDisposable
         // Unexpected failure: the same request will be fetched again next time.
         if (failed) _request = null;
         IsLoading = false;
+        Commit(next, windowFrom, range);
         ApplySlots(request, [], unavailable);
         Rebuild(keepHoverIndex: false);
+    }
+
+    private void Commit(RateSeries?[] series, DateOnly windowFrom, HistoryRange textRange)
+    {
+        Array.Copy(series, _series, ComparisonSlotCount);
+        _windowFrom = windowFrom;
+        _textRange = textRange;
     }
 
     /// <summary>Next load fetches again (cache cleared, rates refreshed); what is shown stays.</summary>

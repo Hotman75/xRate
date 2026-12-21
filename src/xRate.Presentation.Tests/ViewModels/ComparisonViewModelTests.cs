@@ -139,6 +139,49 @@ public sealed class ComparisonViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task FirstLoad_ShowsTheSkeleton_After150Ms()
+    {
+        _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1);
+        using var vm = Create();
+        _history.Gate = new TaskCompletionSource();
+
+        var load = LoadAsync(vm, "USD");
+        Assert.False(vm.IsSkeletonVisible);
+        _clock.Advance(TimeSpan.FromMilliseconds(150));
+        Assert.True(vm.IsSkeletonVisible);
+        Assert.False(vm.IsRefreshing);
+
+        _history.Gate.SetResult();
+        await load;
+        Assert.False(vm.IsSkeletonVisible);
+        Assert.False(vm.IsRefreshing);
+    }
+
+    [Fact]
+    public async Task RangeChange_KeepsTheCurves_InTheRefreshState()
+    {
+        _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1);
+        _history.Add("EUR", "USD", HistoryRange.Year, 1.0, 1.1, 1.2);
+        using var vm = Create();
+        await LoadAsync(vm, "USD");
+        _history.Gate = new TaskCompletionSource();
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        var load = vm.LoadAsync(Eur, ["USD"], HistoryRange.Year, null, null, Today);
+        _clock.Advance(TimeSpan.FromMilliseconds(150));
+
+        Assert.True(vm.HasData);
+        Assert.True(vm.IsRefreshing);
+        Assert.False(vm.IsSkeletonVisible);
+        Assert.Contains(nameof(ComparisonViewModel.IsRefreshing), changed);
+
+        _history.Gate.SetResult();
+        await load;
+        Assert.False(vm.IsRefreshing);
+    }
+
+    [Fact]
     public async Task MissingSeries_FlaggedUnavailable()
     {
         _history.Add("EUR", "USD", HistoryRange.Month, 1.0, 1.1);

@@ -195,7 +195,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
 
     /// <summary>Geometry of the curve at the current size (empty without data or without a size).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasData))]
+    [NotifyPropertyChangedFor(nameof(HasData), nameof(IsRefreshing), nameof(IsSkeletonVisible))]
     public partial ChartLayout Layout { get; private set; }
 
     /// <summary>Change over the range (chip with arrows); null with fewer than 2 points.</summary>
@@ -216,6 +216,7 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
     /// (a series served by the cache never makes it blink).
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRefreshing), nameof(IsSkeletonVisible))]
     public partial bool IsLoadingIndicatorVisible { get; private set; }
 
     // Texts (rate, axis, tooltip, accessibility): ChartViewModel.Texts.cs.
@@ -228,6 +229,15 @@ public sealed partial class ChartViewModel : ObservableObject, IDisposable
 
     /// <summary>There is a curve to draw.</summary>
     public bool HasData => !Layout.IsEmpty;
+
+    /// <summary>
+    /// A new series is loading (past 150 ms) while the previous curve is still drawn (range change):
+    /// the card dims that curve and shows a thin progress bar.
+    /// </summary>
+    public bool IsRefreshing => IsLoadingIndicatorVisible && HasData;
+
+    /// <summary>Loading (past 150 ms) with nothing drawn yet: the card shows a placeholder curve.</summary>
+    public bool IsSkeletonVisible => IsLoadingIndicatorVisible && !HasData;
 
     /// <summary>Series served from a stale cache (refresh failed).</summary>
     public bool IsStale => Series?.IsStale ?? false;

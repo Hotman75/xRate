@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
     Chart card: "EUR → USD" pair, 22 px rate, change pill,
-    1W / 1M / 1Y / 5Y segments, collapse button, history chart (Controls/HistoryChart) with loading and empty state.
+    1W / 1M / 1Y / 5Y segments, collapse button, history chart (Controls/HistoryChart) with loading (ChartSkeleton, refresh bar) and empty state.
     "Custom" segment + CustomRangeFlyout, Low / High / Avg legend with 7d / 30d change pills, "Export CSV" button.
     Four rows. Header (pair, rate, pill, Compare toggle, collapse); ranges row (RangeSelector
     + "Reset zoom" visible only when zoomed; hidden in header-only mode and when the card is collapsed); plot (HistoryChart
@@ -142,8 +142,13 @@
                         <controls:TrendPill
                             VerticalAlignment="Center"
                             Direction="{x:Bind local:ChartCard.DirectionOf(ViewModel.Trend), Mode=OneWay}"
+                            Opacity="{x:Bind local:ChartCard.RefreshOpacity(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=1}"
                             Text="{x:Bind ViewModel.TrendText, Mode=OneWay}"
-                            Visibility="{x:Bind local:ChartCard.VisibleIfText(ViewModel.TrendText), Mode=OneWay}" />
+                            Visibility="{x:Bind local:ChartCard.VisibleIfText(ViewModel.TrendText), Mode=OneWay}">
+                            <controls:TrendPill.OpacityTransition>
+                                <ScalarTransition Duration="0:0:0.15" />
+                            </controls:TrendPill.OpacityTransition>
+                        </controls:TrendPill>
                     </controls:WrapRowPanel>
                 </StackPanel>
 
@@ -223,6 +228,9 @@
             <!--
                 Plot and axis, loading state and empty state. HistoryChart in single mode,
                 ComparisonChart (change in %, up to 4 series) in Compare mode; same surface.
+                Loading: placeholder curve (ChartSkeleton) while nothing is drawn yet; while a new range loads
+                over a drawn curve (IsRefreshing), that curve, the trend pill and Low / High / Avg are dimmed and a thin
+                progress bar runs along the top of the plot. Both only after 150 ms (cached series never blink).
             -->
             <Grid
                 Grid.Row="2"
@@ -237,7 +245,12 @@
                     HoverText="{x:Bind ViewModel.HoverText, Mode=OneWay}"
                     Hover="{x:Bind ViewModel.Hover, Mode=OneWay}"
                     Layout="{x:Bind ViewModel.Layout, Mode=OneWay}"
-                    Visibility="{x:Bind local:ChartCard.CollapsedIf(ViewModel.IsCompare), Mode=OneWay}" />
+                    Opacity="{x:Bind local:ChartCard.RefreshOpacity(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=1}"
+                    Visibility="{x:Bind local:ChartCard.CollapsedIf(ViewModel.IsCompare), Mode=OneWay}">
+                    <controls:HistoryChart.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.15" />
+                    </controls:HistoryChart.OpacityTransition>
+                </controls:HistoryChart>
 
                 <controls:ComparisonChart
                     x:Name="ComparisonPlot"
@@ -247,19 +260,30 @@
                     Hover="{x:Bind ViewModel.Comparison.Hover, Mode=OneWay}"
                     Layout="{x:Bind ViewModel.Comparison.Layout, Mode=OneWay}"
                     AutomationProperties.Name="{x:Bind ViewModel.CompareText, Mode=OneWay}"
+                    Opacity="{x:Bind local:ChartCard.RefreshOpacity(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=1}"
                     ValueLabels="{x:Bind ViewModel.Comparison.ValueLabels, Mode=OneWay}"
-                    Visibility="{x:Bind ViewModel.IsCompare, Mode=OneWay, FallbackValue=Collapsed}" />
+                    Visibility="{x:Bind ViewModel.IsCompare, Mode=OneWay, FallbackValue=Collapsed}">
+                    <controls:ComparisonChart.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.15" />
+                    </controls:ComparisonChart.OpacityTransition>
+                </controls:ComparisonChart>
 
-                <ProgressRing
-                    x:Name="LoadingRing"
+                <controls:ChartSkeleton
+                    x:Name="LoadingSkeleton"
                     x:Uid="ChartCard_LoadingRing"
-                    Width="24"
-                    Height="24"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ChartLoadingSkeleton"
                     AutomationProperties.Name="Loading history"
-                    IsActive="{x:Bind local:ChartCard.RingActive(ViewModel.IsCompare, ViewModel.IsLoadingIndicatorVisible, ViewModel.HasData, ViewModel.Comparison.IsLoadingIndicatorVisible, ViewModel.Comparison.HasData), Mode=OneWay}"
-                    IsHitTestVisible="False" />
+                    IsActive="{x:Bind local:ChartCard.EitherFor(ViewModel.IsCompare, ViewModel.IsSkeletonVisible, ViewModel.Comparison.IsSkeletonVisible), Mode=OneWay}" />
+
+                <ProgressBar
+                    x:Name="RefreshBar"
+                    x:Uid="ChartCard_LoadingRing"
+                    VerticalAlignment="Top"
+                    AutomationProperties.AutomationId="ChartRefreshBar"
+                    AutomationProperties.Name="Loading history"
+                    IsHitTestVisible="False"
+                    IsIndeterminate="{x:Bind local:ChartCard.EitherFor(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=False}"
+                    Visibility="{x:Bind local:ChartCard.VisibleIfFor(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=Collapsed}" />
 
                 <TextBlock
                     x:Name="EmptyText"
@@ -328,6 +352,7 @@
                 -->
                 <TextBlock
                     x:Name="LowLabel"
+                    Opacity="{x:Bind local:ChartCard.RefreshOpacity(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=1}"
                     Grid.Column="0"
                     VerticalAlignment="Top"
                     AutomationProperties.AutomationId="ChartLow"
@@ -339,6 +364,7 @@
                 </TextBlock>
                 <TextBlock
                     x:Name="HighLabel"
+                    Opacity="{x:Bind local:ChartCard.RefreshOpacity(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=1}"
                     Grid.Column="1"
                     VerticalAlignment="Top"
                     AutomationProperties.AutomationId="ChartHigh"
@@ -353,6 +379,7 @@
                     Grid.Column="2"
                     VerticalAlignment="Top"
                     AutomationProperties.AutomationId="ChartAverage"
+                    Opacity="{x:Bind local:ChartCard.RefreshOpacity(ViewModel.IsCompare, ViewModel.IsRefreshing, ViewModel.Comparison.IsRefreshing), Mode=OneWay, FallbackValue=1}"
                     Style="{StaticResource StatusTextStyle}"
                     Text="{x:Bind ViewModel.AverageText, Mode=OneWay}"
                     TextTrimming="CharacterEllipsis"
