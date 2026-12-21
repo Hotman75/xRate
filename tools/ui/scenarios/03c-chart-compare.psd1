@@ -9,6 +9,7 @@
   Requires = @('Interactive')
   Steps    = @(
     @{ Do = 'assert-exists'; Id = 'ComparisonChart'; Timeout = 10; Note = 'comparison chart present' }
+    @{ Do = 'wheel'; Id = 'ChartCompareToggle'; Clicks = -10; Note = 'page scrolled down: the chips sit below the chart (5 favorites)' }
     @{ Do = 'assert-absent'; Id = 'ChartCard'; Note = 'simple chart hidden in Compare' }
     @{ Do = 'assert-absent'; Id = 'ChartLow'; Note = 'ChartLow absent in Compare' }
     @{ Do = 'assert-toggle'; Id = 'ChartCompareToggle'; State = 'On' }
