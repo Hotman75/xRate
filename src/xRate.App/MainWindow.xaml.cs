@@ -208,8 +208,12 @@ public sealed partial class MainWindow : Window, IModalHeightHost
         double scale = xamlRoot.RasterizationScale;
         if (scale <= 0) scale = 1.0;
 
+        // Minimized or being restored: Windows reports no caption buttons (inset 0) for a while. Applying it would move the
+        // "Compact mode" button, and its passthrough region, over the close button; the last layout is kept instead.
+        if (AppWindow.TitleBar.RightInset <= 0) return;
+
         // Tolerance: XAML keeps the width as a float, a fractional inset would be written again on every call.
-        double inset = Math.Max(0, AppWindow.TitleBar.RightInset / scale);
+        double inset = AppWindow.TitleBar.RightInset / scale;
         var current = CaptionButtonsColumn.Width;
         if (!current.IsAbsolute || Math.Abs(current.Value - inset) > 0.01) CaptionButtonsColumn.Width = new GridLength(inset);
         MatchCaptionButtonSize(scale);
@@ -274,7 +278,10 @@ public sealed partial class MainWindow : Window, IModalHeightHost
     private void AppWindow_Changed(AppWindow sender, AppWindowChangedEventArgs args)
     {
         UpdateSyncTimer();
-        if (args.DidSizeChange || args.DidPresenterChange) UpdateTitleBarRegions();
+        if (!args.DidSizeChange && !args.DidPresenterChange) return;
+        UpdateTitleBarRegions();
+        // The caption buttons width can be published after this event (restore): read it again once the change is done.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, UpdateTitleBarRegions);
     }
 
     /// <summary>"synced N min ago" ticks only while the window is shown and not minimized.</summary>
