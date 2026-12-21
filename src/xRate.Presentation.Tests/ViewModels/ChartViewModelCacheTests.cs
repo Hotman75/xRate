@@ -129,6 +129,47 @@ public sealed class ChartViewModelCacheTests : IDisposable
     }
 
     [Fact]
+    public async Task FirstLoad_ShowsTheSkeleton_NotTheRefreshState()
+    {
+        using var vm = Create();
+        _history.Gate = new TaskCompletionSource();
+
+        var load = vm.LoadAsync();
+        Assert.False(vm.IsSkeletonVisible); // Not before 150 ms.
+        _clock.Advance(TimeSpan.FromMilliseconds(150));
+        Assert.True(vm.IsSkeletonVisible);
+        Assert.False(vm.IsRefreshing);
+
+        _history.Gate.SetResult();
+        await load;
+        Assert.False(vm.IsSkeletonVisible);
+        Assert.False(vm.IsRefreshing);
+    }
+
+    [Fact]
+    public async Task RangeChange_KeepsTheCurve_InTheRefreshState()
+    {
+        using var vm = Create();
+        await vm.LoadAsync();
+        _history.Gate = new TaskCompletionSource();
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        var load = vm.SelectRangeCommand.ExecuteAsync(HistoryRange.Year);
+        _clock.Advance(TimeSpan.FromMilliseconds(150));
+
+        Assert.True(vm.IsRefreshing);
+        Assert.False(vm.IsSkeletonVisible);
+        Assert.Equal(2, vm.Layout.Samples.Count); // Previous curve still drawn.
+        Assert.Contains(nameof(ChartViewModel.IsRefreshing), changed);
+
+        _history.Gate.SetResult();
+        await load;
+        Assert.False(vm.IsRefreshing);
+        Assert.Equal(3, vm.Layout.Samples.Count);
+    }
+
+    [Fact]
     public async Task LoadingIndicator_FastLoad_NeverShown()
     {
         using var vm = Create();

@@ -307,15 +307,19 @@ public sealed partial class ChartCard : UserControl
     /// <summary>Chevron up when expanded (collapse), down when collapsed (expand).</summary>
     internal static string ExpandGlyph(bool expanded) => expanded ? "" : "";
 
-    /// <summary>Ring only while loading with nothing to show (a reload keeps the previous curve).</summary>
-    internal static bool ShowLoading(bool isLoading, bool hasData) => isLoading && !hasData;
-
     /// <summary>
-    /// Ring of the chart shown, after 150 ms of loading (IsLoadingIndicatorVisible) and with nothing to show
-    /// (a reload keeps the previous curves).
+    /// Flag of the chart shown: <paramref name="compareValue"/> in Compare mode, <paramref name="single"/> otherwise
+    /// (skeleton: IsSkeletonVisible, refresh bar: IsRefreshing).
     /// </summary>
-    internal static bool RingActive(bool compare, bool indicator, bool hasData, bool compareIndicator, bool compareHasData) =>
-        compare ? compareIndicator && !compareHasData : indicator && !hasData;
+    internal static bool EitherFor(bool compare, bool single, bool compareValue) => compare ? compareValue : single;
+
+    /// <summary>Refresh bar of the chart shown (a range loading over a drawn curve).</summary>
+    internal static Visibility VisibleIfFor(bool compare, bool single, bool compareValue) =>
+        EitherFor(compare, single, compareValue) ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Opacity of the curve, trend pill and legend: dimmed while a new range loads over them.</summary>
+    internal static double RefreshOpacity(bool compare, bool refreshing, bool compareRefreshing) =>
+        EitherFor(compare, refreshing, compareRefreshing) ? 0.4 : 1.0;
 
     /// <summary>"History unavailable" once loading is over without data (not while the plot has no size yet).</summary>
     internal static Visibility EmptyVisibility(bool isLoading, RateSeries? series) =>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Placeholder of the history chart while its first series loads (nothing drawn yet), over the chart's own
+    dashed grid lines: a pale curve stretched over the plot and four date label stubs, pulsing gently.
+    The pulse is skipped when Windows animations are turned off. Display only (no hit testing, no focus).
+-->
+<UserControl
+    x:Class="xRate.App.Controls.ChartSkeleton"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsHitTestVisible="False"
+    IsTabStop="False"
+    Visibility="Collapsed">
+    <UserControl.Resources>
+        <Storyboard x:Name="PulseStoryboard" RepeatBehavior="Forever">
+            <DoubleAnimation
+                AutoReverse="True"
+                Storyboard.TargetName="SkeletonRoot"
+                Storyboard.TargetProperty="Opacity"
+                From="1"
+                To="0.45"
+                Duration="0:0:0.9">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+        <Style x:Key="SkeletonLabelStyle" TargetType="Border">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Background" Value="{ThemeResource ChartGridBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="SkeletonRoot">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="20" />
+        </Grid.RowDefinitions>
+
+        <!-- Neutral curve, stretched to the plot (margins keep it clear of the edges) -->
+        <Path
+            Grid.Row="0"
+            Margin="2,28,2,24"
+            Data="M0,62 C30,58 45,40 75,44 S120,70 150,60 S205,22 235,30 S280,46 300,24"
+            Stretch="Fill"
+            Stroke="{ThemeResource ChartGridBrush}"
+            StrokeEndLineCap="Round"
+            StrokeLineJoin="Round"
+            StrokeStartLineCap="Round"
+            StrokeThickness="2" />
+
+        <!-- Date label stubs -->
+        <Grid Grid.Row="1" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" HorizontalAlignment="Left" Style="{StaticResource SkeletonLabelStyle}" />
+            <Border Grid.Column="1" HorizontalAlignment="Center" Style="{StaticResource SkeletonLabelStyle}" />
+            <Border Grid.Column="2" HorizontalAlignment="Center" Style="{StaticResource SkeletonLabelStyle}" />
+            <Border Grid.Column="3" HorizontalAlignment="Right" Style="{StaticResource SkeletonLabelStyle}" />
+        </Grid>
+    </Grid>
+</UserControl>
