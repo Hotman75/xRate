@@ -1,6 +1,12 @@
 # xRate
 
-Currency converter for Windows. Free, no ads, open source (MIT). Available as a standalone desktop app and as an extension for the PowerToys Command Palette.
+**Type one amount, see it in all your currencies, and find out how much your bank really took.**
+
+xRate is a currency converter for Windows 10 and 11. Free, no ads, no account, open source (MIT). Available as a standalone desktop app and as an extension for the PowerToys Command Palette.
+
+**[Website](https://xrate.hotman.fr/)** · **[Get the app](https://apps.microsoft.com/detail/9nm38wvxbcrq)** · **[Get the Command Palette extension](https://apps.microsoft.com/detail/9pfkdjxlfwsh)** · [Other ways to install](#-installation)
+
+No install needed to try it: convert an amount on the [website](https://xrate.hotman.fr/), or check your bank's markup with the [bank exchange fee calculator](https://xrate.hotman.fr/bank-exchange-fee-calculator/).
 
 <p>
   <img width="320" alt="xRate desktop app" src="docs/images/app-main.png" />
@@ -11,27 +17,41 @@ Currency converter for Windows. Free, no ads, open source (MIT). Available as a 
 
 ## 🖥 Desktop Application
 
+### Convert
+
 * **Instant conversion**: type an amount, see it converted. Type in any row to convert the other way. Over 150 currencies, plus precious metals and cryptocurrencies.
 * **Math support**: arithmetic (+, -, *, /) directly in the amount field.
 * **Favorites**: up to 12 currencies converted at once, each with a sparkline and its change over the trend period you choose (1 week, 1 month, 3 months or 1 year).
-* **At a glance**: 7-day and 30-day change chips on the history chart, and a quick conversion table (1, 10, 100, 1000) from a favorite's menu.
-* **History chart**: 1 week, 1 month, 3 months, 1 year, 5 years, Max (all available history) or a custom range, with Low / High / Average, values on hover and CSV export. Zoom by dragging across the chart (double-click or Reset to go back), or step through the ranges with Ctrl+mouse wheel.
-* **Compare mode**: plot up to 4 currencies on one chart as a percentage change, picked with the dots on your favorites.
-* **Compact mode**: a small always-on-top window, opened with the global shortcut Ctrl+Alt+X (configurable).
-* **Start with Windows**: optional, off by default; starts quietly in the notification area when "Keep in tray" is on.
 * **Quick convert**: from the notification area icon, or from any app with an optional shortcut (Ctrl+Alt+K, configurable, off by default). Optional Ctrl+Alt+C converts the clipboard or the selected text (off by default).
-* **Fees and custom rates**: add a bank or card fee (Visa, Mastercard, Bank presets or custom %) and set your own rate for a pair.
-* **Check your bank's fee**: enter what your bank actually gave you to see its markup over the market rate, then reuse it as your fee.
 * **Past dates**: convert at the rate of a given day, with no fallback to today's rate.
 * **Conversion history**: your last 200 conversions.
-* **Rate alerts**: notified when a pair crosses a threshold, checked every hour in the background.
-* **Jump List**: right-click the taskbar icon to open the compact window, quick convert or convert the clipboard.
-* **Windows 11 widget**: small, medium and large; the small one can swap the pair or show the next favorite.
 * **Copy format**: choose the decimal separator of copied values (automatic, point or comma), shared with the extension.
-* **Backup**: export and import your settings to a file.
+
+### Know the real cost
+
+* **Check your bank's fee**: enter what your bank actually gave you to see its markup over the market rate, then reuse it as your fee.
+* **Fees and custom rates**: add a bank or card fee (Visa, Mastercard, Bank presets or custom %) and set your own rate for a pair.
+
+### Follow the rates
+
+* **History chart**: 1 week, 1 month, 3 months, 1 year, 5 years, Max (all available history) or a custom range, with Low / High / Average, values on hover and CSV export. Zoom by dragging across the chart (double-click or Reset to go back), or step through the ranges with Ctrl+mouse wheel.
+* **Compare mode**: plot up to 4 currencies on one chart as a percentage change, picked with the dots on your favorites.
+* **At a glance**: 7-day and 30-day change chips on the history chart, and a quick conversion table (1, 10, 100, 1000) from a favorite's menu.
+* **Rate alerts**: notified when a pair crosses a threshold, checked every hour in the background.
+
+### Always at hand
+
+* **Compact mode**: a small always-on-top window, opened with the global shortcut Ctrl+Alt+X (configurable).
+* **Windows 11 widget**: small, medium and large; the small one can swap the pair or show the next favorite. [See the widget](https://xrate.hotman.fr/currency-widget-windows-11/).
+* **Jump List**: right-click the taskbar icon to open the compact window, quick convert or convert the clipboard.
+* **Start with Windows**: optional, off by default; starts quietly in the notification area when "Keep in tray" is on.
 * **Offline**: the last downloaded rates stay available without a connection.
+
+### Make it yours
+
 * **7 languages**: English, French, German, Spanish, Portuguese (Brazil), Japanese, Simplified Chinese. Numbers follow the language format.
 * **Themes**: light, dark or system, with an optional Windows accent color.
+* **Backup**: export and import your settings to a file.
 
 <p>
   <img width="320" alt="Compare mode: up to 4 currencies as a percentage change" src="docs/images/app-compare.png" />
@@ -44,7 +64,7 @@ Currency converter for Windows. Free, no ads, open source (MIT). Available as a 
 
 ## ⚡ Command Palette
 
-xRate integrates into the PowerToys Command Palette for near-instant access.
+xRate integrates into the PowerToys Command Palette for near-instant access. [See what you can type](https://xrate.hotman.fr/powertoys-currency-converter/).
 
 * **Flexible syntax & math**: queries like (100+20)*1.1 USD to EUR, 100$, 100 EUR GBP, or just 100 to use your default currencies. Natural language is complete in English and French; other languages support connectors, codes and symbols.
 * **Several targets at once**: 100 usd to eur, gbp, jpy or simply 15€$¥£ (up to 5).
@@ -80,7 +100,7 @@ The app and the extension share the same configuration (favorites, default pair)
 
 ## 📊 Data Source
 
-Daily exchange rates come from the [Frankfurter API](https://frankfurter.dev/) (European Central Bank and other central banks). If it is unavailable, xRate falls back to [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api). Rates are daily, not real-time. See `THIRD-PARTY-NOTICES.md` and `PRIVACY.md`.
+Daily exchange rates come from the [Frankfurter API](https://frankfurter.dev/) (European Central Bank and other central banks). If it is unavailable, xRate falls back to [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api). Rates are daily, not real-time. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [PRIVACY.md](PRIVACY.md).
 
 ## 📥 Installation
 
@@ -142,6 +162,8 @@ Layout: `src/xRate.Core` (logic), `src/xRate.Presentation` (view models), `src/x
 
 ---
 
+**Website**: [xrate.hotman.fr](https://xrate.hotman.fr/)  
+**Questions and bugs**: [open an issue](https://github.com/Hotman75/xRate/issues)  
 **Author**: Othman AMOR  
 **License**: the code is under the [MIT License](LICENSE). Third-party material is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
